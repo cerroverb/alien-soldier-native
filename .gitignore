@@ -14,3 +14,4 @@
 __pycache__/
 *.o
 *.so
+# downloaded movies (TASVideos) live in ref/tas, scripts made from them in out/scripts
