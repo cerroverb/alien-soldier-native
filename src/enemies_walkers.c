@@ -339,6 +339,12 @@ void Walker(uint16_t obj)
         wr16(O(obj, 6), 0);
     }
     WalkerState(obj);
+    WalkerArt(obj);
+}
+
+/* loc_2C53C. The soldier's pose's art. */
+void WalkerArt(uint16_t obj)
+{
     pose_art(obj, WALKER_ARTS);
 }
 
@@ -682,11 +688,12 @@ void TrooperSlow(uint16_t obj)
 }
 
 /* $02CB0A. Aimed at the player, one of 8 poses by the angle (bit 0 of its art, flipped), and the
- * gun's place from the object (the table at $2CB76). */
-void TrooperAim(uint16_t obj, uint16_t *dx, uint16_t *dy)
+ * gun's place from the object (the table at $2CB76), the angle. */
+uint16_t TrooperAim(uint16_t obj, uint16_t *dx, uint16_t *dy)
 {
     uint32_t d1, a0;
-    uint16_t i = (uint16_t)((uint16_t)(AngleToPlayer(obj, &d1, &a0) + 0x20) >> 4) & 0x1C;
+    uint16_t angle = AngleToPlayer(obj, &d1, &a0);
+    uint16_t i = (uint16_t)((uint16_t)(angle + 0x20) >> 4) & 0x1C;
     uint32_t art = rom32(0x02CB56u + i);
     clr8(O(obj, 0xE), 3);
     if (art & 1) {
@@ -698,21 +705,23 @@ void TrooperAim(uint16_t obj, uint16_t *dx, uint16_t *dy)
     i >>= 1;
     *dx = (uint16_t)(int8_t)rom8(0x02CB76u + i);
     *dy = (uint16_t)(int8_t)rom8(0x02CB77u + i);
+    return angle;
 }
 
 /* ---- the walking enemies' shared moves ---- */
 
-/* $02CF18. Facing the player (+$E bit 3, left). */
-void FacePlayer(uint16_t obj)
+/* $02CF18. Facing the player (+$E bit 3, left), PlayerDistance's d0. */
+uint16_t FacePlayer(uint16_t obj)
 {
     uint16_t dx, dy;
     uint32_t one;
-    PlayerDistance(obj, &dx, &dy, &one);
+    uint16_t d = PlayerDistance(obj, &dx, &dy, &one);
     if ((int16_t)dx < 0) {
         set8(O(obj, 0xE), 3);
-        return;
+        return d;
     }
     clr8(O(obj, 0xE), 3);
+    return d;
 }
 
 /* $02CF32. The speed across the way it faces (negated when facing right). */

@@ -1391,42 +1391,42 @@
 #define SYM_TrooperRun 0x02CAB8u
 #define SYM_TrooperSlow 0x02CAD4u
 #define SYM_TrooperAim 0x02CB0Au
-#define SYM_sub_2CBC6 0x02CBC6u
-#define SYM_sub_2CBF8 0x02CBF8u
-#define SYM_sub_2CC12 0x02CC12u
-#define SYM_sub_2CC34 0x02CC34u
-#define SYM_sub_2CC54 0x02CC54u
-#define SYM_sub_2CC9C 0x02CC9Cu
-#define SYM_sub_2CCEE 0x02CCEEu
-#define SYM_sub_2CD54 0x02CD54u
-#define SYM_sub_2CDA8 0x02CDA8u
-#define SYM_sub_2CDE2 0x02CDE2u
-#define SYM_sub_2CE1C 0x02CE1Cu
-#define SYM_sub_2CE34 0x02CE34u
-#define SYM_sub_2CE4E 0x02CE4Eu
-#define SYM_sub_2CE72 0x02CE72u
-#define SYM_sub_2CE96 0x02CE96u
-#define SYM_sub_2CECA 0x02CECAu
-#define SYM_sub_2CEDE 0x02CEDEu
-#define SYM_sub_2CEF6 0x02CEF6u
-#define SYM_sub_2CF04 0x02CF04u
+#define SYM_TrooperFall 0x02CBC6u
+#define SYM_Bomber 0x02CBF8u
+#define SYM_BomberState 0x02CC12u
+#define SYM_BomberStart 0x02CC34u
+#define SYM_BomberStand 0x02CC54u
+#define SYM_BomberRun 0x02CC9Cu
+#define SYM_BomberAir 0x02CCEEu
+#define SYM_BomberThrow 0x02CD54u
+#define SYM_BomberHit 0x02CDA8u
+#define SYM_BomberFall 0x02CDE2u
+#define SYM_Gunner 0x02CE1Cu
+#define SYM_GunnerState 0x02CE34u
+#define SYM_GunnerStart 0x02CE4Eu
+#define SYM_GunnerWait 0x02CE72u
+#define SYM_GunnerFire 0x02CE96u
+#define SYM_Sentry 0x02CECAu
+#define SYM_SentryState 0x02CEDEu
+#define SYM_SentryStart 0x02CEF6u
+#define SYM_SentryWait 0x02CF04u
 #define SYM_FacePlayer 0x02CF18u
 #define SYM_SpeedFacing 0x02CF32u
 #define SYM_FallGravity 0x02CF40u
 #define SYM_TerrainSidesDown 0x02CF64u
-#define SYM_sub_2CF70 0x02CF70u
-#define SYM_sub_2CF8A 0x02CF8Au
-#define SYM_sub_2D020 0x02D020u
-#define SYM_sub_2D046 0x02D046u
-#define SYM_sub_2D064 0x02D064u
-#define SYM_sub_2D07A 0x02D07Au
-#define SYM_sub_2D0B2 0x02D0B2u
-#define SYM_sub_2D120 0x02D120u
-#define SYM_sub_2D138 0x02D138u
-#define SYM_sub_2D156 0x02D156u
-#define SYM_sub_2D172 0x02D172u
-#define SYM_sub_2D1AC 0x02D1ACu
-#define SYM_sub_2D258 0x02D258u
+#define SYM_BlinkEveryOther 0x02CF70u
+#define SYM_FlipperInit 0x02CF8Au
+#define SYM_Flipper 0x02D020u
+#define SYM_FlipperState 0x02D046u
+#define SYM_FlipperStart 0x02D064u
+#define SYM_FlipperStand 0x02D07Au
+#define SYM_FlipperFly 0x02D0B2u
+#define SYM_FlipperTurn 0x02D120u
+#define SYM_FlipperTurned 0x02D138u
+#define SYM_FlipperWalk 0x02D156u
+#define SYM_FlipperStop 0x02D172u
+#define SYM_FlipperFall 0x02D1ACu
+#define SYM_PuffArt 0x02D258u
 #define SYM_sub_2D27C 0x02D27Cu
 #define SYM_sub_2D2F0 0x02D2F0u
 #define SYM_sub_2D386 0x02D386u
@@ -5206,42 +5206,42 @@ static const struct sym rom_syms[] = {
     { 0x02CAB8u, "TrooperRun" },
     { 0x02CAD4u, "TrooperSlow" },
     { 0x02CB0Au, "TrooperAim" },
-    { 0x02CBC6u, "sub_2CBC6" },
-    { 0x02CBF8u, "sub_2CBF8" },
-    { 0x02CC12u, "sub_2CC12" },
-    { 0x02CC34u, "sub_2CC34" },
-    { 0x02CC54u, "sub_2CC54" },
-    { 0x02CC9Cu, "sub_2CC9C" },
-    { 0x02CCEEu, "sub_2CCEE" },
-    { 0x02CD54u, "sub_2CD54" },
-    { 0x02CDA8u, "sub_2CDA8" },
-    { 0x02CDE2u, "sub_2CDE2" },
-    { 0x02CE1Cu, "sub_2CE1C" },
-    { 0x02CE34u, "sub_2CE34" },
-    { 0x02CE4Eu, "sub_2CE4E" },
-    { 0x02CE72u, "sub_2CE72" },
-    { 0x02CE96u, "sub_2CE96" },
-    { 0x02CECAu, "sub_2CECA" },
-    { 0x02CEDEu, "sub_2CEDE" },
-    { 0x02CEF6u, "sub_2CEF6" },
-    { 0x02CF04u, "sub_2CF04" },
+    { 0x02CBC6u, "TrooperFall" },
+    { 0x02CBF8u, "Bomber" },
+    { 0x02CC12u, "BomberState" },
+    { 0x02CC34u, "BomberStart" },
+    { 0x02CC54u, "BomberStand" },
+    { 0x02CC9Cu, "BomberRun" },
+    { 0x02CCEEu, "BomberAir" },
+    { 0x02CD54u, "BomberThrow" },
+    { 0x02CDA8u, "BomberHit" },
+    { 0x02CDE2u, "BomberFall" },
+    { 0x02CE1Cu, "Gunner" },
+    { 0x02CE34u, "GunnerState" },
+    { 0x02CE4Eu, "GunnerStart" },
+    { 0x02CE72u, "GunnerWait" },
+    { 0x02CE96u, "GunnerFire" },
+    { 0x02CECAu, "Sentry" },
+    { 0x02CEDEu, "SentryState" },
+    { 0x02CEF6u, "SentryStart" },
+    { 0x02CF04u, "SentryWait" },
     { 0x02CF18u, "FacePlayer" },
     { 0x02CF32u, "SpeedFacing" },
     { 0x02CF40u, "FallGravity" },
     { 0x02CF64u, "TerrainSidesDown" },
-    { 0x02CF70u, "sub_2CF70" },
-    { 0x02CF8Au, "sub_2CF8A" },
-    { 0x02D020u, "sub_2D020" },
-    { 0x02D046u, "sub_2D046" },
-    { 0x02D064u, "sub_2D064" },
-    { 0x02D07Au, "sub_2D07A" },
-    { 0x02D0B2u, "sub_2D0B2" },
-    { 0x02D120u, "sub_2D120" },
-    { 0x02D138u, "sub_2D138" },
-    { 0x02D156u, "sub_2D156" },
-    { 0x02D172u, "sub_2D172" },
-    { 0x02D1ACu, "sub_2D1AC" },
-    { 0x02D258u, "sub_2D258" },
+    { 0x02CF70u, "BlinkEveryOther" },
+    { 0x02CF8Au, "FlipperInit" },
+    { 0x02D020u, "Flipper" },
+    { 0x02D046u, "FlipperState" },
+    { 0x02D064u, "FlipperStart" },
+    { 0x02D07Au, "FlipperStand" },
+    { 0x02D0B2u, "FlipperFly" },
+    { 0x02D120u, "FlipperTurn" },
+    { 0x02D138u, "FlipperTurned" },
+    { 0x02D156u, "FlipperWalk" },
+    { 0x02D172u, "FlipperStop" },
+    { 0x02D1ACu, "FlipperFall" },
+    { 0x02D258u, "PuffArt" },
     { 0x02D27Cu, "sub_2D27C" },
     { 0x02D2F0u, "sub_2D2F0" },
     { 0x02D386u, "sub_2D386" },

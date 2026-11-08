@@ -74,6 +74,7 @@ void WalkerSlow(uint16_t obj);                                       /* $02C5B4 
 void WalkerHit(uint16_t obj);                                        /* $02C622 a5 */
 void WalkerFall(uint16_t obj);                                       /* $02C666 a5 */
 void Walker(uint16_t obj);                                           /* $02C6A8 a5 */
+void WalkerArt(uint16_t obj);                                        /* (loc_2C53C) */
 void WalkerState(uint16_t obj);                                      /* $02C6FE a5 */
 void WalkerStart(uint16_t obj);                                      /* $02C71E a5 */
 void WalkerWalk(uint16_t obj);                                       /* $02C74A a5 */
@@ -97,11 +98,46 @@ void TrooperInit(uint16_t obj);                                      /* $02CA40 
 void TrooperArt(uint16_t obj);                                       /* (loc_2CA7C) */
 void TrooperRun(uint16_t obj);                                       /* $02CAB8 a5 */
 void TrooperSlow(uint16_t obj);                                      /* $02CAD4 a5 */
-void TrooperAim(uint16_t obj, uint16_t *dx, uint16_t *dy);           /* $02CB0A a5 -> d3.w, d4.w */
-void FacePlayer(uint16_t obj);                                       /* $02CF18 a5 */
+uint16_t TrooperAim(uint16_t obj, uint16_t *dx, uint16_t *dy);       /* $02CB0A a5 -> d2.w, d3.w, d4.w */
+uint16_t FacePlayer(uint16_t obj);                                   /* $02CF18 a5 -> d0.w */
 void SpeedFacing(uint16_t obj);                                      /* $02CF32 a5 */
 int FallGravity(uint16_t obj);                                       /* $02CF40 a5 -> N */
 void TerrainSidesDown(uint16_t obj);                                 /* $02CF64 a5 */
+
+/* ---- the troopers (enemies_troopers.c) ---- */
+void TrooperHit(uint16_t obj);                                       /* (loc_2CB86) */
+void TrooperFall(uint16_t obj);                                      /* $02CBC6 a5 */
+void Bomber(uint16_t obj);                                           /* $02CBF8 a5 */
+void BomberState(uint16_t obj);                                      /* $02CC12 a5 */
+void BomberStart(uint16_t obj);                                      /* $02CC34 a5 */
+void BomberStand(uint16_t obj);                                      /* $02CC54 a5 */
+void BomberRun(uint16_t obj);                                        /* $02CC9C a5 */
+void BomberAir(uint16_t obj);                                        /* $02CCEE a5 */
+void BomberThrow(uint16_t obj);                                      /* $02CD54 a5 */
+void BomberHit(uint16_t obj);                                        /* $02CDA8 a5 */
+void BomberFall(uint16_t obj);                                       /* $02CDE2 a5 */
+void Gunner(uint16_t obj);                                           /* $02CE1C a5 */
+void GunnerState(uint16_t obj);                                      /* $02CE34 a5 */
+void GunnerStart(uint16_t obj);                                      /* $02CE4E a5 */
+void GunnerWait(uint16_t obj);                                       /* $02CE72 a5 */
+void GunnerFire(uint16_t obj);                                       /* $02CE96 a5 */
+void Sentry(uint16_t obj);                                           /* $02CECA a5 */
+void SentryState(uint16_t obj);                                      /* $02CEDE a5 */
+void SentryStart(uint16_t obj);                                      /* $02CEF6 a5 */
+void SentryWait(uint16_t obj);                                       /* $02CF04 a5 */
+void BlinkEveryOther(uint16_t obj);                                  /* $02CF70 a5 */
+void FlipperInit(uint16_t obj, uint16_t kind);                       /* $02CF8A a5, d0.w */
+void Flipper(uint16_t obj);                                          /* $02D020 a5 */
+void FlipperState(uint16_t obj);                                     /* $02D046 a5 */
+void FlipperStart(uint16_t obj);                                     /* $02D064 a5 */
+void FlipperStand(uint16_t obj);                                     /* $02D07A a5 */
+void FlipperFly(uint16_t obj);                                       /* $02D0B2 a5 */
+void FlipperTurn(uint16_t obj);                                      /* $02D120 a5 */
+void FlipperTurned(uint16_t obj);                                    /* $02D138 a5 */
+void FlipperWalk(uint16_t obj);                                      /* $02D156 a5 */
+void FlipperStop(uint16_t obj);                                      /* $02D172 a5 */
+void FlipperFall(uint16_t obj);                                      /* $02D1AC a5 */
+void PuffArt(uint16_t slot);                                         /* $02D258 a0 */
 
 /* ---- called, not ported yet (test/stubs_enemies.c has their recorded stand-ins) ---- */
 void sub_2A2A2(uint16_t obj);
