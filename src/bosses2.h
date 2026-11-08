@@ -263,7 +263,14 @@ void ViperBladeFly(uint16_t obj);                                     /* $04F1FC
 void ViperSpark(uint16_t obj);                                        /* $04F22C a5 */
 void ViperPicture(uint16_t angle, uint16_t a0, uint32_t table);       /* $04F530 d0.w, a0, a1 */
 
+/* ---- objects of Wolf Garopa's stage (bosses2_garopa.c) ---- */
+void GaropaRock(uint16_t obj);                                      /* $050AF0 a5 */
+void GaropaDoor(uint16_t obj);                                      /* $050D50 a5 */
+void GaropaPiece(uint16_t obj);                                     /* $050E0C a5 */
+
 /* ---- called, not ported yet (test/stubs_bosses2.c has their recorded stand-ins) ---- */
 void sub_3FF46(uint16_t obj);
 void sub_269E6(uint16_t obj);
 void sub_2BD1E(uint16_t mask, uint16_t obj);
+void sub_2BDB0(uint16_t obj);
+void sub_0F752(void);

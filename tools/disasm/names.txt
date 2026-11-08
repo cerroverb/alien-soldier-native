@@ -1254,6 +1254,11 @@
 04EE9A ViperShieldGone        # an rts
 04F26C ViperBladeRest         # an rts
 
+# ---- objects of Wolf Garopa's stage, 22 (types $408, $418, $420)
+050AF0 GaropaRock         # type $408
+050D50 GaropaDoor         # type $418
+050E0C GaropaPiece        # type $420
+
 # ---- work RAM
 FFF700 v_dmaCommand          # a DMA's command, written out from here as two words
 FFF704 v_frameReady          # set at the reset's end
