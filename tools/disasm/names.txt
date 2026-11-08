@@ -840,6 +840,25 @@
 04058A GustheadDrift         # v_scriptEndSpeed from the joints' turns
 0405A8 GustheadJointsTurn
 04065A GustheadArms          # four arms of four segments placed from the joints' angles
+03F2B8 GustheadClear         # type $1B0's state 0 (the table at $3F24C)
+03F2D0 GustheadStart
+03F3C8 GustheadAppear
+03F3D4 GustheadBlinkSlow
+03F3F6 GustheadBlinkFast
+03F44C GustheadArmsIn
+03F48A GustheadSlow
+03F4C2 GustheadReady
+03F564 GustheadWindStart
+03F5A2 GustheadWindDown
+03F5EE GustheadSwingIn
+03F62C GustheadFollow        # out of the player's way, then GustheadMoveY
+03F686 GustheadMoveY         # toward +$52, then GustheadBob
+03F6AE GustheadBob
+03F6D2 GustheadSwing
+03F6F0 GustheadSwingEdge
+03F718 GustheadSwingCount
+03F748 GustheadSwingOut
+03F77E GustheadWindEnd
 
 # ---- the Snake
 04079E Snake                 # type $298, the head (the table at $40844)

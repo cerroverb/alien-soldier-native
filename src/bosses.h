@@ -48,6 +48,25 @@ void DebrisBurst(uint16_t obj);                                      /* $04046C 
 void GustheadDrift(void);                                            /* $04058A */
 void GustheadJointsTurn(void);                                       /* $0405A8 */
 void GustheadArms(uint16_t obj);                                     /* $04065A a5 */
+void GustheadClear(uint16_t obj);                                    /* $03F2B8 a5 */
+void GustheadStart(uint16_t obj);                                    /* $03F2D0 a5 */
+void GustheadAppear(uint16_t obj);                                   /* $03F3C8 a5 */
+void GustheadBlinkSlow(uint16_t obj);                                /* $03F3D4 a5 */
+void GustheadBlinkFast(uint16_t obj);                                /* $03F3F6 a5 */
+void GustheadArmsIn(uint16_t obj);                                   /* $03F44C a5 */
+void GustheadSlow(uint16_t obj);                                     /* $03F48A a5 */
+void GustheadReady(uint16_t obj);                                    /* $03F4C2 a5 */
+void GustheadWindStart(uint16_t obj);                                /* $03F564 a5 */
+void GustheadWindDown(uint16_t obj);                                 /* $03F5A2 a5 */
+void GustheadSwingIn(uint16_t obj);                                  /* $03F5EE a5 */
+void GustheadFollow(uint16_t obj);                                   /* $03F62C a5 */
+void GustheadMoveY(uint16_t obj);                                    /* $03F686 a5 */
+void GustheadBob(uint16_t obj);                                      /* $03F6AE a5 */
+void GustheadSwing(void);                                            /* $03F6D2 */
+void GustheadSwingEdge(uint16_t obj);                                /* $03F6F0 a5 */
+void GustheadSwingCount(uint16_t obj);                               /* $03F718 a5 */
+void GustheadSwingOut(uint16_t obj);                                 /* $03F748 a5 */
+void GustheadWindEnd(uint16_t obj);                                  /* $03F77E a5 */
 
 /* ---- the Snake (bosses_snake.c) ---- */
 void Snake(uint16_t obj);                                            /* $04079E a5 */
