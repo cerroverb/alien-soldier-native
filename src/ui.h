@@ -90,6 +90,14 @@ void MaskHide(void);                                                 /* $0078C0 
 void MaskShow(void);                                                 /* $007924 */
 void SetObjectScript(uint16_t obj, uint16_t i);                      /* $0081B4 a5, d1.w */
 
+/* ---- the title (ui_title.c) ---- */
+void TitleInit(void);                                                /* $009322 */
+void Title(void);                                                    /* $009478 */
+void TitleItem1(uint16_t tile);                                      /* $00959A d0.w */
+void TitleItem2(uint16_t tile);                                      /* $0095AA d0.w */
+void TitleItem3(uint16_t tile);                                      /* $0095BA d0.w */
+void TitleBlink(void);                                               /* $00A190 */
+
 /* ---- called, not ported yet (test/stubs_ui.c has their recorded stand-ins) ---- */
 void sub_103FA(void);
 void sub_1C97A(void);
@@ -98,3 +106,10 @@ void sub_1A29C(void);
 void sub_1C902(void);
 void sub_10C18(void);
 void sub_10E14(void);
+void sub_1B746(void);
+void sub_1127E(void);
+void sub_1CCF4(void);
+void sub_1119E(uint16_t d0, uint16_t d7, uint32_t a0);
+void sub_111B4(uint16_t d0, uint16_t d1, uint16_t d7, uint32_t a0);
+void sub_10AFA(uint16_t d0, uint16_t d1, uint32_t a0);
+void sub_10AF4(uint16_t d0, uint16_t d1);
