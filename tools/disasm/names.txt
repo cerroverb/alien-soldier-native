@@ -279,6 +279,14 @@
 00B00E MessageWaitStart
 00B026 MessageText3
 008618 SinCos
+00B03A ResultType
+00B088 ResultClose
+00B0B6 ResultOpen
+00B0D8 ResultBonus           # the time bonus shown (v_scoreOn)
+00B136 ResultBonusIn
+00B156 ResultBonusWait
+00B16C ResultBonusApart
+00B18C ResultBonusAdd        # the time bonus added to the score
 
 # ---- work RAM
 FFF700 v_dmaCommand          # a DMA's command, written out from here as two words
@@ -333,7 +341,7 @@ FFA216 v_health              # word, the player's health
 FFA218 v_healthMax           # word, its most ($200 at a new game)
 FFA000 v_gameFrames          # word, the frames the modes ran (each adds one)
 FFA212 v_score               # long, the score, 8 BCD digits
-FFA270 v_scoreOn             # word, AddScore adds nothing while it is 0
+FFA270 v_scoreOn             # word, AddScore adds nothing while it is 0 (the results' time bonus)
 FF8248 v_playerX             # word, the player's centre, x
 FF824A v_playerY             # word, the player's centre, y
 FF80EC v_flashFlags          # bit 0, a flash asked for (bit 3, a long one)

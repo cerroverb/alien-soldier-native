@@ -145,6 +145,14 @@ void MessageSound(void);                                             /* $00AF82 
 void MessageWait(void);                                              /* $00B018 */
 void MessageWaitStart(void);                                         /* $00B00E */
 void MessageText3(void);                                             /* $00B026 */
+void ResultType(void);                                               /* $00B03A */
+void ResultClose(void);                                              /* $00B088 */
+void ResultOpen(void);                                               /* $00B0B6 */
+void ResultBonus(void);                                              /* $00B0D8 */
+void ResultBonusIn(void);                                            /* $00B136 */
+void ResultBonusWait(void);                                          /* $00B156 */
+void ResultBonusApart(void);                                         /* $00B16C */
+void ResultBonusAdd(void);                                           /* $00B18C */
 
 /* ---- called, not ported yet (test/stubs_ui.c has their recorded stand-ins) ---- */
 void sub_103FA(void);
@@ -164,3 +172,4 @@ void sub_10AF4(uint16_t d0, uint16_t d1);
 void sub_1CE26(void);
 void sub_1CDF4(void);
 void sub_1CE3A(void);
+void sub_1CE04(void);
