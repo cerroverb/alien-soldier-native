@@ -177,6 +177,17 @@ void SetupConfirm(void);                                             /* $01F3E6 
 void SetupStart(void);                                               /* $01F464 */
 void SetupDone(void);                                                /* $01F494 */
 
+/* ---- the stages' times screen's text (frontend_times.c) ---- */
+uint8_t Sbcd(uint8_t dst, uint8_t src, int *x);                      /* (a helper, the 68k's sbcd) */
+uint32_t PutEnd(uint32_t at);                                        /* $020190 a0 -> a0 */
+uint32_t PutSpace(uint32_t at);                                      /* $020196 a0 -> a0 */
+uint32_t PutColon(uint32_t at);                                      /* $02019C a0 -> a0 */
+uint32_t PutMark(uint32_t at);                                       /* $0201A2 a0 -> a0 */
+uint32_t PutBcd2(uint8_t bcd, uint32_t at);                          /* $0201A8 d0.b, a0 -> a0 */
+uint32_t PutBcd3(uint16_t bcd, uint32_t at);                         /* $0201C8 d0.w, a0 -> a0 */
+uint8_t TimeDiff(uint8_t *seconds);                                  /* $020208 -> d2.b, d3.b */
+uint32_t PutTimeDiff(uint32_t at);                                   /* $0201F4 a0 -> a0 */
+
 /* ---- called, not ported yet (test/stubs_frontend.c has their recorded stand-ins) ---- */
 int sub_10DB2(void);
 void sub_10AE4(uint16_t d0, uint16_t d1);

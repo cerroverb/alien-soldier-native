@@ -1086,14 +1086,14 @@
 #define SYM_sub_1FFF0 0x01FFF0u
 #define SYM_sub_20016 0x020016u
 #define SYM_sub_20024 0x020024u
-#define SYM_sub_20190 0x020190u
-#define SYM_sub_20196 0x020196u
-#define SYM_sub_2019C 0x02019Cu
-#define SYM_sub_201A2 0x0201A2u
-#define SYM_sub_201A8 0x0201A8u
-#define SYM_sub_201C8 0x0201C8u
-#define SYM_sub_201F4 0x0201F4u
-#define SYM_sub_20208 0x020208u
+#define SYM_PutEnd 0x020190u
+#define SYM_PutSpace 0x020196u
+#define SYM_PutColon 0x02019Cu
+#define SYM_PutMark 0x0201A2u
+#define SYM_PutBcd2 0x0201A8u
+#define SYM_PutBcd3 0x0201C8u
+#define SYM_PutTimeDiff 0x0201F4u
+#define SYM_TimeDiff 0x020208u
 #define SYM_sub_2024A 0x02024Au
 #define SYM_sub_20318 0x020318u
 #define SYM_sub_203E8 0x0203E8u
@@ -4761,14 +4761,14 @@ static const struct sym rom_syms[] = {
     { 0x01FFF0u, "sub_1FFF0" },
     { 0x020016u, "sub_20016" },
     { 0x020024u, "sub_20024" },
-    { 0x020190u, "sub_20190" },
-    { 0x020196u, "sub_20196" },
-    { 0x02019Cu, "sub_2019C" },
-    { 0x0201A2u, "sub_201A2" },
-    { 0x0201A8u, "sub_201A8" },
-    { 0x0201C8u, "sub_201C8" },
-    { 0x0201F4u, "sub_201F4" },
-    { 0x020208u, "sub_20208" },
+    { 0x020190u, "PutEnd" },
+    { 0x020196u, "PutSpace" },
+    { 0x02019Cu, "PutColon" },
+    { 0x0201A2u, "PutMark" },
+    { 0x0201A8u, "PutBcd2" },
+    { 0x0201C8u, "PutBcd3" },
+    { 0x0201F4u, "PutTimeDiff" },
+    { 0x020208u, "TimeDiff" },
     { 0x02024Au, "sub_2024A" },
     { 0x020318u, "sub_20318" },
     { 0x0203E8u, "sub_203E8" },
