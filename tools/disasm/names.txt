@@ -458,6 +458,15 @@
 023E16 DemoNextInput
 023E82 DemoList              # a demo's input list (or the recording's buffer)
 
+# ---- the weapon setup screen (modes $70, $74)
+01EE9E WeaponSetupInit
+01F002 ClearSetupBuffers
+01F02E DrawSetupScreen
+01F05E ResetAmmo
+01F072 FillAmmo
+01F084 WeaponSetup
+01F12C WeaponSetupState
+
 # ---- the enemies' shared helpers
 02A092 BlinkTimed
 02A128 FlickerFrame
