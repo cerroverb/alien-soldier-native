@@ -2588,108 +2588,108 @@
 #define SYM_sub_458C0 0x0458C0u
 #define SYM_sub_458D8 0x0458D8u
 #define SYM_sub_458F6 0x0458F6u
-#define SYM_sub_45946 0x045946u
-#define SYM_sub_45A5A 0x045A5Au
+#define SYM_StringerShell 0x045946u
+#define SYM_StringerShellPiece 0x045A5Au
 #define SYM_sub_45A90 0x045A90u
-#define SYM_sub_45AD0 0x045AD0u
-#define SYM_sub_45CE4 0x045CE4u
-#define SYM_sub_45D70 0x045D70u
-#define SYM_sub_45D8E 0x045D8Eu
-#define SYM_sub_45D9A 0x045D9Au
-#define SYM_sub_46016 0x046016u
-#define SYM_sub_46032 0x046032u
-#define SYM_sub_46062 0x046062u
-#define SYM_sub_46074 0x046074u
-#define SYM_sub_4607E 0x04607Eu
-#define SYM_sub_46094 0x046094u
-#define SYM_sub_460AA 0x0460AAu
-#define SYM_sub_460C0 0x0460C0u
-#define SYM_sub_460D6 0x0460D6u
-#define SYM_sub_460EC 0x0460ECu
-#define SYM_sub_46102 0x046102u
-#define SYM_sub_46118 0x046118u
-#define SYM_sub_4612E 0x04612Eu
-#define SYM_sub_4616A 0x04616Au
-#define SYM_sub_461A6 0x0461A6u
-#define SYM_sub_461BC 0x0461BCu
-#define SYM_sub_46218 0x046218u
-#define SYM_sub_4624A 0x04624Au
-#define SYM_sub_46264 0x046264u
-#define SYM_sub_4627A 0x04627Au
-#define SYM_sub_462AC 0x0462ACu
-#define SYM_sub_462BC 0x0462BCu
-#define SYM_sub_462D4 0x0462D4u
-#define SYM_sub_462FC 0x0462FCu
-#define SYM_sub_46320 0x046320u
-#define SYM_sub_46338 0x046338u
-#define SYM_sub_4634E 0x04634Eu
-#define SYM_sub_46368 0x046368u
-#define SYM_sub_46382 0x046382u
-#define SYM_sub_463D2 0x0463D2u
-#define SYM_sub_463DC 0x0463DCu
-#define SYM_sub_4640A 0x04640Au
-#define SYM_sub_4641A 0x04641Au
-#define SYM_sub_46432 0x046432u
-#define SYM_sub_4645A 0x04645Au
-#define SYM_sub_4647E 0x04647Eu
-#define SYM_sub_46496 0x046496u
-#define SYM_sub_464AE 0x0464AEu
-#define SYM_sub_464BE 0x0464BEu
-#define SYM_sub_464D6 0x0464D6u
-#define SYM_sub_464FE 0x0464FEu
-#define SYM_sub_4652E 0x04652Eu
-#define SYM_sub_46560 0x046560u
-#define SYM_sub_46590 0x046590u
-#define SYM_sub_465E0 0x0465E0u
-#define SYM_sub_4662E 0x04662Eu
-#define SYM_sub_46674 0x046674u
-#define SYM_sub_46692 0x046692u
-#define SYM_sub_4669C 0x04669Cu
-#define SYM_sub_46710 0x046710u
-#define SYM_sub_4673E 0x04673Eu
-#define SYM_sub_4676C 0x04676Cu
-#define SYM_sub_4679C 0x04679Cu
-#define SYM_sub_467D8 0x0467D8u
-#define SYM_sub_46806 0x046806u
-#define SYM_sub_46818 0x046818u
-#define SYM_sub_46842 0x046842u
-#define SYM_sub_46866 0x046866u
-#define SYM_sub_46878 0x046878u
-#define SYM_sub_4688C 0x04688Cu
-#define SYM_sub_468A0 0x0468A0u
-#define SYM_sub_468BE 0x0468BEu
-#define SYM_sub_46912 0x046912u
-#define SYM_sub_46986 0x046986u
-#define SYM_sub_469B0 0x0469B0u
-#define SYM_sub_469D6 0x0469D6u
-#define SYM_sub_469E0 0x0469E0u
-#define SYM_sub_46A36 0x046A36u
-#define SYM_sub_46A54 0x046A54u
-#define SYM_sub_46A80 0x046A80u
-#define SYM_sub_46A92 0x046A92u
-#define SYM_sub_46ABC 0x046ABCu
-#define SYM_sub_46AD8 0x046AD8u
-#define SYM_sub_46AF2 0x046AF2u
-#define SYM_sub_46B12 0x046B12u
-#define SYM_sub_46B1E 0x046B1Eu
-#define SYM_sub_46B2A 0x046B2Au
-#define SYM_sub_46B3C 0x046B3Cu
-#define SYM_sub_46B5A 0x046B5Au
-#define SYM_sub_46B64 0x046B64u
-#define SYM_sub_46B8A 0x046B8Au
-#define SYM_sub_46BF2 0x046BF2u
-#define SYM_sub_46C08 0x046C08u
-#define SYM_sub_46C1A 0x046C1Au
-#define SYM_sub_46C2C 0x046C2Cu
-#define SYM_sub_46C5C 0x046C5Cu
-#define SYM_sub_46C8E 0x046C8Eu
-#define SYM_sub_46CA6 0x046CA6u
-#define SYM_sub_46CB8 0x046CB8u
-#define SYM_sub_46CCA 0x046CCAu
-#define SYM_sub_46CCC 0x046CCCu
-#define SYM_sub_46CF0 0x046CF0u
-#define SYM_sub_46D04 0x046D04u
-#define SYM_sub_46D5C 0x046D5Cu
+#define SYM_Epsilon 0x045AD0u
+#define SYM_EpsilonState 0x045CE4u
+#define SYM_EpsilonWaitJobs 0x045D70u
+#define SYM_EpsilonWait 0x045D8Eu
+#define SYM_EpsilonStart 0x045D9Au
+#define SYM_EpsilonTintE 0x046016u
+#define SYM_EpsilonChunksIn 0x046032u
+#define SYM_EpsilonChunksBody 0x046062u
+#define SYM_EpsilonChunksRest 0x046074u
+#define SYM_EpsilonChunks7E 0x04607Eu
+#define SYM_EpsilonChunks94 0x046094u
+#define SYM_EpsilonChunksAA 0x0460AAu
+#define SYM_EpsilonChunksC0 0x0460C0u
+#define SYM_EpsilonChunksD6 0x0460D6u
+#define SYM_EpsilonChunksEC 0x0460ECu
+#define SYM_EpsilonChunks102 0x046102u
+#define SYM_EpsilonChunks118 0x046118u
+#define SYM_EpsilonChunks12E 0x04612Eu
+#define SYM_EpsilonChunks16A 0x04616Au
+#define SYM_EpsilonScrollStart 0x0461A6u
+#define SYM_EpsilonScrollWait 0x0461BCu
+#define SYM_EpsilonTintDown 0x046218u
+#define SYM_EpsilonMessage 0x04624Au
+#define SYM_EpsilonWaitTimer 0x046264u
+#define SYM_EpsilonChoose 0x04627Au
+#define SYM_EpsilonSpinStart 0x0462ACu
+#define SYM_EpsilonSpinTo60 0x0462BCu
+#define SYM_EpsilonSpinTo80 0x0462D4u
+#define SYM_EpsilonSettle 0x0462FCu
+#define SYM_EpsilonRingCall 0x046320u
+#define SYM_EpsilonRingWait 0x046338u
+#define SYM_EpsilonShotSlot1 0x04634Eu
+#define SYM_EpsilonShotSlot2 0x046368u
+#define SYM_EpsilonSpreadFire 0x046382u
+#define SYM_EpsilonSpread5 0x0463D2u
+#define SYM_EpsilonSpread11 0x0463DCu
+#define SYM_EpsilonSpin2Start 0x04640Au
+#define SYM_EpsilonSpin2To60 0x04641Au
+#define SYM_EpsilonSpin2To80 0x046432u
+#define SYM_EpsilonSettle2 0x04645Au
+#define SYM_EpsilonRingCall2 0x04647Eu
+#define SYM_EpsilonRingWait2 0x046496u
+#define SYM_EpsilonSpin3Start 0x0464AEu
+#define SYM_EpsilonSpin3To60 0x0464BEu
+#define SYM_EpsilonSpin3To80 0x0464D6u
+#define SYM_EpsilonSettle3 0x0464FEu
+#define SYM_EpsilonRise 0x04652Eu
+#define SYM_EpsilonSlots 0x046560u
+#define SYM_EpsilonPillarShots 0x046590u
+#define SYM_EpsilonPillarsWait 0x0465E0u
+#define SYM_EpsilonDropStart 0x04662Eu
+#define SYM_EpsilonAnglesEven 0x046674u
+#define SYM_EpsilonFall 0x046692u
+#define SYM_EpsilonDrop 0x04669Cu
+#define SYM_EpsilonLiftOff 0x046710u
+#define SYM_EpsilonPillarsDown 0x04673Eu
+#define SYM_EpsilonLand 0x04676Cu
+#define SYM_EpsilonLandSettle 0x04679Cu
+#define SYM_EpsilonHitStart 0x0467D8u
+#define SYM_EpsilonHitSpin 0x046806u
+#define SYM_EpsilonHitBounce 0x046818u
+#define SYM_EpsilonHitFall 0x046842u
+#define SYM_EpsilonHitWait 0x046866u
+#define SYM_EpsilonHitRise 0x046878u
+#define SYM_EpsilonHitEnd 0x04688Cu
+#define SYM_EpsilonDefeat 0x0468A0u
+#define SYM_EpsilonDefeatEyes 0x0468BEu
+#define SYM_EpsilonDefeatFall 0x046912u
+#define SYM_EpsilonDefeatBurst 0x046986u
+#define SYM_EpsilonDefeatShow 0x0469B0u
+#define SYM_EpsilonPillarsBlow 0x0469D6u
+#define SYM_EpsilonPillarPair 0x0469E0u
+#define SYM_EpsilonPillarPairWait 0x046A36u
+#define SYM_EpsilonPillarsGone 0x046A54u
+#define SYM_EpsilonDefeatSparks 0x046A80u
+#define SYM_EpsilonDefeatTint 0x046A92u
+#define SYM_EpsilonTint 0x046ABCu
+#define SYM_EpsilonDefeatClear 0x046AD8u
+#define SYM_EpsilonDefeatFade 0x046AF2u
+#define SYM_EpsilonWaitJobs2 0x046B12u
+#define SYM_EpsilonWaitJobs3 0x046B1Eu
+#define SYM_EpsilonEndStart 0x046B2Au
+#define SYM_EpsilonEndTimer 0x046B3Cu
+#define SYM_EpsilonEndGone 0x046B5Au
+#define SYM_EpsilonFace 0x046B64u
+#define SYM_EpsilonFaceIdle 0x046B8Au
+#define SYM_EpsilonFaceBack 0x046BF2u
+#define SYM_EpsilonFaceRight 0x046C08u
+#define SYM_EpsilonFaceLeft 0x046C1Au
+#define SYM_EpsilonFaceCentre 0x046C2Cu
+#define SYM_EpsilonEye 0x046C5Cu
+#define SYM_EpsilonEyeOpen 0x046C8Eu
+#define SYM_EpsilonEyeOut 0x046CA6u
+#define SYM_EpsilonEyeIn 0x046CB8u
+#define SYM_EpsilonEyeStill 0x046CCAu
+#define SYM_EpsilonEyeBurst 0x046CCCu
+#define SYM_EpsilonEyeShow 0x046CF0u
+#define SYM_EpsilonEyeSpark 0x046D04u
+#define SYM_EpsilonEyeSparkWait 0x046D5Cu
 #define SYM_EpsilonRing 0x046D68u
 #define SYM_sub_46DBA 0x046DBAu
 #define SYM_RingStart 0x046DBCu
@@ -2740,12 +2740,12 @@
 #define SYM_PillarBlast 0x04779Eu
 #define SYM_PillarGone 0x0477CEu
 #define SYM_EpsilonShotCheck 0x0477D8u
-#define SYM_sub_477F8 0x0477F8u
-#define SYM_sub_47832 0x047832u
-#define SYM_sub_478C2 0x0478C2u
-#define SYM_sub_47906 0x047906u
-#define SYM_sub_47A0E 0x047A0Eu
-#define SYM_sub_47B08 0x047B08u
+#define SYM_EpsilonLift 0x0477F8u
+#define SYM_EpsilonDrift 0x047832u
+#define SYM_EpsilonPaletteCycle 0x0478C2u
+#define SYM_EpsilonArmsScroll 0x047906u
+#define SYM_EpsilonDraw 0x047A0Eu
+#define SYM_EpsilonColumn 0x047B08u
 #define SYM_EpsilonOpening 0x047B8Eu
 #define SYM_OpeningStart 0x047BA2u
 #define SYM_OpeningGo 0x047BD4u
@@ -6494,108 +6494,108 @@ static const struct sym rom_syms[] = {
     { 0x0458C0u, "sub_458C0" },
     { 0x0458D8u, "sub_458D8" },
     { 0x0458F6u, "sub_458F6" },
-    { 0x045946u, "sub_45946" },
-    { 0x045A5Au, "sub_45A5A" },
+    { 0x045946u, "StringerShell" },
+    { 0x045A5Au, "StringerShellPiece" },
     { 0x045A90u, "sub_45A90" },
-    { 0x045AD0u, "sub_45AD0" },
-    { 0x045CE4u, "sub_45CE4" },
-    { 0x045D70u, "sub_45D70" },
-    { 0x045D8Eu, "sub_45D8E" },
-    { 0x045D9Au, "sub_45D9A" },
-    { 0x046016u, "sub_46016" },
-    { 0x046032u, "sub_46032" },
-    { 0x046062u, "sub_46062" },
-    { 0x046074u, "sub_46074" },
-    { 0x04607Eu, "sub_4607E" },
-    { 0x046094u, "sub_46094" },
-    { 0x0460AAu, "sub_460AA" },
-    { 0x0460C0u, "sub_460C0" },
-    { 0x0460D6u, "sub_460D6" },
-    { 0x0460ECu, "sub_460EC" },
-    { 0x046102u, "sub_46102" },
-    { 0x046118u, "sub_46118" },
-    { 0x04612Eu, "sub_4612E" },
-    { 0x04616Au, "sub_4616A" },
-    { 0x0461A6u, "sub_461A6" },
-    { 0x0461BCu, "sub_461BC" },
-    { 0x046218u, "sub_46218" },
-    { 0x04624Au, "sub_4624A" },
-    { 0x046264u, "sub_46264" },
-    { 0x04627Au, "sub_4627A" },
-    { 0x0462ACu, "sub_462AC" },
-    { 0x0462BCu, "sub_462BC" },
-    { 0x0462D4u, "sub_462D4" },
-    { 0x0462FCu, "sub_462FC" },
-    { 0x046320u, "sub_46320" },
-    { 0x046338u, "sub_46338" },
-    { 0x04634Eu, "sub_4634E" },
-    { 0x046368u, "sub_46368" },
-    { 0x046382u, "sub_46382" },
-    { 0x0463D2u, "sub_463D2" },
-    { 0x0463DCu, "sub_463DC" },
-    { 0x04640Au, "sub_4640A" },
-    { 0x04641Au, "sub_4641A" },
-    { 0x046432u, "sub_46432" },
-    { 0x04645Au, "sub_4645A" },
-    { 0x04647Eu, "sub_4647E" },
-    { 0x046496u, "sub_46496" },
-    { 0x0464AEu, "sub_464AE" },
-    { 0x0464BEu, "sub_464BE" },
-    { 0x0464D6u, "sub_464D6" },
-    { 0x0464FEu, "sub_464FE" },
-    { 0x04652Eu, "sub_4652E" },
-    { 0x046560u, "sub_46560" },
-    { 0x046590u, "sub_46590" },
-    { 0x0465E0u, "sub_465E0" },
-    { 0x04662Eu, "sub_4662E" },
-    { 0x046674u, "sub_46674" },
-    { 0x046692u, "sub_46692" },
-    { 0x04669Cu, "sub_4669C" },
-    { 0x046710u, "sub_46710" },
-    { 0x04673Eu, "sub_4673E" },
-    { 0x04676Cu, "sub_4676C" },
-    { 0x04679Cu, "sub_4679C" },
-    { 0x0467D8u, "sub_467D8" },
-    { 0x046806u, "sub_46806" },
-    { 0x046818u, "sub_46818" },
-    { 0x046842u, "sub_46842" },
-    { 0x046866u, "sub_46866" },
-    { 0x046878u, "sub_46878" },
-    { 0x04688Cu, "sub_4688C" },
-    { 0x0468A0u, "sub_468A0" },
-    { 0x0468BEu, "sub_468BE" },
-    { 0x046912u, "sub_46912" },
-    { 0x046986u, "sub_46986" },
-    { 0x0469B0u, "sub_469B0" },
-    { 0x0469D6u, "sub_469D6" },
-    { 0x0469E0u, "sub_469E0" },
-    { 0x046A36u, "sub_46A36" },
-    { 0x046A54u, "sub_46A54" },
-    { 0x046A80u, "sub_46A80" },
-    { 0x046A92u, "sub_46A92" },
-    { 0x046ABCu, "sub_46ABC" },
-    { 0x046AD8u, "sub_46AD8" },
-    { 0x046AF2u, "sub_46AF2" },
-    { 0x046B12u, "sub_46B12" },
-    { 0x046B1Eu, "sub_46B1E" },
-    { 0x046B2Au, "sub_46B2A" },
-    { 0x046B3Cu, "sub_46B3C" },
-    { 0x046B5Au, "sub_46B5A" },
-    { 0x046B64u, "sub_46B64" },
-    { 0x046B8Au, "sub_46B8A" },
-    { 0x046BF2u, "sub_46BF2" },
-    { 0x046C08u, "sub_46C08" },
-    { 0x046C1Au, "sub_46C1A" },
-    { 0x046C2Cu, "sub_46C2C" },
-    { 0x046C5Cu, "sub_46C5C" },
-    { 0x046C8Eu, "sub_46C8E" },
-    { 0x046CA6u, "sub_46CA6" },
-    { 0x046CB8u, "sub_46CB8" },
-    { 0x046CCAu, "sub_46CCA" },
-    { 0x046CCCu, "sub_46CCC" },
-    { 0x046CF0u, "sub_46CF0" },
-    { 0x046D04u, "sub_46D04" },
-    { 0x046D5Cu, "sub_46D5C" },
+    { 0x045AD0u, "Epsilon" },
+    { 0x045CE4u, "EpsilonState" },
+    { 0x045D70u, "EpsilonWaitJobs" },
+    { 0x045D8Eu, "EpsilonWait" },
+    { 0x045D9Au, "EpsilonStart" },
+    { 0x046016u, "EpsilonTintE" },
+    { 0x046032u, "EpsilonChunksIn" },
+    { 0x046062u, "EpsilonChunksBody" },
+    { 0x046074u, "EpsilonChunksRest" },
+    { 0x04607Eu, "EpsilonChunks7E" },
+    { 0x046094u, "EpsilonChunks94" },
+    { 0x0460AAu, "EpsilonChunksAA" },
+    { 0x0460C0u, "EpsilonChunksC0" },
+    { 0x0460D6u, "EpsilonChunksD6" },
+    { 0x0460ECu, "EpsilonChunksEC" },
+    { 0x046102u, "EpsilonChunks102" },
+    { 0x046118u, "EpsilonChunks118" },
+    { 0x04612Eu, "EpsilonChunks12E" },
+    { 0x04616Au, "EpsilonChunks16A" },
+    { 0x0461A6u, "EpsilonScrollStart" },
+    { 0x0461BCu, "EpsilonScrollWait" },
+    { 0x046218u, "EpsilonTintDown" },
+    { 0x04624Au, "EpsilonMessage" },
+    { 0x046264u, "EpsilonWaitTimer" },
+    { 0x04627Au, "EpsilonChoose" },
+    { 0x0462ACu, "EpsilonSpinStart" },
+    { 0x0462BCu, "EpsilonSpinTo60" },
+    { 0x0462D4u, "EpsilonSpinTo80" },
+    { 0x0462FCu, "EpsilonSettle" },
+    { 0x046320u, "EpsilonRingCall" },
+    { 0x046338u, "EpsilonRingWait" },
+    { 0x04634Eu, "EpsilonShotSlot1" },
+    { 0x046368u, "EpsilonShotSlot2" },
+    { 0x046382u, "EpsilonSpreadFire" },
+    { 0x0463D2u, "EpsilonSpread5" },
+    { 0x0463DCu, "EpsilonSpread11" },
+    { 0x04640Au, "EpsilonSpin2Start" },
+    { 0x04641Au, "EpsilonSpin2To60" },
+    { 0x046432u, "EpsilonSpin2To80" },
+    { 0x04645Au, "EpsilonSettle2" },
+    { 0x04647Eu, "EpsilonRingCall2" },
+    { 0x046496u, "EpsilonRingWait2" },
+    { 0x0464AEu, "EpsilonSpin3Start" },
+    { 0x0464BEu, "EpsilonSpin3To60" },
+    { 0x0464D6u, "EpsilonSpin3To80" },
+    { 0x0464FEu, "EpsilonSettle3" },
+    { 0x04652Eu, "EpsilonRise" },
+    { 0x046560u, "EpsilonSlots" },
+    { 0x046590u, "EpsilonPillarShots" },
+    { 0x0465E0u, "EpsilonPillarsWait" },
+    { 0x04662Eu, "EpsilonDropStart" },
+    { 0x046674u, "EpsilonAnglesEven" },
+    { 0x046692u, "EpsilonFall" },
+    { 0x04669Cu, "EpsilonDrop" },
+    { 0x046710u, "EpsilonLiftOff" },
+    { 0x04673Eu, "EpsilonPillarsDown" },
+    { 0x04676Cu, "EpsilonLand" },
+    { 0x04679Cu, "EpsilonLandSettle" },
+    { 0x0467D8u, "EpsilonHitStart" },
+    { 0x046806u, "EpsilonHitSpin" },
+    { 0x046818u, "EpsilonHitBounce" },
+    { 0x046842u, "EpsilonHitFall" },
+    { 0x046866u, "EpsilonHitWait" },
+    { 0x046878u, "EpsilonHitRise" },
+    { 0x04688Cu, "EpsilonHitEnd" },
+    { 0x0468A0u, "EpsilonDefeat" },
+    { 0x0468BEu, "EpsilonDefeatEyes" },
+    { 0x046912u, "EpsilonDefeatFall" },
+    { 0x046986u, "EpsilonDefeatBurst" },
+    { 0x0469B0u, "EpsilonDefeatShow" },
+    { 0x0469D6u, "EpsilonPillarsBlow" },
+    { 0x0469E0u, "EpsilonPillarPair" },
+    { 0x046A36u, "EpsilonPillarPairWait" },
+    { 0x046A54u, "EpsilonPillarsGone" },
+    { 0x046A80u, "EpsilonDefeatSparks" },
+    { 0x046A92u, "EpsilonDefeatTint" },
+    { 0x046ABCu, "EpsilonTint" },
+    { 0x046AD8u, "EpsilonDefeatClear" },
+    { 0x046AF2u, "EpsilonDefeatFade" },
+    { 0x046B12u, "EpsilonWaitJobs2" },
+    { 0x046B1Eu, "EpsilonWaitJobs3" },
+    { 0x046B2Au, "EpsilonEndStart" },
+    { 0x046B3Cu, "EpsilonEndTimer" },
+    { 0x046B5Au, "EpsilonEndGone" },
+    { 0x046B64u, "EpsilonFace" },
+    { 0x046B8Au, "EpsilonFaceIdle" },
+    { 0x046BF2u, "EpsilonFaceBack" },
+    { 0x046C08u, "EpsilonFaceRight" },
+    { 0x046C1Au, "EpsilonFaceLeft" },
+    { 0x046C2Cu, "EpsilonFaceCentre" },
+    { 0x046C5Cu, "EpsilonEye" },
+    { 0x046C8Eu, "EpsilonEyeOpen" },
+    { 0x046CA6u, "EpsilonEyeOut" },
+    { 0x046CB8u, "EpsilonEyeIn" },
+    { 0x046CCAu, "EpsilonEyeStill" },
+    { 0x046CCCu, "EpsilonEyeBurst" },
+    { 0x046CF0u, "EpsilonEyeShow" },
+    { 0x046D04u, "EpsilonEyeSpark" },
+    { 0x046D5Cu, "EpsilonEyeSparkWait" },
     { 0x046D68u, "EpsilonRing" },
     { 0x046DBAu, "sub_46DBA" },
     { 0x046DBCu, "RingStart" },
@@ -6646,12 +6646,12 @@ static const struct sym rom_syms[] = {
     { 0x04779Eu, "PillarBlast" },
     { 0x0477CEu, "PillarGone" },
     { 0x0477D8u, "EpsilonShotCheck" },
-    { 0x0477F8u, "sub_477F8" },
-    { 0x047832u, "sub_47832" },
-    { 0x0478C2u, "sub_478C2" },
-    { 0x047906u, "sub_47906" },
-    { 0x047A0Eu, "sub_47A0E" },
-    { 0x047B08u, "sub_47B08" },
+    { 0x0477F8u, "EpsilonLift" },
+    { 0x047832u, "EpsilonDrift" },
+    { 0x0478C2u, "EpsilonPaletteCycle" },
+    { 0x047906u, "EpsilonArmsScroll" },
+    { 0x047A0Eu, "EpsilonDraw" },
+    { 0x047B08u, "EpsilonColumn" },
     { 0x047B8Eu, "EpsilonOpening" },
     { 0x047BA2u, "OpeningStart" },
     { 0x047BD4u, "OpeningGo" },

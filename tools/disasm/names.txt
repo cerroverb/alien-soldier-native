@@ -1554,6 +1554,112 @@
 044484 ViblackChainPart
 
 # ---- Epsilon 1
+045AD0 Epsilon               # type $264, Epsilon 1, the boss of stage 16 (the table at $45CF0)
+04640A EpsilonSpin2Start     # states $26-$2A and $32-$36 repeat $14-$18
+04641A EpsilonSpin2To60
+046432 EpsilonSpin2To80
+0464AE EpsilonSpin3Start
+0464BE EpsilonSpin3To60
+0464D6 EpsilonSpin3To80
+046B1E EpsilonWaitJobs3
+046016 EpsilonTintE
+046ABC EpsilonTint
+04607E EpsilonChunks7E
+046062 EpsilonChunksBody
+046074 EpsilonChunksRest
+047B08 EpsilonColumn
+047A0E EpsilonDraw
+047906 EpsilonArmsScroll
+0478C2 EpsilonPaletteCycle
+046B8A EpsilonFaceIdle
+046BF2 EpsilonFaceBack
+046C08 EpsilonFaceRight
+046C1A EpsilonFaceLeft
+046C2C EpsilonFaceCentre
+046B64 EpsilonFace
+046C8E EpsilonEyeOpen
+046CA6 EpsilonEyeOut
+046CB8 EpsilonEyeIn
+046CCA EpsilonEyeStill
+046CCC EpsilonEyeBurst
+046CF0 EpsilonEyeShow
+046D04 EpsilonEyeSpark
+046D5C EpsilonEyeSparkWait
+046C5C EpsilonEye
+046674 EpsilonAnglesEven
+046692 EpsilonFall
+0477F8 EpsilonLift
+047832 EpsilonDrift
+0463DC EpsilonSpread11
+0463D2 EpsilonSpread5
+045D70 EpsilonWaitJobs
+045D8E EpsilonWait
+045D9A EpsilonStart
+046032 EpsilonChunksIn
+0461A6 EpsilonScrollStart
+0461BC EpsilonScrollWait
+046218 EpsilonTintDown
+04624A EpsilonMessage
+046264 EpsilonWaitTimer
+04627A EpsilonChoose
+0462AC EpsilonSpinStart
+0462BC EpsilonSpinTo60
+0462D4 EpsilonSpinTo80
+0462FC EpsilonSettle
+046320 EpsilonRingCall
+046338 EpsilonRingWait
+04634E EpsilonShotSlot1
+046368 EpsilonShotSlot2
+046382 EpsilonSpreadFire
+04645A EpsilonSettle2
+04647E EpsilonRingCall2
+046496 EpsilonRingWait2
+0464FE EpsilonSettle3
+04652E EpsilonRise
+046560 EpsilonSlots
+046590 EpsilonPillarShots
+0465E0 EpsilonPillarsWait
+04662E EpsilonDropStart
+04669C EpsilonDrop
+046710 EpsilonLiftOff
+04673E EpsilonPillarsDown
+04676C EpsilonLand
+04679C EpsilonLandSettle
+0467D8 EpsilonHitStart
+046806 EpsilonHitSpin
+046818 EpsilonHitBounce
+046842 EpsilonHitFall
+046866 EpsilonHitWait
+046878 EpsilonHitRise
+04688C EpsilonHitEnd
+0468A0 EpsilonDefeat
+0468BE EpsilonDefeatEyes
+046912 EpsilonDefeatFall
+046986 EpsilonDefeatBurst
+0469B0 EpsilonDefeatShow
+0469D6 EpsilonPillarsBlow
+0469E0 EpsilonPillarPair
+046A36 EpsilonPillarPairWait
+046A54 EpsilonPillarsGone
+046A80 EpsilonDefeatSparks
+046A92 EpsilonDefeatTint
+046AD8 EpsilonDefeatClear
+046AF2 EpsilonDefeatFade
+046B12 EpsilonWaitJobs2
+046B2A EpsilonEndStart
+046B3C EpsilonEndTimer
+046B5A EpsilonEndGone
+045CE4 EpsilonState
+04607E EpsilonChunks7E
+046094 EpsilonChunks94
+0460AA EpsilonChunksAA
+0460C0 EpsilonChunksC0
+0460D6 EpsilonChunksD6
+0460EC EpsilonChunksEC
+046102 EpsilonChunks102
+046118 EpsilonChunks118
+04612E EpsilonChunks12E
+04616A EpsilonChunks16A
 0477D8 EpsilonShotCheck      # the shot a piece when the boss ($C620) is hit or beaten
 047146 SpreadShot            # type $27C (the table at $47198)
 04719E SpreadWait
@@ -1605,6 +1711,8 @@
 
 # ---- Back Stringer
 045696 StringerDrop          # type $320, plane B's y follows it, drops when asked (bit 0 of +$5E)
+045946 StringerShell         # type $328, reached by no code that runs
+045A5A StringerShellPiece    # type $360, its piece
 
 # ---- objects of the bosses' range that belong to no boss
 03F114 Bouncer               # type $350, falls, bounces from y $14C, thrown off when hit
