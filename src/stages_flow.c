@@ -959,12 +959,12 @@ void StageFlowB(uint16_t obj)
     call_object(0xD9D2 + (uint32_t)(int16_t)rom16(0xD95C + rd16(v_stageStep)), obj);
 }
 
-/* $00DE2E. The H-interrupt effect $30, sub_2F504, the next step. */
+/* $00DE2E. The H-interrupt effect $30, StarsSpawn, the next step. */
 void StartEffect30(void)
 {
     wr16(v_hintEffect, 0x30);
     wr16(v_hintState, 0);
-    sub_2F504();
+    StarsSpawn();
     next_step();
 }
 
