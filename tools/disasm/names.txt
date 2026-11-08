@@ -389,6 +389,36 @@
 01A3B0 DeleteObject          # the object's (a5) $60 bytes cleared
 01A3B2 ClearSlot             # a0's $60 bytes cleared (a0 past them, d0 0)
 
+# ---- the shots and their pieces
+017884 DashTrail
+0178BC ShotFlipAnim
+0188EE ShotUntilHit
+018906 ShotOrbit             # circles the player (v_orbitRadius, v_orbitAngle)
+01898E ShotKnock
+018A66 Spark                 # type $18C, 8 frames from the table at +$4A, falling
+018ACA ShotTimed
+018B2A ShotShrink
+018C1E ShotGone
+018C26 ShotRing
+018C52 ShotBurst
+018D5E ShotHoming            # turns toward v_homingTarget
+018E92 ShotShadow
+018EE8 ShotBack
+018F06 ShotScatter
+018F58 ScatterPiece          # a0, a piece flying off at a random angle
+018FA6 ShotCarried
+019084 ScatterPieceSlow
+0190D2 ThrowSpark
+019154 SparkSlowing
+01917A ShotCountdown
+019188 PlayerAura
+019232 ShotRise
+019244 ClearShots            # the 17 shot slots ($BFC0)
+01924C ClearShots16
+01925A ClearSlots            # d7 + 1 slots from a0
+01C042 FindSlotFrom          # a free one of d7 + 1 slots from a0, Z
+01C03C FindPieceSlot         # a free one of the 7 from $C320, Z
+
 # ---- work RAM
 FFF700 v_dmaCommand          # a DMA's command, written out from here as two words
 FFF704 v_frameReady          # set at the reset's end
@@ -493,3 +523,19 @@ FFA900 v_camX                # long, the camera's x, 16.16
 FFA904 v_camY                # long, the camera's y (up is more), 16.16
 FFA910 v_camDX               # word, the camera's last move in x
 FFFF0E v_difficulty          # word, the options' difficulty (0 the easiest)
+FF8244 v_playerAction        # the player's action bits, bit 5, the camera does not follow
+FF808A v_shotPriority        # word, or'd into the shots' attribute words ($8000, in front)
+FF8092 v_shotFlip            # word, the flip bits some shots' attribute words take
+FF8030 v_orbitRadius         # word, ShotOrbit's distance from the player
+FF8032 v_orbitDX             # word, its centre's offset from the player's, x
+FF8034 v_orbitDY             # word, and y
+FF8036 v_orbitAngle          # word, its angle (a step of the sine table, times 2)
+FF803C v_orbitLead           # word, the +$48 of the orbiting shot that carries the mark at $C2C0
+FF8144 v_gravityOff          # bit 0, sparks do not fall
+FF801C v_homingTarget        # word, the object the homing shots turn to (bit 0 aside), 0 none
+FF802A v_homingShift         # word, their speeds' shift right
+FF802C v_homingTable         # long, their speeds, a y long per angle, the x ones $20 on
+FF8024 v_driftY              # long, added to some shots' y speed
+FF8028 v_driftX              # long, and to their x speed
+FF8040 v_scratch             # long, kept in passing (a DMA's source, a palette list)
+FF813C v_hitTimer            # word, 4 when PlayerAura is hit

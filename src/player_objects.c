@@ -5,7 +5,6 @@
 #include "game.h"
 
 #define OBJECT_ROUTINES 0x0005DCu    /* a long per type (a type is a multiple of 4) */
-#define SHOTS           0xBFC0u      /* the player's shots and pieces, up to $C620 */
 #define OBJECTS         0xC620u      /* the stage's objects, up to $DCA0 */
 #define OBJECTS_END     0xDCA0u
 #define SPAWN_END       0x0Cu        /* a spawn list entry's size */

@@ -832,8 +832,8 @@
 #define SYM_sub_174A8 0x0174A8u
 #define SYM_sub_17514 0x017514u
 #define SYM_sub_176A0 0x0176A0u
-#define SYM_sub_17884 0x017884u
-#define SYM_sub_178BC 0x0178BCu
+#define SYM_DashTrail 0x017884u
+#define SYM_ShotFlipAnim 0x0178BCu
 #define SYM_sub_178FE 0x0178FEu
 #define SYM_sub_17952 0x017952u
 #define SYM_sub_1799A 0x01799Au
@@ -860,30 +860,30 @@
 #define SYM_sub_184D6 0x0184D6u
 #define SYM_sub_18530 0x018530u
 #define SYM_sub_186E2 0x0186E2u
-#define SYM_sub_188EE 0x0188EEu
-#define SYM_sub_18906 0x018906u
-#define SYM_sub_1898E 0x01898Eu
-#define SYM_sub_18A66 0x018A66u
-#define SYM_sub_18ACA 0x018ACAu
-#define SYM_sub_18B2A 0x018B2Au
-#define SYM_sub_18C1E 0x018C1Eu
-#define SYM_sub_18C26 0x018C26u
-#define SYM_sub_18C52 0x018C52u
-#define SYM_sub_18D5E 0x018D5Eu
-#define SYM_sub_18E92 0x018E92u
-#define SYM_sub_18EE8 0x018EE8u
-#define SYM_sub_18F06 0x018F06u
-#define SYM_sub_18F58 0x018F58u
-#define SYM_sub_18FA6 0x018FA6u
-#define SYM_sub_19084 0x019084u
-#define SYM_sub_190D2 0x0190D2u
-#define SYM_sub_19154 0x019154u
-#define SYM_sub_1917A 0x01917Au
-#define SYM_sub_19188 0x019188u
-#define SYM_sub_19232 0x019232u
-#define SYM_sub_19244 0x019244u
-#define SYM_sub_1924C 0x01924Cu
-#define SYM_sub_1925A 0x01925Au
+#define SYM_ShotUntilHit 0x0188EEu
+#define SYM_ShotOrbit 0x018906u
+#define SYM_ShotKnock 0x01898Eu
+#define SYM_Spark 0x018A66u
+#define SYM_ShotTimed 0x018ACAu
+#define SYM_ShotShrink 0x018B2Au
+#define SYM_ShotGone 0x018C1Eu
+#define SYM_ShotRing 0x018C26u
+#define SYM_ShotBurst 0x018C52u
+#define SYM_ShotHoming 0x018D5Eu
+#define SYM_ShotShadow 0x018E92u
+#define SYM_ShotBack 0x018EE8u
+#define SYM_ShotScatter 0x018F06u
+#define SYM_ScatterPiece 0x018F58u
+#define SYM_ShotCarried 0x018FA6u
+#define SYM_ScatterPieceSlow 0x019084u
+#define SYM_ThrowSpark 0x0190D2u
+#define SYM_SparkSlowing 0x019154u
+#define SYM_ShotCountdown 0x01917Au
+#define SYM_PlayerAura 0x019188u
+#define SYM_ShotRise 0x019232u
+#define SYM_ClearShots 0x019244u
+#define SYM_ClearShots16 0x01924Cu
+#define SYM_ClearSlots 0x01925Au
 #define SYM_RunShots 0x019992u
 #define SYM_sub_199F4 0x0199F4u
 #define SYM_sub_19A10 0x019A10u
@@ -941,8 +941,8 @@
 #define SYM_sub_1B9A0 0x01B9A0u
 #define SYM_sub_1C014 0x01C014u
 #define SYM_sub_1C028 0x01C028u
-#define SYM_sub_1C03C 0x01C03Cu
-#define SYM_sub_1C042 0x01C042u
+#define SYM_FindPieceSlot 0x01C03Cu
+#define SYM_FindSlotFrom 0x01C042u
 #define SYM_sub_1C050 0x01C050u
 #define SYM_sub_1C0A4 0x01C0A4u
 #define SYM_sub_1C11C 0x01C11Cu
@@ -3561,9 +3561,22 @@
 enum {
     v_introTimer = 0x0106,
     v_introLevel = 0x0176,
+    v_homingTarget = 0x801C,
+    v_driftY = 0x8024,
+    v_driftX = 0x8028,
+    v_homingShift = 0x802A,
+    v_homingTable = 0x802C,
+    v_orbitRadius = 0x8030,
+    v_orbitDX = 0x8032,
+    v_orbitDY = 0x8034,
+    v_orbitAngle = 0x8036,
+    v_orbitLead = 0x803C,
+    v_scratch = 0x8040,
     v_paletteLevel = 0x8068,
     v_cameraY = 0x8086,
+    v_shotPriority = 0x808A,
     v_spawnDelay = 0x808C,
+    v_shotFlip = 0x8092,
     v_frameDivider = 0x8096,
     v_flashFlags = 0x80EC,
     v_flashTimer = 0x80EE,
@@ -3571,14 +3584,17 @@ enum {
     v_fadeMode = 0x80F2,
     v_fadeComponents = 0x80F4,
     v_fadeFlags = 0x80F8,
+    v_hitTimer = 0x813C,
     v_paletteOff = 0x813E,
     v_tintLevel = 0x8140,
     v_tintFlags = 0x8142,
     v_tintSpeed = 0x8143,
+    v_gravityOff = 0x8144,
     v_paletteTimer = 0x8218,
     v_paletteList = 0x821A,
     v_paletteCycle = 0x8220,
     v_paletteEffect = 0x8222,
+    v_playerAction = 0x8244,
     v_playerX = 0x8248,
     v_playerY = 0x824A,
     v_soundCountdown = 0x830E,
@@ -4495,8 +4511,8 @@ static const struct sym rom_syms[] = {
     { 0x0174A8u, "sub_174A8" },
     { 0x017514u, "sub_17514" },
     { 0x0176A0u, "sub_176A0" },
-    { 0x017884u, "sub_17884" },
-    { 0x0178BCu, "sub_178BC" },
+    { 0x017884u, "DashTrail" },
+    { 0x0178BCu, "ShotFlipAnim" },
     { 0x0178FEu, "sub_178FE" },
     { 0x017952u, "sub_17952" },
     { 0x01799Au, "sub_1799A" },
@@ -4523,30 +4539,30 @@ static const struct sym rom_syms[] = {
     { 0x0184D6u, "sub_184D6" },
     { 0x018530u, "sub_18530" },
     { 0x0186E2u, "sub_186E2" },
-    { 0x0188EEu, "sub_188EE" },
-    { 0x018906u, "sub_18906" },
-    { 0x01898Eu, "sub_1898E" },
-    { 0x018A66u, "sub_18A66" },
-    { 0x018ACAu, "sub_18ACA" },
-    { 0x018B2Au, "sub_18B2A" },
-    { 0x018C1Eu, "sub_18C1E" },
-    { 0x018C26u, "sub_18C26" },
-    { 0x018C52u, "sub_18C52" },
-    { 0x018D5Eu, "sub_18D5E" },
-    { 0x018E92u, "sub_18E92" },
-    { 0x018EE8u, "sub_18EE8" },
-    { 0x018F06u, "sub_18F06" },
-    { 0x018F58u, "sub_18F58" },
-    { 0x018FA6u, "sub_18FA6" },
-    { 0x019084u, "sub_19084" },
-    { 0x0190D2u, "sub_190D2" },
-    { 0x019154u, "sub_19154" },
-    { 0x01917Au, "sub_1917A" },
-    { 0x019188u, "sub_19188" },
-    { 0x019232u, "sub_19232" },
-    { 0x019244u, "sub_19244" },
-    { 0x01924Cu, "sub_1924C" },
-    { 0x01925Au, "sub_1925A" },
+    { 0x0188EEu, "ShotUntilHit" },
+    { 0x018906u, "ShotOrbit" },
+    { 0x01898Eu, "ShotKnock" },
+    { 0x018A66u, "Spark" },
+    { 0x018ACAu, "ShotTimed" },
+    { 0x018B2Au, "ShotShrink" },
+    { 0x018C1Eu, "ShotGone" },
+    { 0x018C26u, "ShotRing" },
+    { 0x018C52u, "ShotBurst" },
+    { 0x018D5Eu, "ShotHoming" },
+    { 0x018E92u, "ShotShadow" },
+    { 0x018EE8u, "ShotBack" },
+    { 0x018F06u, "ShotScatter" },
+    { 0x018F58u, "ScatterPiece" },
+    { 0x018FA6u, "ShotCarried" },
+    { 0x019084u, "ScatterPieceSlow" },
+    { 0x0190D2u, "ThrowSpark" },
+    { 0x019154u, "SparkSlowing" },
+    { 0x01917Au, "ShotCountdown" },
+    { 0x019188u, "PlayerAura" },
+    { 0x019232u, "ShotRise" },
+    { 0x019244u, "ClearShots" },
+    { 0x01924Cu, "ClearShots16" },
+    { 0x01925Au, "ClearSlots" },
     { 0x019992u, "RunShots" },
     { 0x0199F4u, "sub_199F4" },
     { 0x019A10u, "sub_19A10" },
@@ -4604,8 +4620,8 @@ static const struct sym rom_syms[] = {
     { 0x01B9A0u, "sub_1B9A0" },
     { 0x01C014u, "sub_1C014" },
     { 0x01C028u, "sub_1C028" },
-    { 0x01C03Cu, "sub_1C03C" },
-    { 0x01C042u, "sub_1C042" },
+    { 0x01C03Cu, "FindPieceSlot" },
+    { 0x01C042u, "FindSlotFrom" },
     { 0x01C050u, "sub_1C050" },
     { 0x01C0A4u, "sub_1C0A4" },
     { 0x01C11Cu, "sub_1C11C" },
@@ -7223,9 +7239,22 @@ static const struct sym rom_syms[] = {
 static const struct sym ram_syms[] = {
     { 0x0106u, "v_introTimer" },
     { 0x0176u, "v_introLevel" },
+    { 0x801Cu, "v_homingTarget" },
+    { 0x8024u, "v_driftY" },
+    { 0x8028u, "v_driftX" },
+    { 0x802Au, "v_homingShift" },
+    { 0x802Cu, "v_homingTable" },
+    { 0x8030u, "v_orbitRadius" },
+    { 0x8032u, "v_orbitDX" },
+    { 0x8034u, "v_orbitDY" },
+    { 0x8036u, "v_orbitAngle" },
+    { 0x803Cu, "v_orbitLead" },
+    { 0x8040u, "v_scratch" },
     { 0x8068u, "v_paletteLevel" },
     { 0x8086u, "v_cameraY" },
+    { 0x808Au, "v_shotPriority" },
     { 0x808Cu, "v_spawnDelay" },
+    { 0x8092u, "v_shotFlip" },
     { 0x8096u, "v_frameDivider" },
     { 0x80ECu, "v_flashFlags" },
     { 0x80EEu, "v_flashTimer" },
@@ -7233,14 +7262,17 @@ static const struct sym ram_syms[] = {
     { 0x80F2u, "v_fadeMode" },
     { 0x80F4u, "v_fadeComponents" },
     { 0x80F8u, "v_fadeFlags" },
+    { 0x813Cu, "v_hitTimer" },
     { 0x813Eu, "v_paletteOff" },
     { 0x8140u, "v_tintLevel" },
     { 0x8142u, "v_tintFlags" },
     { 0x8143u, "v_tintSpeed" },
+    { 0x8144u, "v_gravityOff" },
     { 0x8218u, "v_paletteTimer" },
     { 0x821Au, "v_paletteList" },
     { 0x8220u, "v_paletteCycle" },
     { 0x8222u, "v_paletteEffect" },
+    { 0x8244u, "v_playerAction" },
     { 0x8248u, "v_playerX" },
     { 0x824Au, "v_playerY" },
     { 0x830Eu, "v_soundCountdown" },
