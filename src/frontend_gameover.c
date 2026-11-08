@@ -81,6 +81,7 @@ void GameOverScroll(uint32_t step)
         at += 4;
         b += step;
     }
+    reg_d2 = b << 16 | b >> 16;                  /* the second plane's, swapped */
 }
 
 /* the planes moved on, 12 pixels, and their columns drawn (in $01D7E2) */

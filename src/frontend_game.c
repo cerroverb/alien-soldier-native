@@ -109,6 +109,7 @@ void MoveObjects(void)
     if (bit8(CAMERA_LOCK, 7)) dy = 0;
     int camera = dx != 0 || dy != 0;
     uint8_t flags = rd8(PLAYER + 2);
+    reg_d2 = (reg_d2 & 0xFFFFFF00u) | flags;
     if (flags) {
         MovePlayer(PLAYER, flags);
         if (camera) MoveWithCamera(PLAYER, flags, dx, dy);
@@ -122,6 +123,7 @@ void MoveObjects(void)
         uint16_t obj = rd16(list);
         list += 2;
         flags = rd8((uint16_t)(obj + 2));
+        reg_d2 = (reg_d2 & 0xFFFFFF00u) | flags;
         if (!flags) continue;
         if (flags & (1 << 3)) wr32((uint16_t)(obj + 0x10), rd32((uint16_t)(obj + 0x10)) + rd32((uint16_t)(obj + 0x18)));
         if (flags & (1 << 2)) wr32((uint16_t)(obj + 0x14), rd32((uint16_t)(obj + 0x14)) + rd32((uint16_t)(obj + 0x1C)));
