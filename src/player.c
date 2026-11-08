@@ -1,0 +1,270 @@
+/* The player (the object at $FFA400, type 8), its frame, the pad and the input scripts, the
+ * hit and the fall, its state by the table at $15062, and what it shows. */
+#include "game.h"
+
+#define STATES  0x015062u     /* word offsets from $150C2, by the state (+4) */
+#define SCRIPTS 0x019A34u     /* word offsets from $19A6C, by v_inputScript */
+
+/* $014F98. The player's frame. With v_playerMode's bit 1 it is gone, while v_paletteOff's bit 7
+ * is set only shown (unless v_hitTimer is negative). Else its input, its death (v_playerDeath
+ * positive, the sparks, the score's or health's end, the fall), the scripted modes, the palette
+ * and the aim, a hit (Knockback) or a grab, a fall off the bottom of the screen, its state, then
+ * its look, its blinking, its box and its centre. */
+void PlayerFrame(uint16_t obj)
+{
+    (void)obj;
+    uint16_t p = PLAYER_OBJ;
+    if (bit8(v_playerMode, 1)) {
+        wr16(p, 0);
+        wr16((uint16_t)(p + 2), 0);
+        return;
+    }
+    if ((int8_t)rd8(v_paletteOff) < 0) {
+        if ((int16_t)rd16(v_hitTimer) >= 0) set8((uint16_t)(p + 2), 7);
+        return;
+    }
+    PlayerInput(p);
+    PlayerPad(p);
+    wr8(v_playerAction, 0);
+    wr16((uint16_t)(p + 6), 0);
+    if ((int16_t)rd16(v_playerDeath) > 0) { PlayerSparksOut(p); return; }
+    if (!rd16(v_scoreOn) || !rd16(v_health)) { PlayerFallStart(p); return; }
+    if (bit8(v_playerMode, 0)) { sub_19DAE(p); return; }
+    if (bit8(v_playerMode, 2)) {
+        sub_19DAE(p);
+        set8((uint16_t)(p + 2), 0);
+        return;
+    }
+    PlayerPalette();
+    PlayerAim(p);
+    if (bit8((uint16_t)(p + 0x22), 6)) {
+        clr8((uint16_t)(p + 0x22), 6);
+        sub_162A8(p);
+    } else if (bit8((uint16_t)(p + 0x22), 1)) {
+        clr8((uint16_t)(p + 0x22), 1);
+        sub_16210(p);
+    } else {
+        if (rd16((uint16_t)(p + 4)) != 0x36 && (int16_t)rd16((uint16_t)(p + 0x1C)) >= 0
+            && !bit8(v_playerAction + 1, 0) && (int16_t)(rd16((uint16_t)(p + 0x14)) - 0x171) >= 0) {
+            PlayerFellOff(p);
+            return;
+        }
+        PlayerFireButton(p);
+        PlayerState(p);
+    }
+    PlayerPriority(p);
+    wr8((uint16_t)(p + 0x6B), rd8((uint16_t)(p + 0x69)));
+    PlayerBlink(p);
+    PlayerBox(p);
+    wr8(v_playerFrameFlags, 0);
+    PlayerCentre(p);
+}
+
+/* $015052. The state's routine, the table at $15062 by +4 (states $2C-$30 lead to an rts). */
+void PlayerState(uint16_t obj)
+{
+    uint32_t at = 0x0150C2 + (uint32_t)(int32_t)(int16_t)rom16(STATES + rd16((uint16_t)(obj + 4)));
+    if (at == 0x014F96) return;            /* loc_14F96, rts */
+    call_object(at, obj);
+}
+
+/* loc_150C2. Off the bottom of the screen, sound $2B, the pad masked to $73, v_playerDeath
+ * $8000, the shots cleared, state $36 placed at y $120 facing as it was, then the state's
+ * routine. */
+void PlayerFellOff(uint16_t obj)
+{
+    QueueSoundUnless2(0x2B);
+    wr8(v_padMask, 0x73);
+    wr16(v_playerDeath, 0x8000);
+    ClearShots();
+    wr8(v_fallFlags, 1);
+    wr8(v_fallFlags + 1, 1);
+    wr16((uint16_t)(obj + 4), 0x36);
+    wr16((uint16_t)(obj + 2), 0xC100);
+    clr8((uint16_t)(obj + 0xE), 4);
+    wr8((uint16_t)(obj + 0x4C), rd8((uint16_t)(obj + 0xE)));
+    wr8((uint16_t)(obj + 0x4D), rd8((uint16_t)(obj + 0x20)));
+    set8((uint16_t)(obj + 0xE), 3);
+    set8((uint16_t)(obj + 0xE), 7);
+    wr8((uint16_t)(obj + 0x21), 0x81);
+    wr32((uint16_t)(obj + 0x18), 0);
+    wr32((uint16_t)(obj + 0x1C), 0);
+    wr16((uint16_t)(obj + 0x14), 0x120);
+    wr16((uint16_t)(obj + 0x48), 3);
+    wr16((uint16_t)(obj + 0x4A), 0xA0);
+    sub_15134(obj);
+}
+
+/* loc_16AA8. The score's time or the health out, v_playerDeath 2, hidden, no collision,
+ * shielded, $30 frames of sparks to come, sound $1F. */
+void PlayerFallStart(uint16_t obj)
+{
+    wr16(v_playerDeath, 2);
+    wr16((uint16_t)(obj + 2), 0x100);
+    wr8((uint16_t)(obj + 0x21), 0);
+    wr8((uint16_t)(obj + 0x23), 0x10);
+    wr16((uint16_t)(obj + 0x48), 0x30);
+    QueueSoundUnless2(0x1F);
+}
+
+/* loc_16ACE. Hidden, a spark a frame for +$48 frames, the last starting the fade out
+ * (v_gameOver, white, the pause flags $80). */
+void PlayerSparksOut(uint16_t obj)
+{
+    clr8((uint16_t)(obj + 2), 7);
+    if ((int16_t)rd16((uint16_t)(obj + 0x48)) < 0) return;
+    wr16((uint16_t)(obj + 0x48), (uint16_t)(rd16((uint16_t)(obj + 0x48)) - 1));
+    if (!rd16((uint16_t)(obj + 0x48))) {
+        wr16(v_gameOver, 1);
+        wr16(v_fadeMode, 0x8002);
+        wr16(v_fadeLevel, 0);
+        wr16(v_fadeComponents, 0xE000);
+        wr8(v_pauseFlags, 0x80);
+    }
+    ThrowSpark(obj);
+}
+
+/* $0199F4. The input script's buttons (pressed ones held too), and v_scriptTimer down to -1
+ * (v_scriptStep cleared there). */
+void PlayerInput(uint16_t obj)
+{
+    PlayerScript(obj);
+    wr8((uint16_t)(obj + 0x69), rd8((uint16_t)(obj + 0x69)) | rd8((uint16_t)(obj + 0x6A)));
+    wr16(v_scriptTimer, (uint16_t)(rd16(v_scriptTimer) - 1));
+    if ((int16_t)rd16(v_scriptTimer) < 0) {
+        wr16(v_scriptTimer, 0xFFFF);
+        wr16(v_scriptStep, 0);
+    }
+}
+
+/* $019A10. The buttons cleared, the player's x in the map kept, then the input script's routine
+ * (the table at $19A34 by v_inputScript). */
+void PlayerScript(uint16_t obj)
+{
+    wr8((uint16_t)(obj + 0x69), 0);
+    wr8((uint16_t)(obj + 0x6A), 0);
+    wr16(v_playerMapX, (uint16_t)(rd16(v_camX) + rd16((uint16_t)(obj + 0x10))));
+    call_object(0x019A6C + (uint32_t)(int32_t)(int16_t)rom16(SCRIPTS + rd16(v_inputScript)), obj);
+}
+
+/* $016B04. Without a script, the pad's buttons held (+$69) and pressed (+$6A), masked by
+ * v_padMask. */
+void PlayerPad(uint16_t obj)
+{
+    if (rd16(v_inputScript)) return;
+    wr8((uint16_t)(obj + 0x69), rd8(v_padHeld));
+    wr8((uint16_t)(obj + 0x6A), rd8(v_padPressed));
+    uint8_t m = rd8(v_padMask);
+    wr8((uint16_t)(obj + 0x69), rd8((uint16_t)(obj + 0x69)) & m);
+    wr8((uint16_t)(obj + 0x6A), rd8((uint16_t)(obj + 0x6A)) & m);
+}
+
+/* $016B24. v_fireTimer counts down, fire (bit 4) pressed within it sets v_fireFlags' bit 0,
+ * pressed after it starts it again ($10). Then v_healthLost, the health less its most. */
+void PlayerFireButton(uint16_t obj)
+{
+    wr16(v_fireTimer, (uint16_t)(rd16(v_fireTimer) - 1));
+    if ((int16_t)rd16(v_fireTimer) >= 0) {
+        if (bit8((uint16_t)(obj + 0x6A), 4)) set8(v_fireFlags, 0);
+    } else {
+        wr16(v_fireTimer, 0xFFFF);
+        if (bit8((uint16_t)(obj + 0x6A), 4)) wr16(v_fireTimer, 0x10);
+    }
+    wr16(v_healthLost, (uint16_t)(rd16(v_health) - rd16(v_healthMax)));
+}
+
+/* $016B5C. Unless v_playerAction's bit 5, the sprite's priority from v_shotPriority. */
+void PlayerPriority(uint16_t obj)
+{
+    if (bit8(v_playerAction, 5)) return;
+    clr8((uint16_t)(obj + 0xE), 7);
+    wr16((uint16_t)(obj + 0xE), rd16((uint16_t)(obj + 0xE)) | rd16(v_shotPriority));
+}
+
+/* $016C00. Shown, while +$5E (the time since a hurt) runs, shielded and blinking (shown on even
+ * frames, unless v_playerAction's bit 5), after it, -1, and the shield off unless +$21's bit 6
+ * is set. */
+void PlayerBlink(uint16_t obj)
+{
+    set8((uint16_t)(obj + 2), 7);
+    wr16((uint16_t)(obj + 0x5E), (uint16_t)(rd16((uint16_t)(obj + 0x5E)) - 1));
+    if ((int16_t)rd16((uint16_t)(obj + 0x5E)) >= 0) {
+        set8((uint16_t)(obj + 0x23), 4);
+        if (bit8(v_playerAction, 5)) return;
+        if (rd8(v_gameFrames + 1) & 1) clr8((uint16_t)(obj + 2), 7);
+        return;
+    }
+    wr16((uint16_t)(obj + 0x5E), 0xFFFF);
+    if (bit8((uint16_t)(obj + 0x21), 6)) return;
+    clr8((uint16_t)(obj + 0x23), 4);
+}
+
+/* $016B74. A box asked for (+$5C, 4 on) from the table at $16BB2 into +$28, upside down (bit 4
+ * of +$E) its top and bottom swapped and negated (through v_scratch and the long after). */
+void PlayerBox(uint16_t obj)
+{
+    uint16_t i = rd16((uint16_t)(obj + 0x5C));
+    if (!i) return;
+    wr16((uint16_t)(obj + 0x5C), 0);
+    uint32_t box = rom32(0x016BB2 + (uint32_t)(int32_t)(int16_t)(uint16_t)(i - 4));
+    if (bit8((uint16_t)(obj + 0xE), 4)) {
+        wr32(v_scratch, box);
+        wr32(v_scratch + 4, box);
+        wr8(v_scratch + 1, (uint8_t)(0 - rd8(v_scratch + 4)));
+        wr8(v_scratch, (uint8_t)(0 - rd8(v_scratch + 5)));
+        box = rd32(v_scratch);
+    }
+    wr32((uint16_t)(obj + 0x28), box);
+}
+
+/* loc_16BCE. The box's centre into v_playerX, v_playerY. */
+void PlayerCentre(uint16_t obj)
+{
+    int16_t x = (int16_t)((int8_t)rd8((uint16_t)(obj + 0x2A)) + (int8_t)rd8((uint16_t)(obj + 0x2B)));
+    wr16(v_playerX, (uint16_t)((x >> 1) + rd16((uint16_t)(obj + 0x10))));
+    int16_t y = (int16_t)((int8_t)rd8((uint16_t)(obj + 0x28)) + (int8_t)rd8((uint16_t)(obj + 0x29)));
+    wr16(v_playerY, (uint16_t)((y >> 1) + rd16((uint16_t)(obj + 0x14))));
+}
+
+/* $016C6E. The player's two colours ($E352 and $E3D2, 4 words each), flashing after full health
+ * every 4 frames in 32, else the normal ones (other ones in the held fire mode, v_shotMode). */
+void PlayerPalette(void)
+{
+    uint32_t src;
+    uint16_t f = rd16(v_gameFrames);
+    if (!rd16(v_healthLost) && !(f & 0x10) && !(f & 3)) {
+        src = 0x016CC0;
+    } else {
+        src = 0x016CB0;
+        if (rd16(v_shotMode)) src = 0x016CB8;
+    }
+    wr32(0xE352, rom32(src));
+    wr32(0xE3D2, rom32(src));
+    wr32(0xE356, rom32(src + 4));
+    wr32(0xE3D6, rom32(src + 4));
+}
+
+/* $016D80. The aim (+$9E, 0-7) from the pad's direction while fire is pressed (held with
+ * v_shotMode set), left and right also turn the player (bit 3 of +$E), no direction, ahead. */
+void PlayerAim(uint16_t obj)
+{
+    if (rd16(v_inputScript)) return;
+    uint8_t d = rd8((uint16_t)(obj + 0x69));
+    if (rd16(v_shotMode)) {
+        if (!bit8((uint16_t)(obj + 0x69), 4)) return;
+    } else {
+        if (!bit8((uint16_t)(obj + 0x6A), 4)) return;
+    }
+    if (d & 4) {
+        clr8((uint16_t)(obj + 0xE), 3);
+        d &= (uint8_t)~8;
+    } else if (d & 8) {
+        set8((uint16_t)(obj + 0xE), 3);
+        d &= (uint8_t)~4;
+    }
+    d &= 0xF;
+    uint8_t aim;
+    if (!d) aim = bit8((uint16_t)(obj + 0xE), 3) ? 0 : 4;
+    else aim = rom8(0x016DE6 + d);
+    wr8((uint16_t)(obj + 0x9E), aim);
+}

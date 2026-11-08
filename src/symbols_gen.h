@@ -747,8 +747,8 @@
 #define SYM_WallRight 0x014ED2u
 #define SYM_WallLeft 0x014EEAu
 #define SYM_sub_14F06 0x014F06u
-#define SYM_sub_14F98 0x014F98u
-#define SYM_sub_15052 0x015052u
+#define SYM_PlayerFrame 0x014F98u
+#define SYM_PlayerState 0x015052u
 #define SYM_sub_15134 0x015134u
 #define SYM_sub_151D0 0x0151D0u
 #define SYM_sub_1521E 0x01521Eu
@@ -801,14 +801,14 @@
 #define SYM_sub_16928 0x016928u
 #define SYM_sub_1692C 0x01692Cu
 #define SYM_sub_16A3E 0x016A3Eu
-#define SYM_sub_16B04 0x016B04u
-#define SYM_sub_16B24 0x016B24u
-#define SYM_sub_16B5C 0x016B5Cu
-#define SYM_sub_16B74 0x016B74u
-#define SYM_sub_16C00 0x016C00u
+#define SYM_PlayerPad 0x016B04u
+#define SYM_PlayerFireButton 0x016B24u
+#define SYM_PlayerPriority 0x016B5Cu
+#define SYM_PlayerBox 0x016B74u
+#define SYM_PlayerBlink 0x016C00u
 #define SYM_sub_16C40 0x016C40u
 #define SYM_sub_16C62 0x016C62u
-#define SYM_sub_16C6E 0x016C6Eu
+#define SYM_PlayerPalette 0x016C6Eu
 #define SYM_sub_16CC8 0x016CC8u
 #define SYM_sub_16CD8 0x016CD8u
 #define SYM_sub_16CE8 0x016CE8u
@@ -817,7 +817,7 @@
 #define SYM_sub_16D2A 0x016D2Au
 #define SYM_sub_16D40 0x016D40u
 #define SYM_sub_16D60 0x016D60u
-#define SYM_sub_16D80 0x016D80u
+#define SYM_PlayerAim 0x016D80u
 #define SYM_sub_16DF6 0x016DF6u
 #define SYM_sub_16E34 0x016E34u
 #define SYM_sub_16EA4 0x016EA4u
@@ -885,8 +885,8 @@
 #define SYM_ClearShots16 0x01924Cu
 #define SYM_ClearSlots 0x01925Au
 #define SYM_RunShots 0x019992u
-#define SYM_sub_199F4 0x0199F4u
-#define SYM_sub_19A10 0x019A10u
+#define SYM_PlayerInput 0x0199F4u
+#define SYM_PlayerScript 0x019A10u
 #define SYM_sub_19A6C 0x019A6Cu
 #define SYM_sub_19A90 0x019A90u
 #define SYM_sub_19AB4 0x019AB4u
@@ -3580,6 +3580,7 @@ enum {
     v_shotFlip = 0x8092,
     v_frameDivider = 0x8096,
     v_bossBarTimer = 0x809A,
+    v_playerDeath = 0x80E6,
     v_flashFlags = 0x80EC,
     v_flashTimer = 0x80EE,
     v_fadeLevel = 0x80F0,
@@ -3587,12 +3588,14 @@ enum {
     v_fadeComponents = 0x80F4,
     v_fadeFlags = 0x80F8,
     v_solidHostiles = 0x8126,
+    v_scriptStep = 0x8138,
+    v_scriptTimer = 0x813A,
     v_hitTimer = 0x813C,
     v_paletteOff = 0x813E,
     v_tintLevel = 0x8140,
     v_tintFlags = 0x8142,
     v_tintSpeed = 0x8143,
-    v_gravityOff = 0x8144,
+    v_playerMode = 0x8144,
     v_bossHealth = 0x8200,
     v_bossHealthMax = 0x8202,
     v_bossPartHit = 0x8210,
@@ -3600,7 +3603,9 @@ enum {
     v_paletteList = 0x821A,
     v_paletteCycle = 0x8220,
     v_paletteEffect = 0x8222,
+    v_fallFlags = 0x8224,
     v_cheatHealth = 0x822A,
+    v_gameOver = 0x8230,
     v_bossTimer = 0x8234,
     v_bossTimerReload = 0x8236,
     v_playerAction = 0x8244,
@@ -3610,10 +3615,16 @@ enum {
     v_bossTimerOn = 0x8260,
     v_healthChange = 0x8262,
     v_healthBarTimer = 0x8268,
+    v_fireTimer = 0x826A,
+    v_fireFlags = 0x826C,
     v_bossPieces = 0x829E,
     v_knockSpeed = 0x8300,
+    v_healthLost = 0x8304,
     v_specialHits = 0x8308,
     v_soundCountdown = 0x830E,
+    v_padMask = 0x830F,
+    v_playerFrameFlags = 0x8311,
+    v_playerMapX = 0x8652,
     v_hostileCount = 0x8D76,
     v_targetCount = 0x8D78,
     v_partCount = 0x8D7A,
@@ -3625,11 +3636,13 @@ enum {
     v_platformList = 0x8F00,
     v_strikerList = 0x8F80,
     v_gameFrames = 0xA000,
+    v_inputScript = 0xA02A,
     v_stage = 0xA204,
     v_spawnList = 0xA20E,
     v_score = 0xA212,
     v_health = 0xA216,
     v_healthMax = 0xA218,
+    v_shotMode = 0xA22A,
     v_scoreOn = 0xA270,
     v_vblankCount = 0xA280,
     v_modeTimer = 0xA282,
@@ -4454,8 +4467,8 @@ static const struct sym rom_syms[] = {
     { 0x014ED2u, "WallRight" },
     { 0x014EEAu, "WallLeft" },
     { 0x014F06u, "sub_14F06" },
-    { 0x014F98u, "sub_14F98" },
-    { 0x015052u, "sub_15052" },
+    { 0x014F98u, "PlayerFrame" },
+    { 0x015052u, "PlayerState" },
     { 0x015134u, "sub_15134" },
     { 0x0151D0u, "sub_151D0" },
     { 0x01521Eu, "sub_1521E" },
@@ -4508,14 +4521,14 @@ static const struct sym rom_syms[] = {
     { 0x016928u, "sub_16928" },
     { 0x01692Cu, "sub_1692C" },
     { 0x016A3Eu, "sub_16A3E" },
-    { 0x016B04u, "sub_16B04" },
-    { 0x016B24u, "sub_16B24" },
-    { 0x016B5Cu, "sub_16B5C" },
-    { 0x016B74u, "sub_16B74" },
-    { 0x016C00u, "sub_16C00" },
+    { 0x016B04u, "PlayerPad" },
+    { 0x016B24u, "PlayerFireButton" },
+    { 0x016B5Cu, "PlayerPriority" },
+    { 0x016B74u, "PlayerBox" },
+    { 0x016C00u, "PlayerBlink" },
     { 0x016C40u, "sub_16C40" },
     { 0x016C62u, "sub_16C62" },
-    { 0x016C6Eu, "sub_16C6E" },
+    { 0x016C6Eu, "PlayerPalette" },
     { 0x016CC8u, "sub_16CC8" },
     { 0x016CD8u, "sub_16CD8" },
     { 0x016CE8u, "sub_16CE8" },
@@ -4524,7 +4537,7 @@ static const struct sym rom_syms[] = {
     { 0x016D2Au, "sub_16D2A" },
     { 0x016D40u, "sub_16D40" },
     { 0x016D60u, "sub_16D60" },
-    { 0x016D80u, "sub_16D80" },
+    { 0x016D80u, "PlayerAim" },
     { 0x016DF6u, "sub_16DF6" },
     { 0x016E34u, "sub_16E34" },
     { 0x016EA4u, "sub_16EA4" },
@@ -4592,8 +4605,8 @@ static const struct sym rom_syms[] = {
     { 0x01924Cu, "ClearShots16" },
     { 0x01925Au, "ClearSlots" },
     { 0x019992u, "RunShots" },
-    { 0x0199F4u, "sub_199F4" },
-    { 0x019A10u, "sub_19A10" },
+    { 0x0199F4u, "PlayerInput" },
+    { 0x019A10u, "PlayerScript" },
     { 0x019A6Cu, "sub_19A6C" },
     { 0x019A90u, "sub_19A90" },
     { 0x019AB4u, "sub_19AB4" },
@@ -7286,6 +7299,7 @@ static const struct sym ram_syms[] = {
     { 0x8092u, "v_shotFlip" },
     { 0x8096u, "v_frameDivider" },
     { 0x809Au, "v_bossBarTimer" },
+    { 0x80E6u, "v_playerDeath" },
     { 0x80ECu, "v_flashFlags" },
     { 0x80EEu, "v_flashTimer" },
     { 0x80F0u, "v_fadeLevel" },
@@ -7293,12 +7307,14 @@ static const struct sym ram_syms[] = {
     { 0x80F4u, "v_fadeComponents" },
     { 0x80F8u, "v_fadeFlags" },
     { 0x8126u, "v_solidHostiles" },
+    { 0x8138u, "v_scriptStep" },
+    { 0x813Au, "v_scriptTimer" },
     { 0x813Cu, "v_hitTimer" },
     { 0x813Eu, "v_paletteOff" },
     { 0x8140u, "v_tintLevel" },
     { 0x8142u, "v_tintFlags" },
     { 0x8143u, "v_tintSpeed" },
-    { 0x8144u, "v_gravityOff" },
+    { 0x8144u, "v_playerMode" },
     { 0x8200u, "v_bossHealth" },
     { 0x8202u, "v_bossHealthMax" },
     { 0x8210u, "v_bossPartHit" },
@@ -7306,7 +7322,9 @@ static const struct sym ram_syms[] = {
     { 0x821Au, "v_paletteList" },
     { 0x8220u, "v_paletteCycle" },
     { 0x8222u, "v_paletteEffect" },
+    { 0x8224u, "v_fallFlags" },
     { 0x822Au, "v_cheatHealth" },
+    { 0x8230u, "v_gameOver" },
     { 0x8234u, "v_bossTimer" },
     { 0x8236u, "v_bossTimerReload" },
     { 0x8244u, "v_playerAction" },
@@ -7316,10 +7334,16 @@ static const struct sym ram_syms[] = {
     { 0x8260u, "v_bossTimerOn" },
     { 0x8262u, "v_healthChange" },
     { 0x8268u, "v_healthBarTimer" },
+    { 0x826Au, "v_fireTimer" },
+    { 0x826Cu, "v_fireFlags" },
     { 0x829Eu, "v_bossPieces" },
     { 0x8300u, "v_knockSpeed" },
+    { 0x8304u, "v_healthLost" },
     { 0x8308u, "v_specialHits" },
     { 0x830Eu, "v_soundCountdown" },
+    { 0x830Fu, "v_padMask" },
+    { 0x8311u, "v_playerFrameFlags" },
+    { 0x8652u, "v_playerMapX" },
     { 0x8D76u, "v_hostileCount" },
     { 0x8D78u, "v_targetCount" },
     { 0x8D7Au, "v_partCount" },
@@ -7331,11 +7355,13 @@ static const struct sym ram_syms[] = {
     { 0x8F00u, "v_platformList" },
     { 0x8F80u, "v_strikerList" },
     { 0xA000u, "v_gameFrames" },
+    { 0xA02Au, "v_inputScript" },
     { 0xA204u, "v_stage" },
     { 0xA20Eu, "v_spawnList" },
     { 0xA212u, "v_score" },
     { 0xA216u, "v_health" },
     { 0xA218u, "v_healthMax" },
+    { 0xA22Au, "v_shotMode" },
     { 0xA270u, "v_scoreOn" },
     { 0xA280u, "v_vblankCount" },
     { 0xA282u, "v_modeTimer" },

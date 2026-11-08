@@ -138,7 +138,7 @@ static int off_box(uint16_t obj)
 }
 
 /* $018A66. Type $18C, the spark, its 8 frames from the table at +$4A (attribute, mapping word
- * at +$10, +$A's at +$20), gone off the box, falling unless v_gravityOff's bit 0. */
+ * at +$10, +$A's at +$20), gone off the box, falling unless v_playerMode's bit 0. */
 void Spark(uint16_t obj)
 {
     uint16_t f = (uint16_t)((rd16((uint16_t)(obj + 0x48)) + 2) & 0xE);
@@ -148,7 +148,7 @@ void Spark(uint16_t obj)
     wr16((uint16_t)(obj + 8), bus_rd16(t + 0x10 + f));
     wr16((uint16_t)(obj + 0xA), bus_rd16(t + 0x20 + f));
     if (off_box(obj)) { free_me(obj); return; }
-    if (!(rd8(v_gravityOff) & 1)) add32((uint16_t)(obj + 0x1C), 0x4000);
+    if (!(rd8(v_playerMode) & 1)) add32((uint16_t)(obj + 0x1C), 0x4000);
 }
 
 /* the hit's spark from a type that has its own look (loc_18AF6, loc_18BA8) */

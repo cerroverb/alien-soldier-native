@@ -486,6 +486,19 @@
 014ED2 .WallRight
 014EEA .WallLeft
 
+# ---- the player
+014F98 PlayerFrame           # the player's object (type 8, $FFA400)
+015052 PlayerState           # its state's routine (the table at $15062 by +4)
+0199F4 PlayerInput           # the input script's buttons
+019A10 PlayerScript          # the input script's routine (the table at $19A34 by v_inputScript)
+016B04 PlayerPad
+016B24 PlayerFireButton
+016B5C PlayerPriority
+016C00 PlayerBlink
+016B74 PlayerBox
+016C6E PlayerPalette
+016D80 PlayerAim
+
 # ---- work RAM
 FFF700 v_dmaCommand          # a DMA's command, written out from here as two words
 FFF704 v_frameReady          # set at the reset's end
@@ -598,7 +611,7 @@ FF8032 v_orbitDX             # word, its centre's offset from the player's, x
 FF8034 v_orbitDY             # word, and y
 FF8036 v_orbitAngle          # word, its angle (a step of the sine table, times 2)
 FF803C v_orbitLead           # word, the +$48 of the orbiting shot that carries the mark at $C2C0
-FF8144 v_gravityOff          # bit 0, sparks do not fall
+FF8144 v_playerMode          # bit 0, the player scripted (sparks do not fall), bit 1, no player, bit 2, scripted, drawn
 FF801C v_homingTarget        # word, the object the homing shots turn to (bit 0 aside), 0 none
 FF802A v_homingShift         # word, their speeds' shift right
 FF802C v_homingTable         # long, their speeds, a y long per angle, the x ones $20 on
@@ -634,3 +647,16 @@ FFFF44 v_damage              # word, the player's hurts (BCD, the results)
 FFFF42 v_kills               # word, the enemies destroyed (BCD, the results)
 FF8262 v_healthChange        # word, the last hurt | $8000
 FF8268 v_healthBarTimer      # word, $30 at a hurt
+FF80E6 v_playerDeath         # word, 0 alive, positive, the sparks out, $8000, fell off the screen
+FF830F v_padMask             # the pad's buttons the player takes
+FF8224 v_fallFlags           # two bytes, set when the player falls off the screen
+FF8230 v_gameOver            # word, 1 when the death's sparks end
+FF813A v_scriptTimer         # word, counts down to -1
+FF8138 v_scriptStep          # word, cleared when v_scriptTimer runs out
+FF8652 v_playerMapX          # word, the player's x in the stage (the camera's plus its own)
+FFA02A v_inputScript         # word, the input script (an index times 2, 0, the pad)
+FF826A v_fireTimer           # word, counts down from $10 after a fire press
+FF826C v_fireFlags           # bit 0, fire pressed again within v_fireTimer
+FF8304 v_healthLost          # word, the health less its most
+FF8311 v_playerFrameFlags    # cleared at the player's frame's end
+FFA22A v_shotMode            # word, the shooting mode (0, fire turns the aim when pressed, else held)
