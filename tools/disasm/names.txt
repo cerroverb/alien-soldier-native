@@ -2824,6 +2824,52 @@
 0348CC AnglesSet
 0348DC AnglesStep
 
+# ---- the two-footed boss of stage 0 and the attract demo
+0374C6 Biped                 # type $30, the table at $3750E from $37542, its poses tween the angles at $9400
+037542 BipedClear
+037558 BipedBuild
+0375E4 BipedIntroWait
+0375FE BipedIntroMessage
+037648 BipedSway             # state $24, which nothing sets
+037680 BipedStand
+0376D0 BipedChoose
+037788 BipedTired
+0377CA BipedStepPoseA
+0377F6 BipedStepA
+037892 BipedStepPoseB
+0378BE BipedStepB
+03795A BipedStepStart
+037982 BipedStomp
+0379AA BipedCrouch
+037A04 BipedJump
+037A60 BipedLand
+037A94 BipedCrouch2
+037AE2 BipedLeap
+037B80 BipedSlide
+037BEE BipedLunge
+037C5E BipedLungeEnd
+037C8C BipedCrouch3
+037CAA BipedThrowPose
+037CD6 BipedThrow
+037D9A BipedDie
+037E00 BipedDeathFlash
+037E2A BipedDeathPose
+037E6C BipedFade
+037E8C BipedUpdateBlink
+037EB0 BipedUpdate
+037EB8 BipedBlink
+037ED2 BipedStateFoot
+037EDC BipedStateFoot2
+037F26 BipedDebris
+037F78 BipedTint
+037F7E BipedFace
+037FA0 BipedFaceSet
+037FEC BipedBall
+0380A4 BipedBallRun          # type $158
+03811A BipedPose             # a1, a sequence of (hold.b, frames.b, pose offset.w), $80 xx a sound, $FFFF a loop, $FFFE the end
+0382BC BipedTween
+0382F8 BipedSwapLegs
+
 # ---- work RAM
 FFF700 v_dmaCommand          # a DMA's command, written out from here as two words
 FFF704 v_frameReady          # set at the reset's end
