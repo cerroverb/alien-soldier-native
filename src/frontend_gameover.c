@@ -214,10 +214,24 @@ void DrawCountdown(void)
     DrawStageReached();
 }
 
+/* (the code at $01DA44, in $01D95A's routine) The difficulty 0's line, a label, and the
+ * stage's password (4 bytes from the table at $A82A by stage and difficulty, kept at $FFFF3A)
+ * as text. The 68k builds the table's address in d0, whose high word is 0 here
+ * (PaletteFromList cleared d0, only word operations follow, as the records show). */
+static void DrawPasswordLine(void)
+{
+    DrawText(0x2300, 0x6B32, 0x0047A8);
+    uint32_t at = (uint32_t)(uint16_t)(rd16(v_stage) << 2) + 0xA82A;
+    at += (uint16_t)(rd16(v_difficulty) << 1);
+    wr32(0x9980, bus_rd32(at));
+    wr32(0xFF3A, bus_rd32(at));
+    wr8(0x9984, 0xFF);
+    DrawText(0x4300, 0x6B44, 0xFFFF9980);
+}
+
 /* $01DA90. State $A, the continue screen, the display off, the planes' places 0, no credits
  * left, the title (mode $14). Else the countdown 9 (10 seconds), the palette, the texts, the
- * planes, a fade from white, the credits' label (the difficulty 0, the code at $1DA44, not
- * ported, the 68k reads its table at an address whose high word is d0's from before). */
+ * planes, a fade from white, the credits' label, or with the difficulty 0 the password. */
 void ContinueInit(void)
 {
     clr8((uint16_t)(v_vdpRegs + 3), 6);
@@ -247,7 +261,7 @@ void ContinueInit(void)
     wr16(v_fadeLevel, 0xFFF4);
     wr16(v_fadeComponents, 0xE000);
     if (rd16(v_difficulty)) DrawCreditsLabel();
-    else call68k(0x01DA44);
+    else DrawPasswordLine();
 }
 
 /* $01DB28. State $C, the display on, the credits, the fade, at its end a sound. */
