@@ -673,7 +673,7 @@
 #define SYM_sub_12648 0x012648u
 #define SYM_StageJobs 0x012734u
 #define SYM_StageConfig 0x012758u
-#define SYM_sub_12B68 0x012B68u
+#define SYM_HudNothing 0x012B68u
 #define SYM_UpdateHud 0x012B6Au
 #define SYM_DrawWeaponLine 0x012E50u
 #define SYM_DrawWeaponIcons 0x013178u
@@ -4579,7 +4579,7 @@ static const struct sym rom_syms[] = {
     { 0x012648u, "sub_12648" },
     { 0x012734u, "StageJobs" },
     { 0x012758u, "StageConfig" },
-    { 0x012B68u, "sub_12B68" },
+    { 0x012B68u, "HudNothing" },
     { 0x012B6Au, "UpdateHud" },
     { 0x012E50u, "DrawWeaponLine" },
     { 0x013178u, "DrawWeaponIcons" },

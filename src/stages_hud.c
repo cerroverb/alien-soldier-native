@@ -420,6 +420,11 @@ void QueueWeaponArt(void)
     at -= 4; wr32(at, 0x94029300u);
 }
 
+/* $012B68. An rts (the setup calls it). */
+void HudNothing(void)
+{
+}
+
 /* $012B6A. The HUD each frame, the fixed DMAs' records cleared, the stage timer counted down
  * (a second every $3C frames, BCD), the boss counter held to its most, the weapon art, then,
  * unless a message is up (v_messageOn bit 7), the lines, the timer and the boss's with

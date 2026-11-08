@@ -136,6 +136,7 @@ void DrawWeaponIcons(void);                                          /* $013178 
 uint16_t HudDigits(uint16_t to, uint16_t from, uint16_t base, uint16_t n);   /* $01320C a0, a1, d5.w, d7.w -> a0 */
 void DrawWeaponLine(uint32_t bcd);                                   /* $012E50 a4 */
 void QueueWeaponArt(void);                                           /* $0133D4 */
+void HudNothing(void);                                               /* $012B68 */
 void UpdateHud(void);                                                /* $012B6A */
 void HudSprites(uint16_t tile);                                      /* $013278 d0.w */
 

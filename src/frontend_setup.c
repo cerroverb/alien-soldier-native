@@ -105,7 +105,7 @@ void WeaponSetupInit(void)
     RunCommands(0x01EFB8);
     wr8(0x7001, 1);
     DrawScreen(0, 0, 0x011326);
-    sub_12B68();
+    HudNothing();
     ResetAmmo();
     sub_14F06();
     ClearSetupBuffers();
