@@ -1672,6 +1672,75 @@
 040BFC SnakeSteer            # toward ($9406, $9408), 8 every 16 frames
 040C82 SnakeMapping
 
+# ---- Sharpsteel
+047C1C Sharpsteel            # type $21C, the boss of stage 11 (the table at $47C5C)
+047C96 SharpsteelWaitTimer
+047CA6 SharpsteelStart       # the 18 parts (MetaBuildRoot)
+047D3C SharpsteelTest        # state 4, pad-driven
+047D80 SharpsteelDefeatWait  # state $1E
+047DE8 SharpsteelRide        # state $C
+047E02 SharpsteelRoar
+047E14 SharpsteelLift
+047E36 SharpsteelJump
+047E64 SharpsteelLandWait
+047E98 SharpsteelGrab        # the object at $DBE0 picked up
+047EBC SharpsteelGrabHold
+047EE2 SharpsteelGrabEnd
+047F02 SharpsteelSettle
+047F24 SharpsteelCarriedPlace
+047F3E SharpsteelJumpSet
+047F9C SharpsteelFootOld
+047FA2 SharpsteelFootY
+047FB4 SharpsteelTrackFill   # the carrier's x at $9600, six words
+047FCA SharpsteelTrack
+047FE4 SharpsteelWander      # -> a1 the script, walking or standing along the carrier
+04809A SharpsteelHopSparks   # d5 x, d7 + 1 sparks (sub_0E2F6)
+0480CC SharpsteelIdle        # state $2A
+04814E SharpsteelSlash       # state $20
+0481AC SharpsteelBite        # state $36
+048246 SharpsteelLeap        # state $22
+0482C2 SharpsteelOff         # state $24
+048346 SharpsteelDropRise    # state 6
+04837A SharpsteelDropFall
+0483EA SharpsteelBounce
+04843A SharpsteelHop         # state $26
+04846E SharpsteelHopLand
+048484 SharpsteelNothing
+0484E4 SharpsteelCarryWait   # states $2C-$34, reached by no code that runs
+048534 SharpsteelCarry
+048582 SharpsteelCarryFly
+0485AE SharpsteelCarryDrop
+0485E8 SharpsteelCarryFall
+048604 SharpsteelBob
+048652 SharpsteelSteerX
+0486A4 SharpsteelPartsLow
+0486B8 SharpsteelPartsHigh
+0486CC SharpsteelLegsAShow
+0486E6 SharpsteelLegsAHide
+048700 SharpsteelLegsBShow
+04871A SharpsteelLegsBHide
+04874E SharpsteelClawsHarm   # d1 the damage
+04879C SharpsteelClawsSafe
+0487E4 SharpsteelHeadsHarm
+048802 SharpsteelHeadsSafe
+048820 SharpsteelClawMaps    # the tips ($C980, $CB00) by sub_34874
+048856 SharpsteelClawsOpen
+0488A0 SharpsteelClawsClosed
+04893A SharpsteelBuckets24
+048940 SharpsteelBucketA     # d0 the bucket of the claw at $C860
+048946 SharpsteelBucketB     # the claw at $C9E0
+048988 SharpsteelTint
+0489F0 SharpsteelAnimate     # a1 a script of poses into $48CD8
+048A78 SharpsteelAngles
+048B84 SharpsteelPoseSet
+048DA0 SharpsteelShards
+048DB4 SharpsteelShardRing   # d4 the speed, d7 + 1 shards (type $364) from the index d5
+048E48 SharpsteelShard       # type $364
+049000 SharpsteelPiece       # type $3BC, a piece of the beaten boss
+049090 SharpsteelShells
+0490A6 SharpsteelShell       # d6 the speed up, d7 the count
+049100 SharpsteelShellPiece  # type $414
+
 # ---- Viblack
 0444C2 ChainHead             # type $2EC, the chain's head, its ten links' slots at +$48
 044628 ChainLink             # type $2F0, a link, at the oldest of the four places it keeps
@@ -1709,6 +1778,112 @@
 044484 ViblackChainPart
 
 # ---- Epsilon 1
+045AD0 Epsilon               # type $264, Epsilon 1, the boss of stage 16 (the table at $45CF0)
+04640A EpsilonSpin2Start     # states $26-$2A and $32-$36 repeat $14-$18
+04641A EpsilonSpin2To60
+046432 EpsilonSpin2To80
+0464AE EpsilonSpin3Start
+0464BE EpsilonSpin3To60
+0464D6 EpsilonSpin3To80
+046B1E EpsilonWaitJobs3
+046016 EpsilonTintE
+046ABC EpsilonTint
+04607E EpsilonChunks7E
+046062 EpsilonChunksBody
+046074 EpsilonChunksRest
+047B08 EpsilonColumn
+047A0E EpsilonDraw
+047906 EpsilonArmsScroll
+0478C2 EpsilonPaletteCycle
+046B8A EpsilonFaceIdle
+046BF2 EpsilonFaceBack
+046C08 EpsilonFaceRight
+046C1A EpsilonFaceLeft
+046C2C EpsilonFaceCentre
+046B64 EpsilonFace
+046C8E EpsilonEyeOpen
+046CA6 EpsilonEyeOut
+046CB8 EpsilonEyeIn
+046CCA EpsilonEyeStill
+046CCC EpsilonEyeBurst
+046CF0 EpsilonEyeShow
+046D04 EpsilonEyeSpark
+046D5C EpsilonEyeSparkWait
+046C5C EpsilonEye
+046674 EpsilonAnglesEven
+046692 EpsilonFall
+0477F8 EpsilonLift
+047832 EpsilonDrift
+0463DC EpsilonSpread11
+0463D2 EpsilonSpread5
+045D70 EpsilonWaitJobs
+045D8E EpsilonWait
+045D9A EpsilonStart
+046032 EpsilonChunksIn
+0461A6 EpsilonScrollStart
+0461BC EpsilonScrollWait
+046218 EpsilonTintDown
+04624A EpsilonMessage
+046264 EpsilonWaitTimer
+04627A EpsilonChoose
+0462AC EpsilonSpinStart
+0462BC EpsilonSpinTo60
+0462D4 EpsilonSpinTo80
+0462FC EpsilonSettle
+046320 EpsilonRingCall
+046338 EpsilonRingWait
+04634E EpsilonShotSlot1
+046368 EpsilonShotSlot2
+046382 EpsilonSpreadFire
+04645A EpsilonSettle2
+04647E EpsilonRingCall2
+046496 EpsilonRingWait2
+0464FE EpsilonSettle3
+04652E EpsilonRise
+046560 EpsilonSlots
+046590 EpsilonPillarShots
+0465E0 EpsilonPillarsWait
+04662E EpsilonDropStart
+04669C EpsilonDrop
+046710 EpsilonLiftOff
+04673E EpsilonPillarsDown
+04676C EpsilonLand
+04679C EpsilonLandSettle
+0467D8 EpsilonHitStart
+046806 EpsilonHitSpin
+046818 EpsilonHitBounce
+046842 EpsilonHitFall
+046866 EpsilonHitWait
+046878 EpsilonHitRise
+04688C EpsilonHitEnd
+0468A0 EpsilonDefeat
+0468BE EpsilonDefeatEyes
+046912 EpsilonDefeatFall
+046986 EpsilonDefeatBurst
+0469B0 EpsilonDefeatShow
+0469D6 EpsilonPillarsBlow
+0469E0 EpsilonPillarPair
+046A36 EpsilonPillarPairWait
+046A54 EpsilonPillarsGone
+046A80 EpsilonDefeatSparks
+046A92 EpsilonDefeatTint
+046AD8 EpsilonDefeatClear
+046AF2 EpsilonDefeatFade
+046B12 EpsilonWaitJobs2
+046B2A EpsilonEndStart
+046B3C EpsilonEndTimer
+046B5A EpsilonEndGone
+045CE4 EpsilonState
+04607E EpsilonChunks7E
+046094 EpsilonChunks94
+0460AA EpsilonChunksAA
+0460C0 EpsilonChunksC0
+0460D6 EpsilonChunksD6
+0460EC EpsilonChunksEC
+046102 EpsilonChunks102
+046118 EpsilonChunks118
+04612E EpsilonChunks12E
+04616A EpsilonChunks16A
 0477D8 EpsilonShotCheck      # the shot a piece when the boss ($C620) is hit or beaten
 047146 LancerShot            # type $27C (the table at $47198)
 04719E SpreadWait
@@ -1760,6 +1935,8 @@
 
 # ---- Back Stringer
 045696 StringerDrop          # type $320, plane B's y follows it, drops when asked (bit 0 of +$5E)
+045946 StringerShell         # type $328, reached by no code that runs
+045A5A StringerShellPiece    # type $360, its piece
 
 # ---- objects of the bosses' range that belong to no boss
 03F114 Bouncer               # type $350, falls, bounces from y $14C, thrown off when hit

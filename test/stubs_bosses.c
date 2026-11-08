@@ -16,3 +16,9 @@ STUB void sub_0E288(uint16_t x, uint16_t y) { TAKE(sub_0E288); ARG16(R_D5, x, su
 /* the parts from a3 (d7 + 1) at the legs' slots' places */
 /* a falling piece of type $174 in the slot a0 ($2A85E) */
 STUB void sub_2A85E(uint16_t slot) { TAKE(sub_2A85E); ARG16(R_A0, slot, sub_2A85E); replay_apply(c); }
+/* four sparks at (d5, d6) in the bucket d3 ($E28A) */
+STUB void sub_0E28A(uint8_t bucket, uint16_t x, uint16_t y)
+{
+    TAKE(sub_0E28A); ARG8(R_D3, bucket, sub_0E28A); ARG16(R_D5, x, sub_0E28A); ARG16(R_D6, y, sub_0E28A);
+    replay_apply(c);
+}
