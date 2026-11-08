@@ -40,7 +40,8 @@ void TitleInit(void)
     DrawText(0xA300, 0x4202, 0x0046D9);
     DrawText(0x8300, 0x4892, 0x004701);
     DrawText(0xA300, 0x4C0C, 0x004718);
-    LoadColours(0x00BA4A);
+    uint32_t copy;
+    LoadColours(0x00BA4A, &copy);
     set8((uint16_t)(v_vdpRegs + 3), 6);
     wr8(v_displayOn, 0x80);
     FadeStep();

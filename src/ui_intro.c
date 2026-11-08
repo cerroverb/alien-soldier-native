@@ -412,7 +412,8 @@ void IntroTitle(void)
     vdp_ctrl16(0x8F02);
     vdp_ctrl(0x40000000);
     for (int i = 0; i < 0x20; i++) vdp_data(0);
-    LoadColours(0x00BA4A);
+    uint32_t copy;
+    LoadColours(0x00BA4A, &copy);
     DrawText(0x8300, 0x4680, 0x004CCC);
     wr16(v_hintEffect, 0x3C);
     wr16(v_hintState, 0);
@@ -627,8 +628,8 @@ void Intro(void)
 }
 
 /* $00BA00. Colours from a list (a byte offset into the palette, a count less one, the colours)
- * into the palette and its copy, the list's end. */
-uint32_t LoadColours(uint32_t list)
+ * into the palette and its copy, the list's end, and (*copy) the copy's. */
+uint32_t LoadColours(uint32_t list, uint32_t *copy)
 {
     uint16_t at = (uint16_t)(v_palette + bus_rd8(list));
     uint16_t n = bus_rd8(list + 1);
@@ -639,6 +640,7 @@ uint32_t LoadColours(uint32_t list)
         at += 2;
         list += 2;
     } while (n-- != 0);
+    *copy = 0xFFFF0000u | (uint16_t)(at + 0x80);
     return list;
 }
 
@@ -646,7 +648,8 @@ uint32_t LoadColours(uint32_t list)
 void LoadColoursKeep(uint32_t list)
 {
     wr16(0x8040, rd16((uint16_t)(v_palette + 0xEC)));
-    LoadColours(list);
+    uint32_t copy;
+    LoadColours(list, &copy);
     wr16((uint16_t)(v_palette + 0x6C), rd16(0x8040));
     wr16((uint16_t)(v_palette + 0xEC), rd16(0x8040));
 }
@@ -659,11 +662,12 @@ void PaletteFromList(uint32_t lists)
         wr16((uint16_t)(v_palette + 0x20 * line), 0);
         wr16((uint16_t)(v_palette + 0x80 + 0x20 * line), 0);
     }
-    LoadColours(0x00BA2A);
+    uint32_t copy;
+    LoadColours(0x00BA2A, &copy);
     for (;;) {
         uint16_t w = bus_rd16(lists);
         lists += 2;
         if (!w) return;
-        LoadColours(0x00B9EA + (uint32_t)(int32_t)(int16_t)w);
+        LoadColours(0x00B9EA + (uint32_t)(int32_t)(int16_t)w, &copy);
     }
 }

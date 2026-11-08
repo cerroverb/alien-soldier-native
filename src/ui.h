@@ -78,7 +78,7 @@ void IntroCredits(void);                                             /* $007484 
 void CreditsStart(void);                                             /* $0074AC */
 void CreditsType(void);                                              /* $0074E6 */
 void CreditsDone(void);                                              /* $007558 */
-uint32_t LoadColours(uint32_t list);                                 /* $00BA00 a0 -> a0 */
+uint32_t LoadColours(uint32_t list, uint32_t *copy);                 /* $00BA00 a0 -> a0, a2 */
 void LoadColoursKeep(uint32_t list);                                 /* $00B9EA a0 */
 void PaletteFromList(uint32_t lists);                                /* $00B900 a4 */
 
@@ -113,6 +113,13 @@ void OptionsFlash(void);                                             /* $00A168 
 void OptionsCursor(uint16_t x, uint16_t y, uint32_t script);         /* $00A346 d0.w, d1.w, d2 */
 void OptionsNone(void);                                              /* $00A368 */
 
+/* ---- the password screen (ui_options.c) ---- */
+void PasswordInit(void);                                             /* $00A3A0 */
+void Password(void);                                                 /* $00A4B6 */
+void PasswordInput(void);                                            /* $00A550 */
+void PasswordLine1(uint32_t *text);                                  /* $00A7FC -> a0 */
+void PasswordLine2(uint32_t *text);                                  /* $00A802 -> a0 */
+
 /* ---- called, not ported yet (test/stubs_ui.c has their recorded stand-ins) ---- */
 void sub_103FA(void);
 void sub_1C97A(void);
@@ -128,3 +135,4 @@ void sub_1119E(uint16_t d0, uint16_t d7, uint32_t a0);
 void sub_111B4(uint16_t d0, uint16_t d1, uint16_t d7, uint32_t a0);
 void sub_10AFA(uint16_t d0, uint16_t d1, uint32_t a0);
 void sub_10AF4(uint16_t d0, uint16_t d1);
+void sub_1CE26(void);

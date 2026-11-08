@@ -257,11 +257,11 @@
 #define SYM_TitleBlink 0x00A190u
 #define SYM_OptionsCursor 0x00A346u
 #define SYM_OptionsNone 0x00A368u
-#define SYM_sub_0A3A0 0x00A3A0u
-#define SYM_sub_0A4B6 0x00A4B6u
-#define SYM_sub_0A550 0x00A550u
-#define SYM_sub_0A7FC 0x00A7FCu
-#define SYM_sub_0A802 0x00A802u
+#define SYM_PasswordInit 0x00A3A0u
+#define SYM_Password 0x00A4B6u
+#define SYM_PasswordInput 0x00A550u
+#define SYM_PasswordLine1 0x00A7FCu
+#define SYM_PasswordLine2 0x00A802u
 #define SYM_sub_0A970 0x00A970u
 #define SYM_sub_0AAA2 0x00AAA2u
 #define SYM_sub_0AAC6 0x00AAC6u
@@ -3870,11 +3870,11 @@ static const struct sym rom_syms[] = {
     { 0x00A190u, "TitleBlink" },
     { 0x00A346u, "OptionsCursor" },
     { 0x00A368u, "OptionsNone" },
-    { 0x00A3A0u, "sub_0A3A0" },
-    { 0x00A4B6u, "sub_0A4B6" },
-    { 0x00A550u, "sub_0A550" },
-    { 0x00A7FCu, "sub_0A7FC" },
-    { 0x00A802u, "sub_0A802" },
+    { 0x00A3A0u, "PasswordInit" },
+    { 0x00A4B6u, "Password" },
+    { 0x00A550u, "PasswordInput" },
+    { 0x00A7FCu, "PasswordLine1" },
+    { 0x00A802u, "PasswordLine2" },
     { 0x00A970u, "sub_0A970" },
     { 0x00AAA2u, "sub_0AAA2" },
     { 0x00AAC6u, "sub_0AAC6" },
