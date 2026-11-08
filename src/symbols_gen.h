@@ -2751,73 +2751,73 @@
 #define SYM_OpeningGo 0x047BD4u
 #define SYM_OpeningRound 0x047BEAu
 #define SYM_OpeningEnd 0x047C0Eu
-#define SYM_sub_47C1C 0x047C1Cu
-#define SYM_sub_47C96 0x047C96u
-#define SYM_sub_47CA6 0x047CA6u
-#define SYM_sub_47D3C 0x047D3Cu
-#define SYM_sub_47D80 0x047D80u
-#define SYM_sub_47DE8 0x047DE8u
-#define SYM_sub_47E02 0x047E02u
-#define SYM_sub_47E14 0x047E14u
-#define SYM_sub_47E36 0x047E36u
-#define SYM_sub_47E64 0x047E64u
-#define SYM_sub_47E98 0x047E98u
-#define SYM_sub_47EBC 0x047EBCu
-#define SYM_sub_47EE2 0x047EE2u
-#define SYM_sub_47F02 0x047F02u
-#define SYM_sub_47F24 0x047F24u
-#define SYM_sub_47F3E 0x047F3Eu
-#define SYM_sub_47F9C 0x047F9Cu
-#define SYM_sub_47FA2 0x047FA2u
-#define SYM_sub_47FB4 0x047FB4u
-#define SYM_sub_47FCA 0x047FCAu
-#define SYM_sub_47FE4 0x047FE4u
-#define SYM_sub_4809A 0x04809Au
-#define SYM_sub_480CC 0x0480CCu
-#define SYM_sub_4814E 0x04814Eu
-#define SYM_sub_481AC 0x0481ACu
-#define SYM_sub_48246 0x048246u
-#define SYM_sub_482C2 0x0482C2u
-#define SYM_sub_48346 0x048346u
-#define SYM_sub_4837A 0x04837Au
-#define SYM_sub_483EA 0x0483EAu
-#define SYM_sub_4843A 0x04843Au
-#define SYM_sub_4846E 0x04846Eu
-#define SYM_sub_48484 0x048484u
-#define SYM_sub_484E4 0x0484E4u
-#define SYM_sub_48534 0x048534u
-#define SYM_sub_48582 0x048582u
-#define SYM_sub_485AE 0x0485AEu
-#define SYM_sub_485E8 0x0485E8u
-#define SYM_sub_48604 0x048604u
-#define SYM_sub_48652 0x048652u
-#define SYM_sub_486A4 0x0486A4u
-#define SYM_sub_486B8 0x0486B8u
-#define SYM_sub_486CC 0x0486CCu
-#define SYM_sub_486E6 0x0486E6u
-#define SYM_sub_48700 0x048700u
-#define SYM_sub_4871A 0x04871Au
-#define SYM_sub_4874E 0x04874Eu
-#define SYM_sub_4879C 0x04879Cu
-#define SYM_sub_487E4 0x0487E4u
-#define SYM_sub_48802 0x048802u
-#define SYM_sub_48820 0x048820u
-#define SYM_sub_48856 0x048856u
-#define SYM_sub_488A0 0x0488A0u
-#define SYM_sub_4893A 0x04893Au
-#define SYM_sub_48940 0x048940u
-#define SYM_sub_48946 0x048946u
-#define SYM_sub_48988 0x048988u
-#define SYM_sub_489F0 0x0489F0u
-#define SYM_sub_48A78 0x048A78u
-#define SYM_sub_48B84 0x048B84u
-#define SYM_sub_48DA0 0x048DA0u
-#define SYM_sub_48DB4 0x048DB4u
-#define SYM_sub_48E48 0x048E48u
-#define SYM_sub_49000 0x049000u
-#define SYM_sub_49090 0x049090u
-#define SYM_sub_490A6 0x0490A6u
-#define SYM_sub_49100 0x049100u
+#define SYM_Sharpsteel 0x047C1Cu
+#define SYM_SharpsteelWaitTimer 0x047C96u
+#define SYM_SharpsteelStart 0x047CA6u
+#define SYM_SharpsteelTest 0x047D3Cu
+#define SYM_SharpsteelDefeatWait 0x047D80u
+#define SYM_SharpsteelRide 0x047DE8u
+#define SYM_SharpsteelRoar 0x047E02u
+#define SYM_SharpsteelLift 0x047E14u
+#define SYM_SharpsteelJump 0x047E36u
+#define SYM_SharpsteelLandWait 0x047E64u
+#define SYM_SharpsteelGrab 0x047E98u
+#define SYM_SharpsteelGrabHold 0x047EBCu
+#define SYM_SharpsteelGrabEnd 0x047EE2u
+#define SYM_SharpsteelSettle 0x047F02u
+#define SYM_SharpsteelCarriedPlace 0x047F24u
+#define SYM_SharpsteelJumpSet 0x047F3Eu
+#define SYM_SharpsteelFootOld 0x047F9Cu
+#define SYM_SharpsteelFootY 0x047FA2u
+#define SYM_SharpsteelTrackFill 0x047FB4u
+#define SYM_SharpsteelTrack 0x047FCAu
+#define SYM_SharpsteelWander 0x047FE4u
+#define SYM_SharpsteelHopSparks 0x04809Au
+#define SYM_SharpsteelIdle 0x0480CCu
+#define SYM_SharpsteelSlash 0x04814Eu
+#define SYM_SharpsteelBite 0x0481ACu
+#define SYM_SharpsteelLeap 0x048246u
+#define SYM_SharpsteelOff 0x0482C2u
+#define SYM_SharpsteelDropRise 0x048346u
+#define SYM_SharpsteelDropFall 0x04837Au
+#define SYM_SharpsteelBounce 0x0483EAu
+#define SYM_SharpsteelHop 0x04843Au
+#define SYM_SharpsteelHopLand 0x04846Eu
+#define SYM_SharpsteelNothing 0x048484u
+#define SYM_SharpsteelCarryWait 0x0484E4u
+#define SYM_SharpsteelCarry 0x048534u
+#define SYM_SharpsteelCarryFly 0x048582u
+#define SYM_SharpsteelCarryDrop 0x0485AEu
+#define SYM_SharpsteelCarryFall 0x0485E8u
+#define SYM_SharpsteelBob 0x048604u
+#define SYM_SharpsteelSteerX 0x048652u
+#define SYM_SharpsteelPartsLow 0x0486A4u
+#define SYM_SharpsteelPartsHigh 0x0486B8u
+#define SYM_SharpsteelLegsAShow 0x0486CCu
+#define SYM_SharpsteelLegsAHide 0x0486E6u
+#define SYM_SharpsteelLegsBShow 0x048700u
+#define SYM_SharpsteelLegsBHide 0x04871Au
+#define SYM_SharpsteelClawsHarm 0x04874Eu
+#define SYM_SharpsteelClawsSafe 0x04879Cu
+#define SYM_SharpsteelHeadsHarm 0x0487E4u
+#define SYM_SharpsteelHeadsSafe 0x048802u
+#define SYM_SharpsteelClawMaps 0x048820u
+#define SYM_SharpsteelClawsOpen 0x048856u
+#define SYM_SharpsteelClawsClosed 0x0488A0u
+#define SYM_SharpsteelBuckets24 0x04893Au
+#define SYM_SharpsteelBucketA 0x048940u
+#define SYM_SharpsteelBucketB 0x048946u
+#define SYM_SharpsteelTint 0x048988u
+#define SYM_SharpsteelAnimate 0x0489F0u
+#define SYM_SharpsteelAngles 0x048A78u
+#define SYM_SharpsteelPoseSet 0x048B84u
+#define SYM_SharpsteelShards 0x048DA0u
+#define SYM_SharpsteelShardRing 0x048DB4u
+#define SYM_SharpsteelShard 0x048E48u
+#define SYM_SharpsteelPiece 0x049000u
+#define SYM_SharpsteelShells 0x049090u
+#define SYM_SharpsteelShell 0x0490A6u
+#define SYM_SharpsteelShellPiece 0x049100u
 #define SYM_Jampan 0x04912Eu
 #define SYM_JampanStep 0x049138u
 #define SYM_JampanWait 0x049240u
@@ -6657,73 +6657,73 @@ static const struct sym rom_syms[] = {
     { 0x047BD4u, "OpeningGo" },
     { 0x047BEAu, "OpeningRound" },
     { 0x047C0Eu, "OpeningEnd" },
-    { 0x047C1Cu, "sub_47C1C" },
-    { 0x047C96u, "sub_47C96" },
-    { 0x047CA6u, "sub_47CA6" },
-    { 0x047D3Cu, "sub_47D3C" },
-    { 0x047D80u, "sub_47D80" },
-    { 0x047DE8u, "sub_47DE8" },
-    { 0x047E02u, "sub_47E02" },
-    { 0x047E14u, "sub_47E14" },
-    { 0x047E36u, "sub_47E36" },
-    { 0x047E64u, "sub_47E64" },
-    { 0x047E98u, "sub_47E98" },
-    { 0x047EBCu, "sub_47EBC" },
-    { 0x047EE2u, "sub_47EE2" },
-    { 0x047F02u, "sub_47F02" },
-    { 0x047F24u, "sub_47F24" },
-    { 0x047F3Eu, "sub_47F3E" },
-    { 0x047F9Cu, "sub_47F9C" },
-    { 0x047FA2u, "sub_47FA2" },
-    { 0x047FB4u, "sub_47FB4" },
-    { 0x047FCAu, "sub_47FCA" },
-    { 0x047FE4u, "sub_47FE4" },
-    { 0x04809Au, "sub_4809A" },
-    { 0x0480CCu, "sub_480CC" },
-    { 0x04814Eu, "sub_4814E" },
-    { 0x0481ACu, "sub_481AC" },
-    { 0x048246u, "sub_48246" },
-    { 0x0482C2u, "sub_482C2" },
-    { 0x048346u, "sub_48346" },
-    { 0x04837Au, "sub_4837A" },
-    { 0x0483EAu, "sub_483EA" },
-    { 0x04843Au, "sub_4843A" },
-    { 0x04846Eu, "sub_4846E" },
-    { 0x048484u, "sub_48484" },
-    { 0x0484E4u, "sub_484E4" },
-    { 0x048534u, "sub_48534" },
-    { 0x048582u, "sub_48582" },
-    { 0x0485AEu, "sub_485AE" },
-    { 0x0485E8u, "sub_485E8" },
-    { 0x048604u, "sub_48604" },
-    { 0x048652u, "sub_48652" },
-    { 0x0486A4u, "sub_486A4" },
-    { 0x0486B8u, "sub_486B8" },
-    { 0x0486CCu, "sub_486CC" },
-    { 0x0486E6u, "sub_486E6" },
-    { 0x048700u, "sub_48700" },
-    { 0x04871Au, "sub_4871A" },
-    { 0x04874Eu, "sub_4874E" },
-    { 0x04879Cu, "sub_4879C" },
-    { 0x0487E4u, "sub_487E4" },
-    { 0x048802u, "sub_48802" },
-    { 0x048820u, "sub_48820" },
-    { 0x048856u, "sub_48856" },
-    { 0x0488A0u, "sub_488A0" },
-    { 0x04893Au, "sub_4893A" },
-    { 0x048940u, "sub_48940" },
-    { 0x048946u, "sub_48946" },
-    { 0x048988u, "sub_48988" },
-    { 0x0489F0u, "sub_489F0" },
-    { 0x048A78u, "sub_48A78" },
-    { 0x048B84u, "sub_48B84" },
-    { 0x048DA0u, "sub_48DA0" },
-    { 0x048DB4u, "sub_48DB4" },
-    { 0x048E48u, "sub_48E48" },
-    { 0x049000u, "sub_49000" },
-    { 0x049090u, "sub_49090" },
-    { 0x0490A6u, "sub_490A6" },
-    { 0x049100u, "sub_49100" },
+    { 0x047C1Cu, "Sharpsteel" },
+    { 0x047C96u, "SharpsteelWaitTimer" },
+    { 0x047CA6u, "SharpsteelStart" },
+    { 0x047D3Cu, "SharpsteelTest" },
+    { 0x047D80u, "SharpsteelDefeatWait" },
+    { 0x047DE8u, "SharpsteelRide" },
+    { 0x047E02u, "SharpsteelRoar" },
+    { 0x047E14u, "SharpsteelLift" },
+    { 0x047E36u, "SharpsteelJump" },
+    { 0x047E64u, "SharpsteelLandWait" },
+    { 0x047E98u, "SharpsteelGrab" },
+    { 0x047EBCu, "SharpsteelGrabHold" },
+    { 0x047EE2u, "SharpsteelGrabEnd" },
+    { 0x047F02u, "SharpsteelSettle" },
+    { 0x047F24u, "SharpsteelCarriedPlace" },
+    { 0x047F3Eu, "SharpsteelJumpSet" },
+    { 0x047F9Cu, "SharpsteelFootOld" },
+    { 0x047FA2u, "SharpsteelFootY" },
+    { 0x047FB4u, "SharpsteelTrackFill" },
+    { 0x047FCAu, "SharpsteelTrack" },
+    { 0x047FE4u, "SharpsteelWander" },
+    { 0x04809Au, "SharpsteelHopSparks" },
+    { 0x0480CCu, "SharpsteelIdle" },
+    { 0x04814Eu, "SharpsteelSlash" },
+    { 0x0481ACu, "SharpsteelBite" },
+    { 0x048246u, "SharpsteelLeap" },
+    { 0x0482C2u, "SharpsteelOff" },
+    { 0x048346u, "SharpsteelDropRise" },
+    { 0x04837Au, "SharpsteelDropFall" },
+    { 0x0483EAu, "SharpsteelBounce" },
+    { 0x04843Au, "SharpsteelHop" },
+    { 0x04846Eu, "SharpsteelHopLand" },
+    { 0x048484u, "SharpsteelNothing" },
+    { 0x0484E4u, "SharpsteelCarryWait" },
+    { 0x048534u, "SharpsteelCarry" },
+    { 0x048582u, "SharpsteelCarryFly" },
+    { 0x0485AEu, "SharpsteelCarryDrop" },
+    { 0x0485E8u, "SharpsteelCarryFall" },
+    { 0x048604u, "SharpsteelBob" },
+    { 0x048652u, "SharpsteelSteerX" },
+    { 0x0486A4u, "SharpsteelPartsLow" },
+    { 0x0486B8u, "SharpsteelPartsHigh" },
+    { 0x0486CCu, "SharpsteelLegsAShow" },
+    { 0x0486E6u, "SharpsteelLegsAHide" },
+    { 0x048700u, "SharpsteelLegsBShow" },
+    { 0x04871Au, "SharpsteelLegsBHide" },
+    { 0x04874Eu, "SharpsteelClawsHarm" },
+    { 0x04879Cu, "SharpsteelClawsSafe" },
+    { 0x0487E4u, "SharpsteelHeadsHarm" },
+    { 0x048802u, "SharpsteelHeadsSafe" },
+    { 0x048820u, "SharpsteelClawMaps" },
+    { 0x048856u, "SharpsteelClawsOpen" },
+    { 0x0488A0u, "SharpsteelClawsClosed" },
+    { 0x04893Au, "SharpsteelBuckets24" },
+    { 0x048940u, "SharpsteelBucketA" },
+    { 0x048946u, "SharpsteelBucketB" },
+    { 0x048988u, "SharpsteelTint" },
+    { 0x0489F0u, "SharpsteelAnimate" },
+    { 0x048A78u, "SharpsteelAngles" },
+    { 0x048B84u, "SharpsteelPoseSet" },
+    { 0x048DA0u, "SharpsteelShards" },
+    { 0x048DB4u, "SharpsteelShardRing" },
+    { 0x048E48u, "SharpsteelShard" },
+    { 0x049000u, "SharpsteelPiece" },
+    { 0x049090u, "SharpsteelShells" },
+    { 0x0490A6u, "SharpsteelShell" },
+    { 0x049100u, "SharpsteelShellPiece" },
     { 0x04912Eu, "Jampan" },
     { 0x049138u, "JampanStep" },
     { 0x049240u, "JampanWait" },

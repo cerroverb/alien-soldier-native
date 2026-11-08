@@ -1448,6 +1448,75 @@
 040BFC SnakeSteer            # toward ($9406, $9408), 8 every 16 frames
 040C82 SnakeMapping
 
+# ---- Sharpsteel
+047C1C Sharpsteel            # type $21C, the boss of stage 11 (the table at $47C5C)
+047C96 SharpsteelWaitTimer
+047CA6 SharpsteelStart       # the 18 parts (sub_343EE)
+047D3C SharpsteelTest        # state 4, pad-driven
+047D80 SharpsteelDefeatWait  # state $1E
+047DE8 SharpsteelRide        # state $C
+047E02 SharpsteelRoar
+047E14 SharpsteelLift
+047E36 SharpsteelJump
+047E64 SharpsteelLandWait
+047E98 SharpsteelGrab        # the object at $DBE0 picked up
+047EBC SharpsteelGrabHold
+047EE2 SharpsteelGrabEnd
+047F02 SharpsteelSettle
+047F24 SharpsteelCarriedPlace
+047F3E SharpsteelJumpSet
+047F9C SharpsteelFootOld
+047FA2 SharpsteelFootY
+047FB4 SharpsteelTrackFill   # the carrier's x at $9600, six words
+047FCA SharpsteelTrack
+047FE4 SharpsteelWander      # -> a1 the script, walking or standing along the carrier
+04809A SharpsteelHopSparks   # d5 x, d7 + 1 sparks (sub_0E2F6)
+0480CC SharpsteelIdle        # state $2A
+04814E SharpsteelSlash       # state $20
+0481AC SharpsteelBite        # state $36
+048246 SharpsteelLeap        # state $22
+0482C2 SharpsteelOff         # state $24
+048346 SharpsteelDropRise    # state 6
+04837A SharpsteelDropFall
+0483EA SharpsteelBounce
+04843A SharpsteelHop         # state $26
+04846E SharpsteelHopLand
+048484 SharpsteelNothing
+0484E4 SharpsteelCarryWait   # states $2C-$34, reached by no code that runs
+048534 SharpsteelCarry
+048582 SharpsteelCarryFly
+0485AE SharpsteelCarryDrop
+0485E8 SharpsteelCarryFall
+048604 SharpsteelBob
+048652 SharpsteelSteerX
+0486A4 SharpsteelPartsLow
+0486B8 SharpsteelPartsHigh
+0486CC SharpsteelLegsAShow
+0486E6 SharpsteelLegsAHide
+048700 SharpsteelLegsBShow
+04871A SharpsteelLegsBHide
+04874E SharpsteelClawsHarm   # d1 the damage
+04879C SharpsteelClawsSafe
+0487E4 SharpsteelHeadsHarm
+048802 SharpsteelHeadsSafe
+048820 SharpsteelClawMaps    # the tips ($C980, $CB00) by sub_34874
+048856 SharpsteelClawsOpen
+0488A0 SharpsteelClawsClosed
+04893A SharpsteelBuckets24
+048940 SharpsteelBucketA     # d0 the bucket of the claw at $C860
+048946 SharpsteelBucketB     # the claw at $C9E0
+048988 SharpsteelTint
+0489F0 SharpsteelAnimate     # a1 a script of poses into $48CD8
+048A78 SharpsteelAngles
+048B84 SharpsteelPoseSet
+048DA0 SharpsteelShards
+048DB4 SharpsteelShardRing   # d4 the speed, d7 + 1 shards (type $364) from the index d5
+048E48 SharpsteelShard       # type $364
+049000 SharpsteelPiece       # type $3BC, a piece of the beaten boss
+049090 SharpsteelShells
+0490A6 SharpsteelShell       # d6 the speed up, d7 the count
+049100 SharpsteelShellPiece  # type $414
+
 # ---- Viblack
 0444C2 ChainHead             # type $2EC, the chain's head, its ten links' slots at +$48
 044628 ChainLink             # type $2F0, a link, at the oldest of the four places it keeps
