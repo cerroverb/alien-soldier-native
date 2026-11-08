@@ -139,7 +139,7 @@ void ZLeoState02(uint16_t obj)
     if (!((int16_t)rd16(v_rowCount) < 0)) return;
     setw(obj, 8, 1);
     wr16(v_scratch, 0x380);
-    sub_343EE(0x0355A4, 0x0355E4, 0x0355F4, 15, obj);
+    MetaBuildRoot(obj, 15, 0x0355A4, 0x0355E4, 0x0355F4, obj);   /* (a4, the object itself) */
     wr16(obj, 0x3F8);
     setw(obj, 2, 0xC00);
     OffsetTiles(0x2020, 0x6000, 0x280, 31);
@@ -817,7 +817,7 @@ void ZLeoFloorBody(uint32_t script, uint16_t obj)
 void ZLeoBody(uint32_t script, uint16_t obj)
 {
     ZLeoScript(script, obj);
-    sub_343CE(15);
+    MetaUpdate(obj, 15);
     wr16(v_camX, (uint16_t)(0x120 - w(obj, 0x10)));
     wr16(v_camY, (uint16_t)(w(obj, 0x14) - 0x104 - rd16(v_shakeA)));
     ZLeoClawPicture(obj);
@@ -949,7 +949,7 @@ void ZLeoChunks(void)
 void ZLeoClawPicture(uint16_t obj)
 {
     wr16(0xC860 + 0xE, rd16(0xC860 + 0xE) & 0xE7FF);
-    sub_34874(0xC860, CLAW_TABLE, obj);
+    PartFrame(0xC860, CLAW_TABLE, obj);
 }
 
 /* $0528D8. The three columns of flames placed from the flames' base, the columns 10 apart and
@@ -1132,7 +1132,7 @@ void ZLeoScript(uint32_t a1, uint16_t obj)
         }
     }
     addw(part(obj, 0xC), -1);
-    sub_348DC(ANIM, 13);
+    AnglesStep(ANIM, 13);
 angles:;
     setw(obj, 0xB6, (uint16_t)((rd8(ANIM) << 1) & 0x1FE));
     setw(obj, 0x116, (uint16_t)((rd8(ANIM + 4) << 1) & 0x1FE));
