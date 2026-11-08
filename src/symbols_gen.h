@@ -1461,28 +1461,28 @@
 #define SYM_FlyChain 0x02D9D0u
 #define SYM_FlyChainSend 0x02D9E0u
 #define SYM_FlyChainWait 0x02DA1Au
-#define SYM_sub_2DA3A 0x02DA3Au
-#define SYM_sub_2DA8C 0x02DA8Cu
-#define SYM_sub_2DAB0 0x02DAB0u
-#define SYM_sub_2DACE 0x02DACEu
-#define SYM_sub_2DB2E 0x02DB2Eu
-#define SYM_sub_2DB5C 0x02DB5Cu
-#define SYM_sub_2DBAE 0x02DBAEu
-#define SYM_sub_2DBDA 0x02DBDAu
-#define SYM_sub_2DBE0 0x02DBE0u
-#define SYM_sub_2DC04 0x02DC04u
-#define SYM_sub_2DC62 0x02DC62u
-#define SYM_sub_2DC8C 0x02DC8Cu
-#define SYM_sub_2DCEC 0x02DCECu
-#define SYM_sub_2DCFE 0x02DCFEu
-#define SYM_sub_2DD16 0x02DD16u
-#define SYM_sub_2DD2E 0x02DD2Eu
-#define SYM_sub_2DD52 0x02DD52u
-#define SYM_sub_2DD6C 0x02DD6Cu
-#define SYM_sub_2DD84 0x02DD84u
-#define SYM_sub_2DDB0 0x02DDB0u
-#define SYM_sub_2DE70 0x02DE70u
-#define SYM_sub_2DEFE 0x02DEFEu
+#define SYM_BirdInit 0x02DA3Au
+#define SYM_BirdArt 0x02DA8Cu
+#define SYM_BirdFace 0x02DAB0u
+#define SYM_Bird 0x02DACEu
+#define SYM_BirdState 0x02DB2Eu
+#define SYM_BirdStart 0x02DB5Cu
+#define SYM_BirdFlyIn 0x02DBAEu
+#define SYM_BirdFlyAcross 0x02DBDAu
+#define SYM_BirdHopIn 0x02DBE0u
+#define SYM_BirdHop 0x02DC04u
+#define SYM_BirdLanded 0x02DC62u
+#define SYM_BirdHopToPlayer 0x02DC8Cu
+#define SYM_BirdRest 0x02DCECu
+#define SYM_BirdRise 0x02DCFEu
+#define SYM_BirdTakeOff 0x02DD16u
+#define SYM_BirdClimb 0x02DD2Eu
+#define SYM_BirdHover 0x02DD52u
+#define SYM_BirdDip 0x02DD6Cu
+#define SYM_BirdLeave 0x02DD84u
+#define SYM_BirdFollow 0x02DDB0u
+#define SYM_BirdDrop 0x02DE70u
+#define SYM_BirdFall 0x02DEFEu
 #define SYM_sub_2DF7E 0x02DF7Eu
 #define SYM_sub_2DF8E 0x02DF8Eu
 #define SYM_sub_2DFD4 0x02DFD4u
@@ -5276,28 +5276,28 @@ static const struct sym rom_syms[] = {
     { 0x02D9D0u, "FlyChain" },
     { 0x02D9E0u, "FlyChainSend" },
     { 0x02DA1Au, "FlyChainWait" },
-    { 0x02DA3Au, "sub_2DA3A" },
-    { 0x02DA8Cu, "sub_2DA8C" },
-    { 0x02DAB0u, "sub_2DAB0" },
-    { 0x02DACEu, "sub_2DACE" },
-    { 0x02DB2Eu, "sub_2DB2E" },
-    { 0x02DB5Cu, "sub_2DB5C" },
-    { 0x02DBAEu, "sub_2DBAE" },
-    { 0x02DBDAu, "sub_2DBDA" },
-    { 0x02DBE0u, "sub_2DBE0" },
-    { 0x02DC04u, "sub_2DC04" },
-    { 0x02DC62u, "sub_2DC62" },
-    { 0x02DC8Cu, "sub_2DC8C" },
-    { 0x02DCECu, "sub_2DCEC" },
-    { 0x02DCFEu, "sub_2DCFE" },
-    { 0x02DD16u, "sub_2DD16" },
-    { 0x02DD2Eu, "sub_2DD2E" },
-    { 0x02DD52u, "sub_2DD52" },
-    { 0x02DD6Cu, "sub_2DD6C" },
-    { 0x02DD84u, "sub_2DD84" },
-    { 0x02DDB0u, "sub_2DDB0" },
-    { 0x02DE70u, "sub_2DE70" },
-    { 0x02DEFEu, "sub_2DEFE" },
+    { 0x02DA3Au, "BirdInit" },
+    { 0x02DA8Cu, "BirdArt" },
+    { 0x02DAB0u, "BirdFace" },
+    { 0x02DACEu, "Bird" },
+    { 0x02DB2Eu, "BirdState" },
+    { 0x02DB5Cu, "BirdStart" },
+    { 0x02DBAEu, "BirdFlyIn" },
+    { 0x02DBDAu, "BirdFlyAcross" },
+    { 0x02DBE0u, "BirdHopIn" },
+    { 0x02DC04u, "BirdHop" },
+    { 0x02DC62u, "BirdLanded" },
+    { 0x02DC8Cu, "BirdHopToPlayer" },
+    { 0x02DCECu, "BirdRest" },
+    { 0x02DCFEu, "BirdRise" },
+    { 0x02DD16u, "BirdTakeOff" },
+    { 0x02DD2Eu, "BirdClimb" },
+    { 0x02DD52u, "BirdHover" },
+    { 0x02DD6Cu, "BirdDip" },
+    { 0x02DD84u, "BirdLeave" },
+    { 0x02DDB0u, "BirdFollow" },
+    { 0x02DE70u, "BirdDrop" },
+    { 0x02DEFEu, "BirdFall" },
     { 0x02DF7Eu, "sub_2DF7E" },
     { 0x02DF8Eu, "sub_2DF8E" },
     { 0x02DFD4u, "sub_2DFD4" },

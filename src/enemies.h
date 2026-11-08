@@ -174,6 +174,31 @@ void FlyChain(uint16_t obj);                                         /* $02D9D0 
 void FlyChainSend(uint16_t obj);                                     /* $02D9E0 a5 */
 void FlyChainWait(uint16_t obj);                                     /* $02DA1A a5 */
 
+/* ---- the birds (enemies_birds.c) ---- */
+extern uint32_t reg_d2;   /* d2 as the routine before left it (BirdFall reads it, the tests set it) */
+void BirdInit(uint16_t obj, uint16_t kind);                          /* $02DA3A a5, d0.w */
+void BirdArt(uint16_t obj);                                          /* $02DA8C a5 */
+void BirdFace(uint16_t obj);                                         /* $02DAB0 a5 */
+void Bird(uint16_t obj);                                             /* $02DACE a5 */
+void BirdState(uint16_t obj);                                        /* $02DB2E a5 */
+void BirdStart(uint16_t obj);                                        /* $02DB5C a5 */
+void BirdFlyIn(uint16_t obj);                                        /* $02DBAE a5 */
+void BirdFlyAcross(uint16_t obj);                                    /* $02DBDA a5 */
+void BirdHopIn(uint16_t obj);                                        /* $02DBE0 a5 */
+void BirdHop(uint16_t obj);                                          /* $02DC04 a5 */
+void BirdLanded(uint16_t obj);                                       /* $02DC62 a5 */
+void BirdHopToPlayer(uint16_t obj);                                  /* $02DC8C a5 */
+void BirdRest(uint16_t obj);                                         /* $02DCEC a5 */
+void BirdRise(uint16_t obj);                                         /* $02DCFE a5 */
+void BirdTakeOff(uint16_t obj);                                      /* $02DD16 a5 */
+void BirdClimb(uint16_t obj);                                        /* $02DD2E a5 */
+void BirdHover(uint16_t obj);                                        /* $02DD52 a5 */
+void BirdDip(uint16_t obj);                                          /* $02DD6C a5 */
+void BirdLeave(uint16_t obj);                                        /* $02DD84 a5 */
+void BirdFollow(uint16_t obj);                                       /* $02DDB0 a5 */
+void BirdDrop(uint16_t obj);                                         /* $02DE70 a5 */
+void BirdFall(uint16_t obj);                                         /* $02DEFE a5, d2=reg_d2 */
+
 /* ---- called, not ported yet (test/stubs_enemies.c has their recorded stand-ins) ---- */
 void sub_2A2A2(uint16_t obj);
 void sub_2A32A(uint16_t obj);
