@@ -1028,6 +1028,48 @@
 02E672 RiderOnCarrier
 02E690 RiderRide
 
+# ---- the skaters and the gunships
+02E6C2 SkaterSpawner         # type $2DC (the table at $2E6DA)
+02E6E2 SkaterSpawnerStart
+02E6EE SkaterSpawnerSend
+02E73C SkaterSpawnerWatch
+02E752 SkaterSpawnerWait
+02E770 SkaterInit
+02E7CC Skater                # type $2D4
+02E806 SkaterState           # the table at $2E812 by +4
+02E81C SkaterStart
+02E842 SkaterIn
+02E85C SkaterSkate
+02E8AA SkaterNextTime
+02E8E6 SkaterBounce
+02E92C SkaterFall
+02E99E SkaterEnd             # type $2D8
+02E9FC GunshipSpawner        # type $454 (the table at $2EA08)
+02EA0E GunshipSpawnerStart
+02EA28 GunshipSpawnerFill
+02EA58 GunshipPlace
+02EA9A GunshipSpawnerKeep
+02EABE GunshipInit
+02EB00 Gunship               # type $44C (the table at $2EB74)
+02EB94 GunshipStart
+02EBD2 GunshipRise
+02EBE0 GunshipRiseToPlayer
+02EBF4 GunshipStop
+02EC14 GunshipFollow
+02EC34 GunshipChoose
+02EC84 GunshipFireStart
+02EC9E GunshipFire
+02ED22 GunRecoil
+02ED62 GunshipDashStop
+02ED9C GunshipDash
+02EDD8 GunshipDashOn
+02EE0C GunshipBrake
+02EE44 GunshipBack
+02EE80 GunshipBackOn
+02EEC0 GunshipLeave
+02EECC GunshipAway
+02EED6 GunshipTrack          # speed toward y (d0)
+
 # ---- work RAM
 FFF700 v_dmaCommand          # a DMA's command, written out from here as two words
 FFF704 v_frameReady          # set at the reset's end
