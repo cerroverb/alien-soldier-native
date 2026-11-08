@@ -4,6 +4,7 @@
 # starting with '.' is an inner label (a place a routine reaches through a register inside itself).
 
 # ---- the reset's set-up
+000200 Start                 # reset, the console's set-up, the checksum, RAM cleared, then the job loop
 002E08 VdpInitRegs           # the VDP's 24 registers from $2E4E, and their shadow
 002E7E IoInit
 002DD0 FrameInit
@@ -111,6 +112,7 @@
 000BD4 UpdateSound           # a delayed sound into the queue, then the driver
 0034EE QueueSound            # a sound into the first free slot of the queue
 082324 SoundDriver           # a frame of the sound driver
+082328 SoundInit             # the driver's start, the Z80's program, the chips quiet
 
 # ---- arithmetic
 003980 Random                # the next random number (v_random)

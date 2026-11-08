@@ -3,7 +3,7 @@
 #include <stdint.h>
 
 /* ROM, routines and named addresses */
-#define SYM_sub_00200 0x000200u
+#define SYM_Start 0x000200u
 #define SYM_sub_004BA 0x0004BAu
 #define SYM_sub_00A78 0x000A78u
 #define SYM_VBlank 0x000A7Au
@@ -1238,7 +1238,7 @@
 #define SYM_sub_3F062 0x03F062u
 #define SYM_sub_3F114 0x03F114u
 #define SYM_SoundDriver 0x082324u
-#define SYM_sub_82328 0x082328u
+#define SYM_SoundInit 0x082328u
 #define SYM_sub_823D6 0x0823D6u
 #define SYM_sub_82552 0x082552u
 #define SYM_sub_8257C 0x08257Cu
@@ -1379,7 +1379,7 @@ enum {
 
 struct sym { uint32_t addr; const char *name; };
 static const struct sym rom_syms[] = {
-    { 0x000200u, "sub_00200" },
+    { 0x000200u, "Start" },
     { 0x0004BAu, "sub_004BA" },
     { 0x000A78u, "sub_00A78" },
     { 0x000A7Au, "VBlank" },
@@ -2614,7 +2614,7 @@ static const struct sym rom_syms[] = {
     { 0x03F062u, "sub_3F062" },
     { 0x03F114u, "sub_3F114" },
     { 0x082324u, "SoundDriver" },
-    { 0x082328u, "sub_82328" },
+    { 0x082328u, "SoundInit" },
     { 0x0823D6u, "sub_823D6" },
     { 0x082552u, "sub_82552" },
     { 0x08257Cu, "sub_8257C" },
