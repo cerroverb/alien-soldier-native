@@ -107,7 +107,7 @@ void WeaponSetupInit(void)
     DrawScreen(0, 0, 0x011326);
     HudNothing();
     ResetAmmo();
-    sub_14F06();
+    PlayerInit();
     ClearSetupBuffers();
     wr16(v_hintEffect, 0x20);
     wr16(v_hintState, 0);

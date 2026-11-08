@@ -35,14 +35,24 @@ void WeaponsFrame(uint16_t obj)
 }
 
 /* $017952. The timers v_weaponTimer and v_weaponCooldown down (to -1), then the state's routine
- * (the table at $17984, states 0, $E and $10 lead to an rts). */
+ * (the table at $17984, states 0, $E and $10 lead to an rts) with the slot in use (a1) and
+ * WEAPON_DATA (a2). */
 void WeaponState(uint16_t obj)
 {
     if ((int16_t)rd16(v_weaponTimer) >= 0) wr16(v_weaponTimer, (uint16_t)(rd16(v_weaponTimer) - 1));
     if ((int16_t)rd16(v_weaponCooldown) >= 0) wr16(v_weaponCooldown, (uint16_t)(rd16(v_weaponCooldown) - 1));
-    uint32_t at = 0x01799A + (uint32_t)(int32_t)(int16_t)rom16(WEAPON_STATES + rd16(v_weaponState));
-    if (at == 0x017950) return;            /* loc_17950, rts */
-    call_object(at, obj);
+    uint16_t slot = (uint16_t)(v_weaponSlots + rd16(v_weaponSlot));
+    switch (0x01799A + (uint32_t)(int32_t)(int16_t)rom16(WEAPON_STATES + rd16(v_weaponState))) {
+    case SYM_WeaponBuster: WeaponBuster(slot); return;
+    case SYM_WeaponLancer: WeaponLancer(slot); return;
+    case SYM_WeaponFlame: WeaponFlame(slot); return;
+    case SYM_WeaponRanger: WeaponRanger(slot); return;
+    case SYM_WeaponSword: WeaponSword(slot); return;
+    case SYM_WeaponForce: WeaponForce(slot); return;
+    case SYM_WeaponChoiceOpen: WeaponChoiceOpen(obj); return;
+    case SYM_WeaponChoice: WeaponChoice(obj); return;
+    default: return;                       /* loc_17950, rts */
+    }
 }
 
 /* $01799A. The slot in use (a0) and the state's weapon index (d0, the table at $179AC). */
@@ -191,4 +201,237 @@ void WeaponChoice(uint16_t obj)
     QueueSoundUnless2(0xA7);
     wr16(v_weaponCooldown, 8);
     WeaponTake();
+}
+
+/* ---- the weapons' own states (the table at $17984, by v_weaponState, a1 the slot in use,
+ * a2 WEAPON_DATA), each sets the homing table (v_homingTable, the shots' speeds by angle, or a
+ * level) from the slot's gauge, then marks a target for the shots that home. ---- */
+
+/* loc_192D0. The target's mark, four corners of the ready list at $A100 around the object's
+ * box (inside the screen's $80-$1BF, $A0-$15F), closing in by the frame (8 steps of 2 from
+ * $1A), drawn. */
+static void mark_target(uint16_t a)
+{
+    uint16_t y = rd16((uint16_t)(a + 0x14)), x = rd16((uint16_t)(a + 0x10));
+    if ((int16_t)(y - 0x160) >= 0 || (int16_t)(y - 0xA0) < 0) return;
+    if ((int16_t)(x - 0x1C0) >= 0 || (int16_t)(x - 0x80) < 0) return;
+    uint16_t cy = (uint16_t)((int8_t)rd8((uint16_t)(a + 0x28)) + (int8_t)rd8((uint16_t)(a + 0x29)) + y);
+    uint16_t cx = (uint16_t)((int8_t)rd8((uint16_t)(a + 0x2A)) + (int8_t)rd8((uint16_t)(a + 0x2B)) + x);
+    uint16_t d = (uint16_t)(0x1A - ((rd16(v_gameFrames) & 7) << 1));
+    uint16_t y1 = (uint16_t)(cy + d - 8), y0 = (uint16_t)(cy - d - 8);
+    uint16_t x1 = (uint16_t)(cx + d - 8), x0 = (uint16_t)(cx - d - 8);
+    reg_d2 = (reg_d2 & 0xFFFF0000u) | x1;
+    uint16_t at = 0xA100;
+    static const uint16_t tiles[4] = { 0xC6FC, 0xDEFC, 0xCEFC, 0xD6FC };
+    const uint16_t ys[4] = { y0, y1, y0, y1 }, xs[4] = { x0, x1, x1, x0 };
+    for (int k = 0; k < 4; k++, at = (uint16_t)(at + 8)) {
+        wr16(at, ys[k]);
+        wr16((uint16_t)(at + 2), 0x500);
+        wr16((uint16_t)(at + 4), tiles[k]);
+        wr16((uint16_t)(at + 6), xs[k]);
+    }
+    wr16(at, 0xFFFF);
+    DrawSpriteList(0xFFFFA100u);
+}
+
+/* loc_19298. With no shot out (the first 8 slots free), the first part of v_partList that
+ * takes a homing shot (bit 7 of +$23) marked, else v_markTimer $80. */
+static void mark_a_part(void)
+{
+    wr16(v_markTimer, 0);
+    uint16_t a = SHOTS;
+    for (int n = 7; n >= 0; n--, a = (uint16_t)(a + 0x60)) {
+        if (rd16(a)) { wr16(v_markTimer, 0x80); return; }
+    }
+    int16_t n = (int16_t)rd16(v_partCount);
+    if (n < 0) return;
+    uint16_t list = 0x8E80;
+    for (; n >= 0; n--, list = (uint16_t)(list + 2)) {
+        a = rd16(list);
+        if (bit8((uint16_t)(a + 0x23), 7)) { mark_target(a); return; }
+    }
+    wr16(v_markTimer, 0x80);
+}
+
+/* loc_19292. The mark once v_markTimer runs out. */
+static void mark_when_due(void)
+{
+    wr16(v_markTimer, (uint16_t)(rd16(v_markTimer) - 1));
+    if ((int16_t)rd16(v_markTimer) < 0) mark_a_part();
+}
+
+/* the four slots $C2C0, $C380, $C440, $C500 that are free hold a type $A0 ($8080) with +$48 */
+static void hold_slots(uint16_t value)
+{
+    uint16_t a = 0xC2C0;
+    for (int n = 3; n >= 0; n--, a = (uint16_t)(a + 0xC0)) {
+        if (rd16(a)) continue;
+        wr16(a, 0xA0);
+        wr16((uint16_t)(a + 2), 0x8080);
+        wr16((uint16_t)(a + 0x48), value);
+    }
+}
+
+/* $017C56. The Buster (state 2), the homing level ($E, less 2 under $708, $3E8, $320 of the
+ * gauge) in v_homingTable's high word, the mark. */
+void WeaponBuster(uint16_t slot)
+{
+    uint16_t g = rd16((uint16_t)(slot + 0x10)), level = 0xE;
+    if ((int16_t)(g - 0x708) < 0) {
+        level -= 2;
+        if ((int16_t)(g - 0x3E8) < 0) {
+            level -= 2;
+            if ((int16_t)(g - 0x320) < 0) level -= 2;
+        }
+    }
+    wr16(v_homingTable, level);
+    mark_when_due();
+}
+
+/* $017C7C. The Lancer (state 4), the four slots held ($22C), the level 0, or 1 with the gauge
+ * at $320 or more, the mark. */
+void WeaponLancer(uint16_t slot)
+{
+    hold_slots(0x22C);
+    wr16(v_homingTable, 0);
+    if ((int16_t)(rd16((uint16_t)(slot + 0x10)) - 0x320) >= 0) wr16(v_homingTable, 1);
+    mark_when_due();
+}
+
+/* $017CB4. The Flame (state 6), the drift (v_driftY, v_driftX) a random direction scaled by the
+ * gauge (2, 3 at $3E8, 4 at $708, in the second quarter of each $80 frames 3 or 4 at random),
+ * x plus twice v_scriptEndSpeed, the speeds table by the gauge (WEAPON_DATA's, 8 steps of
+ * $FA, $19812 past $7D0, never ran). */
+void WeaponFlame(uint16_t slot)
+{
+    uint16_t f = rd16(v_gameFrames), shift;
+    if (!(f & 0x80) && (int16_t)((f & 0x7F) - 0x40) >= 0) {
+        shift = (uint16_t)((rd16(v_random) & 1) + 3);
+    } else {
+        uint16_t g = rd16((uint16_t)(slot + 0x10));
+        shift = 2;
+        if ((int16_t)(g - 0x3E8) >= 0) {
+            shift = 3;
+            if ((int16_t)(g - 0x708) >= 0) shift = 4;
+        }
+    }
+    uint16_t a = rd16(v_random) & 0x1FE;
+    uint32_t vy = (uint32_t)(int16_t)rom16(0x01B514u - 0x80 + a) << shift;
+    uint32_t vx = (uint32_t)(int16_t)rom16(0x01B514u + a) << shift;
+    wr32(v_driftY, vy);
+    vx += rd32(v_scriptEndSpeed) << 1;
+    wr32(v_driftX, vx);
+    reg_d2 = vx;
+    uint16_t g = rd16((uint16_t)(slot + 0x10));
+    if ((int16_t)(g - 0x7D0) >= 0) {
+        wr32(v_homingTable, 0x019812);
+        return;
+    }
+    int16_t n = (int16_t)(g - 8);
+    if (n < 0) n = 0;
+    uint16_t i = (uint16_t)(((n / 0xFA) << 2) & 0x1C);
+    wr32(v_homingTable, rom32(WEAPON_DATA + i));
+}
+
+/* $017D46. The Ranger (state 8), v_homingShift 1 with the gauge empty, the speeds table by the
+ * gauge (8 steps of $7D, the last from $3E8), the four slots held ($6C), the target, the first
+ * part that takes a homing shot (marked at once while fire is held, else when due), or, with
+ * no parts, the target with the least +$24. */
+void WeaponRanger(uint16_t slot)
+{
+    wr16(v_homingShift, 0);
+    uint16_t g = rd16((uint16_t)(slot + 0x10)), i;
+    if (!g) wr16(v_homingShift, 1);
+    if ((int16_t)(g - 0x3E8) >= 0) {
+        i = 0x1C;
+    } else {
+        int16_t n = (int16_t)(g - 8);
+        if (n < 0) n = 0;
+        i = (uint16_t)(((n / 0x7D) << 2) & 0x1C);
+    }
+    wr32(v_homingTable, rom32(WEAPON_DATA - 0xC + i));
+    hold_slots(0x6C);
+    wr16(v_homingTarget, 0);
+    int16_t n = (int16_t)rd16(v_partCount);
+    if (n >= 0) {
+        uint16_t list = 0x8E80;
+        for (; n >= 0; n--, list = (uint16_t)(list + 2)) {
+            uint16_t a = rd16(list);
+            if (!bit8((uint16_t)(a + 0x23), 7)) continue;
+            wr16(v_homingTarget, a);
+            if (!bit8(v_padHeld, 4)) mark_a_part();
+            else mark_target(a);
+            return;
+        }
+        return;
+    }
+    n = (int16_t)rd16(v_targetCount);
+    if (n < 0) return;
+    uint16_t list = 0x8E00, best = rd16(list);
+    list = (uint16_t)(list + 2);
+    uint16_t least = rd16((uint16_t)(best + 0x24));
+    for (; n > 0; n--, list = (uint16_t)(list + 2)) {
+        uint16_t a = rd16(list);
+        if ((int16_t)(least - rd16((uint16_t)(a + 0x24))) <= 0) continue;
+        best = a;
+        least = rd16((uint16_t)(best + 0x24));
+    }
+    wr16(v_homingTarget, best);
+}
+
+/* $017DFA. The Sword (state $A), the speeds table by the gauge (8 steps of $80, $19772 from
+ * $3E8), the colour $6C of both palettes cycling through $17E3E every 2 frames. */
+void WeaponSword(uint16_t slot)
+{
+    uint16_t g = rd16((uint16_t)(slot + 0x10));
+    if ((int16_t)(g - 0x3E8) >= 0) {
+        wr32(v_homingTable, 0x019772);
+    } else {
+        int16_t n = (int16_t)(g - 8);
+        if (n < 0) n = 0;
+        uint16_t i = (uint16_t)(((n / 0x80) << 2) & 0x1C);
+        wr32(v_homingTable, rom32(WEAPON_DATA - 8 + i));
+    }
+    uint16_t c = rom16(0x017E3Eu + ((rd16(v_gameFrames) << 1) & 6));
+    wr16((uint16_t)(v_palette + 0x6C), c);
+    wr16((uint16_t)(v_palette + 0xEC), c);
+}
+
+/* loc_1344A. The Force's art DMA queued at $8474 (as QueueWeaponArt's), the source `src`
+ * (bytes), the command `cmd`, v_weaponArtDma 1. */
+static void queue_force_art(uint32_t src, uint32_t cmd)
+{
+    wr16(v_weaponArtDma, 1);
+    uint16_t at = 0x8488;
+    at -= 2; wr16(at, 0x82);
+    at -= 2; wr16(at, 0x7400);
+    src >>= 1;
+    wr32(v_scratch, src);
+    uint8_t mid = rd8(v_scratch + 2), top = rd8(v_scratch + 1);
+    reg_d2 = (reg_d2 & ~0xFFu) | mid;
+    at -= 2; wr16(at, (uint16_t)(0x9500 | (uint8_t)src));
+    at -= 2; wr16(at, (uint16_t)(0x9600 | mid));
+    at -= 2; wr16(at, (uint16_t)(0x9700 | (top & 0x7F)));
+    at -= 2; wr16(at, 0x8F02);
+    at -= 4; wr32(at, cmd);
+}
+
+/* $017E46. The Force (state $C), while its art list (v_homingArtList) is set, v_homingTarget
+ * counts its 16 frames by 2, each frame the colour $6C of both palettes from $17E98 (the
+ * held mode's half $20 on), the frame's tile word into v_homingArtTile and its art DMAed. */
+void WeaponForce(uint16_t slot)
+{
+    (void)slot;
+    if (!rd32(v_homingArtList)) return;
+    uint16_t i = rd16(v_homingTarget);
+    if ((int16_t)(i - 0x20) >= 0) return;
+    wr16(v_homingTarget, (uint16_t)(rd16(v_homingTarget) + 2));
+    i &= 0x1E;
+    if (rd16(v_shotMode)) i = (uint16_t)(i + 0x20);
+    wr16((uint16_t)(v_palette + 0x6C), rom16(0x017E98u + i));
+    wr16((uint16_t)(v_palette + 0xEC), rom16(0x017E98u + i));
+    i = (uint16_t)((i >> 1) & 0xE);
+    uint32_t list = rd32(v_homingArtList);
+    wr16(v_homingArtTile, bus_rd16(list + 0x20 + i));
+    queue_force_art(bus_rd32(list + 2 * i), 0x94009340u);
 }
