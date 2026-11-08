@@ -41,6 +41,7 @@ static void addw(uint16_t a, int16_t v) { wr16(a, (uint16_t)(rd16(a) + v)); }
 static void next_state(uint16_t obj) { addw((uint16_t)(obj + 4), 2); }
 static void addl(uint16_t a, uint32_t v) { wr32(a, rd32(a) + v); }
 static int16_t sine(int16_t at) { return (int16_t)rom16(SINE + (uint32_t)(int32_t)at); }
+static void d2_w(uint16_t v) { reg_d2 = (reg_d2 & 0xFFFF0000u) | v; }   /* move.w ...,d2 */
 
 /* jmp through a table of words, each an offset from itself */
 static void jump(uint32_t table, uint16_t i, uint16_t obj)
@@ -365,6 +366,7 @@ void DestroyerShuffle(void)
     uint16_t t = rd16((uint16_t)(ROW_ORDER + i));
     wr16((uint16_t)(ROW_ORDER + i), rd16((uint16_t)(ROW_ORDER + j)));
     wr16((uint16_t)(ROW_ORDER + j), t);
+    d2_w(t);
 }
 
 /* $04ADCC. Palette line 1's colours tinted by d0. */
@@ -387,6 +389,7 @@ void DestroyerMark(uint16_t x, uint16_t obj)
         uint16_t row = (uint16_t)(rd16((uint16_t)(ROW_ORDER + at)) * 2);
         wr16((uint16_t)(ROW_X + row), x);
         wr16((uint16_t)(ROW_SPEED + row), 0);
+        d2_w(row);
     }
 }
 
@@ -397,6 +400,7 @@ void DestroyerPush(uint16_t obj)
     for (int16_t k = 3; k >= 0; k--, at += 2) {
         uint16_t row = (uint16_t)(rd16((uint16_t)(ROW_ORDER + at)) * 2);
         wr16((uint16_t)(ROW_SPEED + row), (k & 1) ? 0xFFFF : 1);
+        d2_w(row);
     }
 }
 
@@ -489,6 +493,7 @@ void DestroyerState22(uint16_t obj)
     uint16_t up = rom16(0x04AFBE + i);
     int16_t c = sine((int16_t)(angle - 0x80));
     if (c < 0) {
+        d2_w(rom16(0x04AFD0 + i));
         uint32_t d = (uint32_t)(int32_t)c << (rom16(0x04AFD0 + i) & 63);
         up = (uint16_t)(up + (uint16_t)(d >> 16));
     }
@@ -606,6 +611,7 @@ void DestroyerFan1(uint16_t obj)
 {
     uint16_t angle = w(obj, 0x5A) & 0x1FE;
     int n = shot_n(angle);
+    d2_w(0x8004);
     DescribedShotAt(4, 0x8004, w(obj, 0x58), w(obj, 0x14), angle);
     if (n) setw(obj, 0x5A, (uint16_t)(w(obj, 0x5A) - 0x10));
     else setw(obj, 0x5A, (uint16_t)(w(obj, 0x5A) + 0x10));
@@ -1177,6 +1183,7 @@ void DestroyerCoreBombs(uint16_t obj)
         off = 0xFFD0;
         step = 0xFFFC;
     }
+    d2_w(step);
     int16_t d = (int16_t)(dx - off);
     if (d < 0) d = (int16_t)-d;
     uint16_t reach = (uint16_t)((uint16_t)d >> 2);
@@ -1342,6 +1349,7 @@ void DestroyerFrame(uint16_t a0, uint16_t angle)
     uint16_t i = (uint16_t)((uint16_t)((angle + 0x20) & 0x1C0) >> 4);
     wr32((uint16_t)(a0 + 8), rom32(0x04BD6C + i));
     wr16((uint16_t)(a0 + 0xE), rom16(0x04BD8C + (i >> 1)));
+    d2_w(i >> 1);
 }
 
 /* $04BDFE. Plane B's top 40 lines scrolled with the camera. */
