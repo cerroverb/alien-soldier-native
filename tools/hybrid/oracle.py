@@ -133,7 +133,7 @@ IRQ_FLAG = 0x20000000
 
 class Call:
     """A routine entered inside a captured call, registers at entry/return and the RAM it changed."""
-    __slots__ = ('pc', 'depth', 'seq', 'regs_in', 'regs_out', 'stack', 'diff')
+    __slots__ = ('pc', 'depth', 'seq', 'regs_in', 'regs_out', 'stack', 'diff', 'time')
 
     def __init__(self, pc, depth, seq, regs_in, regs_out, stack, diff):
         self.pc, self.depth, self.seq, self.regs_in, self.regs_out, self.stack, self.diff = pc, depth, seq, regs_in, regs_out, stack, diff
@@ -145,7 +145,7 @@ class Call:
 
 class Record:
     """One captured call, registers and RAM at entry and at return, plus the nested call log."""
-    __slots__ = ('pc', 'frame', 'flags', 'regs_in', 'regs_out', 'ram_in', 'ram_out', 'calls')
+    __slots__ = ('pc', 'frame', 'flags', 'regs_in', 'regs_out', 'ram_in', 'ram_out', 'calls', 'time')
 
     def __init__(self, blob):
         magic, total, self.pc, self.frame, self.flags, n_calls = struct.unpack_from('<6I', blob, 0)
@@ -155,6 +155,10 @@ class Record:
         self.regs_out = dict(zip(REGNAMES, struct.unpack_from(f'<{NREGS}I', blob, o))); o += NREGS * 4
         self.ram_in = blob[o:o + 0x10000]; o += 0x10000
         self.ram_out = blob[o:o + 0x10000]; o += 0x10000
+        timed = bool(self.flags & 32)
+        self.time = None
+        if timed:
+            self.time = struct.unpack_from('<4I', blob, o); o += 16     # t_in, t_out, frame_in, frame_out
         self.calls = []
         for _ in range(n_calls):
             pc, depth, seq = struct.unpack_from('<3I', blob, o); o += 12
@@ -164,7 +168,11 @@ class Record:
             stack = blob[o:o + 16]; o += 16
             nd, = struct.unpack_from('<I', blob, o); o += 4
             diff = [struct.unpack_from('<HBB', blob, o + 4 * i) for i in range(nd)]; o += 4 * nd
-            self.calls.append(Call(pc, depth, seq, rin, rout, stack, diff))
+            c = Call(pc, depth, seq, rin, rout, stack, diff)
+            c.time = struct.unpack_from('<4I', blob, o) if timed else None
+            if timed:
+                o += 16
+            self.calls.append(c)
         assert o == len(blob), 'capture record trailer mismatch'
         self.calls.sort(key=lambda c: c.seq)
 

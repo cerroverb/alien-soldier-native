@@ -34,6 +34,13 @@
  *   or interrupts went unlogged (their port accesses did not), the tests skip such a record.
  *   Flags bit 4, the host wrote work RAM while the record was open (a session's poke or hold),
  *   which no instruction did, the tests skip such a record.
+ *   Flags bit 5, the record and every block carry their time, after the record's ram_out two
+ *   u32, the 68k's master clocks at the call's entry and at its return (GPGX's m68k.cycles,
+ *   counted from the frame's vertical blank, so a return in a later frame reads lower, the
+ *   frames between are frame_no's difference), with the frame counts at each in two more u32,
+ *   and after each block's diff the same four u32 for that call. The 68k cycle cost of a
+ *   routine's own code is its time less its callees' (tools/hybrid/cycles.py), for the native
+ *   game's cost model (mdrt_charge).
  *
  * Beside the capture, FILE.cov (gzip) has what each written record ran, for the tests' coverage
  * report (tools/hybrid/capcov.py), per record, u32 record number, u32 pc, u32 n, then n u32
@@ -66,6 +73,7 @@
 typedef struct {
   uint32_t pc, sp_after, ret, flags;
   uint32_t regs[NREGS];
+  uint32_t t_in, frame_in;         /* the 68k's master clocks and the frame at entry */
   uint8_t ram[RAM_SIZE];
   uint8_t *log; size_t log_len, log_cap;
   uint32_t n_calls;              /* entry sequence counter */
@@ -79,6 +87,7 @@ typedef struct {
 typedef struct {
   uint32_t pc, sp_after, ret, depth;   /* depth, position in the open stack + 1 */
   uint32_t regs[NREGS];
+  uint32_t t_in, frame_in;             /* the 68k's master clocks and the frame at entry */
   uint32_t seq[MAXDEPTH];              /* entry order within each frame it belongs to */
   uint8_t stk[16];                     /* bytes at sp..sp+15 at entry, return address, then stacked arguments */
   int frame;                           /* innermost frame when opened, it belongs to frames 0..frame */
@@ -183,7 +192,7 @@ static void log_append(Frame *f, const void *p, size_t n) {
 
 /* write one call block into frame k */
 static void write_block(int k, uint32_t pc, uint32_t depth_word, uint32_t seq, const uint32_t *rin, const uint32_t *rout,
-                        const uint8_t *stk, uint32_t n_diff, const uint8_t *diff) {
+                        const uint8_t *stk, uint32_t n_diff, const uint8_t *diff, const uint32_t *time) {
   Frame *f = &frames[k];
   uint32_t hdr[3] = { pc, depth_word, seq };
   log_append(f, hdr, sizeof hdr);
@@ -192,8 +201,10 @@ static void write_block(int k, uint32_t pc, uint32_t depth_word, uint32_t seq, c
   log_append(f, stk, 16);
   log_append(f, &n_diff, 4);
   if (n_diff) log_append(f, diff, n_diff * 4);
+  log_append(f, time, 16);                /* t_in, t_out, frame_in, frame_out */
   f->n_closed++;
 }
+static uint32_t now_cycles(void) { return (uint32_t)m68k.cycles; }
 
 /* ---- hardware reads and writes ------------------------------------------------------------ */
 static int is_hw(uint32_t a) {
@@ -204,8 +215,9 @@ static void log_io(uint32_t flag, int width, uint32_t address, uint32_t value) {
   uint32_t regs[NREGS] = { value, (uint32_t)width };
   uint32_t zero[NREGS] = {0};
   uint8_t stk[16] = {0};
+  uint32_t time[4] = { now_cycles(), now_cycles(), frame_no, frame_no };
   for (int k = 0; k < depth; k++)
-    write_block(k, address | flag, (uint32_t)(n_open + 1 - frames[k].n_open_at_entry), frames[k].n_calls++, regs, zero, stk, 0, NULL);
+    write_block(k, address | flag, (uint32_t)(n_open + 1 - frames[k].n_open_at_entry), frames[k].n_calls++, regs, zero, stk, 0, NULL, time);
 }
 
 /* ---- nested calls ----------------------------------------------------------------------- */
@@ -216,6 +228,7 @@ static void open_call(uint32_t pc) {
   }
   Open *o = &open_calls[n_open];
   o->pc = pc; o->frame = depth - 1; o->depth = (uint32_t)n_open + 1;
+  o->t_in = now_cycles(); o->frame_in = frame_no;
   regs_get(o->regs);
   uint32_t sp = o->regs[15];
   o->ret = ram_read32(sp) & 0xFFFFFF; o->sp_after = sp + 4;
@@ -250,9 +263,10 @@ static void close_call(Open *o, int abnormal) {
       e[0] = (uint8_t)i; e[1] = (uint8_t)(i >> 8); e[2] = o->ram[i]; e[3] = now;
     }
   }
+  uint32_t time[4] = { o->t_in, now_cycles(), o->frame_in, frame_no };
   for (int k = 0; k <= o->frame && k < depth; k++) {
     uint32_t d = o->depth - (uint32_t)frames[k].n_open_at_entry;
-    write_block(k, o->pc, d | (abnormal ? ABNORMAL_EXIT : 0), o->seq[k], o->regs, regs_out, o->stk, n_diff, diffbuf);
+    write_block(k, o->pc, d | (abnormal ? ABNORMAL_EXIT : 0), o->seq[k], o->regs, regs_out, o->stk, n_diff, diffbuf, time);
   }
 }
 
@@ -286,8 +300,8 @@ static void finish_frame(void) {
   if (cap && !(f->flags & 8) && keep) {
     uint32_t regs_out[NREGS];
     regs_get(regs_out);
-    uint32_t total = REC_HDR_WORDS * 4 + 2 * NREGS * 4 + 2 * RAM_SIZE + (uint32_t)f->log_len;
-    uint32_t hdr[REC_HDR_WORDS] = { CAP_MAGIC, total, f->pc, frame_no, f->flags, f->n_closed };
+    uint32_t total = REC_HDR_WORDS * 4 + 2 * NREGS * 4 + 2 * RAM_SIZE + 16 + (uint32_t)f->log_len;
+    uint32_t hdr[REC_HDR_WORDS] = { CAP_MAGIC, total, f->pc, frame_no, f->flags | 32, f->n_closed };
     gzwrite(cap, hdr, 4 * REC_HDR_WORDS);
     gzwrite(cap, f->regs, 4 * NREGS);
     gzwrite(cap, regs_out, 4 * NREGS);
@@ -296,6 +310,8 @@ static void finish_frame(void) {
     ram_copy_be(ram_out);
     gzwrite(cap, ram_out, RAM_SIZE);
     free(ram_out);
+    uint32_t time[4] = { f->t_in, now_cycles(), f->frame_in, frame_no };
+    gzwrite(cap, time, 16);
     if (f->log_len) gzwrite(cap, f->log, (unsigned)f->log_len);
     if (cov_out) {
       uint32_t h[3] = { cap_records, f->pc, f->cov_len };
@@ -318,6 +334,7 @@ static void enter_frame(uint32_t pc) {
   if (!cap_novel && cap_spread && !geometric(bptab[k].hits)) return;
   Frame *f = &frames[depth++];
   f->pc = pc; f->flags = 0; f->log_len = 0; f->n_calls = 0; f->n_closed = 0; f->n_open_at_entry = n_open;
+  f->t_in = now_cycles(); f->frame_in = frame_no;
   regs_get(f->regs);
   uint32_t sp = f->regs[15];
   f->ret = ram_read32(sp) & 0xFFFFFF;

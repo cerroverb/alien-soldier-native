@@ -55,6 +55,9 @@ int cap_load(const char *path, Record **out, size_t *n)
         for (int i = 0; i < NREGS; i++, q += 4) r->regs_in[i] = le32(q);
         for (int i = 0; i < NREGS; i++, q += 4) r->regs_out[i] = le32(q);
         r->ram_in = q; q += RAM_SIZE; r->ram_out = q; q += RAM_SIZE;
+        int timed = (r->flags & 32) != 0;
+        r->t_in = r->t_out = r->frame_in = r->frame_out = 0;
+        if (timed) { r->t_in = le32(q); r->t_out = le32(q + 4); r->frame_in = le32(q + 8); r->frame_out = le32(q + 12); q += 16; }
         r->calls = calloc(r->n_calls ? r->n_calls : 1, sizeof(Call));
         const uint8_t *end = p + total;
         for (uint32_t c = 0; c < r->n_calls; c++) {
@@ -67,6 +70,11 @@ int cap_load(const char *path, Record **out, size_t *n)
             k->n_diff = le32(q); q += 4; k->diff = q;
             if (q + 4 * (size_t)k->n_diff > end) { fprintf(stderr, "record %zu: truncated diff\n", cnt - 1); return 0; }
             q += 4 * k->n_diff;
+            k->t_in = k->t_out = k->frame_in = k->frame_out = 0;
+            if (timed) {
+                if (q + 16 > end) { fprintf(stderr, "record %zu: truncated time\n", cnt - 1); return 0; }
+                k->t_in = le32(q); k->t_out = le32(q + 4); k->frame_in = le32(q + 8); k->frame_out = le32(q + 12); q += 16;
+            }
         }
         if (q != end) { fprintf(stderr, "record %zu: trailer mismatch\n", cnt - 1); return 0; }
         qsort(r->calls, r->n_calls, sizeof(Call), cmp_seq);
