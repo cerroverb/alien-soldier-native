@@ -21,3 +21,24 @@ void FlashList(uint32_t list);                                       /* $003ADE 
 void FlashReset(void);                                               /* $003C0E */
 void FlashColours(uint32_t list);                                    /* $003C26 a2 */
 void FlashColoursDefault(void);                                      /* $003C20 */
+uint32_t FlashResetList(void);                                       /* $003C08 -> a2 */
+uint16_t AngleToPlayerFrom(uint16_t obj, uint32_t *d1);              /* $003564 a0 -> d2.w, d1 */
+
+/* ---- the palette's cycles and effects in a stage (ui_palette.c) ---- */
+void TintList(uint16_t level, uint32_t *list);                       /* $003E5A d0.w -> a2 */
+int FadeListTowards(uint16_t target, uint32_t *list);                /* $003F3E d0.w -> !Z, a2 */
+void TintByLevel(void);                                              /* $004030 */
+void CycleNone(void);                                                /* $00410A */
+void CycleLight(void);                                               /* $0040E8 */
+void CycleBlink(void);                                               /* $0040C0 */
+void CycleAlternate(void);                                           /* $00411C */
+void CycleTimed(void);                                               /* $004132 */
+void CycleSets(void);                                                /* $00415E */
+void CycleFlames(void);                                              /* $0041A8 */
+void CycleFixed(void);                                               /* $004258 */
+void CycleGreen(void);                                               /* $0042A4 */
+void PaletteCycle(void);                                             /* $004094 */
+void EffectPulse(void);                                              /* $004336 */
+void EffectDarken(void);                                             /* $004360 */
+void EffectBrighten(void);                                           /* $004368 */
+void PaletteEffect(void);                                            /* $004316 */

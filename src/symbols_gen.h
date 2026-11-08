@@ -117,7 +117,7 @@
 #define SYM_QueueSound 0x0034EEu
 #define SYM_AngleToPlayer 0x00354Au
 #define SYM_AngleIndex 0x00355Au
-#define SYM_sub_03564 0x003564u
+#define SYM_AngleToPlayerFrom 0x003564u
 #define SYM_Atan2 0x003580u
 #define SYM_AddScore 0x003954u
 #define SYM_Random 0x003980u
@@ -129,27 +129,27 @@
 #define SYM_TintColours 0x003B32u
 #define SYM_TintLevels 0x003B66u
 #define SYM_TintColour 0x003B9Au
-#define SYM_sub_03C08 0x003C08u
+#define SYM_FlashResetList 0x003C08u
 #define SYM_FlashReset 0x003C0Eu
 #define SYM_FlashColoursDefault 0x003C20u
 #define SYM_FlashColours 0x003C26u
-#define SYM_sub_03E5A 0x003E5Au
-#define SYM_sub_03F3E 0x003F3Eu
-#define SYM_sub_04030 0x004030u
-#define SYM_sub_04094 0x004094u
-#define SYM_sub_040C0 0x0040C0u
-#define SYM_sub_040E8 0x0040E8u
-#define SYM_sub_0410A 0x00410Au
-#define SYM_sub_0411C 0x00411Cu
-#define SYM_sub_04132 0x004132u
-#define SYM_sub_0415E 0x00415Eu
-#define SYM_sub_041A8 0x0041A8u
-#define SYM_sub_04258 0x004258u
-#define SYM_sub_042A4 0x0042A4u
-#define SYM_sub_04316 0x004316u
-#define SYM_sub_04336 0x004336u
-#define SYM_sub_04360 0x004360u
-#define SYM_sub_04368 0x004368u
+#define SYM_TintList 0x003E5Au
+#define SYM_FadeListTowards 0x003F3Eu
+#define SYM_TintByLevel 0x004030u
+#define SYM_PaletteCycle 0x004094u
+#define SYM_CycleBlink 0x0040C0u
+#define SYM_CycleLight 0x0040E8u
+#define SYM_CycleNone 0x00410Au
+#define SYM_CycleAlternate 0x00411Cu
+#define SYM_CycleTimed 0x004132u
+#define SYM_CycleSets 0x00415Eu
+#define SYM_CycleFlames 0x0041A8u
+#define SYM_CycleFixed 0x004258u
+#define SYM_CycleGreen 0x0042A4u
+#define SYM_PaletteEffect 0x004316u
+#define SYM_EffectPulse 0x004336u
+#define SYM_EffectDarken 0x004360u
+#define SYM_EffectBrighten 0x004368u
 #define SYM_sub_04386 0x004386u
 #define SYM_sub_04594 0x004594u
 #define SYM_sub_045D2 0x0045D2u
@@ -3538,6 +3538,7 @@
 
 /* work RAM, offsets ($FFxxxx & $FFFF) */
 enum {
+    v_paletteLevel = 0x8068,
     v_cameraY = 0x8086,
     v_frameDivider = 0x8096,
     v_flashFlags = 0x80EC,
@@ -3546,6 +3547,14 @@ enum {
     v_fadeMode = 0x80F2,
     v_fadeComponents = 0x80F4,
     v_fadeFlags = 0x80F8,
+    v_paletteOff = 0x813E,
+    v_tintLevel = 0x8140,
+    v_tintFlags = 0x8142,
+    v_tintSpeed = 0x8143,
+    v_paletteTimer = 0x8218,
+    v_paletteList = 0x821A,
+    v_paletteCycle = 0x8220,
+    v_paletteEffect = 0x8222,
     v_playerX = 0x8248,
     v_playerY = 0x824A,
     v_soundCountdown = 0x830E,
@@ -3717,7 +3726,7 @@ static const struct sym rom_syms[] = {
     { 0x0034EEu, "QueueSound" },
     { 0x00354Au, "AngleToPlayer" },
     { 0x00355Au, "AngleIndex" },
-    { 0x003564u, "sub_03564" },
+    { 0x003564u, "AngleToPlayerFrom" },
     { 0x003580u, "Atan2" },
     { 0x003954u, "AddScore" },
     { 0x003980u, "Random" },
@@ -3729,27 +3738,27 @@ static const struct sym rom_syms[] = {
     { 0x003B32u, "TintColours" },
     { 0x003B66u, "TintLevels" },
     { 0x003B9Au, "TintColour" },
-    { 0x003C08u, "sub_03C08" },
+    { 0x003C08u, "FlashResetList" },
     { 0x003C0Eu, "FlashReset" },
     { 0x003C20u, "FlashColoursDefault" },
     { 0x003C26u, "FlashColours" },
-    { 0x003E5Au, "sub_03E5A" },
-    { 0x003F3Eu, "sub_03F3E" },
-    { 0x004030u, "sub_04030" },
-    { 0x004094u, "sub_04094" },
-    { 0x0040C0u, "sub_040C0" },
-    { 0x0040E8u, "sub_040E8" },
-    { 0x00410Au, "sub_0410A" },
-    { 0x00411Cu, "sub_0411C" },
-    { 0x004132u, "sub_04132" },
-    { 0x00415Eu, "sub_0415E" },
-    { 0x0041A8u, "sub_041A8" },
-    { 0x004258u, "sub_04258" },
-    { 0x0042A4u, "sub_042A4" },
-    { 0x004316u, "sub_04316" },
-    { 0x004336u, "sub_04336" },
-    { 0x004360u, "sub_04360" },
-    { 0x004368u, "sub_04368" },
+    { 0x003E5Au, "TintList" },
+    { 0x003F3Eu, "FadeListTowards" },
+    { 0x004030u, "TintByLevel" },
+    { 0x004094u, "PaletteCycle" },
+    { 0x0040C0u, "CycleBlink" },
+    { 0x0040E8u, "CycleLight" },
+    { 0x00410Au, "CycleNone" },
+    { 0x00411Cu, "CycleAlternate" },
+    { 0x004132u, "CycleTimed" },
+    { 0x00415Eu, "CycleSets" },
+    { 0x0041A8u, "CycleFlames" },
+    { 0x004258u, "CycleFixed" },
+    { 0x0042A4u, "CycleGreen" },
+    { 0x004316u, "PaletteEffect" },
+    { 0x004336u, "EffectPulse" },
+    { 0x004360u, "EffectDarken" },
+    { 0x004368u, "EffectBrighten" },
     { 0x004386u, "sub_04386" },
     { 0x004594u, "sub_04594" },
     { 0x0045D2u, "sub_045D2" },
@@ -7137,6 +7146,7 @@ static const struct sym rom_syms[] = {
     { 0x084BF0u, "sub_84BF0" },
 };
 static const struct sym ram_syms[] = {
+    { 0x8068u, "v_paletteLevel" },
     { 0x8086u, "v_cameraY" },
     { 0x8096u, "v_frameDivider" },
     { 0x80ECu, "v_flashFlags" },
@@ -7145,6 +7155,14 @@ static const struct sym ram_syms[] = {
     { 0x80F2u, "v_fadeMode" },
     { 0x80F4u, "v_fadeComponents" },
     { 0x80F8u, "v_fadeFlags" },
+    { 0x813Eu, "v_paletteOff" },
+    { 0x8140u, "v_tintLevel" },
+    { 0x8142u, "v_tintFlags" },
+    { 0x8143u, "v_tintSpeed" },
+    { 0x8218u, "v_paletteTimer" },
+    { 0x821Au, "v_paletteList" },
+    { 0x8220u, "v_paletteCycle" },
+    { 0x8222u, "v_paletteEffect" },
     { 0x8248u, "v_playerX" },
     { 0x824Au, "v_playerY" },
     { 0x830Eu, "v_soundCountdown" },

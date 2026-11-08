@@ -154,6 +154,27 @@
 003C0E FlashReset
 003C26 FlashColours          # a hit's flash on the colours a list names
 003C20 FlashColoursDefault
+003C08 FlashResetList
+003564 AngleToPlayerFrom     # AngleToPlayer for the object a0
+
+# ---- the palette's cycles and effects in a stage
+003E5A TintList              # the colours a list names, from their copies, tinted
+003F3E FadeListTowards       # the colours a list names a step nearer a colour
+004030 TintByLevel
+00410A CycleNone
+0040E8 CycleLight
+0040C0 CycleBlink
+00411C CycleAlternate
+004132 CycleTimed
+00415E CycleSets
+0041A8 CycleFlames
+004258 CycleFixed
+0042A4 CycleGreen
+004094 PaletteCycle          # the stage's palette cycle (v_paletteCycle, the table at $40AC)
+004336 EffectPulse
+004360 EffectDarken
+004368 EffectBrighten
+004316 PaletteEffect         # the stage's palette effect (v_paletteEffect, the table at $432E)
 
 # ---- work RAM
 FFF700 v_dmaCommand          # a DMA's command, written out from here as two words
@@ -217,3 +238,12 @@ FF80F0 v_fadeLevel           # word, the fade's level, signed (added to each com
 FF80F2 v_fadeMode            # word, the fade running (0, none), bit 15 up, bit 1 white
 FF80F4 v_fadeComponents      # word, the components the fade's next step moves ($E000, $8000, $C000)
 FF80F8 v_fadeFlags           # bit 0, bit 1, end the fade, bit 2, white fades every 4 frames
+FF813E v_paletteOff          # bit 7, no palette cycle or effect
+FF8220 v_paletteCycle        # word, the palette cycle, an index times 2 (the table at $40AC)
+FF8222 v_paletteEffect       # word, the palette effect, an index times 2 (the table at $432E)
+FF8218 v_paletteTimer        # word, the cycles' and effects' counter
+FF821A v_paletteList         # long, EffectPulse's two colour lists
+FF8068 v_paletteLevel        # word, EffectBrighten's level
+FF8140 v_tintLevel           # word, TintByLevel's level, times 16
+FF8142 v_tintFlags           # bits 5-7, the components TintByLevel darkens by its level
+FF8143 v_tintSpeed           # v_tintLevel's decrease each frame

@@ -300,3 +300,17 @@ void FlashColoursDefault(void)
 {
     FlashColours(0x003DF4);
 }
+
+/* $003C08. FlashReset, and the default list's address left in a2. */
+uint32_t FlashResetList(void)
+{
+    FlashReset();
+    return 0x003DF4;
+}
+
+/* $003564. AngleToPlayer for the object a0. */
+uint16_t AngleToPlayerFrom(uint16_t obj, uint32_t *d1)
+{
+    uint32_t a0;
+    return AngleToPlayer(obj, d1, &a0);
+}
