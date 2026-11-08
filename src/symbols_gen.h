@@ -150,10 +150,10 @@
 #define SYM_EffectPulse 0x004336u
 #define SYM_EffectDarken 0x004360u
 #define SYM_EffectBrighten 0x004368u
-#define SYM_sub_04386 0x004386u
-#define SYM_sub_04594 0x004594u
-#define SYM_sub_045D2 0x0045D2u
-#define SYM_sub_04614 0x004614u
+#define SYM_DrawNumber 0x004386u
+#define SYM_QueueRowDma 0x004594u
+#define SYM_DrawTextTall 0x0045D2u
+#define SYM_DrawText 0x004614u
 #define SYM_sub_04840 0x004840u
 #define SYM_sub_048FC 0x0048FCu
 #define SYM_sub_0495E 0x00495Eu
@@ -3759,10 +3759,10 @@ static const struct sym rom_syms[] = {
     { 0x004336u, "EffectPulse" },
     { 0x004360u, "EffectDarken" },
     { 0x004368u, "EffectBrighten" },
-    { 0x004386u, "sub_04386" },
-    { 0x004594u, "sub_04594" },
-    { 0x0045D2u, "sub_045D2" },
-    { 0x004614u, "sub_04614" },
+    { 0x004386u, "DrawNumber" },
+    { 0x004594u, "QueueRowDma" },
+    { 0x0045D2u, "DrawTextTall" },
+    { 0x004614u, "DrawText" },
     { 0x004840u, "sub_04840" },
     { 0x0048FCu, "sub_048FC" },
     { 0x00495Eu, "sub_0495E" },
