@@ -52,10 +52,10 @@ void StriderParts(uint16_t obj)
     MetaUpdate4(obj, 12);
 }
 
-/* $03ED9C. The landing's dust, four sparks (sub_0E288) at +$D0's x, y $150. */
+/* $03ED9C. The landing's dust, four sparks (FourSparks) at +$D0's x, y $150. */
 void StriderDust(uint16_t obj)
 {
-    sub_0E288(rd16(obj + 0xD0), 0x150);
+    FourSparks(rd16(obj + 0xD0), 0x150);
 }
 
 /* $03EDFC. The map x of the goal at +$29C (the three at $3EE14) on the screen, from the

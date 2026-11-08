@@ -56,6 +56,10 @@ void StageJobs(uint32_t list);                                       /* $012734 
 void LoadCommonGraphics(void);                                       /* $01176A */
 int16_t FontRowDma(void);                                            /* $0111DA -> d0.w */
 void LoadStageGraphics(void);                                        /* $011722 */
+void DmaRamNow(uint32_t src, uint32_t length_regs, uint16_t vram);   /* $01B7DC a0, d4, d5.w */
+void ResampleTiles(void);                                            /* $012648 */
+void ResampleStage20Tiles(void);                                     /* $0125EE */
+void ClearPriorityBits(void);                                        /* $03C110 */
 void StageGraphics0(void);                                           /* $011780 */
 void StageGraphics3(void);                                           /* $0117E2 */
 void StageGraphics4(void);                                           /* $011842 */
@@ -246,6 +250,10 @@ void FlowB1C(uint16_t obj);                                          /* $00DB7E 
 void FlowB20(uint16_t obj);                                          /* $00DBA0 a5 */
 void FlowB22(uint16_t obj);                                          /* $00DBBC a5 */
 
+/* ---- pieces the flows and the bosses scatter (stages_pieces.c) ---- */
+void FourSparksBucket(uint8_t bucket, uint16_t x, uint16_t y);       /* $00E28A d3.b, d5.w, d6.w */
+void FourSparks(uint16_t x, uint16_t y);                             /* $00E288 d5.w, d6.w */
+int SparkAtAngle(uint16_t angle, uint16_t x, uint16_t y);            /* $00E2F6 d4.w, d5.w, d6.w -> Z */
+void RedrawStage22Chunks(void);                                      /* $00F752 */
+
 /* ---- called, not ported yet (test/stubs_stages.c has their recorded stand-ins) ---- */
-void sub_125EE(void);
-void sub_3C110(void);

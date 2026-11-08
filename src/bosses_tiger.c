@@ -836,13 +836,13 @@ void TigerDefeatTint(uint16_t obj)
     ClearObjectsBut(0x114, 0);
 }
 
-/* $03E014. State $22, the tint held +$11C frames, then sub_269E6's object, $20 lower. */
+/* $03E014. State $22, the tint held +$11C frames, then Object150At's object, $20 lower. */
 void TigerDefeatHold(uint16_t obj)
 {
     wr16(obj + 0x11C, rd16(obj + 0x11C) - 1);
     if ((int16_t)rd16(obj + 0x11C) < 0) {
         wr16(obj + 4, rd16(obj + 4) + 2);
-        uint16_t slot = sub_269E6(obj);
+        uint16_t slot = Object150At(obj);
         wr16(slot + 0x14, rd16(slot + 0x14) + 0x20);
     }
     TigerTint(obj);

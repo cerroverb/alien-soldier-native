@@ -226,7 +226,7 @@ void SpitHit(uint16_t obj)
         clr8(O(obj, 0x22), 6);
     }
     uint16_t angle = (uint16_t)(Random() & 0x1FE);
-    sub_0E2F6(angle, rd16(O(obj, 0x10)), rd16(O(obj, 0x14)));
+    SparkAtAngle(angle, rd16(O(obj, 0x10)), rd16(O(obj, 0x14)));
     if (!(Random() & 0xF)) {
         Random();
         DropHealthMaybeHere(obj, 0xF);
@@ -358,7 +358,7 @@ void TentacleLinkInit(uint16_t obj)
 static void tentacle_splash(uint16_t obj)
 {
     uint16_t angle = (uint16_t)((Random() & 0xFE) + 0x100);
-    sub_0E2F6(angle, rd16(O(obj, 0x10)), 0x148);
+    SparkAtAngle(angle, rd16(O(obj, 0x10)), 0x148);
 }
 
 /* $0311CE. State 2, on its link, after its frames, state 4 rising from angle $180 at distance

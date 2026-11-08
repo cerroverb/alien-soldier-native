@@ -427,6 +427,10 @@
 0116AC BeginTransitionAt     # a transition's record (a0) from its data (a1), jobs, palette, fade
 0116A8 BeginTransition
 
+0125EE ResampleStage20Tiles  # stage 20's 96 rows of tiles ($1C09B2) resampled by a scale a row to VRAM $3C00
+012648 ResampleTiles         # the rows at v_scratch laid out with their mirrors at $FF6000, resampled to $FF0000 by the scales at v_drawWork
+01B7DC DmaRamNow             # a DMA sent at once, RAM a0 to VRAM d5 (d4 the length registers)
+03C110 ClearPriorityBits     # the priority bit cleared from the map buffers' words at $FF4020, $FF4AC0, $FF4360, $FF4400
 012734 StageJobs             # a job list, run at once in some modes, else in the background
 01176A LoadCommonGraphics
 011722 LoadStageGraphics     # the common graphics, then the stage's (v_stage)
@@ -609,6 +613,10 @@
 00DB7E FlowB1C
 00DBA0 FlowB20
 00DBBC FlowB22
+00E28A FourSparksBucket      # four sparks of type $1A8 at (d5, d6) in the bucket d3, speeds from the table at $E2D6
+00E288 FourSparks            # the same in bucket 8
+00E2F6 SparkAtAngle          # a spark of type $1A8 at (d5, d6) off at the angle d4 (Z when a slot was found)
+00F752 RedrawStage22Chunks   # stage 22's chunks redrawn (the descriptors at $F76A, $F778)
 
 # ---- the objects' loops and spawns
 019992 RunShots              # the shots' slots ($BFC0-$C620), each one's routine, freed or drawn
@@ -926,6 +934,25 @@
 0201C8 PutBcd3
 020208 TimeDiff
 0201F4 PutTimeDiff
+01FBEC StageTimes            # the stages' times (the scores screen's state 6), its state, plane B's x
+01FC0E StageTimesState       # the state at $FF9400 (the offsets at $1FC1A)
+01FC26 TimesInit             # state 0, the lines of text built at $FF9450, the totals, the camera placed
+01FDEC TimesDrawLines        # state 2, a line drawn a frame, 10 lines
+01FEAE TimesScrollIn         # state 4, both planes up 2 a frame to y $90
+01FEE2 TimesDrawMore         # state 6, the camera to its end, the lines 11-16 drawn
+01FFAA TimesScroll           # state 8, the camera to its end two steps a frame
+01FFCA TimesScrollStep       # a step up unless there (the line uncovered redrawn)
+01FFF0 TimesArrivalSound     # sound $85 once, within $48 of the end
+020016 TimesInput            # state $A, the pads twice, the highlight
+020024 TimesPadStep          # the pads move the camera (x in stops, y by rows)
+02024A TimesTotals           # the totals of the times, the clear times and the visits (BCD)
+020318 TimesTotalLines       # the totals' three lines of text
+0203E8 PutHms                # seconds (d6) as BCD hours, minutes, seconds at a0 (the table a1)
+02040C BcdToBin              # a BCD byte as a number
+020420 PutBcdByte            # the number d0 as a BCD byte (the table a1) at a0
+02042E TimesRedrawLine       # the line the camera's step uncovers redrawn, the camera moved
+020592 TimesCursorSound      # sound $EF every fourth frame
+0205AE TimesHighlight        # the current stage's line in the blink's colour
 
 # ---- the enemies' shared helpers
 02A092 BlinkTimed
@@ -958,6 +985,12 @@
 02A804 FlashingSparkFalling
 02A80C FlashingSpark
 02A824 FlipWithFrame
+02A418 Spark88Shake          # the object a spark $88 ($E953C) rising 4, both planes shaken by 4, sound $BC
+02A0BE Pickup424Look         # the slot a0 given type $424's look
+02A0D6 Pickup424Spawn        # a type $424 object in a free slot (Z when found, a0), $40 frames
+02A102 Pickup424             # type $424, shown while +$48 counts down, then deleted
+02A85E FallingPiece174       # the slot a0 a falling piece of type $174, its speeds from the random number
+02A8A2 FallingPiece174Run    # type $174, falls, deleted when its count reaches $80
 02A834 BlinkBySlot
 
 # ---- the enemies' shots
@@ -986,6 +1019,9 @@
 029F24 ScrollLayout18
 029F36 CopyBlocks            # blocks of 64 bytes, work RAM to work RAM
 029F5A ScrollLayoutNone      # an rts (CopyBlocks')
+# ---- the cutscenes and their raster effects
+02690E Object354At           # a type $354 object in slot $C680 at the object's place
+0269E6 Object150At           # a type $150 object in slot $C680 at the object's place (a0)
 026BBA RasterNone            # an rts
 026B8C RasterEffect          # the stage's raster effect (the words at $26B9C, from $26BA6)
 

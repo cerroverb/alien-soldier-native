@@ -129,7 +129,7 @@ static void segment_start(uint16_t obj, uint16_t health, uint16_t count)
 static int segment_frame(uint16_t obj)
 {
     if ((int16_t)rd16(obj + 0x24) < 0) {
-        sub_2A418(obj);
+        Spark88Shake(obj);
         return 1;
     }
     SegmentOnWave(obj);
