@@ -172,8 +172,127 @@ void QueueTileStage(uint16_t vram, uint32_t length);                 /* $01B784 
 void PlayMusic(uint8_t id);                                          /* $01B8B8 d0.b */
 void PlayStageMusic(void);                                           /* $01B8CA */
 
-/* ---- called, not ported yet (test/stubs_player.c has their recorded stand-ins) ---- */
-void sub_15134(uint16_t obj);
-void sub_16210(uint16_t obj);
-void sub_162A8(uint16_t obj);
-void sub_19DAE(uint16_t obj);
+/* ---- the player's states (player_states.c) ---- */
+void PlayerInit(void);                                               /* $014F06 */
+void PlayerFellOffScreen(uint16_t obj);                              /* $015134 a5 */
+void PlayerFallingBack(uint16_t obj);                                /* $0151D0 a5 */
+void PlayerStanding(uint16_t obj);                                   /* $01521E a5 */
+void PlayerDashStart(uint16_t obj);                                  /* $0152CA a5 */
+void PlayerDashStartAir(uint16_t obj);                               /* $015342 a5 */
+int PlayerDashHeld(uint16_t obj);                                    /* $01539C a5 -> !Z */
+void PlayerDashShield(uint16_t obj);                                 /* $0153BC a5 */
+void PlayerCrouch(uint16_t obj);                                     /* $0153D4 a5 */
+void PlayerCrouching(uint16_t obj);                                  /* $015408 a5 */
+void PlayerStill(uint16_t obj);                                      /* $01548C a5 */
+void PlayerLanding(uint16_t obj);                                    /* $015532 a5 */
+int PlayerWeaponChoice(uint16_t obj);                                /* $0155B0 a5 -> !Z */
+void PlayerChoosing(uint16_t obj);                                   /* $015610 a5 */
+int PlayerFireModeToggle(uint16_t obj);                              /* $015632 a5 -> !Z */
+void PlayerWalking(uint16_t obj);                                    /* $0156B8 a5 */
+void PlayerWalkingFire(uint16_t obj);                                /* $015758 a5 */
+void PlayerDashHold(uint16_t obj);                                   /* $01583A a5 */
+void PlayerDash(uint16_t obj);                                       /* $0159E0 a5 */
+int PlayerDashStep(uint16_t obj);                                    /* $015A9C a5 -> !Z */
+void PlayerDashStop(uint16_t obj);                                   /* $015AF4 a5 */
+void PlayerDashStopping(uint16_t obj);                               /* $015B20 a5 */
+void PlayerDashFalling(uint16_t obj);                                /* $015B8C a5 */
+int PlayerJumpCheck(uint16_t obj);                                   /* $015BB8 a5 -> !Z */
+int PlayerJumpCheckCeiling(uint16_t obj);                            /* $015C20 a5 -> !Z */
+void PlayerFallOff(uint16_t obj);                                    /* $015C34 a5 */
+void PlayerFallOffCeiling(uint16_t obj);                             /* $015C72 a5 */
+void PlayerDropStart(uint16_t obj);                                  /* $015CAC a5 */
+void PlayerAirborne(uint16_t obj);                                   /* $015CE4 a5 */
+uint32_t PlayerJumpBody(uint16_t obj);                               /* $015E40 a5 -> a1 */
+uint32_t PlayerJumpLegs(uint16_t obj);                               /* $015E5E a5 -> a2 */
+void PlayerLedge(uint16_t obj);                                      /* $015EB6 a5 */
+void PlayerAirSteer(uint16_t obj);                                   /* $015F04 a5 */
+void PlayerSpin(uint16_t obj);                                       /* $015FC4 a5 */
+void PlayerFlying(uint16_t obj);                                     /* $01609A a5 */
+int PlayerWeaponChoiceFlying(uint16_t obj);                          /* $01615C a5 -> !Z */
+void PlayerChoosingFlying(uint16_t obj);                             /* $0161A6 a5 */
+void PlayerGrabbed(uint16_t obj);                                    /* $016210 a5 */
+void PlayerHeld(uint16_t obj);                                       /* $01624A a5 */
+void PlayerKnockback(uint16_t obj);                                  /* $0162A8 a5 */
+void PlayerKnockedBack(uint16_t obj);                                /* $01635A a5 */
+void PlayerRecover(uint16_t obj);                                    /* $0163BE a5 */
+void PlayerStandingCeiling(uint16_t obj);                            /* $016402 a5 */
+void PlayerDashStartCeiling(uint16_t obj);                           /* $0164B0 a5 */
+void PlayerCrouchCeiling(uint16_t obj);                              /* $0164FC a5 */
+void PlayerCrouchingCeiling(uint16_t obj);                           /* $01652C a5 */
+void PlayerStillCeiling(uint16_t obj);                               /* $0165C2 a5 */
+void PlayerLandingCeiling(uint16_t obj);                             /* $016670 a5 */
+int PlayerWeaponChoiceCeiling(uint16_t obj);                         /* $0166EA a5 -> !Z */
+void PlayerChoosingCeiling(uint16_t obj);                            /* $01674A a5 */
+void PlayerWalkingCeiling(uint16_t obj);                             /* $0167EE a5 */
+void PlayerWalkingFireCeiling(uint16_t obj);                         /* $016890 a5 */
+void PlayerFaceUpsideDown(uint16_t obj);                             /* $016902 a5 */
+void PlayerToCeiling(uint16_t obj);                                  /* $016928 a5 */
+void PlayerTurningOver(uint16_t obj);                                /* $01692C a5 */
+void PlayerFlyInLeft(uint16_t obj);                                  /* $016942 a5 */
+void PlayerFlyingIn(uint16_t obj);                                   /* $0169E0 a5 */
+void PlayerAnimForward(uint16_t obj);                                /* $016A3E a5 */
+void PlayerAnimBackward(uint16_t obj);                               /* $016A44 a5 */
+void PlayerStandInStart(uint16_t obj);                               /* $016A4A a5 */
+void PlayerStandIn(uint16_t obj);                                    /* $016A86 a5 */
+void PlayerDashHurt(uint16_t obj);                                   /* $0173FA a5 */
+
+/* ---- the player's looks (player_looks.c) ---- */
+void LookIdle(uint16_t obj);                                         /* (loc_16EC8) */
+void LookCrouch(uint16_t obj);                                       /* (loc_16EF2) */
+void LookCrouchFlat(uint16_t obj);                                   /* (loc_16EF8) */
+void LookWalk(uint16_t obj);                                         /* (loc_16F36) */
+void LookFireBackwardsCeiling(uint16_t obj);                         /* $016FCC a5 */
+void LookFireBackwards(uint16_t obj);                                /* $016FDC a5 */
+uint32_t WalkFireStep(uint16_t obj, uint16_t *dy);                   /* $016FEC a5 -> a2, d6.w */
+uint32_t WalkFireStepFast(uint16_t obj, uint16_t *dy);               /* $01717A a5 -> a2, d6.w */
+void LookFireStandingCeiling(uint16_t obj);                          /* (loc_17052) */
+void LookFireStanding(uint16_t obj);                                 /* (loc_17086) */
+void LookFireCrouchingCeiling(uint16_t obj);                         /* (loc_170BA) */
+void LookFireCrouching(uint16_t obj);                                /* (loc_170F6) */
+void LookFireStillHeldCeiling(uint16_t obj);                         /* (loc_17132) */
+void LookFireStillHeld(uint16_t obj);                                /* (loc_17146) */
+void LookFireWalkingCeiling(uint16_t obj);                           /* (loc_1715A) */
+void LookFireWalking(uint16_t obj);                                  /* (loc_1716A) */
+void PlayerAnimFace(uint16_t obj, uint16_t step);                    /* (loc_171CA, d1.w) */
+void LookFireAimed(uint16_t obj, uint32_t table, uint32_t offsets, uint8_t dx, uint8_t dy, uint32_t parts);   /* (loc_17274, loc_1727A, a0, a4, d5.b, d6.b, a2) */
+void LookDashStart(uint16_t obj);                                    /* (loc_17334) */
+void PlayerDust(uint16_t obj);                                       /* $017514 a5 */
+uint16_t SpinSpark(uint16_t obj, uint16_t slot, uint16_t x, uint16_t shift, uint16_t angle);   /* $0176A0 a5, a0, d4.w, d5.w, d6.w -> a0 */
+void SpinSparks(uint16_t obj);                                       /* (loc_17642) */
+void DashTrailSpawn(uint16_t obj);                                   /* (loc_177B6) */
+
+/* ---- the shots fired (player_fire.c) ---- */
+void PlayerFire(uint16_t obj, uint32_t offsets);                     /* (loc_17ED8, a4) */
+void FireBuster(uint16_t obj, uint16_t x, uint16_t y, uint16_t aim, uint16_t slot);   /* $017F42 a5, d1.w, d2.w, d6.w, a4 */
+void BusterShotHit(uint16_t obj);                                    /* $018026 a5 */
+void FireLancer(uint16_t obj, uint16_t x, uint16_t y, uint16_t aim, uint16_t slot);   /* $0181BE a5, d1.w, d2.w, d6.w, a4 */
+void LancerBolt(uint16_t obj, uint16_t x, uint16_t y, uint16_t angle, uint16_t *list);   /* $01823C a5, d1.w, d2.w, d6.w -> a3 */
+void LancerBoltHit(uint16_t obj);                                    /* $01830E a5 */
+void FireFlame(uint16_t obj, uint16_t x, uint16_t y, uint16_t aim, uint16_t slot);    /* $018328 a5, d1.w, d2.w, d6.w, a4 */
+void FireRanger(uint16_t obj, uint16_t x, uint16_t y, uint16_t aim, uint16_t slot);   /* $0183FE a5, d1.w, d2.w, d6.w, a4 */
+void FireForce(uint16_t obj, uint16_t x, uint16_t y, uint16_t aim, uint16_t slot);    /* $018530 a5, d1.w, d2.w, d6.w, a4 */
+void FireSword(uint16_t obj, uint16_t x, uint16_t y, uint16_t aim, uint16_t slot);    /* $0186E2 a5, d1.w, d2.w, d6.w, a4 */
+
+/* ---- the weapons' own states (player_weapons.c) ---- */
+void WeaponBuster(uint16_t slot);                                    /* $017C56 a1 */
+void WeaponLancer(uint16_t slot);                                    /* $017C7C a1 */
+void WeaponFlame(uint16_t slot);                                     /* $017CB4 a1 */
+void WeaponRanger(uint16_t slot);                                    /* $017D46 a1 */
+void WeaponSword(uint16_t slot);                                     /* $017DFA a1 */
+void WeaponForce(uint16_t slot);                                     /* $017E46 a1 */
+
+/* ---- the scripted player of stage 19 (player_seven.c) ---- */
+void SevenForceFrame(uint16_t obj);                                  /* $019DAE a5 */
+void SevenState(uint16_t obj);                                       /* $019E06 a5 */
+void SevenStanding(uint16_t obj);                                    /* $019E56 a5 */
+int SevenWeaponChoice(uint16_t obj);                                 /* $019E9A a5 -> !Z */
+void SevenChoosing(uint16_t obj);                                    /* $019EE4 a5 */
+void SevenWalking(uint16_t obj);                                     /* $019F36 a5 */
+int SevenDashCheck(uint16_t obj);                                    /* $019F70 a5 -> !Z */
+void SevenDash(uint16_t obj);                                        /* $01A01C a5 */
+void SevenDashStep(uint16_t obj);                                    /* $01A06A a5 */
+void SevenDashStart(uint16_t obj);                                   /* $01A0BA a5 */
+void SevenHit(uint16_t obj);                                         /* $01A0C8 a5 */
+void SevenKnocked(uint16_t obj);                                     /* $01A122 a5 */
+void SevenSteer(uint16_t obj);                                       /* $01A152 a5 */
+void SevenHalfSpeeds(uint16_t obj);                                  /* $01A1F2 a5 */
