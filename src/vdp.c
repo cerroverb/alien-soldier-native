@@ -90,3 +90,18 @@ void VBlankDma(void)
     cpu_set_sr(sr);
     wr8(v_jobBufferFull, 0);
 }
+
+/* A DMA into the queue, as VBlankDma writes it out, the length registers (a long), register
+ * 15, the source registers 23, 22, 21, the command. */
+void QueueDma(uint32_t command, uint32_t src, uint32_t length_regs)
+{
+    uint16_t q = rd16(v_dmaQueue);
+    src = (src & 0xFFFFFF) >> 1;
+    q -= 4; wr32(q, command);
+    q -= 2; wr16(q, (uint16_t)(0x9500 | (src & 0xFF)));
+    q -= 2; wr16(q, (uint16_t)(0x9600 | (src >> 8 & 0xFF)));
+    q -= 2; wr16(q, (uint16_t)(0x9700 | (src >> 16 & 0xFF)));
+    q -= 2; wr16(q, 0x8F02);
+    q -= 4; wr32(q, length_regs);
+    wr16(v_dmaQueue, q);
+}

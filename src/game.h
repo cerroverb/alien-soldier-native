@@ -36,6 +36,31 @@ void GameFrame(void);                                                /* $000C16 
 void VdpWriteReg0(void);                                             /* $000EDC */
 void VdpWriteRegs(void);                                             /* $000E9C */
 void VBlankDma(void);                                                /* $000D12 */
+void QueueDma(uint32_t command, uint32_t src, uint32_t length_regs); /* (a helper, a DMA into the queue) */
+
+/* ---- background jobs and command lists, copies and decompression (jobs.c) ---- */
+void RunCommands(uint32_t list);                                     /* $00263E a0 */
+uint32_t CmdCopyToRam(uint32_t list);                                /* $002670 a0 -> a0 */
+uint32_t CmdCopyToVram(uint32_t list);                               /* $002686 a0 -> a0 */
+uint32_t CmdDecodeToRam(uint32_t list);                              /* $0026D4 a0 -> a0 */
+uint32_t CmdDecodeToVram(uint32_t list);                             /* $002700 a0 -> a0 */
+uint32_t CmdRleToRam(uint32_t list);                                 /* $00272C a0 -> a0 */
+uint32_t CmdRleToVram(uint32_t list);                                /* $002746 a0 -> a0 */
+uint16_t NextJob(uint32_t *list);                                    /* $0027D8 -> d0.w, a0 */
+void RunJobs(void);                                                  /* $002866 */
+void JobCopyToRam(void);                                             /* $0028AC */
+void JobCopyToVram(void);                                            /* $0028C2 */
+void JobDecodeToRam(void);                                           /* $0028EA */
+void JobDecodeToVram(void);                                          /* $002906 */
+void JobRleToRam(void);                                              /* $00295C */
+void JobRleToVram(void);                                             /* $002972 */
+void RleChunk(uint32_t end, uint32_t *src, uint32_t *dst);           /* $0029B6 a4 -> a1, a2 */
+void RleRun(uint32_t *src, uint32_t *dst);                           /* $0029D4 -> a1, a2 */
+void ClearTilePixels(void);                                          /* $002A58 */
+uint32_t DecodeTile(uint32_t src);                                   /* $002A68 a1 -> a1 */
+uint32_t PackTile(uint32_t dst);                                     /* $002BDC a2 -> a2 */
+uint32_t WriteTileVram(uint32_t vram);                               /* $002C08 a3 -> a3 */
+void QueueTileDma(uint32_t bytes, uint32_t *src, uint32_t *vram);    /* $002C62 d1 -> a2, a3 */
 
 /* ---- the sound, the 68k's side (sound.c) ---- */
 void UpdateSound(void);                                              /* $000BD4 */

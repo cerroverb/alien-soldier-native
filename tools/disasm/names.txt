@@ -31,6 +31,30 @@
 000E9C VdpWriteRegs          # registers 1-5, 7, 10-13, 15-18 from v_vdpRegs
 000D12 VBlankDma             # the sprites, the palette, the queue, the scroll tables, fixed DMAs
 
+# ---- background jobs and command lists
+00263E RunCommands           # a command list (a0), copies, decodes, RLE, to RAM or VRAM, until a negative word
+002670 CmdCopyToRam
+002686 CmdCopyToVram
+0026D4 CmdDecodeToRam
+002700 CmdDecodeToVram
+00272C CmdRleToRam
+002746 CmdRleToVram
+0027D8 NextJob               # the next job of the list into v_job*
+002866 RunJobs               # the background job list at v_jobList (decompression to VRAM)
+0028AC JobCopyToRam
+0028C2 JobCopyToVram
+0028EA JobDecodeToRam
+002906 JobDecodeToVram
+00295C JobRleToRam
+002972 JobRleToVram
+0029B6 RleChunk              # RLE commands until the source's end or $400 bytes out
+0029D4 RleRun                # one RLE command
+002A58 ClearTilePixels
+002A68 DecodeTile            # one 8x8 tile into v_tilePixels from the bit stream at a1
+002BDC PackTile              # v_tilePixels as a 4bpp tile at a2
+002C08 WriteTileVram         # v_tilePixels as a 4bpp tile to VRAM a3
+002C62 QueueTileDma          # a DMA of d1 bytes from a2 to VRAM a3, queued, v_jobBufferFull set
+
 # ---- the sound, the 68k's side
 000BD4 UpdateSound           # a delayed sound into the queue, then the driver
 0034EE QueueSound            # a sound into the first free slot of the queue
@@ -57,7 +81,16 @@ FFFF08 v_random              # long, the random number's seed
 FFFF28 v_fadeColor           # the colour CRAM is filled with while the display is off
 FFFF3E v_slowdown            # word, the frame divider's setting (0, every frame runs)
 FFF745 v_soundBusy           # set while the sound driver runs
-FFF754 v_jobBufferFull       # cleared by the vertical blank's DMAs
+FFF754 v_jobBufferFull       # a job's tiles wait for the vertical blank's DMA (cleared by it)
+FFF720 v_jobKind             # the running job's kind | $8000, 0, no job list running
+FFF722 v_jobLength           # the current job's tiles, or bytes
+FFF724 v_jobList
+FFF728 v_jobSrc
+FFF72C v_jobDst              # a RAM address (sign-extended) or a VRAM address
+FFF730 v_bitsLeft            # the tile decoder's bits left in v_bitBuffer, as a long, an RLE job's source end
+FFF732 v_bitBuffer           # the tile decoder's bits, the next at the top
+FFB400 v_tilePixels          # one tile being decoded, a word per pixel ($80 bytes), also the RLE buffer ($400)
+FFB600 v_jobBuffer           # up to 16 decoded tiles waiting for the vertical blank's DMA
 FFF755 v_displayOn           # 0, the display is off (register 0's H-interrupt off, CRAM filled)
 FFF762 v_soundDelay          # word, frames before v_soundNext is queued
 FFF764 v_soundNext           # a sound to queue after v_soundDelay
