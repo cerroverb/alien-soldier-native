@@ -164,6 +164,7 @@ void StageEnterLit(void)
  * end (bit 1, by $FF8230, mode $2C, $34 or $68), the frame counted and frozen while paused. */
 void StageMode(void)
 {
+    StageNothing();
     if ((int8_t)rd8(DEBUG_COLOURS) < 0) {
         wr16(0x8110, 0xC7F0);
         wr16(0x8112, 0x20);
@@ -236,4 +237,9 @@ void StageMode(void)
     }
     wr8(v_paletteOff, rd8(v_paletteOff) | rd8(v_pauseFlags));
     DebugColoursEnd();
+}
+
+/* $01CB30. The stage frame's first call, nothing (an rts). */
+void StageNothing(void)
+{
 }

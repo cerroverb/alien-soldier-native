@@ -23,6 +23,8 @@ void ScrollLayoutE(void);                                            /* $029EDE 
 void ScrollLayout16(void);                                           /* $029F08 */
 void ScrollLayout18(void);                                           /* $029F24 */
 void RasterEffect(void);                                             /* $026B8C */
+void RasterNone(void);                                               /* $026BBA */
+void ScrollLayoutNone(void);                                         /* $029F5A */
 
 /* ---- a stage's frame, a new game (frontend_game.c) ---- */
 void StageBcd(void);                                                 /* $01C8B2 */
@@ -55,6 +57,7 @@ void MessageNext2(void);                                             /* $00AA0E 
 void StageEnter(void);                                               /* $01C3FA */
 void StageEnterLit(void);                                            /* $01C546 */
 void StageMode(void);                                                /* $01C65C */
+void StageNothing(void);                                             /* $01CB30 */
 
 /* ---- the logos (frontend_logo.c) ---- */
 void LogosInit(void);                                                /* $01CE7E */
@@ -172,6 +175,7 @@ void SetupMore(void);                                                /* $01F356 
 void SetupClear(void);                                               /* $01F3B8 */
 void SetupConfirm(void);                                             /* $01F3E6 */
 void SetupStart(void);                                               /* $01F464 */
+void SetupDone(void);                                                /* $01F494 */
 
 /* ---- called, not ported yet (test/stubs_frontend.c has their recorded stand-ins) ---- */
 int sub_10DB2(void);

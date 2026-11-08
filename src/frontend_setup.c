@@ -581,3 +581,8 @@ void SetupStart(void)
     QueueSound(1);
     FillAmmo();
 }
+
+/* $01F494. State $C, nothing (the fade to the game runs). */
+void SetupDone(void)
+{
+}

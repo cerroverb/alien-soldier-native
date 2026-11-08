@@ -433,6 +433,7 @@
 01C3FA StageEnter            # mode $0C, the planes drawn, a fade from white
 01C546 StageEnterLit         # mode $80
 01C65C StageMode             # mode $10, the stage's frame
+01CB30 StageNothing          # an rts
 
 # ---- a stage's frame, a new game
 01C8B2 StageBcd              # the stage's number in BCD
@@ -473,6 +474,7 @@
 01F3B8 SetupClear
 01F3E6 SetupConfirm
 01F464 SetupStart
+01F494 SetupDone             # an rts
 01F612 DrawSetupTitle
 01F696 DrawControlsLine
 01F6AC FindControls
@@ -542,6 +544,8 @@
 029F08 ScrollLayout16
 029F24 ScrollLayout18
 029F36 CopyBlocks            # blocks of 64 bytes, work RAM to work RAM
+029F5A ScrollLayoutNone      # an rts (CopyBlocks')
+026BBA RasterNone            # an rts
 026B8C RasterEffect          # the stage's raster effect (the words at $26B9C, from $26BA6)
 
 # ---- work RAM
