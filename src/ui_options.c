@@ -291,7 +291,7 @@ void OptionsInit(void)
     if (!rd16(v_modeState)) {
         ScreenReset();
         RunCommands(0x00A1F8);
-        sub_1B746();
+        ClearStageObjects();
         wr16(v_fadeMode, 4);
         wr16(v_fadeLevel, 0xFFF4);
         wr8(v_fadeComponents, 0);
@@ -577,7 +577,7 @@ void PasswordInit(void)
     if (!rd16(v_modeState)) {
         ScreenReset();
         RunCommands(0x00A1F8);
-        sub_1B746();
+        ClearStageObjects();
         wr16(v_fadeMode, 4);
         wr16(v_fadeLevel, 0xFFF4);
         wr16(v_fadeComponents, 0xE000);

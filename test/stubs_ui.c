@@ -9,7 +9,6 @@ STUB void sub_1C8F2(void) { TAKE(sub_1C8F2); replay_apply(c); }
 STUB void sub_1C902(void) { TAKE(sub_1C902); replay_apply(c); }
 STUB void sub_10C18(void) { TAKE(sub_10C18); replay_apply(c); }
 STUB void sub_10E14(void) { TAKE(sub_10E14); replay_apply(c); }
-STUB void sub_1B746(void) { TAKE(sub_1B746); replay_apply(c); }
 STUB void sub_1127E(void) { TAKE(sub_1127E); replay_apply(c); }
 STUB void sub_1CCF4(void) { TAKE(sub_1CCF4); replay_apply(c); }
 STUB void sub_1119E(uint16_t d0, uint16_t d7, uint32_t a0)

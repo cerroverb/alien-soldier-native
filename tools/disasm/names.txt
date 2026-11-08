@@ -521,6 +521,27 @@
 019D72 ScriptFireIfAction6
 019D82 ScriptMoveTo          # right or left held toward d0, Z clear when 6 or more away
 
+# ---- the objects' shared helpers
+01C050 FreeSlot28            # a free slot of the 28 from $CF80, Z, a0 (else the last), d0
+01C0A4 FreeSlot20
+01C11C FreeSlot8
+01C144 FreeSlot4
+01C16A FreeSlot28Down        # of the 28 from $D9A0 down
+01C014 FreeSlotC680
+01C028 FreeSlotDB20
+01C304 FreeOrSpareSlot
+01C288 ClearObjectsBut       # every object cleared but types d0 and d1
+01C398 ClearSlotAt
+01B746 ClearStageObjects     # the slots $C620-$DCA0 cleared
+01B980 ObjectsHarmless
+01B9A0 ObjectsBoxes          # collisions and boxes from a list (a1)
+01B404 TableWord5A43E
+01B410 PlayerDistance        # the player's place from the object, d1 dx, d0 its size, d2 dy
+01B44C ScaledSines
+01B784 QueueTileStage
+01B8B8 PlayMusic
+01B8CA PlayStageMusic
+
 # ---- work RAM
 FFF700 v_dmaCommand          # a DMA's command, written out from here as two words
 FFF704 v_frameReady          # set at the reset's end
@@ -686,3 +707,5 @@ FF8644 v_scriptWait          # word, the input scripts' frame count
 FF8646 v_scriptX             # word, the x (in the stage) a script walks to
 FF8648 v_scriptCount         # word, a script's jump or rise, in frames
 FF8240 v_scriptEndSpeed      # long, -$12000 when the fly-in script ends
+FFF70E v_tileStage           # word, the staging buffer's cursor (tiles queued for DMA)
+FFFF39 v_soundOff            # bit 1, no music, bit 2, no effects (the options)
