@@ -1227,6 +1227,33 @@
 04D53A BugmaxPodRest          # an rts
 04D6E8 BugmaxEggGone          # an rts
 
+# ---- Shield Viper's shields and pieces, stages 20-21 (types $370-$37C)
+04ED96 ViperShield           # type $370 (the words at $4EDA8)
+04EDBA ViperShieldThrow
+04EDFE ViperShieldAim
+04EE54 ViperShieldFly
+04EE9C ViperShieldBack
+04EEDC ViperShieldReturn
+04EEFE ViperShieldDone
+04EF2E ViperPiece            # type $378 (the words at $4EF6A)
+04EF70 ViperPieceArm
+04EFA4 ViperPieceBlink
+04EFDC ViperPieceFly
+04F01E ViperSpinSelf
+04F020 ViperSpin
+04F036 ViperHold
+04F090 ViperTurn
+04F0BA ViperSpawnBurst
+04F10C ViperBurst            # type $374
+04F1A6 ViperBlade            # type $37C (the words at $4F1B2)
+04F1B8 ViperBladeStart
+04F1FC ViperBladeFly
+04F22C ViperSpark
+04F530 ViperPicture
+04EDB8 ViperShieldIdle        # an rts
+04EE9A ViperShieldGone        # an rts
+04F26C ViperBladeRest         # an rts
+
 # ---- work RAM
 FFF700 v_dmaCommand          # a DMA's command, written out from here as two words
 FFF704 v_frameReady          # set at the reset's end

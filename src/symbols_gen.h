@@ -3134,30 +3134,30 @@
 #define SYM_sub_4ED14 0x04ED14u
 #define SYM_sub_4ED2A 0x04ED2Au
 #define SYM_sub_4ED72 0x04ED72u
-#define SYM_sub_4ED96 0x04ED96u
-#define SYM_sub_4EDB8 0x04EDB8u
-#define SYM_sub_4EDBA 0x04EDBAu
-#define SYM_sub_4EDFE 0x04EDFEu
-#define SYM_sub_4EE54 0x04EE54u
-#define SYM_sub_4EE9A 0x04EE9Au
-#define SYM_sub_4EE9C 0x04EE9Cu
-#define SYM_sub_4EEDC 0x04EEDCu
-#define SYM_sub_4EEFE 0x04EEFEu
-#define SYM_sub_4EF2E 0x04EF2Eu
-#define SYM_sub_4EF70 0x04EF70u
-#define SYM_sub_4EFA4 0x04EFA4u
-#define SYM_sub_4EFDC 0x04EFDCu
-#define SYM_sub_4F01E 0x04F01Eu
-#define SYM_sub_4F020 0x04F020u
-#define SYM_sub_4F036 0x04F036u
-#define SYM_sub_4F090 0x04F090u
-#define SYM_sub_4F0BA 0x04F0BAu
-#define SYM_sub_4F10C 0x04F10Cu
-#define SYM_sub_4F1A6 0x04F1A6u
-#define SYM_sub_4F1B8 0x04F1B8u
-#define SYM_sub_4F1FC 0x04F1FCu
-#define SYM_sub_4F22C 0x04F22Cu
-#define SYM_sub_4F26C 0x04F26Cu
+#define SYM_ViperShield 0x04ED96u
+#define SYM_ViperShieldIdle 0x04EDB8u
+#define SYM_ViperShieldThrow 0x04EDBAu
+#define SYM_ViperShieldAim 0x04EDFEu
+#define SYM_ViperShieldFly 0x04EE54u
+#define SYM_ViperShieldGone 0x04EE9Au
+#define SYM_ViperShieldBack 0x04EE9Cu
+#define SYM_ViperShieldReturn 0x04EEDCu
+#define SYM_ViperShieldDone 0x04EEFEu
+#define SYM_ViperPiece 0x04EF2Eu
+#define SYM_ViperPieceArm 0x04EF70u
+#define SYM_ViperPieceBlink 0x04EFA4u
+#define SYM_ViperPieceFly 0x04EFDCu
+#define SYM_ViperSpinSelf 0x04F01Eu
+#define SYM_ViperSpin 0x04F020u
+#define SYM_ViperHold 0x04F036u
+#define SYM_ViperTurn 0x04F090u
+#define SYM_ViperSpawnBurst 0x04F0BAu
+#define SYM_ViperBurst 0x04F10Cu
+#define SYM_ViperBlade 0x04F1A6u
+#define SYM_ViperBladeStart 0x04F1B8u
+#define SYM_ViperBladeFly 0x04F1FCu
+#define SYM_ViperSpark 0x04F22Cu
+#define SYM_ViperBladeRest 0x04F26Cu
 #define SYM_sub_4F26E 0x04F26Eu
 #define SYM_sub_4F2CC 0x04F2CCu
 #define SYM_sub_4F32C 0x04F32Cu
@@ -3167,7 +3167,7 @@
 #define SYM_sub_4F47A 0x04F47Au
 #define SYM_sub_4F4CC 0x04F4CCu
 #define SYM_sub_4F4F8 0x04F4F8u
-#define SYM_sub_4F530 0x04F530u
+#define SYM_ViperPicture 0x04F530u
 #define SYM_sub_4F5F0 0x04F5F0u
 #define SYM_sub_4F64E 0x04F64Eu
 #define SYM_sub_4F70C 0x04F70Cu
@@ -6967,30 +6967,30 @@ static const struct sym rom_syms[] = {
     { 0x04ED14u, "sub_4ED14" },
     { 0x04ED2Au, "sub_4ED2A" },
     { 0x04ED72u, "sub_4ED72" },
-    { 0x04ED96u, "sub_4ED96" },
-    { 0x04EDB8u, "sub_4EDB8" },
-    { 0x04EDBAu, "sub_4EDBA" },
-    { 0x04EDFEu, "sub_4EDFE" },
-    { 0x04EE54u, "sub_4EE54" },
-    { 0x04EE9Au, "sub_4EE9A" },
-    { 0x04EE9Cu, "sub_4EE9C" },
-    { 0x04EEDCu, "sub_4EEDC" },
-    { 0x04EEFEu, "sub_4EEFE" },
-    { 0x04EF2Eu, "sub_4EF2E" },
-    { 0x04EF70u, "sub_4EF70" },
-    { 0x04EFA4u, "sub_4EFA4" },
-    { 0x04EFDCu, "sub_4EFDC" },
-    { 0x04F01Eu, "sub_4F01E" },
-    { 0x04F020u, "sub_4F020" },
-    { 0x04F036u, "sub_4F036" },
-    { 0x04F090u, "sub_4F090" },
-    { 0x04F0BAu, "sub_4F0BA" },
-    { 0x04F10Cu, "sub_4F10C" },
-    { 0x04F1A6u, "sub_4F1A6" },
-    { 0x04F1B8u, "sub_4F1B8" },
-    { 0x04F1FCu, "sub_4F1FC" },
-    { 0x04F22Cu, "sub_4F22C" },
-    { 0x04F26Cu, "sub_4F26C" },
+    { 0x04ED96u, "ViperShield" },
+    { 0x04EDB8u, "ViperShieldIdle" },
+    { 0x04EDBAu, "ViperShieldThrow" },
+    { 0x04EDFEu, "ViperShieldAim" },
+    { 0x04EE54u, "ViperShieldFly" },
+    { 0x04EE9Au, "ViperShieldGone" },
+    { 0x04EE9Cu, "ViperShieldBack" },
+    { 0x04EEDCu, "ViperShieldReturn" },
+    { 0x04EEFEu, "ViperShieldDone" },
+    { 0x04EF2Eu, "ViperPiece" },
+    { 0x04EF70u, "ViperPieceArm" },
+    { 0x04EFA4u, "ViperPieceBlink" },
+    { 0x04EFDCu, "ViperPieceFly" },
+    { 0x04F01Eu, "ViperSpinSelf" },
+    { 0x04F020u, "ViperSpin" },
+    { 0x04F036u, "ViperHold" },
+    { 0x04F090u, "ViperTurn" },
+    { 0x04F0BAu, "ViperSpawnBurst" },
+    { 0x04F10Cu, "ViperBurst" },
+    { 0x04F1A6u, "ViperBlade" },
+    { 0x04F1B8u, "ViperBladeStart" },
+    { 0x04F1FCu, "ViperBladeFly" },
+    { 0x04F22Cu, "ViperSpark" },
+    { 0x04F26Cu, "ViperBladeRest" },
     { 0x04F26Eu, "sub_4F26E" },
     { 0x04F2CCu, "sub_4F2CC" },
     { 0x04F32Cu, "sub_4F32C" },
@@ -7000,7 +7000,7 @@ static const struct sym rom_syms[] = {
     { 0x04F47Au, "sub_4F47A" },
     { 0x04F4CCu, "sub_4F4CC" },
     { 0x04F4F8u, "sub_4F4F8" },
-    { 0x04F530u, "sub_4F530" },
+    { 0x04F530u, "ViperPicture" },
     { 0x04F5F0u, "sub_4F5F0" },
     { 0x04F64Eu, "sub_4F64E" },
     { 0x04F70Cu, "sub_4F70C" },
