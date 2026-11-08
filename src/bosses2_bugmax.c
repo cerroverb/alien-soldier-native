@@ -68,7 +68,7 @@ void BugmaxPodBounce(uint16_t obj)
             clr8((uint16_t)(obj + 0x22), 7);
             if (bit8((uint16_t)(obj + 0x22), 4)) {
                 clr8((uint16_t)(obj + 0x22), 4);
-                sub_2BCFE();
+                sub_2BCFE(obj);
                 return;
             }
             wr32((uint16_t)(obj + 0x18), 0);

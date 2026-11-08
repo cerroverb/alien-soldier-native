@@ -191,6 +191,5 @@ uint32_t PutTimeDiff(uint32_t at);                                   /* $0201F4 
 /* ---- called, not ported yet (test/stubs_frontend.c has their recorded stand-ins) ---- */
 void sub_2C33A(void);
 void sub_1FBEC(void);
-void sub_2BCFE(void);
 void sub_12B68(void);
 void sub_14F06(void);

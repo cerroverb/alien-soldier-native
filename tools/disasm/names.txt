@@ -1258,6 +1258,143 @@
 050AF0 GaropaRock         # type $408
 050D50 GaropaDoor         # type $418
 050E0C GaropaPiece        # type $420
+# ---- the Caterpillar
+03D0AE Caterpillar           # type $128, the wave's controller (the table at $3D0BE)
+03D0C2 CaterpillarStart
+03D16C CaterpillarSegments   # d7 + 1 segments after a0 from the list a1
+03D0CA CaterpillarWave       # the heights at $9800, plane B's columns
+03D450 SegmentOnWave
+03D1F4 SegmentShooter        # type $13C
+03D4AC ShotSlotD280
+03D2F8 SegmentFour           # type $140
+03D38A SegmentTwo            # type $144
+03D412 SegmentShip           # type $288, becomes the ship after $200 frames
+03D4B6 CaterpillarShip       # type $294 (the table at $3D552)
+03D562 ShipStart
+03D630 ShipTurnStart
+03D654 ShipTurns
+03D6B4 ShipLeave
+03D6D4 ShipFly
+03D6DA ShipDefeat
+03D726 ShipBreakUp
+03D78C ShipSteer             # toward ($9408, $940A), 8 every 16 frames
+
+# ---- Gusthead
+040070 GustheadSegment       # type $1BC, an arm segment, its bends from the one before (the table at $4012C loose)
+040132 SegmentLoose
+04016A SegmentLooseFall
+04051C SegmentMapping
+04019A DebrisWindSpawn
+04022E DebrisWind            # type $1E4
+04028E DebrisEdgeSpawn
+0402F8 DebrisMapping         # a0, one of four mappings
+040328 DebrisEdge            # type $1E8 (the table at $40364)
+04036A DebrisEdgeStart
+040396 DebrisEdgeFly
+0403D8 DebrisFlip
+0403F0 DebrisBurstSpawn
+04046C DebrisBurst           # type $214
+04058A GustheadDrift         # v_scriptEndSpeed from the joints' turns
+0405A8 GustheadJointsTurn
+04065A GustheadArms          # four arms of four segments placed from the joints' angles
+03F2B8 GustheadClear         # type $1B0's state 0 (the table at $3F24C)
+03F2D0 GustheadStart
+03F3C8 GustheadAppear
+03F3D4 GustheadBlinkSlow
+03F3F6 GustheadBlinkFast
+03F44C GustheadArmsIn
+03F48A GustheadSlow
+03F4C2 GustheadReady
+03F564 GustheadWindStart
+03F5A2 GustheadWindDown
+03F5EE GustheadSwingIn
+03F62C GustheadFollow        # out of the player's way, then GustheadMoveY
+03F686 GustheadMoveY         # toward +$52, then GustheadBob
+03F6AE GustheadBob
+03F6D2 GustheadSwing
+03F6F0 GustheadSwingEdge
+03F718 GustheadSwingCount
+03F748 GustheadSwingOut
+03F77E GustheadWindEnd
+
+# ---- the Snake
+04079E Snake                 # type $298, the head (the table at $40844)
+040854 SnakeStart
+040942 SnakeEnter
+04096C SnakeRoam
+04098C SnakeRoamGoal
+0409F0 SnakeRoamSpeed
+040A20 SnakeLow
+040A48 SnakeLeave
+040A6E SnakeDefeat
+040AB8 SnakeBreakUp
+040AF6 SnakePart             # type $29C, a body part (the table at $40B52)
+040B58 SnakePartLow
+040B9C SnakePartWait
+040BAA SnakePiece            # a0, a piece thrown from the part (a5)
+040BFC SnakeSteer            # toward ($9406, $9408), 8 every 16 frames
+040C82 SnakeMapping
+
+# ---- Viblack
+0444C2 ChainHead             # type $2EC, the chain's head, its ten links' slots at +$48
+044628 ChainLink             # type $2F0, a link, at the oldest of the four places it keeps
+
+# ---- Epsilon 1
+0477D8 EpsilonShotCheck      # the shot a piece when the boss ($C620) is hit or beaten
+047146 SpreadShot            # type $27C (the table at $47198)
+04719E SpreadWait
+0471AA SpreadTrail
+047220 SpreadBlink
+0472AA SpreadDropBeam
+0472C0 BarrageEmitter        # type $2E8 (the table at $472D0)
+0472D8 EmitterStart
+0472E4 EmitterWait
+0472F6 EmitterFire
+04734A BarrageRowSet         # a0, a row of the barrage
+047374 EmitterEnd
+047382 BarrageRow            # type $280 (the table at $47398)
+04739E BarrageRowFall
+0473C8 BarrageRowOpen
+047B8E EpsilonOpening        # type $484 (the table at $47B9A)
+047BA2 OpeningStart
+047BD4 OpeningGo
+047BEA OpeningRound
+047C0E OpeningEnd
+046D68 EpsilonRing           # type $278 (the tables at $46DAC, $46F6E)
+046DBC RingStart
+046DE6 RingChase
+046E30 RingTurn
+046EA2 RingBeam
+046F1E RingFollow
+046F3A RingRound
+046F80 RingDealStart
+046FA2 RingShuffle
+046FE0 RingTake
+04700A RingDrop
+047068 RingEmit
+0470BC RingReset
+0470C2 SpreadSet5
+0470CC SpreadSet11
+047486 EpsilonPillar         # type $284 (the table at $474F2)
+047508 PillarWait
+047532 PillarRise
+0475C4 PillarPlace
+0475FA PillarShow
+04765A PillarPhaseClear
+04765C PillarPhase
+04766C PillarUp
+0476F4 PillarEnd
+047700 PillarFall
+047754 PillarSink
+04779E PillarBlast
+0477CE PillarGone
+
+# ---- Back Stringer
+045696 StringerDrop          # type $320, plane B's y follows it, drops when asked (bit 0 of +$5E)
+
+# ---- objects of the bosses' range that belong to no boss
+03F114 Bouncer               # type $350, falls, bounces from y $14C, thrown off when hit
+03F182 BouncerLand
 
 # ---- work RAM
 FFF700 v_dmaCommand          # a DMA's command, written out from here as two words
@@ -1360,6 +1497,8 @@ FF8244 v_playerAction        # the player's action bits, bit 5, the camera does 
 FF8640 v_scrollShift         # word, 2 swaps planes A and B (their VRAM, their scroll words)
 FF8800 v_hscrollLines        # a stage's horizontal scroll values, a word per line
 FF8A00 v_vscrollColumns      # a stage's vertical scroll values, 20 words
+FFA010 v_shakeLevelA         # word, plane A's shake level (set by hits and blasts, it runs down)
+FFA014 v_shakeLevelB         # word, plane B's
 FFA012 v_shakeA              # word, plane A's shake (lines)
 FFA016 v_shakeB              # word, plane B's shake
 FFA900 v_camX                # long, the camera's x, 16.16
