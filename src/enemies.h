@@ -722,6 +722,53 @@ void AnglesTween(uint32_t targets, uint32_t offsets, uint16_t angles, uint16_t s
 void AnglesSet(uint32_t values, uint16_t angles, uint16_t n);        /* $0348CC a0, a1, d7.w */
 void AnglesStep(uint16_t angles, uint16_t n);                        /* $0348DC a0, d7.w */
 
+/* ---- the two-footed boss of stage 0 and the attract demo (enemies_biped.c) ---- */
+void Biped(uint16_t obj);                                            /* $0374C6 a5 */
+void BipedClear(uint16_t obj);                                       /* $037542 a5 */
+void BipedBuild(uint16_t obj);                                       /* $037558 a5 */
+void BipedIntroWait(uint16_t obj);                                   /* $0375E4 a5 */
+void BipedIntroMessage(uint16_t obj);                                /* $0375FE a5 */
+void BipedSway(uint16_t obj);                                        /* $037648 a5 */
+void BipedStand(uint16_t obj);                                       /* $037680 a5 */
+void BipedChoose(uint16_t obj);                                      /* $0376D0 a5 */
+void BipedTired(uint16_t obj);                                       /* $037788 a5 */
+void BipedStepPoseA(uint16_t obj);                                   /* $0377CA a5 */
+void BipedStepA(uint16_t obj);                                       /* $0377F6 a5 */
+void BipedStepPoseB(uint16_t obj);                                   /* $037892 a5 */
+void BipedStepB(uint16_t obj);                                       /* $0378BE a5 */
+void BipedStepStart(uint16_t obj, uint16_t state);                   /* $03795A a5, d0.w */
+void BipedStomp(uint16_t obj);                                       /* $037982 a5 */
+void BipedCrouch(uint16_t obj);                                      /* $0379AA a5 */
+void BipedJump(uint16_t obj);                                        /* $037A04 a5 */
+void BipedLand(uint16_t obj);                                        /* $037A60 a5 */
+void BipedCrouch2(uint16_t obj);                                     /* $037A94 a5 */
+void BipedLeap(uint16_t obj);                                        /* $037AE2 a5 */
+void BipedSlide(uint16_t obj);                                       /* $037B80 a5 */
+void BipedLunge(uint16_t obj);                                       /* $037BEE a5 */
+void BipedLungeEnd(uint16_t obj);                                    /* $037C5E a5 */
+void BipedCrouch3(uint16_t obj);                                     /* $037C8C a5 */
+void BipedThrowPose(uint16_t obj);                                   /* $037CAA a5 */
+void BipedThrow(uint16_t obj);                                       /* $037CD6 a5 */
+void BipedDieStart(uint16_t obj);                                    /* (loc_37D3A) */
+void BipedDie(uint16_t obj);                                         /* $037D9A a5 */
+void BipedDeathFlash(uint16_t obj);                                  /* $037E00 a5 */
+void BipedDeathPose(uint16_t obj);                                   /* $037E2A a5 */
+void BipedFade(uint16_t obj);                                        /* $037E6C a5 */
+void BipedUpdateBlink(uint16_t obj);                                 /* $037E8C a5 */
+void BipedUpdate(uint16_t obj);                                      /* $037EB0 a5 */
+void BipedBlink(uint16_t obj);                                       /* $037EB8 a5 */
+void BipedStateFoot(uint16_t obj, uint16_t state);                   /* $037ED2 a5, d0.w */
+void BipedStateFoot2(uint16_t obj, uint16_t state);                  /* $037EDC a5, d0.w */
+void BipedDebris(uint16_t obj);                                      /* $037F26 a5 */
+void BipedTint(uint16_t level);                                      /* $037F78 d0.w */
+void BipedFace(uint16_t obj);                                        /* $037F7E a5 */
+void BipedFaceSet(uint16_t obj);                                     /* $037FA0 a5 */
+void BipedBall(uint16_t obj);                                        /* $037FEC a5 */
+void BipedBallRun(uint16_t obj);                                     /* $0380A4 a5 */
+void BipedPose(uint16_t obj, uint32_t seq);                          /* $03811A a5, a1 */
+void BipedTween(uint16_t obj, uint32_t pose, uint16_t frames);       /* $0382BC a5, a0, d3.w */
+void BipedSwapLegs(uint16_t obj);                                    /* $0382F8 a5 */
+
 /* ---- called, not ported yet (test/stubs_enemies.c has their recorded stand-ins) ---- */
 int sub_0E2F6(uint16_t angle, uint16_t x, uint16_t y);              /* d4.w, d5.w, d6.w -> Z, a spark off at an angle, Z when a slot was found */
 void sub_2690E(uint16_t obj);                                        /* a5, a type $354 object at $C680 */
