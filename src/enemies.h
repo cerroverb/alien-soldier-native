@@ -139,9 +139,47 @@ void FlipperStop(uint16_t obj);                                      /* $02D172 
 void FlipperFall(uint16_t obj);                                      /* $02D1AC a5 */
 void PuffArt(uint16_t slot);                                         /* $02D258 a0 */
 
+/* ---- the flies (enemies_flies.c) ---- */
+void PuffBurst(uint16_t obj);                                        /* (loc_2A5B6, reached by jmp) */
+void FlyInit(uint16_t obj, uint16_t kind);                           /* $02D27C a5, d0.w */
+void FlyHeading(uint16_t obj);                                       /* $02D2F0 a5 */
+void FlyMove(uint16_t obj, uint16_t rx, uint16_t ry);                /* $02D386 a5, d2.w, d3.w */
+void FlyCircler(uint16_t obj);                                       /* $02D3E8 a5 */
+void FlyCirclerState(uint16_t obj);                                  /* $02D418 a5 */
+void FlyCirclerStart(uint16_t obj);                                  /* $02D432 a5 */
+void FlyCirclerWait(uint16_t obj);                                   /* $02D446 a5 */
+void FlyHome(uint16_t obj);                                          /* $02D474 a5 */
+void FlyCirclerCircle(uint16_t obj);                                 /* $02D55E a5 */
+void FlyCirclerLeave(uint16_t obj);                                  /* $02D5F0 a5 */
+void FlyEnd(uint16_t obj);                                           /* $02D640 a5 */
+void FlyLooper(uint16_t obj);                                        /* $02D66C a5 */
+void FlyLooperState(uint16_t obj);                                   /* $02D69C a5 */
+void FlyLooperStart(uint16_t obj);                                   /* $02D6B2 a5 */
+void FlyLooperLoop(uint16_t obj);                                    /* $02D6E8 a5 */
+void FlyDiver(uint16_t obj);                                         /* $02D77E a5 */
+void FlyDiverState(uint16_t obj);                                    /* $02D7AE a5 */
+void FlyDiverStart(uint16_t obj);                                    /* $02D7C8 a5 */
+void FlyDiverFall(uint16_t obj);                                     /* $02D802 a5 */
+void FlyDiverStop(uint16_t obj);                                     /* $02D834 a5 */
+void FlyDiverTurn(uint16_t obj);                                     /* $02D844 a5 */
+void FlyDiverAway(uint16_t obj);                                     /* $02D874 a5 */
+void FlyDiverFollow(uint16_t obj);                                   /* $02D886 a5 */
+void FlyLauncher(uint16_t obj);                                      /* $02D8E8 a5 */
+void FlyLauncherStart(uint16_t obj);                                 /* $02D8FC a5 */
+void FlyLauncherWait(uint16_t obj);                                  /* $02D91A a5 */
+void FlyLauncherKeep(uint16_t obj);                                  /* $02D92A a5 */
+void FlyLauncherSend(uint16_t obj);                                  /* $02D954 a5 */
+void SpawnFlyDiver(uint16_t slot, uint16_t x);                       /* $02D9BA a0, d0.w */
+void FlyChain(uint16_t obj);                                         /* $02D9D0 a5 */
+void FlyChainSend(uint16_t obj);                                     /* $02D9E0 a5 */
+void FlyChainWait(uint16_t obj);                                     /* $02DA1A a5 */
+
 /* ---- called, not ported yet (test/stubs_enemies.c has their recorded stand-ins) ---- */
 void sub_2A2A2(uint16_t obj);
 void sub_2A32A(uint16_t obj);
 void sub_2A79C(uint16_t obj);
 void sub_2A79E(uint16_t slot);
+void sub_2A7BC(uint16_t obj);
+void sub_2B206(uint16_t slot, uint16_t obj, uint16_t dx, uint16_t dy, uint16_t look, uint16_t angle);
+void sub_2B4BE(uint16_t slot, uint16_t look);
 void sub_2B210(uint16_t slot, uint16_t obj, uint16_t dx, uint16_t dy, uint16_t look, uint16_t angle, uint16_t speed);

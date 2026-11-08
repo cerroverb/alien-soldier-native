@@ -930,6 +930,40 @@
 02D1AC FlipperFall           # type $290
 02D258 PuffArt               # one of four puffs' arts into a0
 
+# ---- the flies
+02D27C FlyInit
+02D2F0 FlyHeading            # the art and flips of the heading +$4C
+02D386 FlyMove               # the speed along the heading times (d2, d3), a shot every $80 frames
+02D3E8 FlyCircler            # type $2A0
+02D418 FlyCirclerState       # the table at $2D428 by +4
+02D432 FlyCirclerStart
+02D446 FlyCirclerWait
+02D474 FlyHome
+02D55E FlyCirclerCircle
+02D5F0 FlyCirclerLeave
+02D640 FlyEnd                # type $2A4
+02D66C FlyLooper             # type $2A8
+02D69C FlyLooperState        # the table at $2D6AC by +4
+02D6B2 FlyLooperStart
+02D6E8 FlyLooperLoop
+02D77E FlyDiver              # type $2F4
+02D7AE FlyDiverState         # the table at $2D7BE by +4
+02D7C8 FlyDiverStart
+02D802 FlyDiverFall
+02D834 FlyDiverStop
+02D844 FlyDiverTurn
+02D874 FlyDiverAway
+02D886 FlyDiverFollow
+02D8E8 FlyLauncher           # type $2AC, sends 16 type $2A8 (the table at $2D8F4)
+02D8FC FlyLauncherStart
+02D91A FlyLauncherWait
+02D92A FlyLauncherKeep
+02D954 FlyLauncherSend
+02D9BA SpawnFlyDiver
+02D9D0 FlyChain              # type $2FC (never reached in the evidence)
+02D9E0 FlyChainSend
+02DA1A FlyChainWait
+
 # ---- work RAM
 FFF700 v_dmaCommand          # a DMA's command, written out from here as two words
 FFF704 v_frameReady          # set at the reset's end

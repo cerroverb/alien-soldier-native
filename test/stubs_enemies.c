@@ -18,3 +18,20 @@ STUB void sub_2B210(uint16_t slot, uint16_t obj, uint16_t dx, uint16_t dy, uint1
     ARG16(R_D7, speed, sub_2B210);
     replay_apply(c);
 }
+
+STUB_A(sub_2A7BC, R_A5)
+
+STUB void sub_2B206(uint16_t slot, uint16_t obj, uint16_t dx, uint16_t dy, uint16_t look, uint16_t angle)
+{
+    TAKE(sub_2B206);
+    ARG16(R_A0, slot, sub_2B206); ARG16(R_A5, obj, sub_2B206); ARG16(R_D0, dx, sub_2B206);
+    ARG16(R_D1, dy, sub_2B206); ARG16(R_D2, look, sub_2B206); ARG16(R_D6, angle, sub_2B206);
+    replay_apply(c);
+}
+
+STUB void sub_2B4BE(uint16_t slot, uint16_t look)
+{
+    TAKE(sub_2B4BE);
+    ARG16(R_A0, slot, sub_2B4BE); ARG16(R_D2, look, sub_2B4BE);
+    replay_apply(c);
+}
