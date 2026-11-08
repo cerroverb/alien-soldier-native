@@ -242,11 +242,10 @@ European release (slower).
   `tools/native_sweep.sh`, `tools/netplay_check.py` and `test/z80test.c` still describe
   Gunstar's runs and sample player), step 5 (lag frames from a cycle cost model), step 6 (run-ahead,
   later).
-- **Open question for the owner.** `tools/disasm/build.py` checked its source with vasm, byte for
-  byte. vasm's site is not GitHub, so the check now runs only when `VASM=path` (or
-  `vasmm68k_mot` on the PATH) is given, building vasm from a GitHub mirror
-  (StarWolf3000/vasm-mirror) was refused in this container. Without it the disassembly is not
-  checked against the ROM. Allow that mirror, or name another assembler.
+- **The byte-exact check.** `tools/disasm/build.py` checks its source with vasm when `VASM=path`
+  is given (or `vasmm68k_mot` is on the PATH). vasm is built outside the repository from the
+  GitHub mirror StarWolf3000/vasm-mirror (commit a13e7e7, `make CPU=m68k SYNTAX=mot`). Checked
+  8 November 2026, the disassembly assembles to the ROM byte for byte (61,347 instructions).
 - **Rules.** As gunstars', the ROM and everything made from it stay out of git, commit and push
   after each finished job, `make test` after each routine ported. Commits are authored as
   cerroverb.
