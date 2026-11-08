@@ -11,6 +11,36 @@
 00311C ClearRamF000
 003054 ClearRamB800
 
+# ---- clearing, and the screen resets
+002D40 ScreenResetBoot
+002D6C ScreenReset
+002D94 ClearVideo
+002DB4 ClearObjects
+002DCA ClearPalette
+0030D4 ClearPaletteRam
+002DFE ClearTiles
+002E2A VdpShadowRegsBoot
+002E32 VdpShadowRegs
+002EBC ClearRamFF0000
+002EF0 ClearRam8000
+002F08 ClearRamA000
+002F36 ClearRamA200
+002FAE ClearRamA400
+002FDC ClearRamA800
+002FF4 ClearRamA800Head
+00300C ClearRamA900
+00303C ClearTilePixelArea
+00306C ClearRamBE00
+003084 ClearObjectRam
+0030BC ClearSprites
+0030EC ClearHScroll
+003104 ClearVScroll
+00317C ClearTilesVram
+00320C ClearPlaneA
+00326C ClearPlaneB
+00329C ClearHScrollVram
+0032CC ClearSpritesVram
+
 # ---- the pads
 0033A4 ResetPads             # (falls into ReadPads)
 0033BA ReadPads              # both pads, with the Z80's bus held

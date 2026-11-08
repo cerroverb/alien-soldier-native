@@ -18,6 +18,36 @@ void ClearDmaArea(void);                                             /* $003134 
 void ClearRamF000(void);                                             /* $00311C */
 void ClearRamB800(void);                                             /* $003054 */
 
+/* ---- clearing, and the screen resets (clear.c) ---- */
+void ScreenResetBoot(void);                                          /* $002D40 */
+void ScreenReset(void);                                              /* $002D6C */
+void ClearVideo(void);                                               /* $002D94 */
+void ClearObjects(void);                                             /* $002DB4 */
+void ClearPaletteRam(void);                                          /* $0030D4 */
+void ClearPalette(void);                                             /* $002DCA */
+void ClearTiles(void);                                               /* $002DFE */
+void VdpShadowRegsBoot(void);                                        /* $002E2A */
+void VdpShadowRegs(void);                                            /* $002E32 */
+void ClearRamFF0000(void);                                           /* $002EBC */
+void ClearRam8000(void);                                             /* $002EF0 */
+void ClearRamA000(void);                                             /* $002F08 */
+void ClearRamA200(void);                                             /* $002F36 */
+void ClearRamA400(void);                                             /* $002FAE */
+void ClearRamA800(void);                                             /* $002FDC */
+void ClearRamA800Head(void);                                         /* $002FF4 */
+void ClearRamA900(void);                                             /* $00300C */
+void ClearTilePixelArea(void);                                       /* $00303C */
+void ClearRamBE00(void);                                             /* $00306C */
+void ClearObjectRam(void);                                           /* $003084 */
+void ClearSprites(void);                                             /* $0030BC */
+void ClearHScroll(void);                                             /* $0030EC */
+void ClearVScroll(void);                                             /* $003104 */
+void ClearTilesVram(void);                                           /* $00317C */
+void ClearPlaneA(void);                                              /* $00320C */
+void ClearPlaneB(void);                                              /* $00326C */
+void ClearHScrollVram(void);                                         /* $00329C */
+void ClearSpritesVram(void);                                         /* $0032CC */
+
 /* ---- the pads (pads.c) ---- */
 void ResetPads(void);                                                /* $0033A4 */
 void ReadPads(void);                                                 /* $0033BA */
