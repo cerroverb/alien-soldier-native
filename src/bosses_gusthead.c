@@ -1298,14 +1298,14 @@ void GustheadDefeatFall(uint16_t obj)
 /* $03FF46. The defeat's frame, the flash's line, both planes shaken by 4, the debris' sound,
  * and a spark (Spark88) in front at random about the boss (x -$24..$1B, y -$24..-5), rising
  * $FFFA.rrrr, x at 4 times the random word, one of eight mappings. */
-void GustheadDefeatSparks(uint16_t obj)
+uint16_t GustheadDefeatSparks(uint16_t obj)
 {
     FlashLine1();
     wr16(v_shakeLevelA, 4);
     wr16(v_shakeLevelB, 4);
     DebrisSound();
     uint16_t slot, type;
-    if (!FreeSlot28(&slot, &type)) return;
+    if (!FreeSlot28(&slot, &type)) return slot;   /* a0, the last slot looked at */
     Spark88(slot);
     wr8(slot + 0x20, 0);
     wr16(slot + 0x1C, 0xFFFA);
@@ -1316,6 +1316,7 @@ void GustheadDefeatSparks(uint16_t obj)
     wr16(slot + 0x14, y);
     wr32(slot + 0x18, (uint32_t)((int32_t)(int16_t)rd16(v_random) << 2));
     wr32(slot + 8, rom32(DEFEAT_MAPS + (rd8(v_random + 2) & 7) * 4));
+    return slot;
 }
 
 /* $03FFE4. State $62, the tint, its step up to $F, then held 4 frames. */
