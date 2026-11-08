@@ -1693,6 +1693,66 @@
 02F49A HatchClose
 02F4C8 HatchShut
 
+# ---- the stars and the yacht (stage 11)
+02F504 StarsSpawn            # six stars from $D8E0
+02F516 StarInit
+02F580 Star                  # type $208
+02F5C0 Yacht                 # type $1B8, the table at $2F5D8 from $2F5E8 (8 states)
+02F5E8 YachtInit
+02F62C YachtIdle
+02F62E YachtColumns
+02F672 YachtLaunch
+02F690 YachtRide
+02F6CA YachtJump             # state $A, inside YachtRide's code
+02F6EC YachtDip              # state $C
+02F706 YachtWreck            # state $E
+02F73E YachtBob
+02F790 YachtDrag
+02F7D6 YachtSteer
+02F82E YachtCenter
+02F868 YachtCells
+02F8B8 YachtDebris
+
+# ---- the raider of stage 11
+02F90E Raider                # type $368, the table at $2F91E from $2F93E (16 states)
+02F93E RaiderInit
+02F97A RaiderWait
+02F9E0 RaiderDone
+02F9E2 RaiderCount
+02FA00 RaiderFall
+02FA3E RaiderLand
+02FA5E RaiderStand
+02FA86 RaiderCrouch
+02FAB6 RaiderLeap
+02FAE4 RaiderBoard
+02FB10 RaiderSettle
+02FB4A RaiderRide
+02FB54 RaiderAim
+02FB64 RaiderFire
+02FB68 RaiderDrown
+02FB7E RaiderSink
+02FBEA RaiderOnYacht
+02FC0E RaiderFace
+
+# ---- the metasprites, a root and its parts
+0343CE MetaUpdate            # MetaPlace, then the root and the parts on screen
+0343D6 MetaUpdateFrom        # from a4, the n+2 objects from a3 on screen, n from v_scratch
+0343DE MetaUpdate4           # 4 rotated arts
+0343E6 MetaUpdateScaled      # from the parents' +$38, +$3C
+0343EE MetaBuildRoot
+0343F2 MetaBuild             # the parts from three tables, arts (longs), radii (bytes), links (words)
+034502 MetaPlace
+03450E MetaPlaceFrom
+0345B2 MetaUpdateD3          # the mirror from the caller's d3
+034698 MetaPlace4
+034748 MetaPlaceScaled
+03483E MetaScreen
+034874 PartFrame             # a0's art from a1's 4 rotated arts
+034900 PartFrameD3           # the object's own, the mirror from the caller's d3
+0348AA AnglesTween           # a2's 8.8 angles' steps to a0's targets in d3 frames
+0348CC AnglesSet
+0348DC AnglesStep
+
 # ---- work RAM
 FFF700 v_dmaCommand          # a DMA's command, written out from here as two words
 FFF704 v_frameReady          # set at the reset's end

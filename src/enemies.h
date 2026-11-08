@@ -308,4 +308,65 @@ void HatchOpenWait(uint16_t obj);                                    /* $02F48E 
 void HatchClose(uint16_t obj);                                       /* $02F49A a5 */
 void HatchShut(uint16_t obj);                                        /* $02F4C8 a5 */
 
+/* ---- the stars and the yacht (enemies_yacht.c) ---- */
+void StarsSpawn(void);                                               /* $02F504 */
+void StarInit(uint16_t star);                                        /* $02F516 a0 */
+void Star(uint16_t obj);                                             /* $02F580 a5 */
+void Yacht(uint16_t obj);                                            /* $02F5C0 a5 */
+void YachtInit(uint16_t obj);                                        /* $02F5E8 a5 */
+void YachtIdle(uint16_t obj);                                        /* $02F62C a5 */
+void YachtColumns(uint16_t obj);                                     /* $02F62E a5 */
+void YachtLaunch(uint16_t obj);                                      /* $02F672 a5 */
+void YachtRide(uint16_t obj);                                        /* $02F690 a5 */
+void YachtJump(uint16_t obj);                                        /* $02F6CA a5 */
+void YachtDip(uint16_t obj);                                         /* $02F6EC a5 */
+void YachtWreck(uint16_t obj);                                       /* $02F706 a5 */
+void YachtBob(uint16_t obj);                                         /* $02F73E a5 */
+void YachtDrag(uint16_t obj);                                        /* $02F790 a5 */
+void YachtSteer(uint16_t obj);                                       /* $02F7D6 a5 */
+void YachtCenter(uint16_t obj);                                      /* $02F82E a5 */
+void YachtCells(uint16_t obj);                                       /* $02F868 a5 */
+void YachtDebris(uint16_t obj);                                      /* $02F8B8 a5 */
+
+/* ---- the raider of stage 11 (enemies_raider.c) ---- */
+void Raider(uint16_t obj);                                           /* $02F90E a5 */
+void RaiderInit(uint16_t obj);                                       /* $02F93E a5 */
+void RaiderWait(uint16_t obj);                                       /* $02F97A a5 */
+void RaiderDone(uint16_t obj);                                       /* $02F9E0 a5 */
+void RaiderCount(uint16_t obj);                                      /* $02F9E2 a5 */
+void RaiderFall(uint16_t obj);                                       /* $02FA00 a5 */
+void RaiderLand(uint16_t obj);                                       /* $02FA3E a5 */
+void RaiderStand(uint16_t obj);                                      /* $02FA5E a5 */
+void RaiderCrouch(uint16_t obj);                                     /* $02FA86 a5 */
+void RaiderLeap(uint16_t obj);                                       /* $02FAB6 a5 */
+void RaiderBoard(uint16_t obj);                                      /* $02FAE4 a5 */
+void RaiderSettle(uint16_t obj);                                     /* $02FB10 a5 */
+void RaiderRide(uint16_t obj);                                       /* $02FB4A a5 */
+void RaiderAim(uint16_t obj);                                        /* $02FB54 a5 */
+void RaiderFire(uint16_t obj);                                       /* $02FB64 a5 */
+void RaiderDrown(uint16_t obj);                                      /* $02FB68 a5 */
+void RaiderSink(uint16_t obj);                                       /* $02FB7E a5 */
+void RaiderOnYacht(uint16_t obj);                                    /* $02FBEA a5 */
+void RaiderFace(uint16_t obj);                                       /* $02FC0E a5 */
+
+/* ---- the metasprites, a root and its parts (enemies_meta.c) ---- */
+extern uint32_t reg_a3;    /* a3 as the last routine to write it left it, MetaBuild reads it */
+void MetaBuildRoot(uint16_t root, uint16_t n, uint32_t arts, uint32_t radii, uint32_t links, uint16_t first);   /* $0343EE a5, d7.w, a0, a1, a2, a4, a3=reg_a3 -> a3=reg_a3 */
+void MetaBuild(uint16_t root, uint16_t n, uint32_t arts, uint32_t radii, uint32_t links, uint16_t first);   /* $0343F2 a5, d7.w, a0, a1, a2, a4, a3=reg_a3 -> a3=reg_a3 */
+void MetaPlaceFrom(uint16_t root, uint16_t first, uint16_t n);       /* $03450E a5, a4, d7.w */
+void MetaPlace(uint16_t root, uint16_t n);                           /* $034502 a5, d7.w */
+void MetaPlace4(uint16_t root, uint16_t n);                          /* $034698 a5, d7.w */
+void MetaPlaceScaled(uint16_t root, uint16_t n);                     /* $034748 a5, d7.w */
+void MetaScreen(uint16_t root, uint16_t first, uint16_t n);          /* $03483E a5, a3, d7.w */
+void MetaUpdate(uint16_t root, uint16_t n);                          /* $0343CE a5, d7.w */
+void MetaUpdateFrom(uint16_t root, uint16_t first, uint16_t n, uint16_t screen);   /* $0343D6 a5, a4, d7.w, a3 */
+void MetaUpdate4(uint16_t root, uint16_t n);                         /* $0343DE a5, d7.w */
+void MetaUpdateScaled(uint16_t root, uint16_t n);                    /* $0343E6 a5, d7.w */
+void MetaUpdateD3(uint16_t root, uint16_t n, uint16_t flip);         /* $0345B2 a5, d7.w, d3.w */
+void PartFrame(uint16_t part, uint32_t table, uint16_t root);        /* $034874 a0, a1, a5 */
+void PartFrameD3(uint16_t obj, uint16_t flip);                       /* $034900 a5, d3.w */
+void AnglesTween(uint32_t targets, uint32_t offsets, uint16_t angles, uint16_t steps, uint16_t n);   /* $0348AA a0, a1, a2, d3.w, d7.w */
+void AnglesSet(uint32_t values, uint16_t angles, uint16_t n);        /* $0348CC a0, a1, d7.w */
+void AnglesStep(uint16_t angles, uint16_t n);                        /* $0348DC a0, d7.w */
+
 /* ---- called, not ported yet (test/stubs_enemies.c has their recorded stand-ins) ---- */
