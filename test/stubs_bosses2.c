@@ -6,6 +6,7 @@
 /* a routine of an object (a5) */
 #define OBJ_STUB(name) STUB void name(uint16_t obj) { TAKE(name); ARG16(R_A5, obj, name); replay_apply(c); }
 
-OBJ_STUB(sub_269E6)
+/* its object ($C680) in a0 */
+STUB uint16_t sub_269E6(uint16_t obj) { TAKE_RET(sub_269E6, 0); ARG16(R_A5, obj, sub_269E6); replay_apply(c); return (uint16_t)c->regs_out[R_A0]; }
 
 STUB void sub_0F752(void) { TAKE(sub_0F752); replay_apply(c); }

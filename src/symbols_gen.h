@@ -2213,70 +2213,70 @@
 #define SYM_ShipBreakUp 0x03D726u
 #define SYM_sub_3D78A 0x03D78Au
 #define SYM_ShipSteer 0x03D78Cu
-#define SYM_sub_3D814 0x03D814u
-#define SYM_sub_3D8B2 0x03D8B2u
-#define SYM_sub_3D8CE 0x03D8CEu
-#define SYM_sub_3D9D0 0x03D9D0u
-#define SYM_sub_3DA3E 0x03DA3Eu
-#define SYM_sub_3DA72 0x03DA72u
-#define SYM_sub_3DA94 0x03DA94u
-#define SYM_sub_3DB48 0x03DB48u
-#define SYM_sub_3DBE6 0x03DBE6u
-#define SYM_sub_3DC32 0x03DC32u
-#define SYM_sub_3DCA8 0x03DCA8u
-#define SYM_sub_3DCE6 0x03DCE6u
-#define SYM_sub_3DD8C 0x03DD8Cu
-#define SYM_sub_3DDC4 0x03DDC4u
-#define SYM_sub_3DE08 0x03DE08u
-#define SYM_sub_3DE70 0x03DE70u
-#define SYM_sub_3DF12 0x03DF12u
-#define SYM_sub_3DF7C 0x03DF7Cu
-#define SYM_sub_3DFD2 0x03DFD2u
-#define SYM_sub_3E014 0x03E014u
-#define SYM_sub_3E02E 0x03E02Eu
-#define SYM_sub_3E042 0x03E042u
-#define SYM_sub_3E050 0x03E050u
-#define SYM_sub_3E062 0x03E062u
-#define SYM_sub_3E076 0x03E076u
-#define SYM_sub_3E0DC 0x03E0DCu
-#define SYM_sub_3E0F6 0x03E0F6u
-#define SYM_sub_3E134 0x03E134u
-#define SYM_sub_3E18C 0x03E18Cu
-#define SYM_sub_3E198 0x03E198u
-#define SYM_sub_3E1AA 0x03E1AAu
-#define SYM_sub_3E21C 0x03E21Cu
-#define SYM_sub_3E3B0 0x03E3B0u
-#define SYM_sub_3E3C6 0x03E3C6u
-#define SYM_sub_3E582 0x03E582u
-#define SYM_sub_3E5F4 0x03E5F4u
-#define SYM_sub_3E5FC 0x03E5FCu
-#define SYM_sub_3E60A 0x03E60Au
-#define SYM_sub_3E6A0 0x03E6A0u
-#define SYM_sub_3E6E4 0x03E6E4u
-#define SYM_sub_3E700 0x03E700u
-#define SYM_sub_3E71A 0x03E71Au
-#define SYM_sub_3E776 0x03E776u
-#define SYM_sub_3E7B6 0x03E7B6u
-#define SYM_sub_3E7E8 0x03E7E8u
-#define SYM_sub_3E7F2 0x03E7F2u
-#define SYM_sub_3E8A6 0x03E8A6u
-#define SYM_sub_3E8CE 0x03E8CEu
-#define SYM_sub_3E90A 0x03E90Au
-#define SYM_sub_3E99A 0x03E99Au
-#define SYM_sub_3EA20 0x03EA20u
-#define SYM_sub_3EAF2 0x03EAF2u
-#define SYM_sub_3EB5A 0x03EB5Au
-#define SYM_sub_3EC2E 0x03EC2Eu
-#define SYM_sub_3EC7A 0x03EC7Au
-#define SYM_sub_3ECB6 0x03ECB6u
-#define SYM_sub_3ED18 0x03ED18u
-#define SYM_sub_3ED26 0x03ED26u
-#define SYM_sub_3ED9C 0x03ED9Cu
-#define SYM_sub_3EDAA 0x03EDAAu
-#define SYM_sub_3EDFC 0x03EDFCu
-#define SYM_sub_3EE1A 0x03EE1Au
-#define SYM_sub_3EED8 0x03EED8u
-#define SYM_sub_3F062 0x03F062u
+#define SYM_XiTiger 0x03D814u
+#define SYM_TigerClear 0x03D8B2u
+#define SYM_TigerStart 0x03D8CEu
+#define SYM_TigerDrop 0x03D9D0u
+#define SYM_TigerLand 0x03DA3Eu
+#define SYM_TigerRoar 0x03DA72u
+#define SYM_TigerWaitTimer 0x03DA94u
+#define SYM_TigerIdle 0x03DB48u
+#define SYM_TigerChargeWind 0x03DBE6u
+#define SYM_TigerCharge 0x03DC32u
+#define SYM_TigerPounceWait 0x03DCA8u
+#define SYM_TigerSwipe 0x03DCE6u
+#define SYM_TigerLeapCrouch 0x03DD8Cu
+#define SYM_TigerLeapUp 0x03DDC4u
+#define SYM_TigerLeapFall 0x03DE08u
+#define SYM_TigerLeapLand 0x03DE70u
+#define SYM_TigerDefeatFly 0x03DF12u
+#define SYM_TigerDefeatShake 0x03DF7Cu
+#define SYM_TigerDefeatTint 0x03DFD2u
+#define SYM_TigerDefeatHold 0x03E014u
+#define SYM_TigerDefeatFade 0x03E02Eu
+#define SYM_TigerDefeatGone 0x03E042u
+#define SYM_TigerPlace 0x03E050u
+#define SYM_TigerFace 0x03E062u
+#define SYM_TigerSides 0x03E076u
+#define SYM_TigerMapByFrame 0x03E0DCu
+#define SYM_TigerFlanks 0x03E0F6u
+#define SYM_TigerFlank 0x03E134u
+#define SYM_TigerCameraB 0x03E18Cu
+#define SYM_TigerCameraBY 0x03E198u
+#define SYM_TigerTint 0x03E1AAu
+#define SYM_TigerAnimate 0x03E21Cu
+#define SYM_TigerPoseSet 0x03E3B0u
+#define SYM_TigerLayout 0x03E3C6u
+#define SYM_DeepStrider 0x03E582u
+#define SYM_StriderClear 0x03E5F4u
+#define SYM_StriderClearObjects 0x03E5FCu
+#define SYM_StriderStart 0x03E60Au
+#define SYM_StriderDescend 0x03E6A0u
+#define SYM_StriderLandWait 0x03E6E4u
+#define SYM_StriderJumpIn 0x03E700u
+#define SYM_StriderJumpRest 0x03E71Au
+#define SYM_StriderHop 0x03E776u
+#define SYM_StriderTurnIn 0x03E7B6u
+#define SYM_StriderStance 0x03E7E8u
+#define SYM_StriderWaitTimer 0x03E7F2u
+#define SYM_StriderCrouch 0x03E8A6u
+#define SYM_StriderCrouchWait 0x03E8CEu
+#define SYM_StriderLeap 0x03E90Au
+#define SYM_StriderStand 0x03E99Au
+#define SYM_StriderFly 0x03EA20u
+#define SYM_StriderFlyDown 0x03EAF2u
+#define SYM_StriderJumpOver 0x03EB5Au
+#define SYM_StriderDefeatRise 0x03EC2Eu
+#define SYM_StriderDefeatFall 0x03EC7Au
+#define SYM_StriderDefeatWait 0x03ECB6u
+#define SYM_StriderDefeatGone 0x03ED18u
+#define SYM_StriderDefeatSparks 0x03ED26u
+#define SYM_StriderDust 0x03ED9Cu
+#define SYM_StriderJumpSet 0x03EDAAu
+#define SYM_StriderGoalX 0x03EDFCu
+#define SYM_StriderFlight 0x03EE1Au
+#define SYM_StriderParts 0x03EED8u
+#define SYM_StriderShot 0x03F062u
 #define SYM_Bouncer 0x03F114u
 #define SYM_BouncerLand 0x03F182u
 #define SYM_Gusthead 0x03F1A0u
@@ -2509,38 +2509,38 @@
 #define SYM_sub_438E6 0x0438E6u
 #define SYM_sub_43930 0x043930u
 #define SYM_sub_43944 0x043944u
-#define SYM_sub_4398C 0x04398Cu
-#define SYM_sub_439FC 0x0439FCu
-#define SYM_sub_43A30 0x043A30u
-#define SYM_sub_43B28 0x043B28u
-#define SYM_sub_43B84 0x043B84u
-#define SYM_sub_43BE2 0x043BE2u
-#define SYM_sub_43C46 0x043C46u
-#define SYM_sub_43C60 0x043C60u
-#define SYM_sub_43C76 0x043C76u
-#define SYM_sub_43D90 0x043D90u
-#define SYM_sub_43DAA 0x043DAAu
-#define SYM_sub_43DC0 0x043DC0u
-#define SYM_sub_43DDE 0x043DDEu
-#define SYM_sub_43E44 0x043E44u
-#define SYM_sub_43EB4 0x043EB4u
-#define SYM_sub_43EF0 0x043EF0u
-#define SYM_sub_43F66 0x043F66u
-#define SYM_sub_43F74 0x043F74u
-#define SYM_sub_43FBC 0x043FBCu
-#define SYM_sub_43FC4 0x043FC4u
-#define SYM_sub_43FD4 0x043FD4u
-#define SYM_sub_43FD8 0x043FD8u
-#define SYM_sub_43FE4 0x043FE4u
-#define SYM_sub_43FEA 0x043FEAu
-#define SYM_sub_4418E 0x04418Eu
-#define SYM_sub_441EC 0x0441ECu
-#define SYM_sub_4427C 0x04427Cu
-#define SYM_sub_442C2 0x0442C2u
-#define SYM_sub_44354 0x044354u
-#define SYM_sub_44368 0x044368u
-#define SYM_sub_443A4 0x0443A4u
-#define SYM_sub_44484 0x044484u
+#define SYM_Viblack 0x04398Cu
+#define SYM_ViblackSetup 0x0439FCu
+#define SYM_ViblackStart 0x043A30u
+#define SYM_ViblackDescend 0x043B28u
+#define SYM_ViblackLand 0x043B84u
+#define SYM_ViblackHover 0x043BE2u
+#define SYM_ViblackChainWait 0x043C46u
+#define SYM_ViblackAttackGo 0x043C60u
+#define SYM_ViblackAttack 0x043C76u
+#define SYM_ViblackDefeatSteer 0x043D90u
+#define SYM_ViblackDefeatWait 0x043DAAu
+#define SYM_ViblackDefeatRise 0x043DC0u
+#define SYM_ViblackDefeatFall 0x043DDEu
+#define SYM_ViblackTilt 0x043E44u
+#define SYM_ViblackTiltRows 0x043EB4u
+#define SYM_ViblackSink 0x043EF0u
+#define SYM_ViblackTiltBack 0x043F66u
+#define SYM_ViblackGone 0x043F74u
+#define SYM_ViblackSceneFx 0x043FBCu
+#define SYM_ViblackSceneSparks 0x043FC4u
+#define SYM_ViblackSceneDebris 0x043FD4u
+#define SYM_ViblackSceneFlash 0x043FD8u
+#define SYM_ViblackScene 0x043FE4u
+#define SYM_ViblackColumns 0x043FEAu
+#define SYM_ViblackDebris 0x04418Eu
+#define SYM_ViblackDebrisFall 0x0441ECu
+#define SYM_ViblackPuff 0x04427Cu
+#define SYM_ViblackSteer 0x0442C2u
+#define SYM_ViblackHum 0x044354u
+#define SYM_ViblackDivers 0x044368u
+#define SYM_ViblackChainSpawn 0x0443A4u
+#define SYM_ViblackChainPart 0x044484u
 #define SYM_ChainHead 0x0444C2u
 #define SYM_ChainLink 0x044628u
 #define SYM_sub_446AE 0x0446AEu
@@ -6119,70 +6119,70 @@ static const struct sym rom_syms[] = {
     { 0x03D726u, "ShipBreakUp" },
     { 0x03D78Au, "sub_3D78A" },
     { 0x03D78Cu, "ShipSteer" },
-    { 0x03D814u, "sub_3D814" },
-    { 0x03D8B2u, "sub_3D8B2" },
-    { 0x03D8CEu, "sub_3D8CE" },
-    { 0x03D9D0u, "sub_3D9D0" },
-    { 0x03DA3Eu, "sub_3DA3E" },
-    { 0x03DA72u, "sub_3DA72" },
-    { 0x03DA94u, "sub_3DA94" },
-    { 0x03DB48u, "sub_3DB48" },
-    { 0x03DBE6u, "sub_3DBE6" },
-    { 0x03DC32u, "sub_3DC32" },
-    { 0x03DCA8u, "sub_3DCA8" },
-    { 0x03DCE6u, "sub_3DCE6" },
-    { 0x03DD8Cu, "sub_3DD8C" },
-    { 0x03DDC4u, "sub_3DDC4" },
-    { 0x03DE08u, "sub_3DE08" },
-    { 0x03DE70u, "sub_3DE70" },
-    { 0x03DF12u, "sub_3DF12" },
-    { 0x03DF7Cu, "sub_3DF7C" },
-    { 0x03DFD2u, "sub_3DFD2" },
-    { 0x03E014u, "sub_3E014" },
-    { 0x03E02Eu, "sub_3E02E" },
-    { 0x03E042u, "sub_3E042" },
-    { 0x03E050u, "sub_3E050" },
-    { 0x03E062u, "sub_3E062" },
-    { 0x03E076u, "sub_3E076" },
-    { 0x03E0DCu, "sub_3E0DC" },
-    { 0x03E0F6u, "sub_3E0F6" },
-    { 0x03E134u, "sub_3E134" },
-    { 0x03E18Cu, "sub_3E18C" },
-    { 0x03E198u, "sub_3E198" },
-    { 0x03E1AAu, "sub_3E1AA" },
-    { 0x03E21Cu, "sub_3E21C" },
-    { 0x03E3B0u, "sub_3E3B0" },
-    { 0x03E3C6u, "sub_3E3C6" },
-    { 0x03E582u, "sub_3E582" },
-    { 0x03E5F4u, "sub_3E5F4" },
-    { 0x03E5FCu, "sub_3E5FC" },
-    { 0x03E60Au, "sub_3E60A" },
-    { 0x03E6A0u, "sub_3E6A0" },
-    { 0x03E6E4u, "sub_3E6E4" },
-    { 0x03E700u, "sub_3E700" },
-    { 0x03E71Au, "sub_3E71A" },
-    { 0x03E776u, "sub_3E776" },
-    { 0x03E7B6u, "sub_3E7B6" },
-    { 0x03E7E8u, "sub_3E7E8" },
-    { 0x03E7F2u, "sub_3E7F2" },
-    { 0x03E8A6u, "sub_3E8A6" },
-    { 0x03E8CEu, "sub_3E8CE" },
-    { 0x03E90Au, "sub_3E90A" },
-    { 0x03E99Au, "sub_3E99A" },
-    { 0x03EA20u, "sub_3EA20" },
-    { 0x03EAF2u, "sub_3EAF2" },
-    { 0x03EB5Au, "sub_3EB5A" },
-    { 0x03EC2Eu, "sub_3EC2E" },
-    { 0x03EC7Au, "sub_3EC7A" },
-    { 0x03ECB6u, "sub_3ECB6" },
-    { 0x03ED18u, "sub_3ED18" },
-    { 0x03ED26u, "sub_3ED26" },
-    { 0x03ED9Cu, "sub_3ED9C" },
-    { 0x03EDAAu, "sub_3EDAA" },
-    { 0x03EDFCu, "sub_3EDFC" },
-    { 0x03EE1Au, "sub_3EE1A" },
-    { 0x03EED8u, "sub_3EED8" },
-    { 0x03F062u, "sub_3F062" },
+    { 0x03D814u, "XiTiger" },
+    { 0x03D8B2u, "TigerClear" },
+    { 0x03D8CEu, "TigerStart" },
+    { 0x03D9D0u, "TigerDrop" },
+    { 0x03DA3Eu, "TigerLand" },
+    { 0x03DA72u, "TigerRoar" },
+    { 0x03DA94u, "TigerWaitTimer" },
+    { 0x03DB48u, "TigerIdle" },
+    { 0x03DBE6u, "TigerChargeWind" },
+    { 0x03DC32u, "TigerCharge" },
+    { 0x03DCA8u, "TigerPounceWait" },
+    { 0x03DCE6u, "TigerSwipe" },
+    { 0x03DD8Cu, "TigerLeapCrouch" },
+    { 0x03DDC4u, "TigerLeapUp" },
+    { 0x03DE08u, "TigerLeapFall" },
+    { 0x03DE70u, "TigerLeapLand" },
+    { 0x03DF12u, "TigerDefeatFly" },
+    { 0x03DF7Cu, "TigerDefeatShake" },
+    { 0x03DFD2u, "TigerDefeatTint" },
+    { 0x03E014u, "TigerDefeatHold" },
+    { 0x03E02Eu, "TigerDefeatFade" },
+    { 0x03E042u, "TigerDefeatGone" },
+    { 0x03E050u, "TigerPlace" },
+    { 0x03E062u, "TigerFace" },
+    { 0x03E076u, "TigerSides" },
+    { 0x03E0DCu, "TigerMapByFrame" },
+    { 0x03E0F6u, "TigerFlanks" },
+    { 0x03E134u, "TigerFlank" },
+    { 0x03E18Cu, "TigerCameraB" },
+    { 0x03E198u, "TigerCameraBY" },
+    { 0x03E1AAu, "TigerTint" },
+    { 0x03E21Cu, "TigerAnimate" },
+    { 0x03E3B0u, "TigerPoseSet" },
+    { 0x03E3C6u, "TigerLayout" },
+    { 0x03E582u, "DeepStrider" },
+    { 0x03E5F4u, "StriderClear" },
+    { 0x03E5FCu, "StriderClearObjects" },
+    { 0x03E60Au, "StriderStart" },
+    { 0x03E6A0u, "StriderDescend" },
+    { 0x03E6E4u, "StriderLandWait" },
+    { 0x03E700u, "StriderJumpIn" },
+    { 0x03E71Au, "StriderJumpRest" },
+    { 0x03E776u, "StriderHop" },
+    { 0x03E7B6u, "StriderTurnIn" },
+    { 0x03E7E8u, "StriderStance" },
+    { 0x03E7F2u, "StriderWaitTimer" },
+    { 0x03E8A6u, "StriderCrouch" },
+    { 0x03E8CEu, "StriderCrouchWait" },
+    { 0x03E90Au, "StriderLeap" },
+    { 0x03E99Au, "StriderStand" },
+    { 0x03EA20u, "StriderFly" },
+    { 0x03EAF2u, "StriderFlyDown" },
+    { 0x03EB5Au, "StriderJumpOver" },
+    { 0x03EC2Eu, "StriderDefeatRise" },
+    { 0x03EC7Au, "StriderDefeatFall" },
+    { 0x03ECB6u, "StriderDefeatWait" },
+    { 0x03ED18u, "StriderDefeatGone" },
+    { 0x03ED26u, "StriderDefeatSparks" },
+    { 0x03ED9Cu, "StriderDust" },
+    { 0x03EDAAu, "StriderJumpSet" },
+    { 0x03EDFCu, "StriderGoalX" },
+    { 0x03EE1Au, "StriderFlight" },
+    { 0x03EED8u, "StriderParts" },
+    { 0x03F062u, "StriderShot" },
     { 0x03F114u, "Bouncer" },
     { 0x03F182u, "BouncerLand" },
     { 0x03F1A0u, "Gusthead" },
@@ -6415,38 +6415,38 @@ static const struct sym rom_syms[] = {
     { 0x0438E6u, "sub_438E6" },
     { 0x043930u, "sub_43930" },
     { 0x043944u, "sub_43944" },
-    { 0x04398Cu, "sub_4398C" },
-    { 0x0439FCu, "sub_439FC" },
-    { 0x043A30u, "sub_43A30" },
-    { 0x043B28u, "sub_43B28" },
-    { 0x043B84u, "sub_43B84" },
-    { 0x043BE2u, "sub_43BE2" },
-    { 0x043C46u, "sub_43C46" },
-    { 0x043C60u, "sub_43C60" },
-    { 0x043C76u, "sub_43C76" },
-    { 0x043D90u, "sub_43D90" },
-    { 0x043DAAu, "sub_43DAA" },
-    { 0x043DC0u, "sub_43DC0" },
-    { 0x043DDEu, "sub_43DDE" },
-    { 0x043E44u, "sub_43E44" },
-    { 0x043EB4u, "sub_43EB4" },
-    { 0x043EF0u, "sub_43EF0" },
-    { 0x043F66u, "sub_43F66" },
-    { 0x043F74u, "sub_43F74" },
-    { 0x043FBCu, "sub_43FBC" },
-    { 0x043FC4u, "sub_43FC4" },
-    { 0x043FD4u, "sub_43FD4" },
-    { 0x043FD8u, "sub_43FD8" },
-    { 0x043FE4u, "sub_43FE4" },
-    { 0x043FEAu, "sub_43FEA" },
-    { 0x04418Eu, "sub_4418E" },
-    { 0x0441ECu, "sub_441EC" },
-    { 0x04427Cu, "sub_4427C" },
-    { 0x0442C2u, "sub_442C2" },
-    { 0x044354u, "sub_44354" },
-    { 0x044368u, "sub_44368" },
-    { 0x0443A4u, "sub_443A4" },
-    { 0x044484u, "sub_44484" },
+    { 0x04398Cu, "Viblack" },
+    { 0x0439FCu, "ViblackSetup" },
+    { 0x043A30u, "ViblackStart" },
+    { 0x043B28u, "ViblackDescend" },
+    { 0x043B84u, "ViblackLand" },
+    { 0x043BE2u, "ViblackHover" },
+    { 0x043C46u, "ViblackChainWait" },
+    { 0x043C60u, "ViblackAttackGo" },
+    { 0x043C76u, "ViblackAttack" },
+    { 0x043D90u, "ViblackDefeatSteer" },
+    { 0x043DAAu, "ViblackDefeatWait" },
+    { 0x043DC0u, "ViblackDefeatRise" },
+    { 0x043DDEu, "ViblackDefeatFall" },
+    { 0x043E44u, "ViblackTilt" },
+    { 0x043EB4u, "ViblackTiltRows" },
+    { 0x043EF0u, "ViblackSink" },
+    { 0x043F66u, "ViblackTiltBack" },
+    { 0x043F74u, "ViblackGone" },
+    { 0x043FBCu, "ViblackSceneFx" },
+    { 0x043FC4u, "ViblackSceneSparks" },
+    { 0x043FD4u, "ViblackSceneDebris" },
+    { 0x043FD8u, "ViblackSceneFlash" },
+    { 0x043FE4u, "ViblackScene" },
+    { 0x043FEAu, "ViblackColumns" },
+    { 0x04418Eu, "ViblackDebris" },
+    { 0x0441ECu, "ViblackDebrisFall" },
+    { 0x04427Cu, "ViblackPuff" },
+    { 0x0442C2u, "ViblackSteer" },
+    { 0x044354u, "ViblackHum" },
+    { 0x044368u, "ViblackDivers" },
+    { 0x0443A4u, "ViblackChainSpawn" },
+    { 0x044484u, "ViblackChainPart" },
     { 0x0444C2u, "ChainHead" },
     { 0x044628u, "ChainLink" },
     { 0x0446AEu, "sub_446AE" },
