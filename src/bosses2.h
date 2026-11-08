@@ -239,6 +239,30 @@ void BugmaxBomb(uint16_t obj);                                        /* $04D79C
 void BugmaxBombInit(uint16_t obj);                                    /* $04D7DA a5 */
 void BugmaxBombBounce(uint16_t obj);                                  /* $04D7E4 a5 */
 
+/* ---- Shield Viper's shields and pieces, stages 20-21 (bosses2_viper.c) ---- */
+void ViperShield(uint16_t obj);                                       /* $04ED96 a5 */
+void ViperShieldThrow(uint16_t obj);                                  /* $04EDBA a5 */
+void ViperShieldAim(uint16_t obj);                                    /* $04EDFE a5 */
+void ViperShieldFly(uint16_t obj);                                    /* $04EE54 a5 */
+void ViperShieldBack(uint16_t obj);                                   /* $04EE9C a5 */
+void ViperShieldReturn(uint16_t obj);                                 /* $04EEDC a5 */
+void ViperShieldDone(uint16_t obj);                                   /* $04EEFE a5 */
+void ViperPiece(uint16_t obj);                                        /* $04EF2E a5 */
+void ViperPieceArm(uint16_t obj);                                     /* $04EF70 a5 */
+void ViperPieceBlink(uint16_t obj);                                   /* $04EFA4 a5 */
+void ViperPieceFly(uint16_t obj);                                     /* $04EFDC a5 */
+void ViperSpinSelf(uint16_t obj);                                     /* $04F01E a5 */
+void ViperSpin(uint16_t a0);                                          /* $04F020 a0 */
+void ViperHold(uint16_t a0, uint32_t table, uint16_t obj);            /* $04F036 a0, a1, a5 */
+void ViperTurn(uint16_t a0);                                          /* $04F090 a0 */
+void ViperSpawnBurst(uint16_t a0);                                    /* $04F0BA a0 */
+void ViperBurst(uint16_t obj);                                        /* $04F10C a5 */
+void ViperBlade(uint16_t obj);                                        /* $04F1A6 a5 */
+void ViperBladeStart(uint16_t obj);                                   /* $04F1B8 a5 */
+void ViperBladeFly(uint16_t obj);                                     /* $04F1FC a5 */
+void ViperSpark(uint16_t obj);                                        /* $04F22C a5 */
+void ViperPicture(uint16_t angle, uint16_t a0, uint32_t table);       /* $04F530 d0.w, a0, a1 */
+
 /* ---- called, not ported yet (test/stubs_bosses2.c has their recorded stand-ins) ---- */
 void sub_3FF46(uint16_t obj);
 void sub_269E6(uint16_t obj);
