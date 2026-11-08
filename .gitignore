@@ -20,3 +20,5 @@ __pycache__/
 /docs/HANDOFF.md
 /docs/PLAN.md
 # downloaded movies (TASVideos) live in ref/tas, scripts made from them in out/scripts
+# local notes
+/WORKLOG.md
