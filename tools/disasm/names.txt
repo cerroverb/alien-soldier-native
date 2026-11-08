@@ -896,6 +896,40 @@
 02CF40 FallGravity           # +$6000 a frame up to $7C000, N while rising
 02CF64 TerrainSidesDown
 
+# ---- the troopers
+02CBC6 TrooperFall           # type $1D8
+02CBF8 Bomber                # type $8C, the bomb thrower
+02CC12 BomberState           # the table at $2CC26 from $2CC34 by +4
+02CC34 BomberStart
+02CC54 BomberStand
+02CC9C BomberRun
+02CCEE BomberAir
+02CD54 BomberThrow
+02CDA8 BomberHit
+02CDE2 BomberFall
+02CE1C Gunner                # type $1E0
+02CE34 GunnerState           # the table at $2CE48 from $2CE4E by +4
+02CE4E GunnerStart
+02CE72 GunnerWait
+02CE96 GunnerFire
+02CECA Sentry                # type $36C
+02CEDE SentryState
+02CEF6 SentryStart
+02CF04 SentryWait
+02CF70 BlinkEveryOther
+02CF8A FlipperInit
+02D020 Flipper               # type $28C, flips to the ceiling when the player jumps
+02D046 FlipperState          # the table at $2D056 by +4
+02D064 FlipperStart
+02D07A FlipperStand
+02D0B2 FlipperFly
+02D120 FlipperTurn
+02D138 FlipperTurned
+02D156 FlipperWalk
+02D172 FlipperStop
+02D1AC FlipperFall           # type $290
+02D258 PuffArt               # one of four puffs' arts into a0
+
 # ---- work RAM
 FFF700 v_dmaCommand          # a DMA's command, written out from here as two words
 FFF704 v_frameReady          # set at the reset's end
