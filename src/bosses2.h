@@ -220,6 +220,26 @@ void DestroyerFrame(uint16_t a0, uint16_t angle);                     /* $04BD52
 void DestroyerScrollTop(void);                                        /* $04BDFE */
 void DestroyerSparks(uint16_t obj);                                   /* $04BE16 a5 */
 
+/* ---- Bugmax's pieces, stage 12 (bosses2_bugmax.c) ---- */
+void BugmaxWreck(uint16_t obj);                                       /* $04D3C4 a5 */
+void BugmaxPod(uint16_t obj);                                         /* $04D444 a5 */
+void BugmaxPodInit(uint16_t obj);                                     /* $04D462 a5 */
+void BugmaxPodBounce(uint16_t obj);                                   /* $04D47E a5 */
+void BugmaxPodBlink(uint16_t obj);                                    /* $04D506 a5 */
+void BugmaxFlicker(uint16_t obj);                                     /* $04D53C a5 */
+void BugmaxSpawnEgg(uint16_t a0, uint16_t obj);                       /* $04D568 a0, a5 */
+void BugmaxEgg(uint16_t obj);                                         /* $04D5C8 a5 */
+void BugmaxEggFall(uint16_t obj);                                     /* $04D608 a5 */
+void BugmaxEggDarken(uint16_t obj);                                   /* $04D692 a5 */
+void BugmaxEggDark(uint16_t obj);                                     /* $04D6AE a5 */
+void BugmaxEggLighten(uint16_t obj);                                  /* $04D6BE a5 */
+void BugmaxEggTint(uint16_t obj);                                     /* $04D6EA a5 */
+void BugmaxSpawnBomb(uint16_t a0, uint16_t obj);                      /* $04D718 a0, a5 */
+void BugmaxBomb(uint16_t obj);                                        /* $04D79C a5 */
+void BugmaxBombInit(uint16_t obj);                                    /* $04D7DA a5 */
+void BugmaxBombBounce(uint16_t obj);                                  /* $04D7E4 a5 */
+
 /* ---- called, not ported yet (test/stubs_bosses2.c has their recorded stand-ins) ---- */
 void sub_3FF46(uint16_t obj);
 void sub_269E6(uint16_t obj);
+void sub_2BD1E(uint16_t mask, uint16_t obj);

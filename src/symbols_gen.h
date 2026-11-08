@@ -3036,25 +3036,25 @@
 #define SYM_sub_4D374 0x04D374u
 #define SYM_sub_4D380 0x04D380u
 #define SYM_sub_4D39E 0x04D39Eu
-#define SYM_sub_4D3C4 0x04D3C4u
-#define SYM_sub_4D444 0x04D444u
-#define SYM_sub_4D462 0x04D462u
-#define SYM_sub_4D47E 0x04D47Eu
-#define SYM_sub_4D506 0x04D506u
-#define SYM_sub_4D53A 0x04D53Au
-#define SYM_sub_4D53C 0x04D53Cu
-#define SYM_sub_4D568 0x04D568u
-#define SYM_sub_4D5C8 0x04D5C8u
-#define SYM_sub_4D608 0x04D608u
-#define SYM_sub_4D692 0x04D692u
-#define SYM_sub_4D6AE 0x04D6AEu
-#define SYM_sub_4D6BE 0x04D6BEu
-#define SYM_sub_4D6E8 0x04D6E8u
-#define SYM_sub_4D6EA 0x04D6EAu
-#define SYM_sub_4D718 0x04D718u
-#define SYM_sub_4D79C 0x04D79Cu
-#define SYM_sub_4D7DA 0x04D7DAu
-#define SYM_sub_4D7E4 0x04D7E4u
+#define SYM_BugmaxWreck 0x04D3C4u
+#define SYM_BugmaxPod 0x04D444u
+#define SYM_BugmaxPodInit 0x04D462u
+#define SYM_BugmaxPodBounce 0x04D47Eu
+#define SYM_BugmaxPodBlink 0x04D506u
+#define SYM_BugmaxPodRest 0x04D53Au
+#define SYM_BugmaxFlicker 0x04D53Cu
+#define SYM_BugmaxSpawnEgg 0x04D568u
+#define SYM_BugmaxEgg 0x04D5C8u
+#define SYM_BugmaxEggFall 0x04D608u
+#define SYM_BugmaxEggDarken 0x04D692u
+#define SYM_BugmaxEggDark 0x04D6AEu
+#define SYM_BugmaxEggLighten 0x04D6BEu
+#define SYM_BugmaxEggGone 0x04D6E8u
+#define SYM_BugmaxEggTint 0x04D6EAu
+#define SYM_BugmaxSpawnBomb 0x04D718u
+#define SYM_BugmaxBomb 0x04D79Cu
+#define SYM_BugmaxBombInit 0x04D7DAu
+#define SYM_BugmaxBombBounce 0x04D7E4u
 #define SYM_sub_4D85E 0x04D85Eu
 #define SYM_sub_4D876 0x04D876u
 #define SYM_sub_4D8C2 0x04D8C2u
@@ -6869,25 +6869,25 @@ static const struct sym rom_syms[] = {
     { 0x04D374u, "sub_4D374" },
     { 0x04D380u, "sub_4D380" },
     { 0x04D39Eu, "sub_4D39E" },
-    { 0x04D3C4u, "sub_4D3C4" },
-    { 0x04D444u, "sub_4D444" },
-    { 0x04D462u, "sub_4D462" },
-    { 0x04D47Eu, "sub_4D47E" },
-    { 0x04D506u, "sub_4D506" },
-    { 0x04D53Au, "sub_4D53A" },
-    { 0x04D53Cu, "sub_4D53C" },
-    { 0x04D568u, "sub_4D568" },
-    { 0x04D5C8u, "sub_4D5C8" },
-    { 0x04D608u, "sub_4D608" },
-    { 0x04D692u, "sub_4D692" },
-    { 0x04D6AEu, "sub_4D6AE" },
-    { 0x04D6BEu, "sub_4D6BE" },
-    { 0x04D6E8u, "sub_4D6E8" },
-    { 0x04D6EAu, "sub_4D6EA" },
-    { 0x04D718u, "sub_4D718" },
-    { 0x04D79Cu, "sub_4D79C" },
-    { 0x04D7DAu, "sub_4D7DA" },
-    { 0x04D7E4u, "sub_4D7E4" },
+    { 0x04D3C4u, "BugmaxWreck" },
+    { 0x04D444u, "BugmaxPod" },
+    { 0x04D462u, "BugmaxPodInit" },
+    { 0x04D47Eu, "BugmaxPodBounce" },
+    { 0x04D506u, "BugmaxPodBlink" },
+    { 0x04D53Au, "BugmaxPodRest" },
+    { 0x04D53Cu, "BugmaxFlicker" },
+    { 0x04D568u, "BugmaxSpawnEgg" },
+    { 0x04D5C8u, "BugmaxEgg" },
+    { 0x04D608u, "BugmaxEggFall" },
+    { 0x04D692u, "BugmaxEggDarken" },
+    { 0x04D6AEu, "BugmaxEggDark" },
+    { 0x04D6BEu, "BugmaxEggLighten" },
+    { 0x04D6E8u, "BugmaxEggGone" },
+    { 0x04D6EAu, "BugmaxEggTint" },
+    { 0x04D718u, "BugmaxSpawnBomb" },
+    { 0x04D79Cu, "BugmaxBomb" },
+    { 0x04D7DAu, "BugmaxBombInit" },
+    { 0x04D7E4u, "BugmaxBombBounce" },
     { 0x04D85Eu, "sub_4D85E" },
     { 0x04D876u, "sub_4D876" },
     { 0x04D8C2u, "sub_4D8C2" },

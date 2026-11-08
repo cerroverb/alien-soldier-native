@@ -8,3 +8,9 @@
 
 OBJ_STUB(sub_3FF46)
 OBJ_STUB(sub_269E6)
+
+STUB void sub_2BD1E(uint16_t mask, uint16_t obj)
+{
+    TAKE(sub_2BD1E); ARG16(R_D0, mask, sub_2BD1E); ARG16(R_A5, obj, sub_2BD1E);
+    replay_apply(c);
+}
