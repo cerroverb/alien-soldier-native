@@ -345,6 +345,19 @@
 00D49E FlowA72
 00D468 FlowA70
 00D594 FlowA74
+00D90E StageFlowB            # group B's states
+00DE2E StartEffect30
+00DAEA CameraDrift
+00D9D2 FlowB00
+00D9DC FlowB02
+00D9F2 FlowB04
+00DA22 FlowB06
+00DA40 FlowB0A
+00DA44 FlowB0C
+00DA5A FlowB0E
+00DA94 FlowB10
+00DAF4 FlowB14
+00DB04 FlowB16
 
 # ---- work RAM
 FFF700 v_dmaCommand          # a DMA's command, written out from here as two words

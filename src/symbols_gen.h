@@ -375,18 +375,18 @@
 #define SYM_ObjectDC40Fall 0x00D73Eu
 #define SYM_PaletteBE1E 0x00D75Au
 #define SYM_Lightning 0x00D766u
-#define SYM_sub_0D90E 0x00D90Eu
-#define SYM_sub_0D9D2 0x00D9D2u
-#define SYM_sub_0D9DC 0x00D9DCu
-#define SYM_sub_0D9F2 0x00D9F2u
-#define SYM_sub_0DA22 0x00DA22u
-#define SYM_sub_0DA40 0x00DA40u
-#define SYM_sub_0DA44 0x00DA44u
-#define SYM_sub_0DA5A 0x00DA5Au
-#define SYM_sub_0DA94 0x00DA94u
-#define SYM_sub_0DAEA 0x00DAEAu
-#define SYM_sub_0DAF4 0x00DAF4u
-#define SYM_sub_0DB04 0x00DB04u
+#define SYM_StageFlowB 0x00D90Eu
+#define SYM_FlowB00 0x00D9D2u
+#define SYM_FlowB02 0x00D9DCu
+#define SYM_FlowB04 0x00D9F2u
+#define SYM_FlowB06 0x00DA22u
+#define SYM_FlowB0A 0x00DA40u
+#define SYM_FlowB0C 0x00DA44u
+#define SYM_FlowB0E 0x00DA5Au
+#define SYM_FlowB10 0x00DA94u
+#define SYM_CameraDrift 0x00DAEAu
+#define SYM_FlowB14 0x00DAF4u
+#define SYM_FlowB16 0x00DB04u
 #define SYM_sub_0DB2E 0x00DB2Eu
 #define SYM_sub_0DB64 0x00DB64u
 #define SYM_sub_0DB7E 0x00DB7Eu
@@ -399,7 +399,7 @@
 #define SYM_sub_0DD5E 0x00DD5Eu
 #define SYM_sub_0DDA6 0x00DDA6u
 #define SYM_sub_0DDE8 0x00DDE8u
-#define SYM_sub_0DE2E 0x00DE2Eu
+#define SYM_StartEffect30 0x00DE2Eu
 #define SYM_sub_0DE44 0x00DE44u
 #define SYM_sub_0DE4E 0x00DE4Eu
 #define SYM_sub_0DE60 0x00DE60u
@@ -4023,18 +4023,18 @@ static const struct sym rom_syms[] = {
     { 0x00D73Eu, "ObjectDC40Fall" },
     { 0x00D75Au, "PaletteBE1E" },
     { 0x00D766u, "Lightning" },
-    { 0x00D90Eu, "sub_0D90E" },
-    { 0x00D9D2u, "sub_0D9D2" },
-    { 0x00D9DCu, "sub_0D9DC" },
-    { 0x00D9F2u, "sub_0D9F2" },
-    { 0x00DA22u, "sub_0DA22" },
-    { 0x00DA40u, "sub_0DA40" },
-    { 0x00DA44u, "sub_0DA44" },
-    { 0x00DA5Au, "sub_0DA5A" },
-    { 0x00DA94u, "sub_0DA94" },
-    { 0x00DAEAu, "sub_0DAEA" },
-    { 0x00DAF4u, "sub_0DAF4" },
-    { 0x00DB04u, "sub_0DB04" },
+    { 0x00D90Eu, "StageFlowB" },
+    { 0x00D9D2u, "FlowB00" },
+    { 0x00D9DCu, "FlowB02" },
+    { 0x00D9F2u, "FlowB04" },
+    { 0x00DA22u, "FlowB06" },
+    { 0x00DA40u, "FlowB0A" },
+    { 0x00DA44u, "FlowB0C" },
+    { 0x00DA5Au, "FlowB0E" },
+    { 0x00DA94u, "FlowB10" },
+    { 0x00DAEAu, "CameraDrift" },
+    { 0x00DAF4u, "FlowB14" },
+    { 0x00DB04u, "FlowB16" },
     { 0x00DB2Eu, "sub_0DB2E" },
     { 0x00DB64u, "sub_0DB64" },
     { 0x00DB7Eu, "sub_0DB7E" },
@@ -4047,7 +4047,7 @@ static const struct sym rom_syms[] = {
     { 0x00DD5Eu, "sub_0DD5E" },
     { 0x00DDA6u, "sub_0DDA6" },
     { 0x00DDE8u, "sub_0DDE8" },
-    { 0x00DE2Eu, "sub_0DE2E" },
+    { 0x00DE2Eu, "StartEffect30" },
     { 0x00DE44u, "sub_0DE44" },
     { 0x00DE4Eu, "sub_0DE4E" },
     { 0x00DE60u, "sub_0DE60" },

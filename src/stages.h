@@ -223,6 +223,20 @@ void FlowA72(uint16_t obj);                                          /* $00D49E 
 void FlowA70(uint16_t obj);                                          /* $00D468 a5 */
 void FlowA74(uint16_t obj);                                          /* $00D594 a5 */
 
+void StageFlowB(uint16_t obj);                                       /* $00D90E a5 */
+void StartEffect30(void);                                            /* $00DE2E */
+void CameraDrift(void);                                              /* $00DAEA */
+void FlowB00(uint16_t obj);                                          /* $00D9D2 a5 */
+void FlowB02(uint16_t obj);                                          /* $00D9DC a5 */
+void FlowB04(uint16_t obj);                                          /* $00D9F2 a5 */
+void FlowB06(uint16_t obj);                                          /* $00DA22 a5 */
+void FlowB0A(uint16_t obj);                                          /* $00DA40 a5 */
+void FlowB0C(uint16_t obj);                                          /* $00DA44 a5 */
+void FlowB0E(uint16_t obj);                                          /* $00DA5A a5 */
+void FlowB10(uint16_t obj);                                          /* $00DA94 a5 */
+void FlowB14(uint16_t obj);                                          /* $00DAF4 a5 */
+void FlowB16(uint16_t obj);                                          /* $00DB04 a5 */
+
 /* ---- called, not ported yet (test/stubs_stages.c has their recorded stand-ins) ---- */
 void sub_0B9EA(uint32_t list);
 void sub_03C08(void);
@@ -232,3 +246,4 @@ void sub_125EE(void);
 void sub_3C110(void);
 void sub_14F06(void);
 int sub_1C11C(uint16_t from, uint16_t *slot);
+void sub_2F504(void);
