@@ -51,7 +51,7 @@ void BeginTransitionAt(uint16_t at, uint32_t data)
     uint32_t jobs = bus_rd32(data + 2);
     wr32(v_scratch, bus_rd32(data + 6));
     wr8(v_flashFlags, 6);
-    set8(v_stageFlags, 7);
+    set8(v_spawnList, 7);
     wr16(0x8114, 0);
     set8(v_timerStop, 0);
     if (jobs) NextJob(&jobs);
@@ -237,13 +237,13 @@ void StageArt20(void) { stage_jobs_list(0x12134); }   /* $012128 */
 void StageArt21(void) { stage_jobs_list(0x1214A); }   /* $01213E */
 void StageArt23(void) { stage_jobs_list(0x12162); }   /* $012156 */
 
-/* $012758. A stage's set-up record (a0), v_stageStep, v_stageFlags (a long), $FF8114,
+/* $012758. A stage's set-up record (a0), v_stageStep, v_spawnList (a long), $FF8114,
  * $FF8221, $FF8223, $FF808A, the camera's and plane B's positions (their whole parts), $FF80AA,
  * $FF80AC, the player's x and y (bytes, plus $80), then the palettes' list for sub_0B900. */
 void StageConfig(uint32_t rec)
 {
     wr16(v_stageStep, bus_rd16(rec));
-    wr32(v_stageFlags, bus_rd32(rec + 2));
+    wr32(v_spawnList, bus_rd32(rec + 2));
     wr16(0x8114, bus_rd16(rec + 6));
     wr8(0x8221, bus_rd8(rec + 8));
     wr8(0x8223, bus_rd8(rec + 9));

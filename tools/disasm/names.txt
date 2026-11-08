@@ -606,6 +606,201 @@
 00DBA0 FlowB20
 00DBBC FlowB22
 
+# ---- the objects' loops and spawns
+019992 RunShots              # the shots' slots ($BFC0-$C620), each one's routine, freed or drawn
+01A280 ObjectsFrame          # the spawns the camera reached, then RunObjects
+01A29C RunObjects            # the objects' slots ($C620-$DCA0)
+01A2FA SpawnObjects          # the spawn list's entries up to the camera's x + $140
+01A324 SpawnObject           # one entry (a4), a slot in its range, the type, x and y
+01A38A FindFreeSlot          # a free slot from a5 below a0, Z
+01A39C FindSpareSlot         # a slot from a5 below a0 whose object may give way (bit 6 of +3), Z clear
+01A3B0 DeleteObject          # the object's (a5) $60 bytes cleared
+01A3B2 ClearSlot             # a0's $60 bytes cleared (a0 past them, d0 0)
+
+# ---- the shots and their pieces
+017884 DashTrail
+0178BC ShotFlipAnim
+0188EE ShotUntilHit
+018906 ShotOrbit             # circles the player (v_orbitRadius, v_orbitAngle)
+01898E ShotKnock
+018A66 Spark                 # type $18C, 8 frames from the table at +$4A, falling
+018ACA ShotTimed
+018B2A ShotShrink
+018C1E ShotGone
+018C26 ShotRing
+018C52 ShotBurst
+018D5E ShotHoming            # turns toward v_homingTarget
+018E92 ShotShadow
+018EE8 ShotBack
+018F06 ShotScatter
+018F58 ScatterPiece          # a0, a piece flying off at a random angle
+018FA6 ShotCarried
+019084 ScatterPieceSlow
+0190D2 ThrowSpark
+019154 SparkSlowing
+01917A ShotCountdown
+019188 PlayerAura
+019232 ShotRise
+019244 ClearShots            # the 17 shot slots ($BFC0)
+01924C ClearShots16
+01925A ClearSlots            # d7 + 1 slots from a0
+01C042 FindSlotFrom          # a free one of d7 + 1 slots from a0, Z
+01C03C FindPieceSlot         # a free one of the 7 from $C320, Z
+
+# ---- collision
+013ADE CollideFrame          # the lists, then the shots, the player, the special attack, the strikers
+013B2A CollideLists          # the objects into the hostile, target, part, platform and striker lists
+013C50 ShotsHitTerrain
+013CCA ShotsHitTargets
+013E9A PlayerHitHostiles
+01400C SpecialHitsTargets    # the special attack's object ($C5C0)
+014190 StrikersHitTargets
+0144A6 CountKill             # v_kills up one (BCD)
+
+# ---- the terrain and the platforms
+01459A TerrainAt             # the tile's kind at the object's place + (d0, d1), d2 (flips add 8, $40), d3 the map word
+01458A TerrainAtFrom
+0146FC TerrainDown           # the feet and the floor, slopes, ledges, walls
+014760 TerrainDownFalling
+01483A TerrainUpRising
+014648 TerrainSides
+01468A TerrainSidesTall
+0144F2 TileAt
+0144CC TileUnder
+0144EA TileNear
+0145F4 WallUnder
+014534 AlignUp
+014548 AlignDown
+014304 PlatformLand
+014386 PlatformStand
+014416 PlatformUnder
+0142EC PlatformContact       # by the platform's +$46 (the table at $142FC)
+0142D8 PlatformsCheck
+01490A .FeetLeft
+01497C .FeetRight
+014AF8 .HeadLeft
+014B5A .HeadRight
+014C72 .SnapDown
+014C86 .SnapUp
+014CAA .Slope14CAA           # a slope target (the tables at $148DA-$14C38), reached through a4
+014CB2 .Slope14CB2           # a slope target (the tables at $148DA-$14C38), reached through a4
+014CC4 .Slope14CC4           # a slope target (the tables at $148DA-$14C38), reached through a4
+014CCE .Slope14CCE           # a slope target (the tables at $148DA-$14C38), reached through a4
+014CD6 .Slope14CD6           # a slope target (the tables at $148DA-$14C38), reached through a4
+014CE8 .SlopeHalf8
+014CEC .SlopeHalf4
+014D08 .Slope14D08           # a slope target (the tables at $148DA-$14C38), reached through a4
+014D1A .Slope14D1A           # a slope target (the tables at $148DA-$14C38), reached through a4
+014D2C .Slope14D2C           # a slope target (the tables at $148DA-$14C38), reached through a4
+014D3E .Slope14D3E           # a slope target (the tables at $148DA-$14C38), reached through a4
+014D50 .SlopeEven4
+014D54 .SlopeEven0
+014D7A .Slope14D7A           # a slope target (the tables at $148DA-$14C38), reached through a4
+014D8A .Slope14D8A           # a slope target (the tables at $148DA-$14C38), reached through a4
+014D9C .Slope14D9C           # a slope target (the tables at $148DA-$14C38), reached through a4
+014DD6 .Slope14DD6           # a slope target (the tables at $148DA-$14C38), reached through a4
+014DF8 .SlopeQuarter8
+014DFC .SlopeQuarter6
+014E00 .SlopeQuarter4
+014E04 .SlopeQuarter2
+014E20 .Slope14E20           # a slope target (the tables at $148DA-$14C38), reached through a4
+014E34 .Slope14E34           # a slope target (the tables at $148DA-$14C38), reached through a4
+014E44 .Slope14E44           # a slope target (the tables at $148DA-$14C38), reached through a4
+014E88 .Slope14E88           # a slope target (the tables at $148DA-$14C38), reached through a4
+014EAA .SlopeQuarterUp5
+014EAE .SlopeQuarterUp3
+014EB2 .SlopeQuarterUp1
+014EB6 .SlopeQuarterUpM1
+014ED2 .WallRight
+014EEA .WallLeft
+
+# ---- the player
+014F98 PlayerFrame           # the player's object (type 8, $FFA400)
+015052 PlayerState           # its state's routine (the table at $15062 by +4)
+0199F4 PlayerInput           # the input script's buttons
+019A10 PlayerScript          # the input script's routine (the table at $19A34 by v_inputScript)
+016B04 PlayerPad
+016B24 PlayerFireButton
+016B5C PlayerPriority
+016C00 PlayerBlink
+016B74 PlayerBox
+016C6E PlayerPalette
+016D80 PlayerAim
+
+# ---- the player's input scripts
+019A6C ScriptWalkTo1BF8
+019A90 ScriptWalkTo12C0
+019AB4 ScriptWalkTo1640
+019B14 ScriptLand
+019B34 ScriptWait
+019B40 ScriptWalkRight
+019B80 ScriptJump
+019BB0 ScriptExit
+019C5E ScriptCentreStart
+019C82 ScriptCentre
+019CA6 ScriptFlyInStart
+019CEC ScriptFlyIn
+019D20 ScriptFlyInEnd
+019D42 ScriptCountdown
+019D4E ScriptState48
+019D5C ScriptFire
+019D64 ScriptFaceRight
+019D6C ScriptFaceLeft
+019D72 ScriptFireIfAction6
+019D82 ScriptMoveTo          # right or left held toward d0, Z clear when 6 or more away
+
+# ---- the objects' shared helpers
+01C050 FreeSlot28            # a free slot of the 28 from $CF80, Z, a0 (else the last), d0
+01C0A4 FreeSlot20
+01C11C FreeSlot8
+01C144 FreeSlot4
+01C16A FreeSlot28Down        # of the 28 from $D9A0 down
+01C014 FreeSlotC680
+01C028 FreeSlotDB20
+01C304 FreeOrSpareSlot
+01C288 ClearObjectsBut       # every object cleared but types d0 and d1
+01C398 ClearSlotAt
+01B746 ClearStageObjects     # the slots $C620-$DCA0 cleared
+01B980 ObjectsHarmless
+01B9A0 ObjectsBoxes          # collisions and boxes from a list (a1)
+01B404 TableWord5A43E
+01B410 PlayerDistance        # the player's place from the object, d1 dx, d0 its size, d2 dy
+01B44C ScaledSines
+01B784 QueueTileStage
+01B8B8 PlayMusic
+01B8CA PlayStageMusic
+
+# ---- the player's movement helpers
+016CC8 PlayerSides
+016CD8 PlayerSidesTall
+016CE8 PlayerFloor
+016CFE PlayerFloorFalling
+016D14 PlayerCeiling
+016D2A PlayerCeilingRising
+016D40 PlayerFloorOrCeiling
+016D60 PlayerSidesUp
+016C40 PlayerFaceByPad
+016C62 ShotSlot12
+016DF6 PlayerFaceAim
+016E34 PlayerAccelerate
+016EAA PlayerSlow
+016EA4 PlayerSlowDefault
+0171D6 PlayerAnimStep
+017262 SpriteEntry
+0174A8 PlayerSprites         # the player's sprites built at $8780 from two lists
+
+# ---- the weapons' state
+0178FE WeaponsFrame          # the state's routine, then the gauges
+017952 WeaponState           # the table at $17984 by v_weaponState
+01799A WeaponInUse
+017B5E WeaponClear
+017C4E WeaponSlotFromOrbit
+017BFC WeaponTake
+017C1A WeaponBack
+017AAC OrbitTurn
+0179C2 WeaponChoiceOpen
+017B8A WeaponChoice
+
 # ---- work RAM
 FFF700 v_dmaCommand          # a DMA's command, written out from here as two words
 FFF704 v_frameReady          # set at the reset's end
@@ -725,7 +920,7 @@ FFA974 v_camMaxX             # word, the camera's most x
 FFA980 v_screenRow           # a row of tiles on its way to VRAM (DrawScreen, $80 bytes)
 FFF70E v_tileStage           # word, the staging buffer's cursor (tiles queued for DMA)
 FF8040 v_scratch             # long, kept in passing (a DMA's source, a palette list)
-FFA20E v_stageFlags          # bit 7, a transition under way
+FFA20E v_spawnList           # long, the spawn list read by SpawnObjects (negative, none)
 FFA272 v_timerStop           # bit 0, the stage timer stopped
 FFA206 v_stageGroup          # word, the stage's process table (0, 4, 8, $C)
 FFA950 v_stageStep           # word, the stage's state, even
@@ -733,7 +928,7 @@ FFA959 v_cameraLock          # bit 6, the camera's x not followed by objects, bi
 FF826E v_artTiles            # per art set (an even index), its tile word
 FFA21C v_weaponState         # word, the weapon handler's state, even
 FFA24E v_weaponSlot          # word, the slot in use (0, 2, 4, 6)
-FFA250 v_weapons             # the four slots' weapons (words)
+FFA250 v_weaponSlots             # the four slots' weapons (words)
 FFA258 v_weaponTimers        # the four slots' timers (words)
 FFA21E v_weaponArtDma        # word, the weapon art to send (2 and up, the table at $1342A), 1, sent at the next vertical blank
 FFA270 v_timer               # the stage timer, minutes, seconds (BCD bytes)
@@ -759,3 +954,59 @@ FF8110 v_hudStrip            # word, the HUD strip's tile (0, none)
 FF8112 v_hudStripX           # word, its x offset (negative, removed)
 FF80C2 v_stageTimer          # word, a stage state's wait, in frames
 FFA928 v_camLastX            # word, the camera's x last frame
+FFF758 v_drawCursor          # word, the draw list's end (the loops add their objects there)
+FF808C v_spawnDelay          # word, counts down to -1, a frame at a time
+FFFF0E v_difficulty          # word, the options' difficulty (0 the easiest)
+FF808A v_shotPriority        # word, or'd into the shots' attribute words ($8000, in front)
+FF8092 v_shotFlip            # word, the flip bits some shots' attribute words take
+FF8030 v_orbitRadius         # word, ShotOrbit's distance from the player
+FF8032 v_orbitDX             # word, its centre's offset from the player's, x
+FF8034 v_orbitDY             # word, and y
+FF8036 v_orbitAngle          # word, its angle (a step of the sine table, times 2)
+FF803C v_orbitLead           # word, the +$48 of the orbiting shot that carries the mark at $C2C0
+FF8144 v_playerMode          # bit 0, the player scripted (sparks do not fall), bit 1, no player, bit 2, scripted, drawn
+FF801C v_homingTarget        # word, the object the homing shots turn to (bit 0 aside), 0 none
+FF802A v_homingShift         # word, their speeds' shift right
+FF802C v_homingTable         # long, their speeds, a y long per angle, the x ones $20 on
+FF8024 v_driftY              # long, added to some shots' y speed
+FF8028 v_driftX              # long, and to their x speed
+FF8D76 v_hostileCount        # word, the objects in v_hostileList less one (-1, none)
+FF8D78 v_targetCount         # word, in v_targetList
+FF8D7A v_partCount           # word, in v_partList
+FF8D7C v_platformCount       # word, in v_platformList
+FF8D7E v_strikerCount        # word, in v_strikerList
+FF8D80 v_hostileList         # the objects that hurt or grab the player (+$21 bit 6 or 1)
+FF8E00 v_targetList          # the objects shots hit (+$21 bit 7 or 4)
+FF8E80 v_partList            # the boss's parts among them (+$21 bit 4)
+FF8F00 v_platformList        # the platforms (+$21 bit 5)
+FF8F80 v_strikerList         # the objects that strike the targets (+$21 bit 0)
+FF8126 v_solidHostiles       # word, the hostile ones with bit 5 of +$23, less one
+FF8308 v_specialHits         # the special attack's and strikers' hits on the boss (bits)
+FF822A v_cheatHealth         # word, set, the health is kept full
+FF825D v_grabTimer           # counts down a frame at a time, negative, a grab may hold
+FF8300 v_knockSpeed          # long, the speed of what hurt the player
+FF8048 v_bcdOne              # word, 1, the operand of the BCD counters
+FFFF44 v_damage              # word, the player's hurts (BCD, the results)
+FFFF42 v_kills               # word, the enemies destroyed (BCD, the results)
+FF80E6 v_playerDeath         # word, 0 alive, positive, the sparks out, $8000, fell off the screen
+FF830F v_padMask             # the pad's buttons the player takes
+FF8224 v_fallFlags           # two bytes, set when the player falls off the screen
+FF8230 v_gameOver            # word, 1 when the death's sparks end
+FF813A v_scriptTimer         # word, counts down to -1
+FF8138 v_scriptStep          # word, cleared when v_scriptTimer runs out
+FF8652 v_playerMapX          # word, the player's x in the stage (the camera's plus its own)
+FFA02A v_inputScript         # word, the input script (an index times 2, 0, the pad)
+FF826A v_fireTimer           # word, counts down from $10 after a fire press
+FF826C v_fireFlags           # bit 0, fire pressed again within v_fireTimer
+FF8304 v_healthLost          # word, the health less its most
+FF8311 v_playerFrameFlags    # cleared at the player's frame's end
+FFA22A v_shotMode            # word, the shooting mode (0, fire turns the aim when pressed, else held)
+FF8644 v_scriptWait          # word, the input scripts' frame count
+FF8646 v_scriptX             # word, the x (in the stage) a script walks to
+FF8648 v_scriptCount         # word, a script's jump or rise, in frames
+FF8240 v_scriptEndSpeed      # long, -$12000 when the fly-in script ends
+FFFF39 v_soundOff            # bit 1, no music, bit 2, no effects (the options)
+FFA220 v_weaponSaved         # word, the slot WeaponBack returns to
+FF8238 v_weaponTimer         # word, counts down to -1
+FF8038 v_weaponCooldown      # word, counts down to -1
+FF803A v_orbitStep           # word, the orbit's turn a frame ($10 or -$10)

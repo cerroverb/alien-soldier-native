@@ -616,7 +616,7 @@ void Intro(void)
     sub_1C97A();
     SpritesStart();
     sub_1C8F2();
-    sub_1A29C();
+    RunObjects();
     IntroState();
     StoryText();
     IntroCredits();

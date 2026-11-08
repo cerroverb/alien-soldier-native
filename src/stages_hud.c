@@ -1,4 +1,4 @@
-/* The HUD, the weapons' icons (four slots, v_weapons, each icon 2 x 2 tiles sent from the
+/* The HUD, the weapons' icons (four slots, v_weaponSlots, each icon 2 x 2 tiles sent from the
  * staging buffer). */
 #include "game.h"
 
@@ -36,7 +36,7 @@ void DrawIcon(uint16_t id, uint16_t vram)
 void DrawWeaponIcon(void)
 {
     uint16_t slot = rd16(v_weaponSlot);
-    DrawIcon(rd16((uint16_t)(v_weapons + slot)), rom16(0x13196 + slot));
+    DrawIcon(rd16((uint16_t)(v_weaponSlots + slot)), rom16(0x13196 + slot));
 }
 
 /* $013178. The four slots' icons (v_weaponSlot kept). */
