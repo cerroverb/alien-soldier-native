@@ -13,6 +13,7 @@
 #include "ui.h"
 #include "stages.h"
 #include "player.h"
+#include "enemies.h"
 
 /* ---- the reset and the main loop (boot.c) ---- */
 extern int checksum_check;

@@ -801,6 +801,54 @@
 0179C2 WeaponChoiceOpen
 017B8A WeaponChoice
 
+# ---- mines, pickups and explosions
+02B6D4 MineBob               # type $48, a mine (bobbing with +$5F bit 0) the player sets off
+02B77C MineHover             # type $2B4
+02B80C SpawnMineThrown       # a type $84 at the object's place plus (d5, d6)
+02B88A MineThrown            # type $84
+02B8E0 SpawnBombFalling      # a type $1D0 at the object's place plus (d5, d6), speed d7
+02B93E BombFalling           # type $1D0
+02B9C4 MineDropper           # type $104, drops type $108 while v_spawnDelay is negative
+02BA5E MineDropped           # type $108
+030B0E DamageByDifficulty    # +$26, $64, or $C8 on the easiest setting
+02BAB4 HealthUpInit
+02BB4C HealthUp              # type $20, the most health $20 more
+02BB5A FreezeSound1B         # type $32C
+02BB70 FreezeSound1C         # type $330
+02BB86 WeaponItemInit
+02BCEE WeaponItem            # type $24C, a weapon for the slot in use, or its ammunition
+02BCFE DropHealthHere
+02BD00 DropHealthSmall       # a health pickup (type $194) in a0, $1E
+02BD10 DropHealthBig         # $64
+02BD18 DropHealthBigAt
+02BD1E DropHealthMaybeHere
+02BD20 DropHealthMaybe       # big when v_random & d0 is 0
+02BDB0 HealthPickup          # type $194
+02BE56 ExplosionRing8
+02BE60 ExplosionRing         # 2^d0 puffs flying out at speeds << d1 from angle d2, art a1
+02BEBC SpawnExplosionUp      # a type $1A0, sound $BB
+02BEF0 SpawnExplosionBurst   # a type $1A4, sound $BC
+02BF58 ExplosionUp           # type $1A0, one of four ways by +$4C (the table at $2BF9E)
+02BFA6 ExplosionUpRise
+02BFC0 ExplosionUpToPlayer
+02BFD0 ExplosionUpAim
+02BFFE ExplosionUpFall
+02C008 ExplosionUpZigzag
+02C01A ExplosionUpZigzagStart
+02C024 ExplosionUpZigzagTurn
+02C058 ExplosionUpZigzagWait
+02C07A ExplosionUpTrail
+02C08C ExplosionUpPuff
+02C0BC ExplosionUpPuffWait
+02C0D6 ObjectDone            # bit 4 of +2, the object freed after its routine
+02C0DE ExplosionBurst        # type $1A4, one of four ways by +$4C (the table at $2C0F8)
+02C100 ExplosionBurstScatter
+02C112 ExplosionBurstPuff
+02C15E ExplosionBurstPuffWait
+02C17A ExplosionBurstRings3
+02C1D6 ExplosionBurstRings2
+02C224 ExplosionBurstRing
+
 # ---- work RAM
 FFF700 v_dmaCommand          # a DMA's command, written out from here as two words
 FFF704 v_frameReady          # set at the reset's end
