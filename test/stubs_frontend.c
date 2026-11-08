@@ -22,3 +22,8 @@ VOID_STUB(sub_19992)
 VOID_STUB(sub_2C33A)
 VOID_STUB(sub_26B8C)
 VOID_STUB(sub_12B6A)
+STUB void sub_10AE4(uint16_t d0, uint16_t d1)
+{
+    TAKE(sub_10AE4); ARG16(R_D0, d0, sub_10AE4); ARG16(R_D1, d1, sub_10AE4);
+    replay_apply(c);
+}
