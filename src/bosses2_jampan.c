@@ -890,7 +890,8 @@ static void drift(uint16_t obj)
     uint32_t d1, a0;
     uint16_t angle = AngleToPlayer(obj, &d1, &a0);
     int32_t x = sine(SINE, (int16_t)angle), y = sine(SINE, (int16_t)(angle - 0x80));
-    wr32((uint16_t)(obj + 0x50), (uint32_t)((int32_t)(uint32_t)-x >> 4));
+    reg_d2 = (uint32_t)((int32_t)(uint32_t)-x >> 4);
+    wr32((uint16_t)(obj + 0x50), reg_d2);
     wr32((uint16_t)(obj + 0x54), (uint32_t)((int32_t)(uint32_t)-y >> 4));
     wr32((uint16_t)(obj + 0x18), (uint32_t)x << 3);
     wr32((uint16_t)(obj + 0x1C), (uint32_t)y << 3);
@@ -1080,7 +1081,8 @@ void PlaceTurned(uint16_t r, uint16_t ax, uint16_t ay, uint16_t az, uint16_t a0,
     d3 = (uint32_t)(sx * cz) << 2;
     t = (uint16_t)((uint32_t)(cx * cy) >> 16);
     t = (uint16_t)(t << 2);
-    d3 += (uint32_t)((int16_t)t * sz) << 2;
+    reg_d2 = (uint32_t)((int16_t)t * sz) << 2;
+    d3 += reg_d2;
     d3 = (uint32_t)((int16_t)(d3 >> 16) * (int16_t)r) << 2;
     wr32((uint16_t)(a0 + 0x14), d3 + rd32((uint16_t)(a1 + 0x14)));
 }
@@ -1261,6 +1263,7 @@ void JampanArm(uint16_t obj)
     uint16_t a1 = w(obj, 0x50);
     wr8((uint16_t)(obj + 0x20), rd8((uint16_t)(a1 + 0x20)));
     uint16_t angle = w(obj, 0x4A);
+    reg_d2 = (reg_d2 & 0xFFFF0000u) | angle;
     int16_t r = (int16_t)w(obj, 0x48);
     int32_t x = sine(SINE, (int16_t)angle) * r;
     int32_t y = sine(SINE, (int16_t)(angle - 0x80)) * r;
