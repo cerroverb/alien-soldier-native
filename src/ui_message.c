@@ -361,7 +361,7 @@ void ResultOpen(void)
     wr16(0x80C8, 0x20);
 }
 
-/* $00B0D8. After the frames a sound ($FF80FA, which), then the time bonus (v_scoreOn, its
+/* $00B0D8. After the frames a sound ($FF80FA, which), then the time bonus (v_timer, its
  * last digit cleared, into $FF822C) shown, or with none state $46. */
 void ResultBonus(void)
 {
@@ -371,10 +371,10 @@ void ResultBonus(void)
     if (rd8(0x80FA)) QueueSoundUnless1(0x83);
     else QueueSoundUnless2(0xC4);
     sub_1CE04();
-    if (rd16(v_scoreOn)) {
+    if (rd16(v_timer)) {
         wr16(MSG_STATE, (uint16_t)(rd16(MSG_STATE) + 2));
         wr16(0x80D4, 0xF0);
-        wr16(0x822C, rd16(v_scoreOn));
+        wr16(0x822C, rd16(v_timer));
         wr16(0x822C, rd16(0x822C) & 0xFFF0);
         return;
     }
@@ -422,7 +422,7 @@ void ResultBonusAdd(void)
     wr16(0x80C8, (uint16_t)(rd16(0x80C8) - 1));
     if ((int16_t)rd16(0x80C8) >= 0) return;
     wr16(MSG_STATE, 0);
-    AddScore(rd16(v_scoreOn));
+    AddScore(rd16(v_timer));
 }
 
 /* $00AEE4. A message with a two-digit number ($FF8232, BCD) moving down to $FC for

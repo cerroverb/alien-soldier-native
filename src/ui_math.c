@@ -79,11 +79,11 @@ static uint8_t abcd(uint8_t a, uint8_t b, int *x)
     return (uint8_t)r;
 }
 
-/* $003954. Points (8 BCD digits) added to the score while v_scoreOn is not 0, 99,999,999 at
+/* $003954. Points (8 BCD digits) added to the score while v_timer is not 0, 99,999,999 at
  * most. The points go through $FFA006 (the byte before them cleared). */
 void AddScore(uint32_t points)
 {
-    if (!rd16(v_scoreOn)) return;
+    if (!rd16(v_timer)) return;
     wr8(0xA005, 0);
     wr32(0xA006, points);
     int x = 0;

@@ -299,7 +299,7 @@ void OptionsInit(void)
         clr8((uint16_t)(v_vdpRegs + 3), 6);
         wr8(v_displayOn, 0);
         wr16(v_modeState, (uint16_t)(rd16(v_modeState) + 2));
-        sub_1127E();
+        LoadGameTiles();
         return;
     }
     if (rd16(v_modeState) == 4) {
@@ -319,7 +319,7 @@ void OptionsInit(void)
     wr16(v_modeState, (uint16_t)(rd16(v_modeState) + 2));
     wr16(0xA908, 0x600);
     wr16(0xA90C, 0);
-    sub_10AFA(0x600, 0, 0x011336);
+    DrawScreen(0x600, 0, 0x011336);
     PaletteFromList(0x00B948);
     FadeStep();
     wr8((uint16_t)(v_vdpRegs + 0x25), 0);
@@ -327,7 +327,7 @@ void OptionsInit(void)
     wr8(v_displayOn, 0x80);
     wr16(0xA904, 0);
     wr16(0xA900, 0);
-    sub_103FA();
+    ScrollTables();
     wr16(FLASH, 0);
     wr16(ITEM, 0);
     wr8(NAME, 0);
@@ -376,7 +376,7 @@ void Options(void)
     sub_1C902();
     BuildSprites();
     FadeStep();
-    sub_103FA();
+    ScrollTables();
 }
 
 /* ---- the password screen (modes $44, $48) ---- */
@@ -585,15 +585,15 @@ void PasswordInit(void)
         clr8((uint16_t)(v_vdpRegs + 3), 6);
         wr8(v_displayOn, 0);
         wr16(v_modeState, (uint16_t)(rd16(v_modeState) + 2));
-        sub_1127E();
+        LoadGameTiles();
         return;
     }
     wr16(v_mode, 0x48);
     wr16(v_modeState, 0);
-    sub_10AF4(0x400, 0);
+    DrawScreenA(0x400, 0);
     wr16(0xA908, 0x600);
     wr16(0xA90C, 0);
-    sub_10AFA(0x600, 0, 0x011336);
+    DrawScreen(0x600, 0, 0x011336);
     uint32_t copy;
     LoadColours(0x00BA4A, &copy);
     for (int i = 0; i < 5; i++) {
@@ -608,7 +608,7 @@ void PasswordInit(void)
     wr8(v_displayOn, 0x80);
     wr16(0xA904, 0);
     wr16(0xA900, 0);
-    sub_103FA();
+    ScrollTables();
     OptionsCursor(0xF4, 0xDA, 0x00A394);
     wr16(FLASH, 0);
     wr16(PW_DIGIT, 0);
@@ -645,5 +645,5 @@ void Password(void)
     sub_1C902();
     BuildSprites();
     FadeStep();
-    sub_103FA();
+    ScrollTables();
 }

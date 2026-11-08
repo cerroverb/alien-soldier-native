@@ -157,20 +157,12 @@ void MessageNumber(void);                                            /* $00AEE4 
 void MessageBlinkWord(void);                                         /* $00AFB8 */
 
 /* ---- called, not ported yet (test/stubs_ui.c has their recorded stand-ins) ---- */
-void sub_103FA(void);
 void sub_1C97A(void);
 void sub_1C8F2(void);
 void sub_1A29C(void);
 void sub_1C902(void);
-void sub_10C18(void);
-void sub_10E14(void);
 void sub_1B746(void);
-void sub_1127E(void);
 void sub_1CCF4(void);
-void sub_1119E(uint16_t d0, uint16_t d7, uint32_t a0);
-void sub_111B4(uint16_t d0, uint16_t d1, uint16_t d7, uint32_t a0);
-void sub_10AFA(uint16_t d0, uint16_t d1, uint32_t a0);
-void sub_10AF4(uint16_t d0, uint16_t d1);
 void sub_1CE26(void);
 void sub_1CDF4(void);
 void sub_1CE3A(void);

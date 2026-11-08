@@ -46,7 +46,7 @@ void IntroInit(void)
     wr16(0xA904, 0);
     wr16(0xA900, 0);
     wr16(0xA90C, 0);
-    sub_103FA();
+    ScrollTables();
     wr16(v_mode, (uint16_t)(rd16(v_mode) + 4));
     wr16(v_modeState, 0);
 }
@@ -361,10 +361,10 @@ void IntroJobs(void)
 void IntroPicture(void)
 {
     intro_tint(0xFFF2);
-    sub_10C18();
-    sub_10C18();
-    sub_10C18();
-    sub_10C18();
+    DrawNextRow();
+    DrawNextRow();
+    DrawNextRow();
+    DrawNextRow();
     if ((int16_t)rd16(0xA944) >= 0) return;
     PaletteFromList(0x00B944);
     wr16(v_introLevel, 0xFFF2);
@@ -405,10 +405,10 @@ void IntroTitle(void)
     wr8((uint16_t)(v_vdpRegs + 0x17), 0);
     wr16(0xA940, 0x4000);
     wr16(0xA946, 0);
-    sub_10E14();
+    FillPlane();
     wr16(0xA940, 0x6000);
     wr16(0xA946, 0);
-    sub_10E14();
+    FillPlane();
     vdp_ctrl16(0x8F02);
     vdp_ctrl(0x40000000);
     for (int i = 0; i < 0x20; i++) vdp_data(0);
@@ -623,7 +623,7 @@ void Intro(void)
     sub_1C902();
     BuildSprites();
     FadeStep();
-    sub_103FA();
+    ScrollTables();
     wr16(v_gameFrames, (uint16_t)(rd16(v_gameFrames) + 1));
 }
 
