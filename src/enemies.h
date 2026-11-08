@@ -279,6 +279,25 @@ void GunshipLeave(uint16_t obj);                                     /* $02EEC0 
 void GunshipAway(uint16_t obj);                                      /* $02EECC a5 */
 void GunshipTrack(uint16_t obj, uint16_t y);                         /* $02EED6 a5, d0.w */
 
+/* ---- Xi-Tiger's entrance (enemies_tiger.c) ---- */
+void TigerFigure(uint16_t obj);                                      /* $02EF32 a5 */
+void TigerFigureStart(uint16_t obj);                                 /* $02EF4E a5 */
+void TigerFigureInit(uint16_t obj);                                  /* $02EF7E a5 */
+void TigerFigureFloor(uint16_t obj);                                 /* $02EFBA a5 */
+void TigerFigureStand(uint16_t obj);                                 /* $02EFC8 a5 */
+void TigerFigureCrouch(uint16_t obj);                                /* $02EFEA a5 */
+void TigerFigureLeap(uint16_t obj);                                  /* $02F01A a5 */
+void TigerFigureAir(uint16_t obj);                                   /* $02F032 a5 */
+void TigerFigureEnd(uint16_t obj);                                   /* $02F06E a5 */
+void TigerFigure2(uint16_t obj);                                     /* $02F08C a5 */
+void TigerFigure2Start(uint16_t obj);                                /* $02F0A8 a5 */
+void TigerFigure2Floor(uint16_t obj);                                /* $02F0BC a5 */
+void TigerFigure2Wait(uint16_t obj);                                 /* $02F0CA a5 */
+void TigerFigure2Air(uint16_t obj);                                  /* $02F0F6 a5 */
+void TigerFigure2Crouch(uint16_t obj);                               /* $02F132 a5 */
+void TigerFigure2Pose(uint16_t obj);                                 /* $02F162 a5 */
+void TigerFigure2Stay(uint16_t obj);                                 /* $02F19C a5 */
+
 /* ---- called, not ported yet (test/stubs_enemies.c has their recorded stand-ins) ---- */
 void sub_2A2A2(uint16_t obj);
 void sub_2A32A(uint16_t obj);

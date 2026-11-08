@@ -1070,6 +1070,25 @@
 02EECC GunshipAway
 02EED6 GunshipTrack          # speed toward y (d0)
 
+# ---- Xi-Tiger's entrance
+02EF32 TigerFigure           # type $45C (the table at $2EF42)
+02EF4E TigerFigureStart
+02EF7E TigerFigureInit
+02EFBA TigerFigureFloor
+02EFC8 TigerFigureStand
+02EFEA TigerFigureCrouch
+02F01A TigerFigureLeap
+02F032 TigerFigureAir
+02F06E TigerFigureEnd
+02F08C TigerFigure2          # type $460 (the table at $2F09C)
+02F0A8 TigerFigure2Start
+02F0BC TigerFigure2Floor
+02F0CA TigerFigure2Wait
+02F0F6 TigerFigure2Air
+02F132 TigerFigure2Crouch
+02F162 TigerFigure2Pose
+02F19C TigerFigure2Stay
+
 # ---- work RAM
 FFF700 v_dmaCommand          # a DMA's command, written out from here as two words
 FFF704 v_frameReady          # set at the reset's end
