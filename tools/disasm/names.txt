@@ -1308,7 +1308,94 @@
 04D53A BugmaxPodRest          # an rts
 04D6E8 BugmaxEggGone          # an rts
 
-# ---- Shield Viper's shields and pieces, stages 20-21 (types $370-$37C)
+# ---- Shield Viper, stages 20-21's boss (type $34C), its aura ($3A8), shields and pieces ($370-$37C)
+04DDD2 Viper                 # type $34C (the states' words at $4DFE6)
+04E060 ViperState00
+04E2A0 ViperState02
+04E2BC ViperState04
+04E2CE ViperState06
+04E2F0 ViperState08
+04E30A ViperState12
+04E354 ViperState14
+04E36C ViperState16
+04E38A ViperState18
+04E3C2 ViperState1A
+04E3E4 ViperState1C
+04E3FE ViperState1E
+04E41E ViperState20
+04E454 ViperState22
+04E47A ViperState24
+04E49C ViperState26
+04E4B6 ViperState28
+04E4CC ViperState2A
+04E532 ViperState2C
+04E63A ViperState2E
+04E644 ViperState30
+04E64A ViperState32
+04E658 ViperState34
+04E668 ViperState36
+04E6D4 ViperState38
+04E708 ViperState3A
+04E720 ViperState3C
+04E74C ViperState3E
+04E784 ViperState40
+04E7A2 ViperState42
+04E7CA ViperState44
+04E7E4 ViperState46
+04E7FE ViperState48
+04E81A ViperState4A
+04E832 ViperState4C
+04E846 ViperState4E
+04E858 ViperState50
+04E86E ViperState52
+04E882 ViperState54
+04E8BE ViperState56
+04E8D2 ViperState58
+04EB3E ViperState5A
+04EB4E ViperState5C
+04EB58 ViperState5E
+04EB7C ViperState60
+04EB84 ViperState62
+04EB8E ViperState64
+04EB98 ViperState66
+04EBAC ViperState68
+04EBD4 ViperState6A
+04EC1C ViperState6C
+04EC42 ViperState6E
+04EC5E ViperState70
+04ED02 ViperState72
+04ED14 ViperState74
+04ED2A ViperState76
+04ED72 ViperState78
+04E4E8 ViperCorePlace
+04E52A ViperCoreShow
+04E5C0 ViperBlink
+04E602 ViperFront
+04EAC4 ViperShuffle
+04F26E ViperSpeedWobble
+04F2CC ViperTrailReset
+04F32C ViperSpreadStart
+04F37C ViperSpinMove
+04F38A ViperAimSpin
+04F3D2 ViperAimCentre
+04F47A ViperSpread
+04F4CC ViperMove
+04F4F8 ViperPictures
+04F5F0 ViperCoreBurst
+04F64E ViperCoreDone
+04F70C ViperAura             # type $3A8 (the words at $4F756)
+04F74A ViperAuraState
+04F75E ViperAuraState0
+04F768 ViperAuraState2
+04F77A ViperAuraState4
+04F78A ViperAuraState6
+04F794 ViperRing1
+04F7C0 ViperRing2
+04F7FE ViperRing3
+04F83C ViperAuraClear
+04F886 ViperAuraDma
+04E306 ViperStateIdle        # an rts (states $A-$10)
+04E308 ViperStateIdle2       # an rts
 04ED96 ViperShield           # type $370 (the words at $4EDA8)
 04EDBA ViperShieldThrow
 04EDFE ViperShieldAim
