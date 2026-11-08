@@ -15,6 +15,7 @@ typedef struct {
     const uint8_t *stack;         /* 16 bytes at sp on entry, the return address, then stacked arguments */
     uint32_t n_diff;
     const uint8_t *diff;          /* n_diff x {u16 offset le, u8 old, u8 new} */
+    uint32_t t_in, t_out, frame_in, frame_out;   /* the 68k's master clocks and frames at entry and return (flags bit 5, else 0) */
     int consumed;
 } Call;
 
@@ -22,6 +23,7 @@ typedef struct {
     uint32_t pc, frame, flags, n_calls;
     uint32_t regs_in[NREGS], regs_out[NREGS];
     const uint8_t *ram_in, *ram_out;
+    uint32_t t_in, t_out, frame_in, frame_out;   /* as a Call's */
     Call *calls;                  /* in entry order */
     int has_writes;
 } Record;
