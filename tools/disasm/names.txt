@@ -183,6 +183,169 @@
 0116AC BeginTransitionAt     # a transition's record (a0) from its data (a1), jobs, palette, fade
 0116A8 BeginTransition
 
+012734 StageJobs             # a job list, run at once in some modes, else in the background
+01176A LoadCommonGraphics
+011722 LoadStageGraphics     # the common graphics, then the stage's (v_stage)
+011780 StageGraphics0
+0117E2 StageGraphics3
+011842 StageGraphics4
+01188C StageGraphics7
+0118D6 StageGraphics8
+011938 StageGraphics9
+011A5C StageGraphics13
+011AB0 StageGraphics16
+011AF4 StageGraphics17
+011B9C StageGraphics19
+011C00 StageGraphics22
+011C14 StageGraphics20
+011C70 StageGraphics23
+011D34 StageGraphics24
+011DD2 LoadStageArt          # the stage's art and palette (v_stage)
+011E86 StageArt0
+011EAA StageArt1
+011ECE StageArt2
+011EEE StageArt3
+011F0E StageArt4
+011F32 StageArt5
+011F56 StageArt6
+011F7E StageArt7
+011FA2 StageArt8
+011FBE StageArt9
+011FE2 StageArt10
+012006 StageArt11
+01202A StageArt12
+012046 StageArt13
+012068 StageArt14
+012090 StageArt15
+0120B4 StageArt16
+0120CC StageArt17
+0120F0 StageArt18
+012112 StageArt19
+012128 StageArt20
+01213E StageArt21
+012156 StageArt23
+012758 StageConfig           # a stage's set-up record (a0)
+0122A0 ClearWeaponTimers
+01239A ClearRam7800
+0121F0 StageSetupSpecial0
+0121DE StageSetupSpecial
+01225C StageSetup            # the stage's set-up (v_stage)
+0122AE StageSetup0
+0122B8 StageSetup1
+0122C2 StageSetup2
+0122CC StageSetup3
+0122D6 StageSetup4
+0122E0 StageSetup5
+0122EA StageSetup6
+0122F4 StageSetup7
+012330 StageSetup8
+012372 StageSetup9
+01237C StageSetup10
+012386 StageSetup11
+012390 StageSetup12
+0123AC StageSetup13
+0123B6 StageSetup14
+0123C0 StageSetup15
+0123DE StageSetup16
+0124AA StageSetup17
+0124CC StageSetup18
+012538 StageSetup19
+01256E StageSetup20
+012584 StageSetup21
+01259A StageSetup22
+0125B0 StageSetup23
+0125DA StageSetup24
+01221C StageStart            # a stage starts, the weapons, the set-up, the icons
+01219E StageStartSpecial
+
+# ---- the HUD
+0131D6 QueueIconColumn
+0131AE DrawIcon              # an icon's 2 x 2 tiles to VRAM, by DMA
+01319E DrawWeaponIcon
+013178 DrawWeaponIcons       # the four weapon slots' icons
+01320C HudDigits             # BCD bytes as digit tiles, leading zeros blank
+012E50 DrawWeaponLine        # the weapon line, ammunition gauge, the hit's percentage
+0133D4 QueueWeaponArt        # the weapon art asked for, as the fixed DMA at $FF8478
+012B6A UpdateHud             # the HUD each frame, the timer, the boss counter, the lines
+013278 HudSprites            # the HUD's sprites (and the debug frame divider)
+
+# ---- the stages' flows
+0103B0 AdvanceStage          # the next stage once v_stageTimer is out
+0103DC PreloadNextStage      # the next step, the next stage's art loaded
+0103D4 PreloadNextStageLong
+00FF54 BossHealthInit        # the boss's health and counter for the stage
+00FF4A BossApproach
+00FF16 StageProcess          # the stage's process each frame, the scroll tables, the state
+00C83E StageFlowA            # group A's states (d0, v_stageStep)
+00CB56 LineScrollSplit
+00CB8C FollowSplit
+00C8C2 FlowA00
+00C8C6 FlowA02
+00C8DC FlowA04
+00C910 FlowA06
+00C922 FlowA08
+00C92E FlowA0A
+00C944 FlowA0C
+00C978 FlowA0E
+00C99A FlowA12
+00C9B0 FlowA14
+00C9D4 FlowA16
+00C9E0 FlowA18
+00C9F8 FlowA1A
+00CA2C FlowA1C
+00CA9A FlowA1E
+00CAB4 FlowA20
+00CACC FlowA22
+00CAE2 FlowA24
+00CB26 FlowA26
+00CB32 FlowA28
+00CB78 FlowA2A
+00CB9E FlowA2C
+00CBBA FlowA2E
+00CBBE FlowA30
+00CBD0 FlowA32
+00CC06 FlowA34
+00CC3C FlowA38
+00CC4E FlowA3A
+00CC84 FlowA3C
+00D5BC TrainReset
+00D5C8 TrainSpawn
+00D624 TrainPiece
+00D654 TrainBlocks
+00D6D6 SetupObjectDC40
+00D714 LaunchObjectDC40
+00D73E ObjectDC40Fall
+00D75A PaletteBE1E
+00CCA2 FlowA40
+00CCC8 FlowA42
+00CD90 FlowA46
+00CDBC FlowA48
+00CDE2 FlowA4A
+00CDFA FlowA4C
+00CE0E FlowA4E
+00D766 Lightning
+00CE2E SetBytes615D
+00CEFA RainColumns
+00CEBC StormFrame
+00CE58 FlowA50
+00CEA6 FlowA52
+00CF6A FlowA54
+00CF9A FlowA56
+00CFDE FlowA58
+00CFC2 FlowA5A
+00D01E FlowA5C
+00D0AC FlowA5E
+00D08E FlowA60
+00D0B4 FlowA62
+00D538 SkyScroll
+00D4BE SkyFrame
+00D4BA SkyFollow
+00D3A6 FlowA6C
+00D422 FlowA76
+00D49E FlowA72
+00D468 FlowA70
+00D594 FlowA74
+
 # ---- work RAM
 FFF700 v_dmaCommand          # a DMA's command, written out from here as two words
 FFF704 v_frameReady          # set at the reset's end
@@ -260,3 +423,36 @@ FF8040 v_scratch             # long, kept in passing (a DMA's source, a palette 
 FF80EC v_fadeRequest         # the palette fades asked for (bits)
 FFA20E v_stageFlags          # bit 7, a transition under way
 FFA272 v_timerStop           # bit 0, the stage timer stopped
+FFA206 v_stageGroup          # word, the stage's process table (0, 4, 8, $C)
+FFA950 v_stageStep           # word, the stage's state, even
+FFA959 v_cameraLock          # bit 6, the camera's x not followed by objects, bit 7 its y
+FF826E v_artTiles            # per art set (an even index), its tile word
+FFA21C v_weaponState         # word, the weapon handler's state, even
+FFA24E v_weaponSlot          # word, the slot in use (0, 2, 4, 6)
+FFA250 v_weapons             # the four slots' weapons (words)
+FFA258 v_weaponTimers        # the four slots' timers (words)
+FFA21E v_weaponArtDma        # word, the weapon art to send (2 and up, the table at $1342A), 1, sent at the next vertical blank
+FFA270 v_timer               # the stage timer, minutes, seconds (BCD bytes)
+FF8204 v_timerFrames         # byte, frames to the timer's next second
+FF813C v_freeze              # word, the frames frozen (negative, none)
+FF8234 v_bossCounter         # word, a boss's counter
+FF8236 v_bossCounterMax      # word, its most
+FF8260 v_bossCounterFull     # bit 0, the counter reached its most
+FFFF31 v_messageOn           # bit 7, a message is up (no HUD)
+FFA281 v_hudFlags            # bit 0, the timer and boss lines, bit 1, marks and numbers off, bit 2, the health change short
+FFA212 v_score               # the score (4 BCD bytes)
+FFA260 v_ammo                # the four slots' ammunition (words, +8 their most)
+FF809A v_hitTimer            # word, frames the last hit's percentage stays up
+FF8210 v_hitPercent          # word, the last hit's percentage (an index, twice)
+FF8306 v_timerWarn           # word, frames to the low timer's next blink
+FF8200 v_bossHealth          # word, the boss's health
+FF8202 v_bossHealthMax       # word, its most
+FF8206 v_bossShown           # word, the boss's health as the bar shows it
+FF829E v_targets             # word, the targets left (shown in place of the boss bar)
+FF820A v_healthShown         # word, the health as the bar shows it
+FF8262 v_healthDelta         # word, the last change of health (bit 15, a loss)
+FF8268 v_healthDeltaTimer    # word, frames it stays up
+FF8110 v_hudStrip            # word, the HUD strip's tile (0, none)
+FF8112 v_hudStripX           # word, its x offset (negative, removed)
+FF80C2 v_stageTimer          # word, a stage state's wait, in frames
+FFA928 v_camLastX            # word, the camera's x last frame
