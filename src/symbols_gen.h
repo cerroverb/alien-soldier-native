@@ -2640,25 +2640,25 @@
 #define SYM_sub_46CF0 0x046CF0u
 #define SYM_sub_46D04 0x046D04u
 #define SYM_sub_46D5C 0x046D5Cu
-#define SYM_sub_46D68 0x046D68u
+#define SYM_EpsilonRing 0x046D68u
 #define SYM_sub_46DBA 0x046DBAu
-#define SYM_sub_46DBC 0x046DBCu
-#define SYM_sub_46DE6 0x046DE6u
-#define SYM_sub_46E30 0x046E30u
-#define SYM_sub_46EA2 0x046EA2u
-#define SYM_sub_46F1E 0x046F1Eu
+#define SYM_RingStart 0x046DBCu
+#define SYM_RingChase 0x046DE6u
+#define SYM_RingTurn 0x046E30u
+#define SYM_RingBeam 0x046EA2u
+#define SYM_RingFollow 0x046F1Eu
 #define SYM_sub_46F38 0x046F38u
-#define SYM_sub_46F3A 0x046F3Au
+#define SYM_RingRound 0x046F3Au
 #define SYM_sub_46F7E 0x046F7Eu
-#define SYM_sub_46F80 0x046F80u
-#define SYM_sub_46FA2 0x046FA2u
-#define SYM_sub_46FE0 0x046FE0u
-#define SYM_sub_4700A 0x04700Au
-#define SYM_sub_47068 0x047068u
+#define SYM_RingDealStart 0x046F80u
+#define SYM_RingShuffle 0x046FA2u
+#define SYM_RingTake 0x046FE0u
+#define SYM_RingDrop 0x04700Au
+#define SYM_RingEmit 0x047068u
 #define SYM_sub_470BA 0x0470BAu
-#define SYM_sub_470BC 0x0470BCu
-#define SYM_sub_470C2 0x0470C2u
-#define SYM_sub_470CC 0x0470CCu
+#define SYM_RingReset 0x0470BCu
+#define SYM_SpreadSet5 0x0470C2u
+#define SYM_SpreadSet11 0x0470CCu
 #define SYM_SpreadShot 0x047146u
 #define SYM_SpreadWait 0x04719Eu
 #define SYM_SpreadTrail 0x0471AAu
@@ -2674,21 +2674,21 @@
 #define SYM_BarrageRowFall 0x04739Eu
 #define SYM_BarrageRowOpen 0x0473C8u
 #define SYM_sub_4743E 0x04743Eu
-#define SYM_sub_47486 0x047486u
+#define SYM_EpsilonPillar 0x047486u
 #define SYM_sub_47506 0x047506u
-#define SYM_sub_47508 0x047508u
-#define SYM_sub_47532 0x047532u
-#define SYM_sub_475C4 0x0475C4u
-#define SYM_sub_475FA 0x0475FAu
-#define SYM_sub_4765A 0x04765Au
-#define SYM_sub_4765C 0x04765Cu
-#define SYM_sub_4766C 0x04766Cu
-#define SYM_sub_476F4 0x0476F4u
+#define SYM_PillarWait 0x047508u
+#define SYM_PillarRise 0x047532u
+#define SYM_PillarPlace 0x0475C4u
+#define SYM_PillarShow 0x0475FAu
+#define SYM_PillarPhaseClear 0x04765Au
+#define SYM_PillarPhase 0x04765Cu
+#define SYM_PillarUp 0x04766Cu
+#define SYM_PillarEnd 0x0476F4u
 #define SYM_sub_476FE 0x0476FEu
-#define SYM_sub_47700 0x047700u
-#define SYM_sub_47754 0x047754u
-#define SYM_sub_4779E 0x04779Eu
-#define SYM_sub_477CE 0x0477CEu
+#define SYM_PillarFall 0x047700u
+#define SYM_PillarSink 0x047754u
+#define SYM_PillarBlast 0x04779Eu
+#define SYM_PillarGone 0x0477CEu
 #define SYM_EpsilonShotCheck 0x0477D8u
 #define SYM_sub_477F8 0x0477F8u
 #define SYM_sub_47832 0x047832u
@@ -6457,25 +6457,25 @@ static const struct sym rom_syms[] = {
     { 0x046CF0u, "sub_46CF0" },
     { 0x046D04u, "sub_46D04" },
     { 0x046D5Cu, "sub_46D5C" },
-    { 0x046D68u, "sub_46D68" },
+    { 0x046D68u, "EpsilonRing" },
     { 0x046DBAu, "sub_46DBA" },
-    { 0x046DBCu, "sub_46DBC" },
-    { 0x046DE6u, "sub_46DE6" },
-    { 0x046E30u, "sub_46E30" },
-    { 0x046EA2u, "sub_46EA2" },
-    { 0x046F1Eu, "sub_46F1E" },
+    { 0x046DBCu, "RingStart" },
+    { 0x046DE6u, "RingChase" },
+    { 0x046E30u, "RingTurn" },
+    { 0x046EA2u, "RingBeam" },
+    { 0x046F1Eu, "RingFollow" },
     { 0x046F38u, "sub_46F38" },
-    { 0x046F3Au, "sub_46F3A" },
+    { 0x046F3Au, "RingRound" },
     { 0x046F7Eu, "sub_46F7E" },
-    { 0x046F80u, "sub_46F80" },
-    { 0x046FA2u, "sub_46FA2" },
-    { 0x046FE0u, "sub_46FE0" },
-    { 0x04700Au, "sub_4700A" },
-    { 0x047068u, "sub_47068" },
+    { 0x046F80u, "RingDealStart" },
+    { 0x046FA2u, "RingShuffle" },
+    { 0x046FE0u, "RingTake" },
+    { 0x04700Au, "RingDrop" },
+    { 0x047068u, "RingEmit" },
     { 0x0470BAu, "sub_470BA" },
-    { 0x0470BCu, "sub_470BC" },
-    { 0x0470C2u, "sub_470C2" },
-    { 0x0470CCu, "sub_470CC" },
+    { 0x0470BCu, "RingReset" },
+    { 0x0470C2u, "SpreadSet5" },
+    { 0x0470CCu, "SpreadSet11" },
     { 0x047146u, "SpreadShot" },
     { 0x04719Eu, "SpreadWait" },
     { 0x0471AAu, "SpreadTrail" },
@@ -6491,21 +6491,21 @@ static const struct sym rom_syms[] = {
     { 0x04739Eu, "BarrageRowFall" },
     { 0x0473C8u, "BarrageRowOpen" },
     { 0x04743Eu, "sub_4743E" },
-    { 0x047486u, "sub_47486" },
+    { 0x047486u, "EpsilonPillar" },
     { 0x047506u, "sub_47506" },
-    { 0x047508u, "sub_47508" },
-    { 0x047532u, "sub_47532" },
-    { 0x0475C4u, "sub_475C4" },
-    { 0x0475FAu, "sub_475FA" },
-    { 0x04765Au, "sub_4765A" },
-    { 0x04765Cu, "sub_4765C" },
-    { 0x04766Cu, "sub_4766C" },
-    { 0x0476F4u, "sub_476F4" },
+    { 0x047508u, "PillarWait" },
+    { 0x047532u, "PillarRise" },
+    { 0x0475C4u, "PillarPlace" },
+    { 0x0475FAu, "PillarShow" },
+    { 0x04765Au, "PillarPhaseClear" },
+    { 0x04765Cu, "PillarPhase" },
+    { 0x04766Cu, "PillarUp" },
+    { 0x0476F4u, "PillarEnd" },
     { 0x0476FEu, "sub_476FE" },
-    { 0x047700u, "sub_47700" },
-    { 0x047754u, "sub_47754" },
-    { 0x04779Eu, "sub_4779E" },
-    { 0x0477CEu, "sub_477CE" },
+    { 0x047700u, "PillarFall" },
+    { 0x047754u, "PillarSink" },
+    { 0x04779Eu, "PillarBlast" },
+    { 0x0477CEu, "PillarGone" },
     { 0x0477D8u, "EpsilonShotCheck" },
     { 0x0477F8u, "sub_477F8" },
     { 0x047832u, "sub_47832" },

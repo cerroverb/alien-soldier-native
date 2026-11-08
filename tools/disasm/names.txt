@@ -884,6 +884,34 @@
 047BD4 OpeningGo
 047BEA OpeningRound
 047C0E OpeningEnd
+046D68 EpsilonRing           # type $278 (the tables at $46DAC, $46F6E)
+046DBC RingStart
+046DE6 RingChase
+046E30 RingTurn
+046EA2 RingBeam
+046F1E RingFollow
+046F3A RingRound
+046F80 RingDealStart
+046FA2 RingShuffle
+046FE0 RingTake
+04700A RingDrop
+047068 RingEmit
+0470BC RingReset
+0470C2 SpreadSet5
+0470CC SpreadSet11
+047486 EpsilonPillar         # type $284 (the table at $474F2)
+047508 PillarWait
+047532 PillarRise
+0475C4 PillarPlace
+0475FA PillarShow
+04765A PillarPhaseClear
+04765C PillarPhase
+04766C PillarUp
+0476F4 PillarEnd
+047700 PillarFall
+047754 PillarSink
+04779E PillarBlast
+0477CE PillarGone
 
 # ---- Back Stringer
 045696 StringerDrop          # type $320, plane B's y follows it, drops when asked (bit 0 of +$5E)
