@@ -218,7 +218,7 @@ European release (slower).
   object loop at `$19992`), the modes at `$C7C` (37), the H-interrupt effects at `$1360` (23),
   the command lists' at `$2650` and the jobs' at `$288C`. The engine is Treasure's, the same
   family as Gunstar's, where Alien Soldier's code matches, gunstars' C is the template.
-- **Ported (step 3, in progress).** `make test`, 24,647 / 24,647 records pass (256 captures).
+- **Ported (step 3, in progress).** `make test`, 32,352 / 32,352 records pass (329 captures).
   - The engine below `$354A`, Start and the main loop, the vertical blank, the pads, the VDP's
     registers and DMAs, the H-interrupt effects, the jobs and command lists with their decoders,
     the clears and screen resets, the sprite builder, the palette loader, Random, the sound queue.
@@ -252,10 +252,19 @@ European release (slower).
     dispatcher `$A970`. Left, the cutscene modes `$68`/`$6C` (`$1E76C`-`$1ED7C`) and `$34`/`$38`,
     the stage-times screen's states (`$1FBEC`-`$205AE`), the cutscenes and raster effects
     (`$26700`-`$274CA`), and about 80 routines that never ran.
-  - In separate local copies, each on a branch pushed to origin as a backup (`area/NAME`) and
-    merged here when it passes, `area/enemies` (`$2B6D4`-`$3D0AD`), `area/bosses`
-    (`$3D0AE`-`$4912D`), `area/bosses2` (`$4912E`-`$5A43B`). Each part keeps its prototypes in its
-    own header in `src/` and its stubs in `test/stubs_PART.c`.
+  - `$2B6D4`-`$2F1A1` and the hatches (`src/enemies_*.c`, `src/enemies.h`), 280 routines (mines,
+    pickups, explosions, soldiers, troopers, flies, birds, stage 10/12 enemies, skaters, gunships,
+    Xi-Tiger's entrance). Left, about 610 routines from `$2F504` (the shared metasprite code at
+    `$343CE`-`$348DC` first, then the bosses of that range).
+  - The bosses, `$3D0AE`-`$4912D` 124 routines (the Caterpillar, Gusthead's parts, the Snake,
+    Viblack's chain, Epsilon 1's opening, shots, ring and pillars), `$4912E`-`$5A43B` 253 routines
+    (Jampan and Destroyer-Mk2 whole, small objects of Bugmax, Shield Viper and Garopa).
+  - Paused (8 November 2026, the session's usage limit), the branches `area/bossesr` (the rest of
+    `$3D0AE`-`$4912D`) and `area/bosses2r` (the rest of `$4912E`-`$5A43B`) on origin hold work in
+    progress, not yet merged or checked here.
+  - Open, BirdFall (`$2DEFE`) reads a d2 the previous object's routine left (`reg_d2`, set from
+    each record in the tests), natively nothing sets it yet. Registers carried from one object's
+    routine to the next need a native model before step 4.
 - **Registers a routine leaves for the next.** Where the 68k passes on a register a routine left
   (StageMode hands HudSprites the d0 PaletteCycle left), the C returns it ("-> d0.w") and the
   records check it.
