@@ -2553,54 +2553,54 @@
 #define SYM_ViblackChainPart 0x044484u
 #define SYM_ChainHead 0x0444C2u
 #define SYM_ChainLink 0x044628u
-#define SYM_sub_446AE 0x0446AEu
-#define SYM_sub_44740 0x044740u
-#define SYM_sub_4475A 0x04475Au
-#define SYM_sub_447FA 0x0447FAu
-#define SYM_sub_44864 0x044864u
-#define SYM_sub_448A2 0x0448A2u
-#define SYM_sub_448E6 0x0448E6u
-#define SYM_sub_44908 0x044908u
-#define SYM_sub_44930 0x044930u
-#define SYM_sub_4493E 0x04493Eu
-#define SYM_sub_44956 0x044956u
-#define SYM_sub_4496A 0x04496Au
-#define SYM_sub_449D0 0x0449D0u
-#define SYM_sub_44A80 0x044A80u
-#define SYM_sub_44B54 0x044B54u
-#define SYM_sub_44BE6 0x044BE6u
-#define SYM_sub_44C3C 0x044C3Cu
-#define SYM_sub_44C84 0x044C84u
-#define SYM_sub_44CBA 0x044CBAu
-#define SYM_sub_44CDA 0x044CDAu
-#define SYM_sub_44CFE 0x044CFEu
-#define SYM_sub_44D0A 0x044D0Au
-#define SYM_sub_44D6A 0x044D6Au
-#define SYM_sub_44D9A 0x044D9Au
-#define SYM_sub_44ECC 0x044ECCu
-#define SYM_sub_44F12 0x044F12u
-#define SYM_sub_44F60 0x044F60u
-#define SYM_sub_44FBE 0x044FBEu
-#define SYM_sub_44FDA 0x044FDAu
-#define SYM_sub_45032 0x045032u
-#define SYM_sub_4506E 0x04506Eu
-#define SYM_sub_450B2 0x0450B2u
-#define SYM_sub_4510E 0x04510Eu
-#define SYM_sub_451AA 0x0451AAu
-#define SYM_sub_451E6 0x0451E6u
-#define SYM_sub_4522C 0x04522Cu
-#define SYM_sub_4526C 0x04526Cu
-#define SYM_sub_45410 0x045410u
+#define SYM_BackStringer 0x0446AEu
+#define SYM_StringerWaitMusic 0x044740u
+#define SYM_StringerBuild 0x04475Au
+#define SYM_StringerTest 0x0447FAu
+#define SYM_StringerDescend 0x044864u
+#define SYM_StringerLanding 0x0448A2u
+#define SYM_StringerSettle 0x0448E6u
+#define SYM_StringerTurnRound 0x044908u
+#define SYM_StringerRise 0x044930u
+#define SYM_StringerTurnBack 0x04493Eu
+#define SYM_StringerWaitMessage 0x044956u
+#define SYM_StringerMessage 0x04496Au
+#define SYM_StringerIdle 0x0449D0u
+#define SYM_StringerWalk 0x044A80u
+#define SYM_StringerJump 0x044B54u
+#define SYM_StringerCrouch 0x044BE6u
+#define SYM_StringerLash 0x044C3Cu
+#define SYM_StringerLashBack 0x044C84u
+#define SYM_StringerLashWait 0x044CBAu
+#define SYM_StringerTurnSet 0x044CDAu
+#define SYM_StringerTurnRight 0x044CFEu
+#define SYM_StringerTurnLeft 0x044D0Au
+#define SYM_StringerFinalWait 0x044D6Au
+#define SYM_StringerFinalSpin 0x044D9Au
+#define SYM_StringerPieces 0x044ECCu
+#define SYM_StringerDefeatFlash 0x044F12u
+#define SYM_StringerColours 0x044F60u
+#define SYM_StringerHeads 0x044FBEu
+#define SYM_StringerHeadArt 0x044FDAu
+#define SYM_StringerColoursShift 0x045032u
+#define SYM_StringerStrandsInit 0x04506Eu
+#define SYM_StringerStrandsReset 0x0450B2u
+#define SYM_StringerStrandsPlace 0x04510Eu
+#define SYM_StringerStrandsFall 0x0451AAu
+#define SYM_StringerStrandPiece 0x0451E6u
+#define SYM_StringerMove 0x04522Cu
+#define SYM_StringerAnimate 0x04526Cu
+#define SYM_StringerPoseSet 0x045410u
 #define SYM_sub_4557E 0x04557Eu
 #define SYM_StringerDrop 0x045696u
-#define SYM_sub_456EC 0x0456ECu
-#define SYM_sub_4577C 0x04577Cu
-#define SYM_sub_458C0 0x0458C0u
-#define SYM_sub_458D8 0x0458D8u
-#define SYM_sub_458F6 0x0458F6u
+#define SYM_StringerWeightsSpawn 0x0456ECu
+#define SYM_StringerWeight 0x04577Cu
+#define SYM_StringerWeightDrift 0x0458C0u
+#define SYM_StringerShellsThrow 0x0458D8u
+#define SYM_StringerShellThrow 0x0458F6u
 #define SYM_StringerShell 0x045946u
 #define SYM_StringerShellPiece 0x045A5Au
-#define SYM_sub_45A90 0x045A90u
+#define SYM_StringerPiece 0x045A90u
 #define SYM_Epsilon 0x045AD0u
 #define SYM_EpsilonState 0x045CE4u
 #define SYM_EpsilonWaitJobs 0x045D70u
@@ -6509,54 +6509,54 @@ static const struct sym rom_syms[] = {
     { 0x044484u, "ViblackChainPart" },
     { 0x0444C2u, "ChainHead" },
     { 0x044628u, "ChainLink" },
-    { 0x0446AEu, "sub_446AE" },
-    { 0x044740u, "sub_44740" },
-    { 0x04475Au, "sub_4475A" },
-    { 0x0447FAu, "sub_447FA" },
-    { 0x044864u, "sub_44864" },
-    { 0x0448A2u, "sub_448A2" },
-    { 0x0448E6u, "sub_448E6" },
-    { 0x044908u, "sub_44908" },
-    { 0x044930u, "sub_44930" },
-    { 0x04493Eu, "sub_4493E" },
-    { 0x044956u, "sub_44956" },
-    { 0x04496Au, "sub_4496A" },
-    { 0x0449D0u, "sub_449D0" },
-    { 0x044A80u, "sub_44A80" },
-    { 0x044B54u, "sub_44B54" },
-    { 0x044BE6u, "sub_44BE6" },
-    { 0x044C3Cu, "sub_44C3C" },
-    { 0x044C84u, "sub_44C84" },
-    { 0x044CBAu, "sub_44CBA" },
-    { 0x044CDAu, "sub_44CDA" },
-    { 0x044CFEu, "sub_44CFE" },
-    { 0x044D0Au, "sub_44D0A" },
-    { 0x044D6Au, "sub_44D6A" },
-    { 0x044D9Au, "sub_44D9A" },
-    { 0x044ECCu, "sub_44ECC" },
-    { 0x044F12u, "sub_44F12" },
-    { 0x044F60u, "sub_44F60" },
-    { 0x044FBEu, "sub_44FBE" },
-    { 0x044FDAu, "sub_44FDA" },
-    { 0x045032u, "sub_45032" },
-    { 0x04506Eu, "sub_4506E" },
-    { 0x0450B2u, "sub_450B2" },
-    { 0x04510Eu, "sub_4510E" },
-    { 0x0451AAu, "sub_451AA" },
-    { 0x0451E6u, "sub_451E6" },
-    { 0x04522Cu, "sub_4522C" },
-    { 0x04526Cu, "sub_4526C" },
-    { 0x045410u, "sub_45410" },
+    { 0x0446AEu, "BackStringer" },
+    { 0x044740u, "StringerWaitMusic" },
+    { 0x04475Au, "StringerBuild" },
+    { 0x0447FAu, "StringerTest" },
+    { 0x044864u, "StringerDescend" },
+    { 0x0448A2u, "StringerLanding" },
+    { 0x0448E6u, "StringerSettle" },
+    { 0x044908u, "StringerTurnRound" },
+    { 0x044930u, "StringerRise" },
+    { 0x04493Eu, "StringerTurnBack" },
+    { 0x044956u, "StringerWaitMessage" },
+    { 0x04496Au, "StringerMessage" },
+    { 0x0449D0u, "StringerIdle" },
+    { 0x044A80u, "StringerWalk" },
+    { 0x044B54u, "StringerJump" },
+    { 0x044BE6u, "StringerCrouch" },
+    { 0x044C3Cu, "StringerLash" },
+    { 0x044C84u, "StringerLashBack" },
+    { 0x044CBAu, "StringerLashWait" },
+    { 0x044CDAu, "StringerTurnSet" },
+    { 0x044CFEu, "StringerTurnRight" },
+    { 0x044D0Au, "StringerTurnLeft" },
+    { 0x044D6Au, "StringerFinalWait" },
+    { 0x044D9Au, "StringerFinalSpin" },
+    { 0x044ECCu, "StringerPieces" },
+    { 0x044F12u, "StringerDefeatFlash" },
+    { 0x044F60u, "StringerColours" },
+    { 0x044FBEu, "StringerHeads" },
+    { 0x044FDAu, "StringerHeadArt" },
+    { 0x045032u, "StringerColoursShift" },
+    { 0x04506Eu, "StringerStrandsInit" },
+    { 0x0450B2u, "StringerStrandsReset" },
+    { 0x04510Eu, "StringerStrandsPlace" },
+    { 0x0451AAu, "StringerStrandsFall" },
+    { 0x0451E6u, "StringerStrandPiece" },
+    { 0x04522Cu, "StringerMove" },
+    { 0x04526Cu, "StringerAnimate" },
+    { 0x045410u, "StringerPoseSet" },
     { 0x04557Eu, "sub_4557E" },
     { 0x045696u, "StringerDrop" },
-    { 0x0456ECu, "sub_456EC" },
-    { 0x04577Cu, "sub_4577C" },
-    { 0x0458C0u, "sub_458C0" },
-    { 0x0458D8u, "sub_458D8" },
-    { 0x0458F6u, "sub_458F6" },
+    { 0x0456ECu, "StringerWeightsSpawn" },
+    { 0x04577Cu, "StringerWeight" },
+    { 0x0458C0u, "StringerWeightDrift" },
+    { 0x0458D8u, "StringerShellsThrow" },
+    { 0x0458F6u, "StringerShellThrow" },
     { 0x045946u, "StringerShell" },
     { 0x045A5Au, "StringerShellPiece" },
-    { 0x045A90u, "sub_45A90" },
+    { 0x045A90u, "StringerPiece" },
     { 0x045AD0u, "Epsilon" },
     { 0x045CE4u, "EpsilonState" },
     { 0x045D70u, "EpsilonWaitJobs" },
