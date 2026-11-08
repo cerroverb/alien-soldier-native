@@ -264,7 +264,9 @@ European release (slower).
   cost model and the lag frames against Genesis Plus GX. Nuked-MD (github.com/nukeykt/Nuked-MD,
   GPL-2, built outside the repository with `cmake` and SDL2) emulates the chips from their
   decapped dies, measured here at about 310 times slower than a console (192 ms of console time in
-  60 s), it is for one final run at the end. Genesis Plus GX stays the everyday oracle.
+  60 s), it is for one final run at the end. The owner has a SuperStation One that runs Nuked-MD's FPGA
+  core at full speed, a fallback for whole runs (the same inputs, the lag frames compared from
+  its video). Genesis Plus GX stays the everyday oracle.
 - **Not done yet.** Step 2 (every capture session), step 3 (the port), step 4 (the native game
   `native/` still calls Gunstar's routines and Z80 player and does not build, `tools/golden.py`,
   and `tools/native_sweep.sh`, `tools/netplay_check.py` still describe Gunstar's runs,
