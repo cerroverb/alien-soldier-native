@@ -182,6 +182,40 @@
 004614 DrawText              # the same, the second row wrapped back $1000 past $5000
 004386 DrawNumber            # d7 BCD digits of d0, leading zeros left out, tiles d1 + 2d
 
+0075C4 QueueRowDma82         # QueueRowDma, the command's low word $82
+00758C DrawTextTall82
+00755A QueueDmaFrom          # a DMA of $40 words from ROM d0 to VRAM (command d4) into the queue
+
+# ---- the opening (modes $24, $28)
+004840 IntroInit
+0048FC Intro                 # the opening's frame
+00495E IntroState            # its state's routine (the table at $4970)
+00498A IntroStart
+004998 IntroSound
+0049B4 IntroWait
+0049CE IntroDarken
+004A16 IntroJobs
+004A5C IntroPicture
+004ACE IntroBrighten
+004B08 IntroSound2
+004B24 IntroTitle            # the screen for the title's letters
+004D02 ZoomShade
+004D42 ZoomIn                # a letter of the title zoomed in
+004FD6 ZoomOut               # the whole title zoomed out
+0050F8 IntroLast
+005130 IntroLeave
+00588C StoryText             # the story's text scrolling (the table at $58A4)
+0058A8 StoryTextStart
+005904 StoryTextColours
+005936 StoryTextScroll
+007484 IntroCredits          # the opening's credits line (the table at $74A6)
+0074AC CreditsStart
+0074E6 CreditsType
+007558 CreditsDone
+00BA00 LoadColours           # colours from a list (offset, count, colours) into the palette and its copy
+00B9EA LoadColoursKeep
+00B900 PaletteFromList       # a screen's palette from a list of colour lists
+
 # ---- work RAM
 FFF700 v_dmaCommand          # a DMA's command, written out from here as two words
 FFF704 v_frameReady          # set at the reset's end
@@ -253,3 +287,6 @@ FF8068 v_paletteLevel        # word, EffectBrighten's level
 FF8140 v_tintLevel           # word, TintByLevel's level, times 16
 FF8142 v_tintFlags           # bits 5-7, the components TintByLevel darkens by its level
 FF8143 v_tintSpeed           # v_tintLevel's decrease each frame
+FFA286 v_modeState           # word, the mode's state, an index times 2
+FF0106 v_introTimer          # word, the opening's timer, down one each frame
+FF0176 v_introLevel          # word, the opening's palette level (0, its colours)

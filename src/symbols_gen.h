@@ -154,35 +154,35 @@
 #define SYM_QueueRowDma 0x004594u
 #define SYM_DrawTextTall 0x0045D2u
 #define SYM_DrawText 0x004614u
-#define SYM_sub_04840 0x004840u
-#define SYM_sub_048FC 0x0048FCu
-#define SYM_sub_0495E 0x00495Eu
-#define SYM_sub_0498A 0x00498Au
-#define SYM_sub_04998 0x004998u
-#define SYM_sub_049B4 0x0049B4u
-#define SYM_sub_049CE 0x0049CEu
-#define SYM_sub_04A16 0x004A16u
-#define SYM_sub_04A5C 0x004A5Cu
-#define SYM_sub_04ACE 0x004ACEu
-#define SYM_sub_04B08 0x004B08u
-#define SYM_sub_04B24 0x004B24u
-#define SYM_sub_04D02 0x004D02u
-#define SYM_sub_04D42 0x004D42u
-#define SYM_sub_04FD6 0x004FD6u
-#define SYM_sub_050F8 0x0050F8u
-#define SYM_sub_05130 0x005130u
-#define SYM_sub_0588C 0x00588Cu
-#define SYM_sub_058A8 0x0058A8u
-#define SYM_sub_05904 0x005904u
-#define SYM_sub_05936 0x005936u
+#define SYM_IntroInit 0x004840u
+#define SYM_Intro 0x0048FCu
+#define SYM_IntroState 0x00495Eu
+#define SYM_IntroStart 0x00498Au
+#define SYM_IntroSound 0x004998u
+#define SYM_IntroWait 0x0049B4u
+#define SYM_IntroDarken 0x0049CEu
+#define SYM_IntroJobs 0x004A16u
+#define SYM_IntroPicture 0x004A5Cu
+#define SYM_IntroBrighten 0x004ACEu
+#define SYM_IntroSound2 0x004B08u
+#define SYM_IntroTitle 0x004B24u
+#define SYM_ZoomShade 0x004D02u
+#define SYM_ZoomIn 0x004D42u
+#define SYM_ZoomOut 0x004FD6u
+#define SYM_IntroLast 0x0050F8u
+#define SYM_IntroLeave 0x005130u
+#define SYM_StoryText 0x00588Cu
+#define SYM_StoryTextStart 0x0058A8u
+#define SYM_StoryTextColours 0x005904u
+#define SYM_StoryTextScroll 0x005936u
 #define SYM_sub_06A0E 0x006A0Eu
-#define SYM_sub_07484 0x007484u
-#define SYM_sub_074AC 0x0074ACu
-#define SYM_sub_074E6 0x0074E6u
-#define SYM_sub_07558 0x007558u
-#define SYM_sub_0755A 0x00755Au
-#define SYM_sub_0758C 0x00758Cu
-#define SYM_sub_075C4 0x0075C4u
+#define SYM_IntroCredits 0x007484u
+#define SYM_CreditsStart 0x0074ACu
+#define SYM_CreditsType 0x0074E6u
+#define SYM_CreditsDone 0x007558u
+#define SYM_QueueDmaFrom 0x00755Au
+#define SYM_DrawTextTall82 0x00758Cu
+#define SYM_QueueRowDma82 0x0075C4u
 #define SYM_sub_0769A 0x00769Au
 #define SYM_sub_077BA 0x0077BAu
 #define SYM_sub_078C0 0x0078C0u
@@ -297,9 +297,9 @@
 #define SYM_sub_0B44E 0x00B44Eu
 #define SYM_sub_0B4E4 0x00B4E4u
 #define SYM_sub_0B788 0x00B788u
-#define SYM_sub_0B900 0x00B900u
-#define SYM_sub_0B9EA 0x00B9EAu
-#define SYM_sub_0BA00 0x00BA00u
+#define SYM_PaletteFromList 0x00B900u
+#define SYM_LoadColoursKeep 0x00B9EAu
+#define SYM_LoadColours 0x00BA00u
 #define SYM_sub_0C83E 0x00C83Eu
 #define SYM_sub_0C8C2 0x00C8C2u
 #define SYM_sub_0C8C6 0x00C8C6u
@@ -3538,6 +3538,8 @@
 
 /* work RAM, offsets ($FFxxxx & $FFFF) */
 enum {
+    v_introTimer = 0x0106,
+    v_introLevel = 0x0176,
     v_paletteLevel = 0x8068,
     v_cameraY = 0x8086,
     v_frameDivider = 0x8096,
@@ -3567,6 +3569,7 @@ enum {
     v_vblankCount = 0xA280,
     v_modeTimer = 0xA282,
     v_mode = 0xA284,
+    v_modeState = 0xA286,
     v_tilePixels = 0xB400,
     v_jobBuffer = 0xB600,
     v_sprites = 0xE000,
@@ -3763,35 +3766,35 @@ static const struct sym rom_syms[] = {
     { 0x004594u, "QueueRowDma" },
     { 0x0045D2u, "DrawTextTall" },
     { 0x004614u, "DrawText" },
-    { 0x004840u, "sub_04840" },
-    { 0x0048FCu, "sub_048FC" },
-    { 0x00495Eu, "sub_0495E" },
-    { 0x00498Au, "sub_0498A" },
-    { 0x004998u, "sub_04998" },
-    { 0x0049B4u, "sub_049B4" },
-    { 0x0049CEu, "sub_049CE" },
-    { 0x004A16u, "sub_04A16" },
-    { 0x004A5Cu, "sub_04A5C" },
-    { 0x004ACEu, "sub_04ACE" },
-    { 0x004B08u, "sub_04B08" },
-    { 0x004B24u, "sub_04B24" },
-    { 0x004D02u, "sub_04D02" },
-    { 0x004D42u, "sub_04D42" },
-    { 0x004FD6u, "sub_04FD6" },
-    { 0x0050F8u, "sub_050F8" },
-    { 0x005130u, "sub_05130" },
-    { 0x00588Cu, "sub_0588C" },
-    { 0x0058A8u, "sub_058A8" },
-    { 0x005904u, "sub_05904" },
-    { 0x005936u, "sub_05936" },
+    { 0x004840u, "IntroInit" },
+    { 0x0048FCu, "Intro" },
+    { 0x00495Eu, "IntroState" },
+    { 0x00498Au, "IntroStart" },
+    { 0x004998u, "IntroSound" },
+    { 0x0049B4u, "IntroWait" },
+    { 0x0049CEu, "IntroDarken" },
+    { 0x004A16u, "IntroJobs" },
+    { 0x004A5Cu, "IntroPicture" },
+    { 0x004ACEu, "IntroBrighten" },
+    { 0x004B08u, "IntroSound2" },
+    { 0x004B24u, "IntroTitle" },
+    { 0x004D02u, "ZoomShade" },
+    { 0x004D42u, "ZoomIn" },
+    { 0x004FD6u, "ZoomOut" },
+    { 0x0050F8u, "IntroLast" },
+    { 0x005130u, "IntroLeave" },
+    { 0x00588Cu, "StoryText" },
+    { 0x0058A8u, "StoryTextStart" },
+    { 0x005904u, "StoryTextColours" },
+    { 0x005936u, "StoryTextScroll" },
     { 0x006A0Eu, "sub_06A0E" },
-    { 0x007484u, "sub_07484" },
-    { 0x0074ACu, "sub_074AC" },
-    { 0x0074E6u, "sub_074E6" },
-    { 0x007558u, "sub_07558" },
-    { 0x00755Au, "sub_0755A" },
-    { 0x00758Cu, "sub_0758C" },
-    { 0x0075C4u, "sub_075C4" },
+    { 0x007484u, "IntroCredits" },
+    { 0x0074ACu, "CreditsStart" },
+    { 0x0074E6u, "CreditsType" },
+    { 0x007558u, "CreditsDone" },
+    { 0x00755Au, "QueueDmaFrom" },
+    { 0x00758Cu, "DrawTextTall82" },
+    { 0x0075C4u, "QueueRowDma82" },
     { 0x00769Au, "sub_0769A" },
     { 0x0077BAu, "sub_077BA" },
     { 0x0078C0u, "sub_078C0" },
@@ -3906,9 +3909,9 @@ static const struct sym rom_syms[] = {
     { 0x00B44Eu, "sub_0B44E" },
     { 0x00B4E4u, "sub_0B4E4" },
     { 0x00B788u, "sub_0B788" },
-    { 0x00B900u, "sub_0B900" },
-    { 0x00B9EAu, "sub_0B9EA" },
-    { 0x00BA00u, "sub_0BA00" },
+    { 0x00B900u, "PaletteFromList" },
+    { 0x00B9EAu, "LoadColoursKeep" },
+    { 0x00BA00u, "LoadColours" },
     { 0x00C83Eu, "sub_0C83E" },
     { 0x00C8C2u, "sub_0C8C2" },
     { 0x00C8C6u, "sub_0C8C6" },
@@ -7146,6 +7149,8 @@ static const struct sym rom_syms[] = {
     { 0x084BF0u, "sub_84BF0" },
 };
 static const struct sym ram_syms[] = {
+    { 0x0106u, "v_introTimer" },
+    { 0x0176u, "v_introLevel" },
     { 0x8068u, "v_paletteLevel" },
     { 0x8086u, "v_cameraY" },
     { 0x8096u, "v_frameDivider" },
@@ -7175,6 +7180,7 @@ static const struct sym ram_syms[] = {
     { 0xA280u, "v_vblankCount" },
     { 0xA282u, "v_modeTimer" },
     { 0xA284u, "v_mode" },
+    { 0xA286u, "v_modeState" },
     { 0xB400u, "v_tilePixels" },
     { 0xB600u, "v_jobBuffer" },
     { 0xE000u, "v_sprites" },

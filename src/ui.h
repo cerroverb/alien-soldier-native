@@ -48,3 +48,45 @@ void QueueRowDma(uint16_t count, uint16_t vram);                     /* $004594 
 void DrawTextTall(uint16_t tile, uint16_t vram, uint32_t text);      /* $0045D2 d0.w, d4.w, a0 */
 void DrawText(uint16_t tile, uint16_t vram, uint32_t text);          /* $004614 d0.w, d4.w, a0 */
 void DrawNumber(uint32_t bcd, uint16_t tile, uint16_t vram, uint16_t digits);   /* $004386 d0, d1.w, d4.w, d7.w */
+void QueueRowDma82(uint16_t count, uint16_t vram);                   /* $0075C4 d3.w, d4.w */
+void DrawTextTall82(uint16_t tile, uint16_t vram, uint32_t text);    /* $00758C d0.w, d4.w, a0 */
+void QueueDmaFrom(uint32_t src, uint16_t vram);                      /* $00755A d0, d4.w */
+
+/* ---- the opening (ui_intro.c) ---- */
+void IntroInit(void);                                                /* $004840 */
+void Intro(void);                                                    /* $0048FC */
+void IntroState(void);                                               /* $00495E */
+void IntroStart(void);                                               /* $00498A */
+void IntroSound(void);                                               /* $004998 */
+void IntroWait(void);                                                /* $0049B4 */
+void IntroDarken(void);                                              /* $0049CE */
+void IntroJobs(void);                                                /* $004A16 */
+void IntroPicture(void);                                             /* $004A5C */
+void IntroBrighten(void);                                            /* $004ACE */
+void IntroSound2(void);                                              /* $004B08 */
+void IntroTitle(void);                                               /* $004B24 */
+void ZoomShade(void);                                                /* $004D02 */
+void ZoomIn(void);                                                   /* $004D42 */
+void ZoomOut(void);                                                  /* $004FD6 */
+void IntroLast(void);                                                /* $0050F8 */
+void IntroLeave(void);                                               /* $005130 */
+void StoryText(void);                                                /* $00588C */
+void StoryTextStart(void);                                           /* $0058A8 */
+void StoryTextColours(void);                                         /* $005904 */
+void StoryTextScroll(void);                                          /* $005936 */
+void IntroCredits(void);                                             /* $007484 */
+void CreditsStart(void);                                             /* $0074AC */
+void CreditsType(void);                                              /* $0074E6 */
+void CreditsDone(void);                                              /* $007558 */
+uint32_t LoadColours(uint32_t list);                                 /* $00BA00 a0 -> a0 */
+void LoadColoursKeep(uint32_t list);                                 /* $00B9EA a0 */
+void PaletteFromList(uint32_t lists);                                /* $00B900 a4 */
+
+/* ---- called, not ported yet (test/stubs_ui.c has their recorded stand-ins) ---- */
+void sub_103FA(void);
+void sub_1C97A(void);
+void sub_1C8F2(void);
+void sub_1A29C(void);
+void sub_1C902(void);
+void sub_10C18(void);
+void sub_10E14(void);
