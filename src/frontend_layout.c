@@ -131,3 +131,13 @@ void RasterEffect(void)
 {
     call68k(0x026BA6 + (uint32_t)(int16_t)rom16(0x026B9C + rd16(0x807A)));
 }
+
+/* $029F5A. Layout 0, nothing (CopyBlocks' rts). */
+void ScrollLayoutNone(void)
+{
+}
+
+/* $026BBA. The raster effect's state 0, nothing. */
+void RasterNone(void)
+{
+}

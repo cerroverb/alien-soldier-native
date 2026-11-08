@@ -961,7 +961,7 @@
 #define SYM_MovePlayer 0x01CA86u
 #define SYM_MoveWithCamera 0x01CAE4u
 #define SYM_KeepPlayerOnScreen 0x01CAF2u
-#define SYM_sub_1CB30 0x01CB30u
+#define SYM_StageNothing 0x01CB30u
 #define SYM_PlaneShake 0x01CB5Au
 #define SYM_NewGame 0x01CCF4u
 #define SYM_sub_1CDA8 0x01CDA8u
@@ -1063,7 +1063,7 @@
 #define SYM_SetupClear 0x01F3B8u
 #define SYM_SetupConfirm 0x01F3E6u
 #define SYM_SetupStart 0x01F464u
-#define SYM_sub_1F494 0x01F494u
+#define SYM_SetupDone 0x01F494u
 #define SYM_SetupChoose 0x01F496u
 #define SYM_DrawSetupTitle 0x01F612u
 #define SYM_DrawControlsLine 0x01F696u
@@ -1168,7 +1168,7 @@
 #define SYM_sub_26AEE 0x026AEEu
 #define SYM_RasterEffect 0x026B8Cu
 #define SYM_sub_26BA6 0x026BA6u
-#define SYM_sub_26BBA 0x026BBAu
+#define SYM_RasterNone 0x026BBAu
 #define SYM_sub_26DD6 0x026DD6u
 #define SYM_sub_26DE0 0x026DE0u
 #define SYM_sub_26E4C 0x026E4Cu
@@ -1194,7 +1194,7 @@
 #define SYM_ScrollLayout16 0x029F08u
 #define SYM_ScrollLayout18 0x029F24u
 #define SYM_CopyBlocks 0x029F36u
-#define SYM_sub_29F5A 0x029F5Au
+#define SYM_ScrollLayoutNone 0x029F5Au
 #define SYM_BlinkTimed 0x02A092u
 #define SYM_sub_2A0BE 0x02A0BEu
 #define SYM_sub_2A0D6 0x02A0D6u
@@ -4636,7 +4636,7 @@ static const struct sym rom_syms[] = {
     { 0x01CA86u, "MovePlayer" },
     { 0x01CAE4u, "MoveWithCamera" },
     { 0x01CAF2u, "KeepPlayerOnScreen" },
-    { 0x01CB30u, "sub_1CB30" },
+    { 0x01CB30u, "StageNothing" },
     { 0x01CB5Au, "PlaneShake" },
     { 0x01CCF4u, "NewGame" },
     { 0x01CDA8u, "sub_1CDA8" },
@@ -4738,7 +4738,7 @@ static const struct sym rom_syms[] = {
     { 0x01F3B8u, "SetupClear" },
     { 0x01F3E6u, "SetupConfirm" },
     { 0x01F464u, "SetupStart" },
-    { 0x01F494u, "sub_1F494" },
+    { 0x01F494u, "SetupDone" },
     { 0x01F496u, "SetupChoose" },
     { 0x01F612u, "DrawSetupTitle" },
     { 0x01F696u, "DrawControlsLine" },
@@ -4843,7 +4843,7 @@ static const struct sym rom_syms[] = {
     { 0x026AEEu, "sub_26AEE" },
     { 0x026B8Cu, "RasterEffect" },
     { 0x026BA6u, "sub_26BA6" },
-    { 0x026BBAu, "sub_26BBA" },
+    { 0x026BBAu, "RasterNone" },
     { 0x026DD6u, "sub_26DD6" },
     { 0x026DE0u, "sub_26DE0" },
     { 0x026E4Cu, "sub_26E4C" },
@@ -4869,7 +4869,7 @@ static const struct sym rom_syms[] = {
     { 0x029F08u, "ScrollLayout16" },
     { 0x029F24u, "ScrollLayout18" },
     { 0x029F36u, "CopyBlocks" },
-    { 0x029F5Au, "sub_29F5A" },
+    { 0x029F5Au, "ScrollLayoutNone" },
     { 0x02A092u, "BlinkTimed" },
     { 0x02A0BEu, "sub_2A0BE" },
     { 0x02A0D6u, "sub_2A0D6" },
