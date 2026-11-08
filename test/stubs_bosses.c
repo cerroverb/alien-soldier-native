@@ -42,3 +42,22 @@ STUB void sub_3483E(uint16_t count, uint16_t first, uint16_t obj)
 }
 /* a falling piece of type $174 in the slot a0 ($2A85E) */
 STUB void sub_2A85E(uint16_t slot) { TAKE(sub_2A85E); ARG16(R_A0, slot, sub_2A85E); replay_apply(c); }
+/* a part's mapping by its angle from four (a1) ($34874) */
+STUB void sub_34874(uint16_t slot, uint32_t maps, uint16_t obj)
+{
+    TAKE(sub_34874); ARG16(R_A0, slot, sub_34874); ARGADDR(R_A1, maps, sub_34874); ARG16(R_A5, obj, sub_34874);
+    replay_apply(c);
+}
+/* a spark at (d5, d6) along the angle d4 ($E2F6), Z when a slot was found */
+STUB int sub_0E2F6(uint16_t angle, uint16_t x, uint16_t y)
+{
+    TAKE_RET(sub_0E2F6, 0); ARG16(R_D4, angle, sub_0E2F6); ARG16(R_D5, x, sub_0E2F6); ARG16(R_D6, y, sub_0E2F6);
+    replay_apply(c);
+    return CCR_Z(c);
+}
+/* four sparks at (d5, d6) in the bucket d3 ($E28A) */
+STUB void sub_0E28A(uint8_t bucket, uint16_t x, uint16_t y)
+{
+    TAKE(sub_0E28A); ARG8(R_D3, bucket, sub_0E28A); ARG16(R_D5, x, sub_0E28A); ARG16(R_D6, y, sub_0E28A);
+    replay_apply(c);
+}

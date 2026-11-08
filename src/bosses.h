@@ -30,6 +30,9 @@ void ShipDefeat(uint16_t obj);                                       /* $03D6DA 
 void ShipBreakUp(uint16_t obj);                                      /* $03D726 a5 */
 void ShipSteer(uint16_t obj);                                        /* $03D78C a5 */
 
+/* ---- the metasprite code reached by jmp (bosses_tiger.c) ---- */
+void JointSteps(uint16_t frames, uint32_t pose, uint32_t rest, uint16_t joints, uint16_t count);   /* (loc_348AA, d3, a0, a1, a2, d7) */
+
 /* ---- Xi-Tiger (bosses_tiger.c) ---- */
 void XiTiger(uint16_t obj);                                          /* $03D814 a5 */
 void TigerClear(uint16_t obj);                                       /* $03D8B2 a5 */
@@ -251,6 +254,76 @@ void PillarSink(uint16_t obj);                                       /* $047754 
 void PillarBlast(uint16_t obj);                                      /* $04779E a5 */
 void PillarGone(uint16_t obj);                                       /* $0477CE a5 */
 
+/* ---- Sharpsteel (bosses_sharpsteel.c) ---- */
+void Sharpsteel(uint16_t obj);                                       /* $047C1C a5 */
+void SharpsteelWaitTimer(uint16_t obj);                              /* $047C96 a5 */
+void SharpsteelStart(uint16_t obj);                                  /* $047CA6 a5 */
+void SharpsteelTest(uint16_t obj);                                   /* $047D3C a5 */
+void SharpsteelDefeatWait(uint16_t obj);                             /* $047D80 a5 */
+void SharpsteelRide(uint16_t obj);                                   /* $047DE8 a5 */
+void SharpsteelRoar(uint16_t obj);                                   /* $047E02 a5 */
+void SharpsteelLift(uint16_t obj);                                   /* $047E14 a5 */
+void SharpsteelJump(uint16_t obj);                                   /* $047E36 a5 */
+void SharpsteelLandWait(uint16_t obj);                               /* $047E64 a5 */
+void SharpsteelGrab(uint16_t obj);                                   /* $047E98 a5 */
+void SharpsteelGrabHold(uint16_t obj);                               /* $047EBC a5 */
+void SharpsteelGrabEnd(uint16_t obj);                                /* $047EE2 a5 */
+void SharpsteelSettle(uint16_t obj);                                 /* $047F02 a5 */
+void SharpsteelCarriedPlace(uint16_t obj);                           /* $047F24 a5 */
+void SharpsteelJumpSet(uint16_t obj);                                /* $047F3E a5 */
+void SharpsteelFootOld(uint16_t obj);                                /* $047F9C a5 */
+void SharpsteelFootY(uint16_t obj);                                  /* $047FA2 a5 */
+void SharpsteelTrackFill(void);                                      /* $047FB4 */
+void SharpsteelTrack(void);                                          /* $047FCA */
+uint32_t SharpsteelWander(uint16_t obj);                             /* $047FE4 a5 -> a1 */
+void SharpsteelHopSparks(uint16_t x, uint16_t count);                /* $04809A d5.w, d7.w */
+void SharpsteelIdle(uint16_t obj);                                   /* $0480CC a5 */
+void SharpsteelSlash(uint16_t obj);                                  /* $04814E a5 */
+void SharpsteelBite(uint16_t obj);                                   /* $0481AC a5 */
+void SharpsteelLeap(uint16_t obj);                                   /* $048246 a5 */
+void SharpsteelOff(uint16_t obj);                                    /* $0482C2 a5 */
+void SharpsteelDropRise(uint16_t obj);                               /* $048346 a5 */
+void SharpsteelDropFall(uint16_t obj);                               /* $04837A a5 */
+void SharpsteelBounce(uint16_t obj);                                 /* $0483EA a5 */
+void SharpsteelHop(uint16_t obj);                                    /* $04843A a5 */
+void SharpsteelHopLand(uint16_t obj);                                /* $04846E a5 */
+void SharpsteelNothing(void);                                        /* $048484 */
+void SharpsteelCarryWait(uint16_t obj);                              /* $0484E4 a5 */
+void SharpsteelCarry(uint16_t obj);                                  /* $048534 a5 */
+void SharpsteelCarryFly(uint16_t obj);                               /* $048582 a5 */
+void SharpsteelCarryDrop(uint16_t obj);                              /* $0485AE a5 */
+void SharpsteelCarryFall(uint16_t obj);                              /* $0485E8 a5 */
+void SharpsteelBob(uint16_t obj);                                    /* $048604 a5 */
+void SharpsteelSteerX(uint16_t obj);                                 /* $048652 a5 */
+void SharpsteelPartsLow(uint16_t obj);                               /* $0486A4 a5 */
+void SharpsteelPartsHigh(uint16_t obj);                              /* $0486B8 a5 */
+void SharpsteelLegsAShow(uint16_t obj);                              /* $0486CC a5 */
+void SharpsteelLegsAHide(uint16_t obj);                              /* $0486E6 a5 */
+void SharpsteelLegsBShow(uint16_t obj);                              /* $048700 a5 */
+void SharpsteelLegsBHide(uint16_t obj);                              /* $04871A a5 */
+void SharpsteelClawsHarm(uint16_t damage, uint16_t obj);             /* $04874E d1.w, a5 */
+void SharpsteelClawsSafe(uint16_t obj);                              /* $04879C a5 */
+void SharpsteelHeadsHarm(uint16_t obj);                              /* $0487E4 a5 */
+void SharpsteelHeadsSafe(uint16_t obj);                              /* $048802 a5 */
+void SharpsteelClawMaps(uint16_t obj);                               /* $048820 a5 */
+void SharpsteelClawsOpen(uint16_t obj);                              /* $048856 a5 */
+void SharpsteelClawsClosed(uint16_t obj);                            /* $0488A0 a5 */
+void SharpsteelBuckets24(void);                                      /* $04893A */
+void SharpsteelBucketA(uint16_t bucket);                             /* $048940 d0.b */
+void SharpsteelBucketB(uint16_t bucket);                             /* $048946 d0.b */
+void SharpsteelTint(uint16_t obj);                                   /* $048988 a5 */
+void SharpsteelAnimate(uint32_t script, uint16_t obj);               /* $0489F0 a1, a5 */
+void SharpsteelAngles(uint16_t obj);                                 /* $048A78 a5 */
+void SharpsteelPoseSet(uint16_t frames, uint32_t pose, uint16_t obj); /* $048B84 d3.w, a0, a5 */
+void SharpsteelShards(void);                                         /* $048DA0 */
+uint16_t SharpsteelShardRing(uint16_t speed, uint16_t count, uint16_t index, uint16_t *place);   /* $048DB4 d4.w, d7.w, d5.w -> d5.w, d6.w */
+void SharpsteelShard(uint16_t obj);                                  /* $048E48 a5 */
+void SharpsteelDefeatStart(uint16_t obj);                            /* (loc_48F62, in Sharpsteel) */
+void SharpsteelPiece(uint16_t obj);                                  /* $049000 a5 */
+void SharpsteelShells(uint16_t obj);                                 /* $049090 a5 */
+void SharpsteelShell(uint32_t vy, uint16_t count, uint16_t obj);     /* $0490A6 d6, d7.w, a5 */
+void SharpsteelShellPiece(uint16_t obj);                             /* $049100 a5 */
+
 /* ---- Viblack's chain (bosses_viblack.c) ---- */
 void ChainHead(uint16_t obj);                                        /* $0444C2 a5 */
 void ChainLink(uint16_t obj);                                        /* $044628 a5 */
@@ -304,4 +377,7 @@ void sub_0E288(uint16_t x, uint16_t y);                                      /* 
 uint16_t sub_34698(uint16_t count, uint16_t obj);                            /* d7.w, a5 -> a3 */
 void sub_3483E(uint16_t count, uint16_t first, uint16_t obj);               /* d7.w, a3, a5 */
 void sub_2A85E(uint16_t slot);                                               /* a0 */
+void sub_34874(uint16_t slot, uint32_t maps, uint16_t obj);                 /* a0, a1, a5 */
+int sub_0E2F6(uint16_t angle, uint16_t x, uint16_t y);                      /* d4.w, d5.w, d6.w -> Z */
+void sub_0E28A(uint8_t bucket, uint16_t x, uint16_t y);                     /* d3.b, d5.w, d6.w */
 uint16_t sub_30670(uint16_t kind, uint16_t side, uint16_t x, uint16_t y, uint16_t obj);   /* d3.w, d4.w, d5.w, d6.w, a5 -> a0 */
