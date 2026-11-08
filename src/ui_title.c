@@ -10,7 +10,7 @@ void TitleInit(void)
 {
     if (!rd16(v_modeState)) {
         ScreenReset();
-        sub_1B746();
+        ClearStageObjects();
         RunCommands(0x00A1B6);
         wr16(v_fadeMode, 4);
         wr16(v_fadeLevel, 0xFFF4);

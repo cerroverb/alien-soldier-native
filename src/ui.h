@@ -163,7 +163,6 @@ void sub_1C8F2(void);
 void sub_1C902(void);
 void sub_10C18(void);
 void sub_10E14(void);
-void sub_1B746(void);
 void sub_1127E(void);
 void sub_1CCF4(void);
 void sub_1119E(uint16_t d0, uint16_t d7, uint32_t a0);

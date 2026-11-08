@@ -118,6 +118,28 @@ void ClearSlots(uint16_t slot, uint16_t count);                      /* $01925A 
 int FindSlotFrom(uint16_t count, uint16_t *slot);                    /* $01C042 d7.w -> Z, a0 */
 int FindPieceSlot(uint16_t *slot);                                   /* $01C03C -> Z, a0 */
 
+/* ---- the objects' shared helpers (player_utils.c) ---- */
+int FreeSlot28(uint16_t *slot, uint16_t *type);                      /* $01C050 -> Z, a0, d0.w */
+int FreeSlot20(uint16_t *slot, uint16_t *type);                      /* $01C0A4 -> Z, a0, d0.w */
+int FreeSlot8(uint16_t *slot, uint16_t *type);                       /* $01C11C -> Z, a0, d0.w */
+int FreeSlot4(uint16_t *slot, uint16_t *type);                       /* $01C144 -> Z, a0, d0.w */
+int FreeSlot28Down(uint16_t *slot, uint16_t *type);                  /* $01C16A -> Z, a0, d0.w */
+int FreeSlotC680(uint16_t *slot, uint16_t *type);                    /* $01C014 -> Z, a0, d0.w */
+int FreeSlotDB20(uint16_t *slot, uint16_t *type);                    /* $01C028 -> Z, a0, d0.w */
+int FreeOrSpareSlot(uint16_t *slot, uint16_t *type);                 /* $01C304 -> Z, a0, d0.w */
+void ClearObjectsBut(uint16_t keep, uint16_t keep2);                 /* $01C288 d0.w, d1.w */
+void ClearSlotAt(uint16_t slot);                                     /* $01C398 a0 */
+void ClearStageObjects(void);                                        /* $01B746 */
+void ObjectsHarmless(void);                                          /* $01B980 */
+void ObjectsBoxes(uint32_t list);                                    /* $01B9A0 a1 */
+uint16_t TableWord5A43E(uint16_t i);                                 /* $01B404 d0.w -> d0.w */
+uint16_t PlayerDistance(uint16_t obj, uint16_t *dx, uint16_t *dy, uint32_t *one);   /* $01B410 a5 -> d0.w, d1.w, d2.w, d3 */
+void ScaledSines(uint16_t scale, uint32_t dst, uint16_t obj);        /* $01B44C d0.w, a0, a5 */
+void QueueDmaRam(uint16_t vram, uint32_t length, uint16_t reg, uint32_t src);   /* (loc_1B78C, d0, d4, d3, a0) */
+void QueueTileStage(uint16_t vram, uint32_t length);                 /* $01B784 d0.w, d4 */
+void PlayMusic(uint8_t id);                                          /* $01B8B8 d0.b */
+void PlayStageMusic(void);                                           /* $01B8CA */
+
 /* ---- called, not ported yet (test/stubs_player.c has their recorded stand-ins) ---- */
 void sub_15134(uint16_t obj);
 void sub_16210(uint16_t obj);

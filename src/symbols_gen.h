@@ -930,27 +930,27 @@
 #define SYM_FindSpareSlot 0x01A39Cu
 #define SYM_DeleteObject 0x01A3B0u
 #define SYM_ClearSlot 0x01A3B2u
-#define SYM_sub_1B404 0x01B404u
-#define SYM_sub_1B410 0x01B410u
-#define SYM_sub_1B44C 0x01B44Cu
-#define SYM_sub_1B746 0x01B746u
-#define SYM_sub_1B784 0x01B784u
-#define SYM_sub_1B8B8 0x01B8B8u
-#define SYM_sub_1B8CA 0x01B8CAu
-#define SYM_sub_1B980 0x01B980u
-#define SYM_sub_1B9A0 0x01B9A0u
-#define SYM_sub_1C014 0x01C014u
-#define SYM_sub_1C028 0x01C028u
+#define SYM_TableWord5A43E 0x01B404u
+#define SYM_PlayerDistance 0x01B410u
+#define SYM_ScaledSines 0x01B44Cu
+#define SYM_ClearStageObjects 0x01B746u
+#define SYM_QueueTileStage 0x01B784u
+#define SYM_PlayMusic 0x01B8B8u
+#define SYM_PlayStageMusic 0x01B8CAu
+#define SYM_ObjectsHarmless 0x01B980u
+#define SYM_ObjectsBoxes 0x01B9A0u
+#define SYM_FreeSlotC680 0x01C014u
+#define SYM_FreeSlotDB20 0x01C028u
 #define SYM_FindPieceSlot 0x01C03Cu
 #define SYM_FindSlotFrom 0x01C042u
-#define SYM_sub_1C050 0x01C050u
-#define SYM_sub_1C0A4 0x01C0A4u
-#define SYM_sub_1C11C 0x01C11Cu
-#define SYM_sub_1C144 0x01C144u
-#define SYM_sub_1C16A 0x01C16Au
-#define SYM_sub_1C288 0x01C288u
-#define SYM_sub_1C304 0x01C304u
-#define SYM_sub_1C398 0x01C398u
+#define SYM_FreeSlot28 0x01C050u
+#define SYM_FreeSlot20 0x01C0A4u
+#define SYM_FreeSlot8 0x01C11Cu
+#define SYM_FreeSlot4 0x01C144u
+#define SYM_FreeSlot28Down 0x01C16Au
+#define SYM_ClearObjectsBut 0x01C288u
+#define SYM_FreeOrSpareSlot 0x01C304u
+#define SYM_ClearSlotAt 0x01C398u
 #define SYM_sub_1C3FA 0x01C3FAu
 #define SYM_sub_1C546 0x01C546u
 #define SYM_sub_1C65C 0x01C65Cu
@@ -3668,6 +3668,7 @@ enum {
     v_padPressed = 0xF708,
     v_padReleased = 0xF70A,
     v_dmaQueue = 0xF70C,
+    v_tileStage = 0xF70E,
     v_hscrollSrc = 0xF710,
     v_vscrollSrc = 0xF714,
     v_jobKind = 0xF720,
@@ -3719,6 +3720,7 @@ enum {
     v_buttonMap = 0xFF20,
     v_consoleVersion = 0xFF26,
     v_fadeColor = 0xFF28,
+    v_soundOff = 0xFF39,
     v_slowdown = 0xFF3E,
     v_kills = 0xFF42,
     v_damage = 0xFF44,
@@ -4654,27 +4656,27 @@ static const struct sym rom_syms[] = {
     { 0x01A39Cu, "FindSpareSlot" },
     { 0x01A3B0u, "DeleteObject" },
     { 0x01A3B2u, "ClearSlot" },
-    { 0x01B404u, "sub_1B404" },
-    { 0x01B410u, "sub_1B410" },
-    { 0x01B44Cu, "sub_1B44C" },
-    { 0x01B746u, "sub_1B746" },
-    { 0x01B784u, "sub_1B784" },
-    { 0x01B8B8u, "sub_1B8B8" },
-    { 0x01B8CAu, "sub_1B8CA" },
-    { 0x01B980u, "sub_1B980" },
-    { 0x01B9A0u, "sub_1B9A0" },
-    { 0x01C014u, "sub_1C014" },
-    { 0x01C028u, "sub_1C028" },
+    { 0x01B404u, "TableWord5A43E" },
+    { 0x01B410u, "PlayerDistance" },
+    { 0x01B44Cu, "ScaledSines" },
+    { 0x01B746u, "ClearStageObjects" },
+    { 0x01B784u, "QueueTileStage" },
+    { 0x01B8B8u, "PlayMusic" },
+    { 0x01B8CAu, "PlayStageMusic" },
+    { 0x01B980u, "ObjectsHarmless" },
+    { 0x01B9A0u, "ObjectsBoxes" },
+    { 0x01C014u, "FreeSlotC680" },
+    { 0x01C028u, "FreeSlotDB20" },
     { 0x01C03Cu, "FindPieceSlot" },
     { 0x01C042u, "FindSlotFrom" },
-    { 0x01C050u, "sub_1C050" },
-    { 0x01C0A4u, "sub_1C0A4" },
-    { 0x01C11Cu, "sub_1C11C" },
-    { 0x01C144u, "sub_1C144" },
-    { 0x01C16Au, "sub_1C16A" },
-    { 0x01C288u, "sub_1C288" },
-    { 0x01C304u, "sub_1C304" },
-    { 0x01C398u, "sub_1C398" },
+    { 0x01C050u, "FreeSlot28" },
+    { 0x01C0A4u, "FreeSlot20" },
+    { 0x01C11Cu, "FreeSlot8" },
+    { 0x01C144u, "FreeSlot4" },
+    { 0x01C16Au, "FreeSlot28Down" },
+    { 0x01C288u, "ClearObjectsBut" },
+    { 0x01C304u, "FreeOrSpareSlot" },
+    { 0x01C398u, "ClearSlotAt" },
     { 0x01C3FAu, "sub_1C3FA" },
     { 0x01C546u, "sub_1C546" },
     { 0x01C65Cu, "sub_1C65C" },
@@ -7391,6 +7393,7 @@ static const struct sym ram_syms[] = {
     { 0xF708u, "v_padPressed" },
     { 0xF70Au, "v_padReleased" },
     { 0xF70Cu, "v_dmaQueue" },
+    { 0xF70Eu, "v_tileStage" },
     { 0xF710u, "v_hscrollSrc" },
     { 0xF714u, "v_vscrollSrc" },
     { 0xF720u, "v_jobKind" },
@@ -7442,6 +7445,7 @@ static const struct sym ram_syms[] = {
     { 0xFF20u, "v_buttonMap" },
     { 0xFF26u, "v_consoleVersion" },
     { 0xFF28u, "v_fadeColor" },
+    { 0xFF39u, "v_soundOff" },
     { 0xFF3Eu, "v_slowdown" },
     { 0xFF42u, "v_kills" },
     { 0xFF44u, "v_damage" },
