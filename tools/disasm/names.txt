@@ -863,6 +863,28 @@
 0444C2 ChainHead             # type $2EC, the chain's head, its ten links' slots at +$48
 044628 ChainLink             # type $2F0, a link, at the oldest of the four places it keeps
 
+# ---- Epsilon 1
+0477D8 EpsilonShotCheck      # the shot a piece when the boss ($C620) is hit or beaten
+047146 SpreadShot            # type $27C (the table at $47198)
+04719E SpreadWait
+0471AA SpreadTrail
+047220 SpreadBlink
+0472AA SpreadDropBeam
+0472C0 BarrageEmitter        # type $2E8 (the table at $472D0)
+0472D8 EmitterStart
+0472E4 EmitterWait
+0472F6 EmitterFire
+04734A BarrageRowSet         # a0, a row of the barrage
+047374 EmitterEnd
+047382 BarrageRow            # type $280 (the table at $47398)
+04739E BarrageRowFall
+0473C8 BarrageRowOpen
+047B8E EpsilonOpening        # type $484 (the table at $47B9A)
+047BA2 OpeningStart
+047BD4 OpeningGo
+047BEA OpeningRound
+047C0E OpeningEnd
+
 # ---- Back Stringer
 045696 StringerDrop          # type $320, plane B's y follows it, drops when asked (bit 0 of +$5E)
 

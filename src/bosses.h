@@ -67,6 +67,28 @@ void SnakePiece(uint16_t obj, uint16_t slot);                        /* $040BAA 
 void SnakeSteer(uint16_t obj);                                       /* $040BFC a5 */
 void SnakeMapping(uint16_t obj);                                     /* $040C82 a5 */
 
+/* ---- Epsilon 1 (bosses_epsilon.c) ---- */
+void EpsilonShotCheck(uint16_t obj);                                 /* $0477D8 a5 */
+void SpreadShot(uint16_t obj);                                       /* $047146 a5 */
+void SpreadWait(uint16_t obj);                                       /* $04719E a5 */
+void SpreadTrail(uint16_t obj);                                      /* $0471AA a5 */
+void SpreadBlink(uint16_t obj);                                      /* $047220 a5 */
+void SpreadDropBeam(void);                                           /* $0472AA */
+void BarrageEmitter(uint16_t obj);                                   /* $0472C0 a5 */
+void EmitterStart(uint16_t obj);                                     /* $0472D8 a5 */
+void EmitterWait(uint16_t obj);                                      /* $0472E4 a5 */
+void EmitterFire(uint16_t obj);                                      /* $0472F6 a5 */
+void BarrageRowSet(uint16_t slot);                                   /* $04734A a0 */
+void EmitterEnd(uint16_t obj);                                       /* $047374 a5 */
+void BarrageRow(uint16_t obj);                                       /* $047382 a5 */
+void BarrageRowFall(uint16_t obj);                                   /* $04739E a5 */
+void BarrageRowOpen(uint16_t obj);                                   /* $0473C8 a5 */
+void EpsilonOpening(uint16_t obj);                                   /* $047B8E a5 */
+void OpeningStart(uint16_t obj);                                     /* $047BA2 a5 */
+void OpeningGo(uint16_t obj);                                        /* $047BD4 a5 */
+void OpeningRound(uint16_t obj);                                     /* $047BEA a5 */
+void OpeningEnd(uint16_t obj);                                       /* $047C0E a5 */
+
 /* ---- Viblack's chain (bosses_viblack.c) ---- */
 void ChainHead(uint16_t obj);                                        /* $0444C2 a5 */
 void ChainLink(uint16_t obj);                                        /* $044628 a5 */
