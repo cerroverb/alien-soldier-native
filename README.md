@@ -211,8 +211,21 @@ European release (slower).
   those scenarios. The menu, Start ten times, a second apart, from frame 900 (the title, the
   weapon setup's slots and pages, the control test) reaches stage 1 at about frame 1700.
 - **Found so far.** The vectors, reset `$200`, the vertical blank `$A7A`, the H-interrupt in work
-  RAM at `$FFEE00`, as Gunstar's engine. The whole game runs under the vertical-blank interrupt
-  (its tree is 1,301 of the 1,315 routines found from the first runs).
+  RAM at `$FFEE00`, as Gunstar's engine. The whole game runs under the vertical-blank interrupt,
+  the main loop at `$462` runs the background jobs. The evidence (52 runs) executed 51,747
+  instructions, the disassembly has 3,528 routines (3,056 ran). Code tables the disassembler follows
+  (`CODE_TABLES` in `tools/disasm/build.py`), the object types' routines at `$5DC` (295, the
+  object loop at `$19992`), the modes at `$C7C` (37), the H-interrupt effects at `$1360` (23),
+  the command lists' at `$2650` and the jobs' at `$288C`. The engine is Treasure's, the same
+  family as Gunstar's, where Alien Soldier's code matches, gunstars' C is the template.
+- **Ported (step 3, in progress).** The engine below `$354A`, Start and the main loop, the
+  vertical blank, the pads, the VDP's registers and DMAs, the H-interrupt effects, the jobs and
+  command lists with their decoders (tiles, RLE), the clears and screen resets, the sprite
+  builder, the palette loader, Random, the 68k's sound queue. `make test` passes every record.
+  Effects no recorded run reached yet, HintBands0, HintBands3, HintBands7, HintLines1,
+  HintLine3, HintLine3b, HintLines1c, HintScroll, HintRows1, HintHalf. Not ported in that range
+  the mode 0 routine `$4BA` (the region screen). The 68k sound driver (`$82324`-`$84A6F`) is being
+  ported on the branch `area/sound` of a separate copy, to be merged.
 - **Not done yet.** Step 2 (every capture session), step 3 (the port), step 4 (the native game
   `native/` still calls Gunstar's routines and Z80 player and does not build, `tools/golden.py`,
   `tools/native_sweep.sh`, `tools/netplay_check.py` and `test/z80test.c` still describe
