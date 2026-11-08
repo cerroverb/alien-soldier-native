@@ -1,0 +1,252 @@
+/* The stages, their process states and flows, the camera, the planes' maps and scroll tables,
+ * stage loading, the HUD (the routines from $00C83E to $013ADD). Included by game.h, the
+ * comments follow its format. */
+#pragma once
+#include <stdint.h>
+
+/* ---- the camera and the planes' maps (stages_scroll.c) ---- */
+void CameraFollowRight(uint16_t obj);                                /* $0102FC a5 */
+void CameraFollowX(uint16_t obj);                                    /* $010086 a5 */
+void CameraFollowXCentre(uint16_t obj);                              /* $01019A a5 */
+void CameraFollowUp(uint16_t obj);                                   /* $010366 a5 */
+void ParallaxQuarter(void);                                          /* $0102E0 */
+void ParallaxDelta(void);                                            /* $0102EC */
+void DrawColumn(uint16_t x, uint16_t y, uint32_t desc);              /* $010704 d0.w, d1.w, a0 */
+void DrawColumnA(uint16_t x, uint16_t y);                            /* $0106FE d0.w, d1.w */
+void DrawColumnRight(void);                                          /* $0106F2 */
+void DrawColumnMap(uint16_t x, uint16_t y);                          /* $0108A4 d0.w, d1.w */
+void DrawColumnRightLow(void);                                       /* $010894 */
+void ScrollRight(uint16_t obj);                                      /* $010060 a5 */
+void ScrollStep(void);                                               /* $010068 */
+void ScrollRightTall(uint16_t obj);                                  /* $010026 a5 */
+void ScrollStepTall(void);                                           /* $010044 */
+void ScrollRightOnB(uint16_t obj);                                   /* $010286 a5 */
+void ScrollStepOnB(void);                                            /* $0102AE */
+void DrawRow(uint16_t x, uint16_t y, uint32_t desc);                 /* ($0109E0, inside DrawRowA) */
+void DrawRowA(void);                                                 /* $0109CE */
+void DrawRowOnB(void);                                               /* $0102B8 */
+void ScrollUp(uint16_t obj);                                         /* $010352 a5 */
+void ScrollStepUp(void);                                             /* $01035A */
+int DrawNextRow(void);                                               /* $010C18 -> N */
+int DrawNextRowTall(void);                                           /* $010D16 -> N */
+int FillNextRow(void);                                               /* $010DB2 -> N */
+void FillPlane(void);                                                /* $010E14 */
+void QueueCells4(uint32_t src_vram);                                 /* $010EC6 d0 */
+void DrawChunks(uint32_t desc);                                      /* $010F4E a0 */
+void DrawChunksByColumn(uint32_t desc);                              /* $011058 a0 */
+void PatchQueue(uint16_t command, uint16_t n);                       /* $011046 d0.w, d7.w */
+void RebaseChunks(uint32_t list, uint16_t base);                     /* $011170 a0, d0.w */
+void RebaseTiles(uint16_t at, uint16_t base, uint16_t n);            /* $01119E a0, d0.w, d7.w */
+void OffsetTiles(uint16_t at, uint16_t base, uint16_t add, uint16_t n);   /* $0111B4 a0, d0.w, d1.w, d7.w */
+void DrawScreen(uint16_t x, uint16_t y, uint32_t desc);              /* $010AFA d0.w, d1.w, a0 */
+void DrawScreenA(uint16_t x, uint16_t y);                            /* $010AF4 d0.w, d1.w */
+void DrawScreenCamera(void);                                         /* $010AEC */
+void DrawScreenB(uint16_t x, uint16_t y);                            /* $010AE4 d0.w, d1.w */
+void HScrollPlane(uint16_t v, uint16_t shake, uint8_t mode, uint8_t flags, uint16_t at, uint16_t lines);   /* $010496 d0.w, d1.w, d3.b, d5.b, a0, a1 */
+void VScrollPlane(uint16_t v, uint8_t flags, uint16_t at);           /* $0104B0 d0.w, d5.b, a0 */
+void ScrollTables(void);                                             /* $0103FA */
+
+/* ---- stage loading (stages_load.c) ---- */
+void LoadGameTiles(void);                                            /* $01127E */
+void LoadGameTilesD400(void);                                        /* $011292 */
+void BeginTransitionAt(uint16_t at, uint32_t data);                  /* $0116AC a0, a1 */
+void BeginTransition(uint32_t data);                                 /* $0116A8 a1 */
+
+void StageJobs(uint32_t list);                                       /* $012734 a0 */
+void LoadCommonGraphics(void);                                       /* $01176A */
+void LoadStageGraphics(void);                                        /* $011722 */
+void StageGraphics0(void);                                           /* $011780 */
+void StageGraphics3(void);                                           /* $0117E2 */
+void StageGraphics4(void);                                           /* $011842 */
+void StageGraphics7(void);                                           /* $01188C */
+void StageGraphics8(void);                                           /* $0118D6 */
+void StageGraphics9(void);                                           /* $011938 */
+void StageGraphics13(void);                                          /* $011A5C */
+void StageGraphics16(void);                                          /* $011AB0 */
+void StageGraphics17(void);                                          /* $011AF4 */
+void StageGraphics19(void);                                          /* $011B9C */
+void StageGraphics22(void);                                          /* $011C00 */
+void StageGraphics20(void);                                          /* $011C14 */
+void StageGraphics23(void);                                          /* $011C70 */
+void StageGraphics24(void);                                          /* $011D34 */
+void QueueStageArt(uint32_t list);                                   /* ($011E1A, the stage art's lists) */
+void LoadStageArt(void);                                             /* $011DD2 */
+void StageArt0(void);                                                /* $011E86 */
+void StageArt1(void);                                                /* $011EAA */
+void StageArt2(void);                                                /* $011ECE */
+void StageArt3(void);                                                /* $011EEE */
+void StageArt4(void);                                                /* $011F0E */
+void StageArt5(void);                                                /* $011F32 */
+void StageArt6(void);                                                /* $011F56 */
+void StageArt7(void);                                                /* $011F7E */
+void StageArt8(void);                                                /* $011FA2 */
+void StageArt9(void);                                                /* $011FBE */
+void StageArt10(void);                                               /* $011FE2 */
+void StageArt11(void);                                               /* $012006 */
+void StageArt12(void);                                               /* $01202A */
+void StageArt13(void);                                               /* $012046 */
+void StageArt14(void);                                               /* $012068 */
+void StageArt15(void);                                               /* $012090 */
+void StageArt16(void);                                               /* $0120B4 */
+void StageArt17(void);                                               /* $0120CC */
+void StageArt18(void);                                               /* $0120F0 */
+void StageArt19(void);                                               /* $012112 */
+void StageArt20(void);                                               /* $012128 */
+void StageArt21(void);                                               /* $01213E */
+void StageArt23(void);                                               /* $012156 */
+void StageConfig(uint32_t rec);                                      /* $012758 a0 */
+void ClearWeaponTimers(void);                                        /* $0122A0 */
+void ClearRam7800(void);                                             /* $01239A */
+void StageSetupSpecial0(void);                                       /* $0121F0 */
+void StageSetupSpecial(void);                                        /* $0121DE */
+void StageSetup(void);                                               /* $01225C */
+void StageSetup0(void);                                              /* $0122AE */
+void StageSetup1(void);                                              /* $0122B8 */
+void StageSetup2(void);                                              /* $0122C2 */
+void StageSetup3(void);                                              /* $0122CC */
+void StageSetup4(void);                                              /* $0122D6 */
+void StageSetup5(void);                                              /* $0122E0 */
+void StageSetup6(void);                                              /* $0122EA */
+void StageSetup7(void);                                              /* $0122F4 */
+void StageSetup8(void);                                              /* $012330 */
+void StageSetup9(void);                                              /* $012372 */
+void StageSetup10(void);                                             /* $01237C */
+void StageSetup11(void);                                             /* $012386 */
+void StageSetup12(void);                                             /* $012390 */
+void StageSetup13(void);                                             /* $0123AC */
+void StageSetup14(void);                                             /* $0123B6 */
+void StageSetup15(void);                                             /* $0123C0 */
+void StageSetup16(void);                                             /* $0123DE */
+void StageSetup17(void);                                             /* $0124AA */
+void StageSetup18(void);                                             /* $0124CC */
+void StageSetup19(void);                                             /* $012538 */
+void StageSetup20(void);                                             /* $01256E */
+void StageSetup21(void);                                             /* $012584 */
+void StageSetup22(void);                                             /* $01259A */
+void StageSetup23(void);                                             /* $0125B0 */
+void StageSetup24(void);                                             /* $0125DA */
+void StageStart(void);                                               /* $01221C */
+void StageStartSpecial(void);                                        /* $01219E */
+
+/* ---- the HUD (stages_hud.c) ---- */
+uint16_t QueueIconColumn(uint16_t q, uint16_t vram);                 /* $0131D6 a1, d3.w -> a1 */
+void DrawIcon(uint16_t id, uint16_t vram);                           /* $0131AE d0.w, d3.w */
+void DrawWeaponIcon(void);                                           /* $01319E */
+void DrawWeaponIcons(void);                                          /* $013178 */
+uint16_t HudDigits(uint16_t to, uint16_t from, uint16_t base, uint16_t n);   /* $01320C a0, a1, d5.w, d7.w -> a0 */
+void DrawWeaponLine(uint32_t bcd);                                   /* $012E50 a4 */
+void QueueWeaponArt(void);                                           /* $0133D4 */
+void UpdateHud(void);                                                /* $012B6A */
+void HudSprites(uint16_t tile);                                      /* $013278 d0.w */
+
+/* ---- the stages' flows (stages_flow.c) ---- */
+void EndStage(void);                                                 /* ($010390, inside AdvanceStage) */
+void AdvanceStage(void);                                             /* $0103B0 */
+void PreloadNextStage(void);                                         /* $0103DC */
+void PreloadNextStageLong(void);                                     /* $0103D4 */
+void BossHealthInit(void);                                           /* $00FF54 */
+void BossApproach(void);                                             /* $00FF4A */
+void StageProcess(void);                                             /* $00FF16 */
+void StageFlowA(uint16_t step, uint16_t obj);                        /* $00C83E d0.w, a5 */
+void LineScrollSplit(void);                                          /* $00CB56 */
+void FollowSplit(uint16_t obj);                                      /* $00CB8C a5 */
+void FlowA00(uint16_t obj);                                          /* $00C8C2 a5 */
+void FlowA02(uint16_t obj);                                          /* $00C8C6 a5 */
+void FlowA04(uint16_t obj);                                          /* $00C8DC a5 */
+void FlowA06(uint16_t obj);                                          /* $00C910 a5 */
+void FlowA08(uint16_t obj);                                          /* $00C922 a5 */
+void FlowA0A(uint16_t obj);                                          /* $00C92E a5 */
+void FlowA0C(uint16_t obj);                                          /* $00C944 a5 */
+void FlowA0E(uint16_t obj);                                          /* $00C978 a5 */
+void FlowA12(uint16_t obj);                                          /* $00C99A a5 */
+void FlowA14(uint16_t obj);                                          /* $00C9B0 a5 */
+void FlowA16(uint16_t obj);                                          /* $00C9D4 a5 */
+void FlowA18(uint16_t obj);                                          /* $00C9E0 a5 */
+void FlowA1A(uint16_t obj);                                          /* $00C9F8 a5 */
+void FlowA1C(uint16_t obj);                                          /* $00CA2C a5 */
+void FlowA1E(uint16_t obj);                                          /* $00CA9A a5 */
+void FlowA20(uint16_t obj);                                          /* $00CAB4 a5 */
+void FlowA22(uint16_t obj);                                          /* $00CACC a5 */
+void FlowA24(uint16_t obj);                                          /* $00CAE2 a5 */
+void FlowA26(uint16_t obj);                                          /* $00CB26 a5 */
+void FlowA28(uint16_t obj);                                          /* $00CB32 a5 */
+void FlowA2A(uint16_t obj);                                          /* $00CB78 a5 */
+void FlowA2C(uint16_t obj);                                          /* $00CB9E a5 */
+
+void FlowA2E(uint16_t obj);                                          /* $00CBBA a5 */
+void FlowA30(uint16_t obj);                                          /* $00CBBE a5 */
+void FlowA32(uint16_t obj);                                          /* $00CBD0 a5 */
+void FlowA34(uint16_t obj);                                          /* $00CC06 a5 */
+void FlowA38(uint16_t obj);                                          /* $00CC3C a5 */
+void FlowA3A(uint16_t obj);                                          /* $00CC4E a5 */
+void FlowA3C(uint16_t obj);                                          /* $00CC84 a5 */
+
+void TrainReset(void);                                               /* $00D5BC */
+void TrainSpawn(void);                                               /* $00D5C8 */
+void TrainPiece(uint16_t obj);                                       /* $00D624 a5 */
+void TrainBlocks(void);                                              /* $00D654 */
+void SetupObjectDC40(void);                                          /* $00D6D6 */
+void LaunchObjectDC40(void);                                         /* $00D714 */
+void ObjectDC40Fall(uint16_t obj);                                   /* $00D73E a5 */
+void PaletteBE1E(void);                                              /* $00D75A */
+
+void FlowA40(uint16_t obj);                                          /* $00CCA2 a5 */
+void FlowA42(uint16_t obj);                                          /* $00CCC8 a5 */
+void FlowA46(uint16_t obj);                                          /* $00CD90 a5 */
+void FlowA48(uint16_t obj);                                          /* $00CDBC a5 */
+void FlowA4A(uint16_t obj);                                          /* $00CDE2 a5 */
+void FlowA4C(uint16_t obj);                                          /* $00CDFA a5 */
+void FlowA4E(uint16_t obj);                                          /* $00CE0E a5 */
+
+void Lightning(void);                                                /* $00D766 */
+void SetBytes615D(uint32_t src);                                     /* $00CE2E a1 */
+void RainColumns(void);                                              /* $00CEFA */
+void StormFrame(void);                                               /* $00CEBC */
+void FlowA50(uint16_t obj);                                          /* $00CE58 a5 */
+void FlowA52(uint16_t obj);                                          /* $00CEA6 a5 */
+void FlowA54(uint16_t obj);                                          /* $00CF6A a5 */
+void FlowA56(uint16_t obj);                                          /* $00CF9A a5 */
+void FlowA58(uint16_t obj);                                          /* $00CFDE a5 */
+void FlowA5A(uint16_t obj);                                          /* $00CFC2 a5 */
+void FlowA5C(uint16_t obj);                                          /* $00D01E a5 */
+void FlowA5E(uint16_t obj);                                          /* $00D0AC a5 */
+void FlowA60(uint16_t obj);                                          /* $00D08E a5 */
+void FlowA62(uint16_t obj);                                          /* $00D0B4 a5 */
+void FillRowsD(void);                                                /* ($012340, inside StageSetup8) */
+
+void SkyScroll(void);                                                /* $00D538 */
+void SkyFrame(void);                                                 /* $00D4BE */
+void SkyFollow(uint16_t obj);                                        /* $00D4BA a5 */
+void FlowA6C(uint16_t obj);                                          /* $00D3A6 a5 */
+void FlowA76(uint16_t obj);                                          /* $00D422 a5 */
+void FlowA72(uint16_t obj);                                          /* $00D49E a5 */
+void FlowA70(uint16_t obj);                                          /* $00D468 a5 */
+void FlowA74(uint16_t obj);                                          /* $00D594 a5 */
+
+void StageFlowB(uint16_t obj);                                       /* $00D90E a5 */
+void StartEffect30(void);                                            /* $00DE2E */
+void CameraDrift(void);                                              /* $00DAEA */
+void FlowB00(uint16_t obj);                                          /* $00D9D2 a5 */
+void FlowB02(uint16_t obj);                                          /* $00D9DC a5 */
+void FlowB04(uint16_t obj);                                          /* $00D9F2 a5 */
+void FlowB06(uint16_t obj);                                          /* $00DA22 a5 */
+void FlowB0A(uint16_t obj);                                          /* $00DA40 a5 */
+void FlowB0C(uint16_t obj);                                          /* $00DA44 a5 */
+void FlowB0E(uint16_t obj);                                          /* $00DA5A a5 */
+void FlowB10(uint16_t obj);                                          /* $00DA94 a5 */
+void FlowB14(uint16_t obj);                                          /* $00DAF4 a5 */
+void FlowB16(uint16_t obj);                                          /* $00DB04 a5 */
+
+void CountDown806E(void);                                            /* $00DCFC */
+void FlowB18(uint16_t obj);                                          /* $00DB2E a5 */
+void FlowB1A(uint16_t obj);                                          /* $00DB64 a5 */
+void FlowB1C(uint16_t obj);                                          /* $00DB7E a5 */
+void FlowB20(uint16_t obj);                                          /* $00DBA0 a5 */
+void FlowB22(uint16_t obj);                                          /* $00DBBC a5 */
+
+/* ---- called, not ported yet (test/stubs_stages.c has their recorded stand-ins) ---- */
+void sub_125EE(void);
+void sub_3C110(void);
+void sub_14F06(void);
+int sub_1C11C(uint16_t from, uint16_t *slot);
+void sub_2F504(void);

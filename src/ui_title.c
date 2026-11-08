@@ -19,23 +19,23 @@ void TitleInit(void)
         clr8((uint16_t)(v_vdpRegs + 3), 6);
         wr8(v_displayOn, 0);
         wr16(v_modeState, (uint16_t)(rd16(v_modeState) + 2));
-        sub_1127E();
+        LoadGameTiles();
         return;
     }
     wr16(v_mode, 0x18);
     wr16(v_modeState, 0);
-    sub_1119E(0xC180, 38, 0xFFFF4020);
-    sub_111B4(0x6000, 0xFF00, 0xBF, 0xFFFF2020);
+    RebaseTiles(0x4020, 0xC180, 38);
+    OffsetTiles(0x2020, 0x6000, 0xFF00, 0xBF);
     wr16(0xA900, 0);
     wr16(0xA904, 0);
-    sub_10AFA(0, 0, 0x011316);
+    DrawScreen(0, 0, 0x011316);
     wr16(0xA908, 0x600);
     wr16(0xA90C, 0);
-    sub_10AFA(0x600, 0, 0x011336);
+    DrawScreen(0x600, 0, 0x011336);
     wr8((uint16_t)(v_vdpRegs + 0x25), 0);
     wr16(CHOICE, 2);
     QueueSound(0x91);
-    sub_103FA();
+    ScrollTables();
     DrawText(0xA300, 0x4086, 0x0046B4);
     DrawText(0xA300, 0x4202, 0x0046D9);
     DrawText(0x8300, 0x4892, 0x004701);
@@ -129,5 +129,5 @@ void Title(void)
     TitleItem3(rd16(CHOICE) == 0 ? 0xA300 : 0xC300);
     TitleBlink();
     FadeStep();
-    sub_103FA();
+    ScrollTables();
 }
