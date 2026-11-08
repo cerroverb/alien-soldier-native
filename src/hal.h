@@ -36,6 +36,9 @@ void z80_ram_write32(uint16_t off, uint32_t v); /* move.l to Z80 RAM (the boot's
 void z80_busreq(uint16_t v);         /* move.w to $A11100, $100 takes the Z80's bus, 0 gives it back */
 uint8_t z80_busack(void);            /* btst #0,($A11100).l reads this byte, bit 0 set while the Z80 has it */
 void z80_reset(uint16_t v);          /* move.w to $A11200, 0 holds the Z80 (and the YM2612) in reset */
+uint8_t z80_busreq_bset(void);       /* bset #0,($A11100).l, asks for the bus, returns bit 0 as read
+                                        (1, the Z80 still has it) */
+uint8_t z80_busreq_bclr(void);       /* bclr #0,($A11100).l, gives it back, returns bit 0 as read */
 
 /* the I/O chip */
 uint8_t io_read8(uint32_t addr);     /* move.b from $A10001-$A1001F (version, pad data and control) */

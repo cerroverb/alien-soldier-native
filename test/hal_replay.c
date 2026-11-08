@@ -18,6 +18,18 @@ void z80_ram_write32(uint16_t off, uint32_t v) { replay_io_write(Z80_RAM_BASE + 
 void z80_busreq(uint16_t v) { replay_io_write(Z80_BUSREQ, 2, v); }
 uint8_t z80_busack(void) { return (uint8_t)replay_io_read(Z80_BUSREQ, 1); }
 void z80_reset(uint16_t v) { replay_io_write(Z80_RESET, 2, v); }
+uint8_t z80_busreq_bset(void)
+{
+    uint8_t v = (uint8_t)replay_io_read(Z80_BUSREQ, 1);
+    replay_io_write(Z80_BUSREQ, 1, v | 1);
+    return v & 1;
+}
+uint8_t z80_busreq_bclr(void)
+{
+    uint8_t v = (uint8_t)replay_io_read(Z80_BUSREQ, 1);
+    replay_io_write(Z80_BUSREQ, 1, v & ~1);
+    return v & 1;
+}
 
 uint8_t io_read8(uint32_t addr) { return (uint8_t)replay_io_read(addr, 1); }
 void io_write8(uint32_t addr, uint8_t v) { replay_io_write(addr, 1, v); }

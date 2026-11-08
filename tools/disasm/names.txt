@@ -3,7 +3,37 @@
 # tools/gen_symbols.py in src/symbols_gen.h. A routine gets its name when it is ported. A name
 # starting with '.' is an inner label (a place a routine reaches through a register inside itself).
 
+# ---- the reset's set-up
+002E08 VdpInitRegs           # the VDP's 24 registers from $2E4E, and their shadow
+002E7E IoInit
+002DD0 FrameInit
+003134 ClearDmaArea
+00311C ClearRamF000
+003054 ClearRamB800
+
+# ---- the pads
+0033A4 ResetPads             # (falls into ReadPads)
+0033BA ReadPads              # both pads, with the Z80's bus held
+0033D8 ReadPad1
+0033FA ReadPad2
+003462 RemapButtons          # A, B, C as the controls page maps them (in a game)
+00348C CopyBit
+00349A PadId                 # the device on a port (a 3-button pad answers $D)
+
 # ---- work RAM
+FFF700 v_dmaCommand          # a DMA's command, written out from here as two words
+FFF704 v_frameReady          # set at the reset's end
+FFF705 v_pauseFlags          # bit 6, the button map applies
+FFF706 v_padHeld             # pad 1's buttons held (+1, pad 2's), bit 7 Start
+FFF708 v_padPressed          # pad 1's buttons pressed this frame (+1, pad 2's)
+FFF70A v_padReleased         # pad 1's buttons released this frame (+1, pad 2's)
+FFF70C v_dmaQueue            # the DMA queue's two cursors ($F400 empty)
+FFF710 v_hscrollSrc          # the horizontal scroll table's address
+FFF714 v_vscrollSrc          # the vertical scroll table's address
+FFF7D0 v_vdpRegs             # the VDP's registers as written, a $8rvv word per register
+FFFF06 v_padId               # the device ID each pad answered (PadId, +1, pad 2)
+FFFF20 v_buttonMap           # the button A, B, C each read, pad 1 at +0, +2, +4, pad 2 at +1, +3, +5
+FFFF26 v_consoleVersion      # the I/O chip's version byte at the reset
 FFA204 v_stage               # word, the stage, times 2 (0-$30, the 25 stages)
 FFA216 v_health              # word, the player's health
 FFA218 v_healthMax           # word, its most ($200 at a new game)

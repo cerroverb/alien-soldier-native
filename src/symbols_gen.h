@@ -67,12 +67,12 @@
 #define SYM_sub_02D94 0x002D94u
 #define SYM_sub_02DB4 0x002DB4u
 #define SYM_sub_02DCA 0x002DCAu
-#define SYM_sub_02DD0 0x002DD0u
+#define SYM_FrameInit 0x002DD0u
 #define SYM_sub_02DFE 0x002DFEu
-#define SYM_sub_02E08 0x002E08u
+#define SYM_VdpInitRegs 0x002E08u
 #define SYM_sub_02E2A 0x002E2Au
 #define SYM_sub_02E32 0x002E32u
-#define SYM_sub_02E7E 0x002E7Eu
+#define SYM_IoInit 0x002E7Eu
 #define SYM_sub_02EBC 0x002EBCu
 #define SYM_sub_02EF0 0x002EF0u
 #define SYM_sub_02F08 0x002F08u
@@ -82,27 +82,27 @@
 #define SYM_sub_02FF4 0x002FF4u
 #define SYM_sub_0300C 0x00300Cu
 #define SYM_sub_0303C 0x00303Cu
-#define SYM_sub_03054 0x003054u
+#define SYM_ClearRamB800 0x003054u
 #define SYM_sub_0306C 0x00306Cu
 #define SYM_sub_03084 0x003084u
 #define SYM_sub_030BC 0x0030BCu
 #define SYM_sub_030D4 0x0030D4u
 #define SYM_sub_030EC 0x0030ECu
 #define SYM_sub_03104 0x003104u
-#define SYM_sub_0311C 0x00311Cu
-#define SYM_sub_03134 0x003134u
+#define SYM_ClearRamF000 0x00311Cu
+#define SYM_ClearDmaArea 0x003134u
 #define SYM_sub_0317C 0x00317Cu
 #define SYM_sub_0320C 0x00320Cu
 #define SYM_sub_0326C 0x00326Cu
 #define SYM_sub_0329C 0x00329Cu
 #define SYM_sub_032CC 0x0032CCu
-#define SYM_sub_033A4 0x0033A4u
-#define SYM_sub_033BA 0x0033BAu
-#define SYM_sub_033D8 0x0033D8u
-#define SYM_sub_033FA 0x0033FAu
-#define SYM_sub_03462 0x003462u
-#define SYM_sub_0348C 0x00348Cu
-#define SYM_sub_0349A 0x00349Au
+#define SYM_ResetPads 0x0033A4u
+#define SYM_ReadPads 0x0033BAu
+#define SYM_ReadPad1 0x0033D8u
+#define SYM_ReadPad2 0x0033FAu
+#define SYM_RemapButtons 0x003462u
+#define SYM_CopyBit 0x00348Cu
+#define SYM_PadId 0x00349Au
 #define SYM_sub_034DA 0x0034DAu
 #define SYM_sub_034E4 0x0034E4u
 #define SYM_sub_034EE 0x0034EEu
@@ -1324,6 +1324,19 @@ enum {
     v_stage = 0xA204,
     v_health = 0xA216,
     v_healthMax = 0xA218,
+    v_dmaCommand = 0xF700,
+    v_frameReady = 0xF704,
+    v_pauseFlags = 0xF705,
+    v_padHeld = 0xF706,
+    v_padPressed = 0xF708,
+    v_padReleased = 0xF70A,
+    v_dmaQueue = 0xF70C,
+    v_hscrollSrc = 0xF710,
+    v_vscrollSrc = 0xF714,
+    v_vdpRegs = 0xF7D0,
+    v_padId = 0xFF06,
+    v_buttonMap = 0xFF20,
+    v_consoleVersion = 0xFF26,
 };
 
 struct sym { uint32_t addr; const char *name; };
@@ -1392,12 +1405,12 @@ static const struct sym rom_syms[] = {
     { 0x002D94u, "sub_02D94" },
     { 0x002DB4u, "sub_02DB4" },
     { 0x002DCAu, "sub_02DCA" },
-    { 0x002DD0u, "sub_02DD0" },
+    { 0x002DD0u, "FrameInit" },
     { 0x002DFEu, "sub_02DFE" },
-    { 0x002E08u, "sub_02E08" },
+    { 0x002E08u, "VdpInitRegs" },
     { 0x002E2Au, "sub_02E2A" },
     { 0x002E32u, "sub_02E32" },
-    { 0x002E7Eu, "sub_02E7E" },
+    { 0x002E7Eu, "IoInit" },
     { 0x002EBCu, "sub_02EBC" },
     { 0x002EF0u, "sub_02EF0" },
     { 0x002F08u, "sub_02F08" },
@@ -1407,27 +1420,27 @@ static const struct sym rom_syms[] = {
     { 0x002FF4u, "sub_02FF4" },
     { 0x00300Cu, "sub_0300C" },
     { 0x00303Cu, "sub_0303C" },
-    { 0x003054u, "sub_03054" },
+    { 0x003054u, "ClearRamB800" },
     { 0x00306Cu, "sub_0306C" },
     { 0x003084u, "sub_03084" },
     { 0x0030BCu, "sub_030BC" },
     { 0x0030D4u, "sub_030D4" },
     { 0x0030ECu, "sub_030EC" },
     { 0x003104u, "sub_03104" },
-    { 0x00311Cu, "sub_0311C" },
-    { 0x003134u, "sub_03134" },
+    { 0x00311Cu, "ClearRamF000" },
+    { 0x003134u, "ClearDmaArea" },
     { 0x00317Cu, "sub_0317C" },
     { 0x00320Cu, "sub_0320C" },
     { 0x00326Cu, "sub_0326C" },
     { 0x00329Cu, "sub_0329C" },
     { 0x0032CCu, "sub_032CC" },
-    { 0x0033A4u, "sub_033A4" },
-    { 0x0033BAu, "sub_033BA" },
-    { 0x0033D8u, "sub_033D8" },
-    { 0x0033FAu, "sub_033FA" },
-    { 0x003462u, "sub_03462" },
-    { 0x00348Cu, "sub_0348C" },
-    { 0x00349Au, "sub_0349A" },
+    { 0x0033A4u, "ResetPads" },
+    { 0x0033BAu, "ReadPads" },
+    { 0x0033D8u, "ReadPad1" },
+    { 0x0033FAu, "ReadPad2" },
+    { 0x003462u, "RemapButtons" },
+    { 0x00348Cu, "CopyBit" },
+    { 0x00349Au, "PadId" },
     { 0x0034DAu, "sub_034DA" },
     { 0x0034E4u, "sub_034E4" },
     { 0x0034EEu, "sub_034EE" },
@@ -2648,6 +2661,19 @@ static const struct sym ram_syms[] = {
     { 0xA204u, "v_stage" },
     { 0xA216u, "v_health" },
     { 0xA218u, "v_healthMax" },
+    { 0xF700u, "v_dmaCommand" },
+    { 0xF704u, "v_frameReady" },
+    { 0xF705u, "v_pauseFlags" },
+    { 0xF706u, "v_padHeld" },
+    { 0xF708u, "v_padPressed" },
+    { 0xF70Au, "v_padReleased" },
+    { 0xF70Cu, "v_dmaQueue" },
+    { 0xF710u, "v_hscrollSrc" },
+    { 0xF714u, "v_vscrollSrc" },
+    { 0xF7D0u, "v_vdpRegs" },
+    { 0xFF06u, "v_padId" },
+    { 0xFF20u, "v_buttonMap" },
+    { 0xFF26u, "v_consoleVersion" },
 };
 /* routines of one instruction (a shared rts, a jump), their recorded calls need no port */
 static const uint32_t trivial_syms[] = {

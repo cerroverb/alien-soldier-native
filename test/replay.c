@@ -153,6 +153,7 @@ uint32_t replay_io_read(uint32_t addr, int width)
         return c->regs_in[0];
     }
     replay_fail("no recorded hardware read of %06x", addr);
+    replay_abandon();                              /* (a C loop that polls it would spin) */
     return 0;
 }
 
