@@ -1563,23 +1563,23 @@
 #define SYM_GunshipLeave 0x02EEC0u
 #define SYM_GunshipAway 0x02EECCu
 #define SYM_GunshipTrack 0x02EED6u
-#define SYM_sub_2EF32 0x02EF32u
-#define SYM_sub_2EF4E 0x02EF4Eu
-#define SYM_sub_2EF7E 0x02EF7Eu
-#define SYM_sub_2EFBA 0x02EFBAu
-#define SYM_sub_2EFC8 0x02EFC8u
-#define SYM_sub_2EFEA 0x02EFEAu
-#define SYM_sub_2F01A 0x02F01Au
-#define SYM_sub_2F032 0x02F032u
-#define SYM_sub_2F06E 0x02F06Eu
-#define SYM_sub_2F08C 0x02F08Cu
-#define SYM_sub_2F0A8 0x02F0A8u
-#define SYM_sub_2F0BC 0x02F0BCu
-#define SYM_sub_2F0CA 0x02F0CAu
-#define SYM_sub_2F0F6 0x02F0F6u
-#define SYM_sub_2F132 0x02F132u
-#define SYM_sub_2F162 0x02F162u
-#define SYM_sub_2F19C 0x02F19Cu
+#define SYM_TigerFigure 0x02EF32u
+#define SYM_TigerFigureStart 0x02EF4Eu
+#define SYM_TigerFigureInit 0x02EF7Eu
+#define SYM_TigerFigureFloor 0x02EFBAu
+#define SYM_TigerFigureStand 0x02EFC8u
+#define SYM_TigerFigureCrouch 0x02EFEAu
+#define SYM_TigerFigureLeap 0x02F01Au
+#define SYM_TigerFigureAir 0x02F032u
+#define SYM_TigerFigureEnd 0x02F06Eu
+#define SYM_TigerFigure2 0x02F08Cu
+#define SYM_TigerFigure2Start 0x02F0A8u
+#define SYM_TigerFigure2Floor 0x02F0BCu
+#define SYM_TigerFigure2Wait 0x02F0CAu
+#define SYM_TigerFigure2Air 0x02F0F6u
+#define SYM_TigerFigure2Crouch 0x02F132u
+#define SYM_TigerFigure2Pose 0x02F162u
+#define SYM_TigerFigure2Stay 0x02F19Cu
 #define SYM_sub_2F396 0x02F396u
 #define SYM_sub_2F39A 0x02F39Au
 #define SYM_sub_2F3E6 0x02F3E6u
@@ -5378,23 +5378,23 @@ static const struct sym rom_syms[] = {
     { 0x02EEC0u, "GunshipLeave" },
     { 0x02EECCu, "GunshipAway" },
     { 0x02EED6u, "GunshipTrack" },
-    { 0x02EF32u, "sub_2EF32" },
-    { 0x02EF4Eu, "sub_2EF4E" },
-    { 0x02EF7Eu, "sub_2EF7E" },
-    { 0x02EFBAu, "sub_2EFBA" },
-    { 0x02EFC8u, "sub_2EFC8" },
-    { 0x02EFEAu, "sub_2EFEA" },
-    { 0x02F01Au, "sub_2F01A" },
-    { 0x02F032u, "sub_2F032" },
-    { 0x02F06Eu, "sub_2F06E" },
-    { 0x02F08Cu, "sub_2F08C" },
-    { 0x02F0A8u, "sub_2F0A8" },
-    { 0x02F0BCu, "sub_2F0BC" },
-    { 0x02F0CAu, "sub_2F0CA" },
-    { 0x02F0F6u, "sub_2F0F6" },
-    { 0x02F132u, "sub_2F132" },
-    { 0x02F162u, "sub_2F162" },
-    { 0x02F19Cu, "sub_2F19C" },
+    { 0x02EF32u, "TigerFigure" },
+    { 0x02EF4Eu, "TigerFigureStart" },
+    { 0x02EF7Eu, "TigerFigureInit" },
+    { 0x02EFBAu, "TigerFigureFloor" },
+    { 0x02EFC8u, "TigerFigureStand" },
+    { 0x02EFEAu, "TigerFigureCrouch" },
+    { 0x02F01Au, "TigerFigureLeap" },
+    { 0x02F032u, "TigerFigureAir" },
+    { 0x02F06Eu, "TigerFigureEnd" },
+    { 0x02F08Cu, "TigerFigure2" },
+    { 0x02F0A8u, "TigerFigure2Start" },
+    { 0x02F0BCu, "TigerFigure2Floor" },
+    { 0x02F0CAu, "TigerFigure2Wait" },
+    { 0x02F0F6u, "TigerFigure2Air" },
+    { 0x02F132u, "TigerFigure2Crouch" },
+    { 0x02F162u, "TigerFigure2Pose" },
+    { 0x02F19Cu, "TigerFigure2Stay" },
     { 0x02F396u, "sub_2F396" },
     { 0x02F39Au, "sub_2F39A" },
     { 0x02F3E6u, "sub_2F3E6" },
