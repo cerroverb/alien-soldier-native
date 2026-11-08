@@ -204,6 +204,115 @@ void SnakePiece(uint16_t obj, uint16_t slot);                        /* $040BAA 
 void SnakeSteer(uint16_t obj);                                       /* $040BFC a5 */
 void SnakeMapping(uint16_t obj);                                     /* $040C82 a5 */
 
+/* ---- Epsilon 1's main (bosses_epsilon_main.c) ---- */
+void EpsilonTintE(void);                                             /* $046016 */
+void EpsilonTint(uint16_t obj);                                      /* $046ABC a5 */
+void EpsilonChunks7E(void);                                          /* $04607E */
+void EpsilonChunksBody(void);                                        /* $046062 */
+void EpsilonChunksRest(void);                                        /* $046074 */
+void EpsilonColumn(uint16_t n);                                      /* $047B08 d0.w */
+void EpsilonDraw(uint16_t obj);                                      /* $047A0E a5 */
+void EpsilonArmsScroll(void);                                        /* $047906 */
+void EpsilonPaletteCycle(uint16_t obj);                              /* $0478C2 a5 */
+void EpsilonFaceIdle(uint16_t obj);                                  /* $046B8A a5 */
+void EpsilonFaceBack(uint16_t obj);                                  /* $046BF2 a5 */
+void EpsilonFaceRight(uint16_t obj);                                 /* $046C08 a5 */
+void EpsilonFaceLeft(uint16_t obj);                                  /* $046C1A a5 */
+void EpsilonFaceCentre(uint16_t obj);                                /* $046C2C a5 */
+void EpsilonFace(uint16_t obj);                                      /* $046B64 a5 */
+void EpsilonEyeOpen(uint16_t eye, uint16_t obj);                     /* $046C8E a1, a5 */
+void EpsilonEyeOut(uint16_t eye, uint16_t obj);                      /* $046CA6 a1, a5 */
+void EpsilonEyeIn(uint16_t eye, uint16_t obj);                       /* $046CB8 a1, a5 */
+void EpsilonEyeStill(uint16_t eye, uint16_t obj);                    /* $046CCA a1, a5 */
+void EpsilonEyeBurst(uint16_t eye, uint16_t obj);                    /* $046CCC a1, a5 */
+void EpsilonEyeShow(uint16_t eye, uint16_t obj);                     /* $046CF0 a1, a5 */
+void EpsilonEyeSpark(uint16_t eye, uint16_t obj);                    /* $046D04 a1, a5 */
+void EpsilonEyeSparkWait(uint16_t eye, uint16_t obj);                /* $046D5C a1, a5 */
+void EpsilonEye(uint16_t eye, uint16_t obj);                         /* $046C5C a1, a5 */
+uint16_t EpsilonAnglesEven(void);                                    /* $046674  -> d0.w */
+void EpsilonFall(void);                                              /* $046692 */
+void EpsilonLift(uint16_t obj);                                      /* $0477F8 a5 */
+void EpsilonDrift(uint16_t obj);                                     /* $047832 a5 */
+void EpsilonSpread11(uint16_t x, uint16_t y, uint16_t angle, uint16_t slot); /* $0463DC d0.w, d1.w, d2.w, a0 */
+void EpsilonSpread5(uint16_t x, uint16_t y, uint16_t angle, uint16_t slot); /* $0463D2 d0.w, d1.w, d2.w, a0 */
+void EpsilonWaitJobs(uint16_t obj);                                  /* $045D70 a5 */
+void EpsilonWait(uint16_t obj);                                      /* $045D8E a5 */
+void EpsilonStart(uint16_t obj);                                     /* $045D9A a5 */
+void EpsilonChunksIn(uint16_t obj);                                  /* $046032 a5 */
+void EpsilonScrollStart(uint16_t obj);                               /* $0461A6 a5 */
+void EpsilonScrollWait(uint16_t obj);                                /* $0461BC a5 */
+void EpsilonTintDown(uint16_t obj);                                  /* $046218 a5 */
+void EpsilonMessage(uint16_t obj);                                   /* $04624A a5 */
+void EpsilonWaitTimer(uint16_t obj);                                 /* $046264 a5 */
+void EpsilonChoose(uint16_t obj);                                    /* $04627A a5 */
+void EpsilonSpinStart(uint16_t obj);                                 /* $0462AC a5 */
+void EpsilonSpinTo60(uint16_t obj);                                  /* $0462BC a5 */
+void EpsilonSpinTo80(uint16_t obj);                                  /* $0462D4 a5 */
+void EpsilonSettle(uint16_t obj);                                    /* $0462FC a5 */
+void EpsilonRingCall(uint16_t obj);                                  /* $046320 a5 */
+void EpsilonRingWait(uint16_t obj);                                  /* $046338 a5 */
+void EpsilonShotSlot1(uint16_t obj);                                 /* $04634E a5 */
+void EpsilonShotSlot2(uint16_t obj);                                 /* $046368 a5 */
+void EpsilonSpreadFire(uint16_t obj);                                /* $046382 a5 */
+void EpsilonSettle2(uint16_t obj);                                   /* $04645A a5 */
+void EpsilonRingCall2(uint16_t obj);                                 /* $04647E a5 */
+void EpsilonRingWait2(uint16_t obj);                                 /* $046496 a5 */
+void EpsilonSettle3(uint16_t obj);                                   /* $0464FE a5 */
+void EpsilonRise(uint16_t obj);                                      /* $04652E a5 */
+void EpsilonSlots(uint16_t obj);                                     /* $046560 a5 */
+void EpsilonPillarShots(uint16_t obj);                               /* $046590 a5 */
+void EpsilonPillarsWait(uint16_t obj);                               /* $0465E0 a5 */
+void EpsilonDropStart(uint16_t obj);                                 /* $04662E a5 */
+void EpsilonDrop(uint16_t obj);                                      /* $04669C a5 */
+void EpsilonLiftOff(uint16_t obj);                                   /* $046710 a5 */
+void EpsilonPillarsDown(uint16_t obj);                               /* $04673E a5 */
+void EpsilonLand(uint16_t obj);                                      /* $04676C a5 */
+void EpsilonLandSettle(uint16_t obj);                                /* $04679C a5 */
+void EpsilonHitStart(uint16_t obj);                                  /* $0467D8 a5 */
+void EpsilonHitSpin(uint16_t obj);                                   /* $046806 a5 */
+void EpsilonHitBounce(uint16_t obj);                                 /* $046818 a5 */
+void EpsilonHitFall(uint16_t obj);                                   /* $046842 a5 */
+void EpsilonHitWait(uint16_t obj);                                   /* $046866 a5 */
+void EpsilonHitRise(uint16_t obj);                                   /* $046878 a5 */
+void EpsilonHitEnd(uint16_t obj);                                    /* $04688C a5 */
+void EpsilonDefeat(uint16_t obj);                                    /* $0468A0 a5 */
+void EpsilonDefeatEyes(uint16_t obj);                                /* $0468BE a5 */
+void EpsilonDefeatFall(uint16_t obj);                                /* $046912 a5 */
+void EpsilonDefeatBurst(uint16_t obj);                               /* $046986 a5 */
+void EpsilonDefeatShow(uint16_t obj);                                /* $0469B0 a5 */
+void EpsilonPillarsBlow(uint16_t obj);                               /* $0469D6 a5 */
+void EpsilonPillarPair(uint16_t obj);                                /* $0469E0 a5 */
+void EpsilonPillarPairWait(uint16_t obj);                            /* $046A36 a5 */
+void EpsilonPillarsGone(uint16_t obj);                               /* $046A54 a5 */
+void EpsilonDefeatSparks(uint16_t obj);                              /* $046A80 a5 */
+void EpsilonDefeatTint(uint16_t obj);                                /* $046A92 a5 */
+void EpsilonDefeatClear(uint16_t obj);                               /* $046AD8 a5 */
+void EpsilonDefeatFade(uint16_t obj);                                /* $046AF2 a5 */
+void EpsilonWaitJobs2(uint16_t obj);                                 /* $046B12 a5 */
+void EpsilonEndStart(uint16_t obj);                                  /* $046B2A a5 */
+void EpsilonEndTimer(uint16_t obj);                                  /* $046B3C a5 */
+void EpsilonEndGone(uint16_t obj);                                   /* $046B5A a5 */
+void EpsilonState(uint16_t obj);                                     /* $045CE4 a5 */
+void EpsilonChunks7E(void);                                          /* $04607E */
+void EpsilonChunks94(void);                                          /* $046094 */
+void EpsilonChunksAA(void);                                          /* $0460AA */
+void EpsilonChunksC0(void);                                          /* $0460C0 */
+void EpsilonChunksD6(void);                                          /* $0460D6 */
+void EpsilonChunksEC(void);                                          /* $0460EC */
+void EpsilonChunks102(void);                                         /* $046102 */
+void EpsilonChunks118(void);                                         /* $046118 */
+void EpsilonChunks12E(void);                                         /* $04612E */
+void EpsilonChunks16A(void);                                         /* $04616A */
+
+void Epsilon(uint16_t obj);                                          /* $045AD0 a5 */
+void EpsilonSpin2Start(uint16_t obj);                                /* $04640A a5 */
+void EpsilonSpin2To60(uint16_t obj);                                 /* $04641A a5 */
+void EpsilonSpin2To80(uint16_t obj);                                 /* $046432 a5 */
+void EpsilonSpin3Start(uint16_t obj);                                /* $0464AE a5 */
+void EpsilonSpin3To60(uint16_t obj);                                 /* $0464BE a5 */
+void EpsilonSpin3To80(uint16_t obj);                                 /* $0464D6 a5 */
+void EpsilonWaitJobs3(uint16_t obj);                                 /* $046B1E a5 */
+
 /* ---- Epsilon 1 (bosses_epsilon.c) ---- */
 void EpsilonShotCheck(uint16_t obj);                                 /* $0477D8 a5 */
 void SpreadShot(uint16_t obj);                                       /* $047146 a5 */
@@ -363,6 +472,8 @@ void ViblackChainPart(uint16_t slot, uint16_t obj);                  /* $044484 
 
 /* ---- Back Stringer (bosses_backstringer.c) ---- */
 void StringerDrop(uint16_t obj);                                     /* $045696 a5 */
+void StringerShell(uint16_t obj);                                    /* $045946 a5 */
+void StringerShellPiece(uint16_t obj);                               /* $045A5A a5 */
 
 /* ---- objects of the range that belong to no boss (bosses_misc.c) ---- */
 void Bouncer(uint16_t obj);                                          /* $03F114 a5 */
