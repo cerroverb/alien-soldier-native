@@ -8,21 +8,6 @@
 #define HISCORE v_hiScore
 #define GAME_OVERS 0xFF40u               /* word, the games over (BCD, up to 9999) */
 
-/* sbcd, as the oracle's core has it, dst less src less X, in BCD */
-static uint8_t sbcd(uint8_t dst, uint8_t src, int *x)
-{
-    unsigned res = (dst & 0x0Fu) - (src & 0x0Fu) - (unsigned)*x;
-    unsigned corf = res > 0xF ? 6 : 0;
-    res += (dst & 0xF0u) - (src & 0xF0u);
-    if (res > 0xFF) {
-        res += 0xA0;
-        *x = 1;
-    } else {
-        *x = res < corf;
-    }
-    return (uint8_t)(res - corf);
-}
-
 /* $01D628. Mode $2C, state 0 the screen's reset, its tiles, the objects cleared, a fade from
  * white, one more game over counted, the display off. Then the palette, the planes' places, the
  * display on, mode $30. */
@@ -303,7 +288,7 @@ void ContinueCount(void)
         wr16(v_fadeComponents, 0xE000);
         if (rd16(v_difficulty)) {
             int x = 0;
-            wr8(0xA229, sbcd(rd8(0xA229), 1, &x));
+            wr8(0xA229, Sbcd(rd8(0xA229), 1, &x));
         }
     }
     goto done;

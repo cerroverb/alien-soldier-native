@@ -486,6 +486,16 @@
 01F9C4 FloorCell
 01F82E SetupFloor
 
+# ---- the stages' times screen's text
+020190 PutEnd
+020196 PutSpace
+02019C PutColon
+0201A2 PutMark
+0201A8 PutBcd2
+0201C8 PutBcd3
+020208 TimeDiff
+0201F4 PutTimeDiff
+
 # ---- the enemies' shared helpers
 02A092 BlinkTimed
 02A128 FlickerFrame
