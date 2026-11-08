@@ -178,7 +178,7 @@ void GustheadFinalBack(uint16_t obj);                                /* $03FECE 
 void GustheadDefeat(uint16_t obj);                                   /* $03FEF2 a5 */
 void GustheadDefeatSlow(uint16_t obj);                               /* $03FF00 a5 */
 void GustheadDefeatFall(uint16_t obj);                               /* $03FF1E a5 */
-void GustheadDefeatSparks(uint16_t obj);                             /* $03FF46 a5 */
+uint16_t GustheadDefeatSparks(uint16_t obj);                         /* $03FF46 a5 -> a0 */
 void GustheadDefeatTint(uint16_t obj);                               /* $03FFE4 a5 */
 void GustheadTint(void);                                             /* $03FFFE */
 void GustheadDefeatHold(uint16_t obj);                               /* $040018 a5 */

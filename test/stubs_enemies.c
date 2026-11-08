@@ -17,3 +17,6 @@ STUB int sub_0E2F6(uint16_t angle, uint16_t x, uint16_t y)
     replay_apply(c);
     return CCR_Z(c);   /* Z when a slot was found */
 }
+
+/* $02690E, a type $354 object at $C680 at the object's place */
+STUB_A(sub_2690E, R_A5)
