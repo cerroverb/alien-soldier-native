@@ -14,6 +14,7 @@
 #include "stages.h"
 #include "player.h"
 #include "frontend.h"
+#include "bosses2.h"
 
 /* ---- the reset and the main loop (boot.c) ---- */
 extern int checksum_check;

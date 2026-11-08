@@ -981,6 +981,284 @@
 026BBA RasterNone            # an rts
 026B8C RasterEffect          # the stage's raster effect (the words at $26B9C, from $26BA6)
 
+# ---- Jampan, stage 18's boss (types $218-$23C)
+04912E Jampan                # type $218, JampanStep, then plane B by the head
+049138 JampanStep            # the counter, the death, the bob, the state (the words at $491D6, each from itself)
+049240 JampanWait
+049258 JampanInit
+0492F4 JampanParts
+049440 JampanChunks
+04953E JampanState04
+049570 JampanState06
+0495C6 JampanState08
+049610 JampanState0A
+04964A JampanState0C
+049666 JampanState0E
+0496AA JampanState10
+0496CE JampanState12
+0496EE JampanState14
+0497AA JampanState16
+0497FE JampanState18
+049862 JampanState1A
+049898 JampanState1C
+0498C0 JampanState1E
+0498F2 JampanState20
+049930 JampanState22
+049950 JampanState24
+049992 JampanState26
+049A14 JampanState28
+049A7E JampanState2E
+049AAE JampanState30
+049ACE JampanState32
+049AF6 JampanState34
+049B2A JampanState36
+049B64 JampanState38
+049BBC JampanState3A
+049BE6 JampanState3C
+049C04 JampanState3E
+049C72 JampanState40
+049C90 JampanState42
+049CC8 JampanState44
+049CE2 JampanState46
+049D12 JampanState48
+049D56 JampanState4A
+049D70 JampanState4C
+049D92 JampanState4E
+049DB2 JampanState52
+049E26 JampanState54
+049E64 JampanState56
+049E9A JampanState58
+049ED2 JampanTint
+049EB2 JampanState5A
+049EEC JampanState5C
+049F0E JampanState5E
+049F22 JampanState60
+049F40 JampanState62
+049F88 JampanState64
+049FEE JampanState66
+04A018 JampanEndTimer
+04A026 JampanEndCount
+04A07E JampanFollowX
+04A08A StepTowardPlayerX
+04A0A8 JampanFollowY
+04A0C6 JampanAimTilt
+04A0F8 JampanTiltY
+04A118 JampanTailOn
+04A144 JampanTailOff
+04A160 JampanTail            # the tail from the first segment (a2 the sine table)
+04A6E0 JampanCamera
+04A6FA JampanTurn            # the 16 segments placed from the head by $9400-$942A (a2, the sine table)
+04A78A PlaceTurned           # a0 from a1 at radius d4, turned by d5-d7 (a2 the sine table)
+04A034 JampanRemains         # type $23C (the words at $4A040)
+04A044 JampanRemainsInit
+04A078 JampanRemainsTurn
+04A1E4 JampanShot            # type $238 (the words at $4A218)
+04A222 JampanShotInit
+04A236 JampanShotBounce
+04A270 JampanShotWait
+04A2B2 JampanShotBurst
+04A300 JampanSwing           # type $234 (the words at $4A322)
+04A316 JampanSwingState
+04A328 JampanSwingWait
+04A340 JampanSwingMove
+04A368 JampanArm             # type $220 (the words at $4A3C4)
+04A3B8 JampanArmState
+04A3CA JampanArmWait
+04A3D8 JampanArmReach
+04A40C JampanArmBack
+04A432 JampanHand            # type $224 (the words at $4A470)
+04A464 JampanHandState
+04A478 JampanHandWait
+04A48A JampanHandShow
+04A4A2 JampanHandOpen
+04A50C JampanHandClose
+04A53A JampanJaw             # type $228 (the words at $4A546)
+04A54E JampanJawInit
+04A56C JampanJawWait
+04A57E JampanJawOpen
+04A5F0 JampanJawClose
+04A65E JampanDebugPad        # pad 1 turns the body (a test left in)
+049DB0 JampanState50         # an rts
+04A016 JampanState68         # an rts
+04A116 JampanNothing         # an rts
+04A2FE JampanShotState8      # an rts
+04A366 JampanSwingState4     # an rts
+049A7A JampanState2A         # an rts
+049A7C JampanState2C         # an rts
+
+# ---- Destroyer-Mk2, stage 17's boss (types $240-$260)
+04A84E Destroyer             # type $240, the rows, the flash, the death, the state (the words at $4A900)
+04A938 DestroyerInit
+04AB38 DestroyerState02
+04AB44 DestroyerState04
+04AB70 DestroyerState06
+04AB90 DestroyerState08
+04ABC6 DestroyerState0A
+04ABFC DestroyerState0C
+04AC12 DestroyerState0E
+04AC30 DestroyerHarm
+04AC5A DestroyerHarmless
+04AC7C DestroyerState10
+04ACAC DestroyerState12
+04ACC4 DestroyerState14
+04ACEA DestroyerRowOrder
+04ACFA DestroyerRingBlink
+04AD12 DestroyerRingHide
+04AD2E DestroyerRingShow
+04AD4C DestroyerState16
+04AD9E DestroyerShuffle
+04ADCC DestroyerTint
+04ADD0 DestroyerTintWith
+04ADE0 DestroyerMark
+04AE0C DestroyerPush
+04AE42 DestroyerRowsMove
+04AE68 DestroyerState18
+04AEAC DestroyerState1A
+04AEDE DestroyerState1C
+04AF14 DestroyerState1E
+04AF4A DestroyerState20
+04AF5A DestroyerState22
+04AFE2 DestroyerState24      # the attack (the words at $4AFFC or $4B026 by $941A)
+04B046 DestroyerNext
+04B04C DestroyerHatchesAttack
+04B060 DestroyerHatches0
+04B084 DestroyerHatches1
+04B0AE DestroyerHatches2
+04B0E6 DestroyerCoreAttack
+04B0F8 DestroyerCore0
+04B102 DestroyerStepNext
+04B108 DestroyerFanAttack
+04B118 DestroyerFan0
+04B150 DestroyerFan1
+04B19A DestroyerDropAttack
+04B1AC DestroyerDrop0
+04B1B6 DestroyerDrop1
+04B22A DestroyerDrop2
+04B23E DestroyerThrowAttack
+04B24E DestroyerThrow0
+04B2E2 DestroyerState26
+04B2F2 DestroyerState28
+04B304 DestroyerState2A
+04B336 DestroyerState2C
+04B378 DestroyerFade
+04B348 DestroyerState2E
+04B394 DestroyerState30
+04B3B6 DestroyerState32
+04B3D0 DestroyerState34
+04B3EC DestroyerState36
+04B3FC DestroyerOpenCore
+04B400 DestroyerOpen
+04B470 DestroyerRaise
+04B490 DestroyerHatch        # type $244 (the words at $4B49C)
+04B4B2 DestroyerHatchOpen
+04B4E4 DestroyerCells0
+04B4F2 DestroyerCells1
+04B500 DestroyerCells2
+04B50E DestroyerCells3
+04B524 DestroyerHatchShow
+04B540 DestroyerHatchShoot
+04B606 DestroyerHatchSlide
+04B652 DestroyerHatchMove
+04B68C DestroyerHatchLines
+04B6AC DestroyerHatchShut
+04B6C6 DestroyerHatchWait
+04B6D2 DestroyerHatchClose
+04B6F8 DestroyerShut0
+04B706 DestroyerShut1
+04B714 DestroyerShut2
+04B722 DestroyerShut3
+04B730 DestroyerHatchDone
+04B73C DestroyerPiece        # type $258 (the words at $4B748 by +$46)
+04B74E DestroyerPieceRing
+04B760 DestroyerPieceHeld
+04B7A0 DestroyerPieceFall
+04B80E DestroyerPieceDrop
+04B852 DestroyerDrop0Out
+04B87A DestroyerDrop1Stop
+04B894 DestroyerDrop2Turn
+04B8B8 DestroyerPieceOff
+04B8DA DestroyerPieceKnocked
+04B904 DestroyerPieceThrown
+04B95C DestroyerThrow0Out
+04B96E DestroyerThrow1Stop
+04B984 DestroyerThrow2Spread
+04B9B0 DestroyerThrowOff
+04B9D2 DestroyerThrowKnocked
+04B9FC DestroyerShot         # type $248 (the words at $4BA1C)
+04BA20 DestroyerShotWait
+04BA3E DestroyerShotFly
+04BA50 DestroyerCore         # type $25C (the words at $4BA5C)
+04BA66 DestroyerCoreBombs
+04BB0C DestroyerCoreWait
+04BB1E DestroyerCoreRest
+04BB2A DestroyerBomb         # type $260 (the words at $4BB36)
+04BB3E DestroyerBombWait
+04BB56 DestroyerBombOut
+04BB72 DestroyerBombTurn
+04BB88 DestroyerBombFall
+04BBF0 DestroyerPalette
+04BC44 DestroyerParts        # the parts placed around the boss, d1 left the last ring piece's priority
+04BD50 DestroyerFrameSelf
+04BD52 DestroyerFrame
+04BDFE DestroyerScrollTop
+04BE16 DestroyerSparks
+04B4B0 DestroyerHatchIdle     # an rts
+04B80C DestroyerPieceGone     # an rts
+04BA64 DestroyerCoreIdle      # an rts
+
+# ---- Bugmax's pieces, stage 12 (types $338-$344)
+04D3C4 BugmaxWreck           # type $344
+04D444 BugmaxPod             # type $338 (the words at $4D45C)
+04D462 BugmaxPodInit
+04D47E BugmaxPodBounce
+04D506 BugmaxPodBlink
+04D53C BugmaxFlicker
+04D568 BugmaxSpawnEgg
+04D5C8 BugmaxEgg             # type $33C (the words at $4D5FE)
+04D608 BugmaxEggFall
+04D692 BugmaxEggDarken
+04D6AE BugmaxEggDark
+04D6BE BugmaxEggLighten
+04D6EA BugmaxEggTint
+04D718 BugmaxSpawnBomb
+04D79C BugmaxBomb            # type $340 (the words at $4D7D6)
+04D7DA BugmaxBombInit
+04D7E4 BugmaxBombBounce
+04D53A BugmaxPodRest          # an rts
+04D6E8 BugmaxEggGone          # an rts
+
+# ---- Shield Viper's shields and pieces, stages 20-21 (types $370-$37C)
+04ED96 ViperShield           # type $370 (the words at $4EDA8)
+04EDBA ViperShieldThrow
+04EDFE ViperShieldAim
+04EE54 ViperShieldFly
+04EE9C ViperShieldBack
+04EEDC ViperShieldReturn
+04EEFE ViperShieldDone
+04EF2E ViperPiece            # type $378 (the words at $4EF6A)
+04EF70 ViperPieceArm
+04EFA4 ViperPieceBlink
+04EFDC ViperPieceFly
+04F01E ViperSpinSelf
+04F020 ViperSpin
+04F036 ViperHold
+04F090 ViperTurn
+04F0BA ViperSpawnBurst
+04F10C ViperBurst            # type $374
+04F1A6 ViperBlade            # type $37C (the words at $4F1B2)
+04F1B8 ViperBladeStart
+04F1FC ViperBladeFly
+04F22C ViperSpark
+04F530 ViperPicture
+04EDB8 ViperShieldIdle        # an rts
+04EE9A ViperShieldGone        # an rts
+04F26C ViperBladeRest         # an rts
+
+# ---- objects of Wolf Garopa's stage, 22 (types $408, $418, $420)
+050AF0 GaropaRock         # type $408
+050D50 GaropaDoor         # type $418
+050E0C GaropaPiece        # type $420
+
 # ---- work RAM
 FFF700 v_dmaCommand          # a DMA's command, written out from here as two words
 FFF704 v_frameReady          # set at the reset's end
