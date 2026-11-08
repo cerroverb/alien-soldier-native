@@ -24,7 +24,29 @@
 000A7A VBlank                # the vertical-blank interrupt, the whole frame's logic
 000B82 CheckPause            # Start on a pad that may pause pauses or resumes the game
 000C16 GameFrame             # the timers, then the mode's routine (the table at $C7C)
-001356 HintEffect            # the H-interrupt effect for the frame (a table of routines)
+
+# ---- H-interrupt effects
+001356 HintEffect            # the effect v_hintEffect names (the table at $1360)
+0013BC HintNone
+0013DE HintLines0
+001436 HintLines1Regs
+00147E HintLines7
+0014B6 HintLines7b
+0014EE HintBands0
+001546 HintScroll
+0015BC HintBands1
+0015F4 HintBands3
+00162C HintBands7
+001662 HintLines1
+00169A HintSplit
+00172A HintRows1
+001782 HintPlanes
+001904 HintLine3
+00195C HintWater
+001A8E HintLine3b
+001ADC HintLines1c
+001B24 HintRows0
+001C1E HintHalf
 
 # ---- the VDP
 000EDC VdpWriteReg0          # register 0, its H-interrupt bit off while the display is off
@@ -81,6 +103,9 @@ FFFF08 v_random              # long, the random number's seed
 FFFF28 v_fadeColor           # the colour CRAM is filled with while the display is off
 FFFF3E v_slowdown            # word, the frame divider's setting (0, every frame runs)
 FFF745 v_soundBusy           # set while the sound driver runs
+FFF74A v_hintEffect          # word, the H-interrupt effect, an index times 4
+FFF74E v_hintState           # word, 0 until the effect's first frame
+FFEE00 v_hintCode            # the H-interrupt handler, copied here (the level 4 vector)
 FFF754 v_jobBufferFull       # a job's tiles wait for the vertical blank's DMA (cleared by it)
 FFF720 v_jobKind             # the running job's kind | $8000, 0, no job list running
 FFF722 v_jobLength           # the current job's tiles, or bytes

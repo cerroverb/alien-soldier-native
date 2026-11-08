@@ -32,6 +32,29 @@ void VBlank(void);                                                   /* $000A7A 
 void CheckPause(void);                                               /* $000B82 */
 void GameFrame(void);                                                /* $000C16 */
 
+/* ---- H-interrupt effects (hint.c) ---- */
+void HintEffect(void);                                               /* $001356 a6=reg_a6 -> a6=reg_a6 */
+void HintNone(void);                                                 /* $0013BC */
+void HintLines0(void);                                               /* $0013DE -> a6=reg_a6 */
+void HintLines1Regs(void);                                           /* $001436 -> a6=reg_a6 */
+void HintLines7(void);                                               /* $00147E -> a6=reg_a6 */
+void HintLines7b(void);                                              /* $0014B6 -> a6=reg_a6 */
+void HintBands0(void);                                               /* $0014EE -> a6=reg_a6 */
+void HintScroll(void);                                               /* $001546 */
+void HintBands1(void);                                               /* $0015BC -> a6=reg_a6 */
+void HintBands3(void);                                               /* $0015F4 -> a6=reg_a6 */
+void HintBands7(void);                                               /* $00162C -> a6=reg_a6 */
+void HintLines1(void);                                               /* $001662 -> a6=reg_a6 */
+void HintSplit(void);                                                /* $00169A -> a6=reg_a6 */
+void HintRows1(void);                                                /* $00172A -> a6=reg_a6 */
+void HintPlanes(void);                                               /* $001782 -> a6=reg_a6 */
+void HintLine3(void);                                                /* $001904 -> a6=reg_a6 */
+void HintWater(void);                                                /* $00195C */
+void HintLine3b(void);                                               /* $001A8E -> a6=reg_a6 */
+void HintLines1c(void);                                              /* $001ADC -> a6=reg_a6 */
+void HintRows0(void);                                                /* $001B24 -> a6=reg_a6 */
+void HintHalf(void);                                                 /* $001C1E */
+
 /* ---- the VDP (vdp.c) ---- */
 void VdpWriteReg0(void);                                             /* $000EDC */
 void VdpWriteRegs(void);                                             /* $000E9C */
@@ -70,7 +93,6 @@ int QueueSound(uint8_t id);                                          /* $0034EE 
 uint32_t Random(void);                                               /* $003980 -> d0 */
 
 /* ---- called, not ported yet (test/stubs.c has their recorded stand-ins) ---- */
-void HintEffect(void);
 void SoundDriver(void);
 void sub_29E2E(void);
 void sub_23CBA(void);

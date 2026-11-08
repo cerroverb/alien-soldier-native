@@ -28,8 +28,9 @@ ROM_SIZE = 0x200000
 
 
 # tables of routines the game reaches through data (not a jump table's pattern), every entry is
-# code. (address, entries), none listed yet
-CODE_TABLES = []
+# code. (address, entries), the modes ($C7C, GameFrame's), the H-interrupt effects ($1360,
+# HintEffect's), the command lists' ($2650) and the jobs' ($288C) routines
+CODE_TABLES = [(0x000C7C, 37), (0x001360, 23), (0x002650, 8), (0x00288C, 8)]
 
 
 def code_table_entries(rom):
