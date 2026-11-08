@@ -175,7 +175,7 @@ void FlyChainSend(uint16_t obj);                                     /* $02D9E0 
 void FlyChainWait(uint16_t obj);                                     /* $02DA1A a5 */
 
 /* ---- the birds (enemies_birds.c) ---- */
-extern uint32_t reg_d2;   /* d2 as the routine before left it (BirdFall reads it, the tests set it) */
+
 void BirdInit(uint16_t obj, uint16_t kind);                          /* $02DA3A a5, d0.w */
 void BirdArt(uint16_t obj);                                          /* $02DA8C a5 */
 void BirdFace(uint16_t obj);                                         /* $02DAB0 a5 */

@@ -57,8 +57,14 @@ static int is_ported(uint32_t pc)
     return 0;
 }
 
+/* REG_D2_CHECK=1, reg_d2 after each record against the 68k's d2, per routine (no failure) */
+static long d2_bad[8192], d2_seen[8192];
+static int d2_check = -1;
+
 static int run_record(Record *r, const Port *p)
 {
+    if (d2_check < 0) d2_check = getenv("REG_D2_CHECK") != NULL;
+    reg_d2 = r->regs_in[R_D2];
     memcpy(ram, r->ram_in, RAM_SIZE);
     hal_replay_sr((uint16_t)r->regs_in[R_SR]);
     replay_begin(r);
@@ -77,6 +83,10 @@ static int run_record(Record *r, const Port *p)
             }
             bad++;
         }
+    }
+    if (d2_check) {
+        long k = p - ports;
+        if (k >= 0 && k < 8192) { d2_seen[k]++; if ((uint16_t)reg_d2 != (uint16_t)r->regs_out[R_D2]) d2_bad[k]++; }
     }
     int left = replay_unconsumed(r, is_ported);
     if (left && verbose) {
@@ -136,6 +146,14 @@ int main(int argc, char **argv)
         if (!cap_load(caps[c], &recs, &n)) { fprintf(stderr, "cannot load %s\n", caps[c]); return 2; }
         run_capture(recs, n, only, nonly, &tested, &failed, &skipped);
         cap_free(recs, n);
+    }
+    if (d2_check) {
+        long routines = 0;
+        for (const Port *p = ports; p->name; p++) {
+            long k = p - ports;
+            if (k < 8192 && d2_bad[k]) { printf("reg_d2 %-24s %ld of %ld records\n", p->name, d2_bad[k], d2_seen[k]); routines++; }
+        }
+        printf("reg_d2: %ld routines leave d2 otherwise than the 68k\n", routines);
     }
     printf("captest: %ld / %ld records passed, %ld failed, %ld skipped, %d capture%s\n",
            tested - failed, tested, failed, skipped, ncaps, ncaps == 1 ? "" : "s");

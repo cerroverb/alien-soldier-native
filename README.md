@@ -262,9 +262,14 @@ European release (slower).
   - Paused (8 November 2026, the session's usage limit), the branches `area/bossesr` (the rest of
     `$3D0AE`-`$4912D`) and `area/bosses2r` (the rest of `$4912E`-`$5A43B`) on origin hold work in
     progress, not yet merged or checked here.
-  - Open, BirdFall (`$2DEFE`) reads a d2 the previous object's routine left (`reg_d2`, set from
-    each record in the tests), natively nothing sets it yet. Registers carried from one object's
-    routine to the next need a native model before step 4.
+  - Open, before step 4, d2 carried from one object's routine to the next. BirdFall (`$2DEFE`)
+    starts its ring of sparks at the angle in d2, which neither it nor the object loop sets, it is
+    the d2 the previous object's routine left (recorded predecessors, Bird, BirdFall, the skater
+    spawner, Hopper, HopperFall, WalkerFall, HealthPickup, `$310E6`). The C keeps it in the global
+    `reg_d2` (game.h), the tests set it from each record and from each replayed call.
+    `REG_D2_CHECK=1 ./build/captest out/captures/*.cap` lists the ported routines whose exit
+    `reg_d2` differs from the 68k's d2, 540 now. Each must set `reg_d2` where the 68k writes d2
+    (its draft shows the value), part by part, until the check lists none.
 - **Registers a routine leaves for the next.** Where the 68k passes on a register a routine left
   (StageMode hands HudSprites the d0 PaletteCycle left), the C returns it ("-> d0.w") and the
   records check it.

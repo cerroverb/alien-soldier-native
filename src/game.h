@@ -151,6 +151,9 @@ void call_object(uint32_t addr, uint16_t obj);       /* the same, the object in 
 void call_object_missing(uint32_t addr, uint16_t obj);
 
 /* Registers the 68k keeps from one routine to another, kept in C globals (states carry them) */
+extern uint32_t reg_d2;    /* d2 as the last routine to write it left it, an object's routine reads
+                               the one before's (BirdFall), natively every routine that writes d2
+                               must keep it (REG_D2_CHECK=1 make test lists those that do not) */
 extern uint32_t reg_a6;     /* a6, the tests set it from each recorded call (test/replay.c) */
 
 /* the work RAM words the game's wait loops spin on, each followed by a comma, test/replay.c

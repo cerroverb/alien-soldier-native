@@ -136,6 +136,7 @@ const Call *replay_next(uint32_t pc)
         if (c->consumed) continue;                 /* it was the interrupt's own */
         cursor = take(i);
         reg_a6 = c->regs_out[R_A6];                /* no routine saves a6, as the call left it */
+        reg_d2 = c->regs_out[R_D2];                /* d2 as the recorded call left it (reg_d2) */
         return c;
     }
     return NULL;
