@@ -491,6 +491,17 @@
 02A824 FlipWithFrame
 02A834 BlinkBySlot
 
+# ---- the enemies' shots
+02A8BA ReleaseHolders
+02A8EE StillPicture
+02A94C StageBlock
+02B206 AimedShotDefault
+02B210 AimedShot
+02B298 BurstingShot
+02B49E DescribedShotAt
+02B4BE DescribedShot0
+02B542 SparkShot
+
 # ---- the scroll buffers' layouts
 029E2E ScrollLayout          # the vertical blank's, the layout v_scrollLayout names (the words at $29E3E)
 029E58 ScrollLayout2
