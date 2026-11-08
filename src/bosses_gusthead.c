@@ -5,6 +5,9 @@
 #define JOINT_ANGLE     0x9400u     /* words, the first segment's three bends, as GustheadSegment reads them */
 #define JOINT_BEND2     0x9404u
 #define JOINT_BEND3     0x9408u
+#define JOINT_TURN1     0x940Cu     /* longs, the three joints' speeds (16.16) */
+#define JOINT_TURN2     0x9410u
+#define JOINT_TURN3     0x9414u
 #define WIND            0x9428u     /* long, the wind's speed (bit 31, blowing left) */
 #define MAPPING_COUNTS  0x9502u     /* words, the segments drawn with each mapping, this frame */
 #define ARENA_SPEED     0xA960u     /* long, the arena's scroll, added to loose segments' x */
@@ -308,4 +311,83 @@ void SegmentMapping(uint16_t obj)
     wr16(obj + 0xC, 0);
     i >>= 1;
     wr16(MAPPING_COUNTS + i, rd16(MAPPING_COUNTS + i) + 1);
+}
+
+/* $04058A. v_scriptEndSpeed, the first joint's turn ($940C), else the third's ($9414), a 16th
+ * of it (a 32nd on the easiest). */
+void GustheadDrift(void)
+{
+    uint32_t v = rd32(JOINT_TURN1);
+    if (v || (v = rd32(JOINT_TURN3)) != 0)
+        v = (uint32_t)((int32_t)v >> (rd16(v_difficulty) ? 4 : 5));
+    wr32(v_scriptEndSpeed, v);
+}
+
+/* $0405A8. The three joints turn by their speeds (16.16, each angle kept to $1FF). */
+void GustheadJointsTurn(void)
+{
+    if (rd32(JOINT_TURN1)) {
+        wr32(JOINT_ANGLE, rd32(JOINT_ANGLE) + rd32(JOINT_TURN1));
+        wr16(JOINT_ANGLE, rd16(JOINT_ANGLE) & 0x1FF);
+    }
+    if (rd32(JOINT_TURN2)) {
+        wr32(JOINT_BEND2, rd32(JOINT_BEND2) + rd32(JOINT_TURN2));
+        wr16(JOINT_BEND2, rd16(JOINT_BEND2) & 0x1FF);
+    }
+    if (rd32(JOINT_TURN3)) {
+        wr32(JOINT_BEND3, rd32(JOINT_BEND3) + rd32(JOINT_TURN3));
+        wr16(JOINT_BEND3, rd16(JOINT_BEND3) & 0x1FF);
+    }
+}
+
+/* swap, add.w, add.w, a product's high word times 4, as a word */
+static int16_t high4(int32_t p)
+{
+    return (int16_t)(uint16_t)(((uint32_t)p >> 16) << 2);
+}
+
+/* $04065A. The arms, four of four segments each from the boss (the slots after it), each one at
+ * its distance (+$48) from the one before along its three angles (+$4E, +$50, +$52), its sprite
+ * bucket the one before's plus its depth (-$3F to $3F). The slot at +$660 is placed at the
+ * boss's +($1A, -6). */
+void GustheadArms(uint16_t obj)
+{
+    wr32(obj + 0x670, rd32(obj + 0x10));
+    wr32(obj + 0x674, rd32(obj + 0x14));
+    wr16(obj + 0x670, rd16(obj + 0x670) + 0x1A);
+    wr16(obj + 0x674, rd16(obj + 0x674) + 0xFFFA);
+    wr16(obj + 0x5C, 4);
+    uint16_t seg = (uint16_t)(obj + 0x60);
+    do {
+        uint16_t prev = obj;
+        for (int k = 0; k < 4; k++) {
+            int16_t dist = (int16_t)rd16(seg + 0x48);
+            uint16_t a = rd16(seg + 0x4E) & 0x1FE;
+            uint16_t b = rd16(seg + 0x50) & 0x1FE;
+            uint16_t c = rd16(seg + 0x52) & 0x1FE;
+            int16_t sa = (int16_t)rom16(BOSS_SINES + a), ca = (int16_t)rom16(BOSS_SINES - 0x80 + a);
+            int16_t sb = (int16_t)rom16(BOSS_SINES + b), cb = (int16_t)rom16(BOSS_SINES - 0x80 + b);
+            int16_t sc = (int16_t)rom16(BOSS_SINES + c), cc = (int16_t)rom16(BOSS_SINES - 0x80 + c);
+
+            int16_t depth = high4(high4(ca * dist) * sb);
+            depth >>= 2;
+            if (depth >= 0x3F) depth = 0x3F;
+            else if (depth <= -0x3F) depth = -0x3F;
+            wr8(seg + 0x20, (uint8_t)(depth + rd8(prev + 0x20)));
+
+            uint32_t x = (uint32_t)(sa * sc) << 2;
+            x -= (uint32_t)(high4(ca * cb) * cc) << 2;
+            x = (uint32_t)((int16_t)(x >> 16) * dist) << 2;
+            wr32(seg + 0x10, x + rd32(prev + 0x10));
+
+            uint32_t y = (uint32_t)(sa * cc) << 2;
+            y += (uint32_t)(high4(ca * cb) * sc) << 2;
+            y = (uint32_t)((int16_t)(y >> 16) * dist) << 2;
+            wr32(seg + 0x14, y + rd32(prev + 0x14));
+
+            prev = seg;
+            seg += 0x60;
+        }
+        wr16(obj + 0x5C, rd16(obj + 0x5C) - 1);
+    } while (rd16(obj + 0x5C));
 }

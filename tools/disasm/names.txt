@@ -837,6 +837,27 @@
 0403D8 DebrisFlip
 0403F0 DebrisBurstSpawn
 04046C DebrisBurst           # type $214
+04058A GustheadDrift         # v_scriptEndSpeed from the joints' turns
+0405A8 GustheadJointsTurn
+04065A GustheadArms          # four arms of four segments placed from the joints' angles
+
+# ---- the Snake
+04079E Snake                 # type $298, the head (the table at $40844)
+040854 SnakeStart
+040942 SnakeEnter
+04096C SnakeRoam
+04098C SnakeRoamGoal
+0409F0 SnakeRoamSpeed
+040A20 SnakeLow
+040A48 SnakeLeave
+040A6E SnakeDefeat
+040AB8 SnakeBreakUp
+040AF6 SnakePart             # type $29C, a body part (the table at $40B52)
+040B58 SnakePartLow
+040B9C SnakePartWait
+040BAA SnakePiece            # a0, a piece thrown from the part (a5)
+040BFC SnakeSteer            # toward ($9406, $9408), 8 every 16 frames
+040C82 SnakeMapping
 
 # ---- Viblack
 0444C2 ChainHead             # type $2EC, the chain's head, its ten links' slots at +$48
