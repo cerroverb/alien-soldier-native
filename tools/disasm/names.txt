@@ -232,6 +232,21 @@
 0095BA TitleItem3
 00A190 TitleBlink
 
+# ---- the options (modes $1C, $20)
+0095CA OptionsInit
+009774 Options               # the options' frame
+0097EE OptionsInput          # the cursor, up and down, the line's routine (the table at $98D4)
+0098E0 OptionsLine0
+0098F8 OptionsLine1
+009C4C OptionsMusic          # the sound test's music
+009CFC OptionsEffect         # the sound test's effects
+009DA0 OptionsLine2
+009DB8 OptionsLine3
+00A00E QueueRowDmaTo         # QueueRowDma, the command's high word in d0
+00A168 OptionsFlash
+00A346 OptionsCursor
+00A368 OptionsNone
+
 # ---- work RAM
 FFF700 v_dmaCommand          # a DMA's command, written out from here as two words
 FFF704 v_frameReady          # set at the reset's end
