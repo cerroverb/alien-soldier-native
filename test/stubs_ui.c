@@ -34,3 +34,4 @@ STUB void sub_10AF4(uint16_t d0, uint16_t d1)
     TAKE(sub_10AF4); ARG16(R_D0, d0, sub_10AF4); ARG16(R_D1, d1, sub_10AF4);
     replay_apply(c);
 }
+STUB void sub_1CE26(void) { TAKE(sub_1CE26); replay_apply(c); }

@@ -247,6 +247,13 @@
 00A346 OptionsCursor
 00A368 OptionsNone
 
+# ---- the password screen (modes $44, $48)
+00A3A0 PasswordInit
+00A4B6 Password              # the password screen's frame
+00A550 PasswordInput         # the digits, the end, a password of the table at $A82A starts its stage
+00A7FC PasswordLine1
+00A802 PasswordLine2
+
 # ---- work RAM
 FFF700 v_dmaCommand          # a DMA's command, written out from here as two words
 FFF704 v_frameReady          # set at the reset's end

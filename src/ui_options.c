@@ -378,3 +378,272 @@ void Options(void)
     FadeStep();
     sub_103FA();
 }
+
+/* ---- the password screen (modes $44, $48) ---- */
+
+#define PW_DIGIT 0x8068u                 /* word, the digit chosen, times 2 (8, the end) */
+#define PW_SLIDE 0x806Eu                 /* word, the cursor slides to the digit */
+#define PW_KEYS 0x806Au                  /* byte, the directions held (to repeat) */
+#define PW_REPEAT 0x806Cu                /* word, frames before a held direction repeats */
+#define PW_DIGITS 0xFF3Au                /* the four digits (1 to 10) */
+#define PW_SET 0x805Cu                   /* word, the password's set (0, 2) */
+#define PW_STAGE 0x805Eu                 /* word, its stage, one more */
+#define PW_LINE1 0x9900u                 /* the two lines of text (24 characters and $FF) */
+#define PW_LINE2 0x9980u
+
+/* a line of text at `line`, 24 blanks, then from *text an offset into it and the characters
+ * until $FF, *text left after them */
+static void password_line(uint16_t line, uint32_t *text)
+{
+    for (int i = 0; i < 24; i++) wr8((uint16_t)(line + i), 0);
+    wr8((uint16_t)(line + 24), 0xFF);
+    uint16_t at = (uint16_t)(line + bus_rd8((*text)++));
+    for (;;) {
+        uint8_t c = bus_rd8((*text)++);
+        if (c == 0xFF) return;
+        wr8(at++, c);
+    }
+}
+
+/* $00A7FC. The first line of text from *text. */
+void PasswordLine1(uint32_t *text)
+{
+    password_line(PW_LINE1, text);
+}
+
+/* $00A802. The second. */
+void PasswordLine2(uint32_t *text)
+{
+    password_line(PW_LINE2, text);
+}
+
+/* a game from the password's stage ($01CCEC), bit 0 of $FFA209, the health, the score and the
+ * game's counters reset, then the palette black */
+static void password_game(void)
+{
+    set8(0xA209, 0);
+    wr16(v_health, 0x200);
+    wr16(v_healthMax, 0x200);
+    wr32(v_score, 0);
+    wr16(0x822A, 0);
+    wr16(0xA228, 3);
+    wr16(0xFF40, 0);
+    wr16(0xFF42, 0);
+    wr16(0xFF44, 0);
+    wr16(0xFF3E, 0);
+    wr16(0x8090, 0);
+    wr8(0xFF31, 0);
+    sub_1CE26();
+    palette_black();
+}
+
+/* a digit kept within 1 and 10 (0 reads as 1) */
+static uint8_t password_digit(uint8_t d)
+{
+    if (!d) d = 1;
+    if (!((uint8_t)(d - 0xA) & 0x80)) d = 10;
+    return d;
+}
+
+/* $00A550. The password's input, left and right choose a digit (the cursor sliding to it) or
+ * the end, up and down (held, repeating) change the digit, at the end A, B or C enters it
+ * a password of the table at $A82A starts that stage, another is refused. */
+void PasswordInput(void)
+{
+    if (rd16(PW_SLIDE)) {
+        uint16_t to = rom16(0x00A70C + rd16(PW_DIGIT));
+        uint16_t d = (uint16_t)(to - rd16(CURSOR + 0x10));
+        if ((int16_t)d < 0) {
+            if ((int16_t)(uint16_t)(d + 4) < 0) {
+                wr16(CURSOR + 0x10, (uint16_t)(rd16(CURSOR + 0x10) - 4));
+                return;
+            }
+        } else if ((int16_t)(uint16_t)(d - 4) >= 0) {
+            wr16(CURSOR + 0x10, (uint16_t)(rd16(CURSOR + 0x10) + 4));
+            return;
+        }
+        wr16(CURSOR + 0x10, to);
+        wr16(PW_SLIDE, 0);
+        return;
+    }
+    uint16_t digit = rd16(PW_DIGIT), slide = 0;
+    if (rd8(v_padPressed) & 0x04) {
+        slide = 2;
+        wr16(FLASH, 0x10);
+        digit = (uint16_t)(digit - 2);
+        if ((int16_t)digit >= 0) QueueSound(0xDB);
+        else digit = 0;
+    } else if (rd8(v_padPressed) & 0x08) {
+        slide = 2;
+        wr16(FLASH, 0x10);
+        digit = (uint16_t)(digit + 2);
+        if ((int16_t)(uint16_t)(digit - 0xA) < 0) QueueSound(0xDB);
+        else digit = 8;
+    }
+    wr16(PW_DIGIT, digit);
+    wr16(PW_SLIDE, slide);
+    wr32(CURSOR + 8, 0x00A394);
+    if (digit == 8) {
+        wr32(CURSOR + 8, 0x00A39A);
+        wr8(PW_KEYS, 0xF);
+        wr16(PW_REPEAT, 0x18);
+        if (rd16(PW_SLIDE)) return;
+        uint32_t entered = rd32(PW_DIGITS), table = 0x00A82A, text;
+        uint8_t stage = 0;
+        uint16_t set;
+        for (;;) {
+            stage++;
+            if (bus_rd16(table) == 0xFFFF) {
+                text = 0x00A909;
+                PasswordLine1(&text);
+                PasswordLine2(&text);
+                if (rd8(v_padPressed) & 0x20) QueueSound(0xBB);
+                return;
+            }
+            set = 0;
+            if (bus_rd32(table) == entered) break;
+            table += 4;
+            set = 2;
+            if (bus_rd32(table) == entered) break;
+            table += 4;
+        }
+        wr16(PW_SET, set);
+        wr16(PW_STAGE, stage);
+        text = rd16(PW_SET) ? 0x00A95A : 0x00A91C;
+        PasswordLine1(&text);
+        text = 0x00A932;
+        PasswordLine2(&text);
+        uint16_t n = rom16(0x05A43E + (uint16_t)(rd16(PW_STAGE) << 1));
+        wr8(0x9907, (uint8_t)((n + 1) & 0xF));
+        wr8(0x9906, (uint8_t)((((int8_t)(uint8_t)n >> 4) + 1) & 0xF));
+        if (!(rd8(v_padPressed) & 0x20)) return;
+        wr16(v_stage, (uint16_t)((rd16(PW_STAGE) - 1) << 1));
+        wr16(0xFF0E, rd16(PW_SET));
+        QueueSound(0xAD);
+        wr16(v_mode, 0x70);
+        wr16(v_modeState, 0);
+        password_game();
+        return;
+    }
+    uint32_t text = 0x00A8F6;
+    PasswordLine1(&text);
+    PasswordLine2(&text);
+    uint8_t keys = rd8(v_padHeld) & 0xF;
+    if (keys != rd8(PW_KEYS)) {
+        wr8(PW_KEYS, keys);
+        wr16(PW_REPEAT, 0x18);
+    } else {
+        wr16(PW_REPEAT, (uint16_t)(rd16(PW_REPEAT) - 1));
+    }
+    int32_t step = 0;
+    uint16_t buttons = v_padPressed;
+    if ((int16_t)rd16(PW_REPEAT) < 0) {
+        wr16(PW_REPEAT, 0xFFFF);
+        buttons = v_padHeld;
+        if (!(rd8((uint16_t)(v_vblankCount + 1)) & 1)) goto change;
+    }
+    if (rd8(buttons) & 0x01) {
+        step = -1;
+        if (buttons == v_padPressed) wr16(FLASH, 0xA);
+    } else if (rd8(buttons) & 0x02) {
+        step = 1;
+        if (buttons == v_padPressed) wr16(FLASH, 0xA);
+    }
+change:;
+    uint16_t at = (uint16_t)(PW_DIGITS + (rd16(PW_DIGIT) >> 1));
+    wr8(at, (uint8_t)(rd8(at) + step));
+    uint8_t d0 = password_digit(rd8(PW_DIGITS)), d1 = password_digit(rd8(PW_DIGITS + 1));
+    uint8_t d2 = password_digit(rd8(PW_DIGITS + 2)), d3 = password_digit(rd8(PW_DIGITS + 3));
+    wr8(PW_DIGITS, d0);
+    wr8(PW_DIGITS + 1, d1);
+    wr8(PW_DIGITS + 2, d2);
+    wr8(PW_DIGITS + 3, d3);
+    static const uint8_t tail[6] = { 0x2E, 0x00, 0x1D, 0x0F, 0x1E, 0xFF };
+    uint16_t line = 0x9800;
+    uint8_t digits[4] = { d0, d1, d2, d3 };
+    for (int i = 0; i < 4; i++) {
+        wr8(line++, digits[i]);
+        wr8(line++, 0);
+    }
+    for (int i = 0; i < 6; i++) wr8(line++, tail[i]);
+    DrawText(0xA300, 0x451C, 0xFFFF9800);
+}
+
+/* $00A3A0. Mode $44, state 0 the screen's reset, its tiles, a fade from white, then the planes,
+ * the palette (five colours of line 1 from $A4AC, into the copy after LoadColours' too), the
+ * cursor, the end's text, mode $48. */
+void PasswordInit(void)
+{
+    if (!rd16(v_modeState)) {
+        ScreenReset();
+        RunCommands(0x00A1F8);
+        sub_1B746();
+        wr16(v_fadeMode, 4);
+        wr16(v_fadeLevel, 0xFFF4);
+        wr16(v_fadeComponents, 0xE000);
+        FadeStep();
+        clr8((uint16_t)(v_vdpRegs + 3), 6);
+        wr8(v_displayOn, 0);
+        wr16(v_modeState, (uint16_t)(rd16(v_modeState) + 2));
+        sub_1127E();
+        return;
+    }
+    wr16(v_mode, 0x48);
+    wr16(v_modeState, 0);
+    sub_10AF4(0x400, 0);
+    wr16(0xA908, 0x600);
+    wr16(0xA90C, 0);
+    sub_10AFA(0x600, 0, 0x011336);
+    uint32_t copy;
+    LoadColours(0x00BA4A, &copy);
+    for (int i = 0; i < 5; i++) {
+        uint16_t c = rom16(0x00A4AC + 2 * (uint32_t)i);
+        wr16((uint16_t)(v_palette + 0x22 + 2 * i), c);
+        bus_wr16(copy, c);
+        copy += 2;
+    }
+    FadeStep();
+    wr8((uint16_t)(v_vdpRegs + 0x25), 0);
+    set8((uint16_t)(v_vdpRegs + 3), 6);
+    wr8(v_displayOn, 0x80);
+    wr16(0xA904, 0);
+    wr16(0xA900, 0);
+    sub_103FA();
+    OptionsCursor(0xF4, 0xDA, 0x00A394);
+    wr16(FLASH, 0);
+    wr16(PW_DIGIT, 0);
+    wr8(PW_KEYS, 0xF);
+    wr16(PW_REPEAT, 0x18);
+    wr16(PW_SLIDE, 0);
+    DrawText(0xA300, 0x4A14, 0x00477C);
+}
+
+/* $00A4B6. Mode $48, the password screen's frame, Start fades to white and back to the title. */
+void Password(void)
+{
+    if (bit8(v_fadeComponents, 1)) {
+        clr8(v_fadeComponents, 1);
+        wr16(v_mode, 0x14);
+        wr16(v_modeState, 0);
+        palette_black();
+        return;
+    }
+    if (!rd16(v_fadeMode) && (rd8(v_padPressed) & 0x80)) {
+        wr16(v_fadeMode, 2);
+        wr16(v_fadeLevel, 0);
+        wr16(v_fadeComponents, 0xE000);
+    }
+    OptionsFlash();
+    TitleBlink();
+    sub_1C97A();
+    SpritesStart();
+    sub_1C8F2();
+    PasswordInput();
+    DrawText(0x8300, 0x4714, 0xFFFF9900);
+    DrawText(0x8300, 0x4814, 0xFFFF9980);
+    sub_1A29C();
+    sub_1C902();
+    BuildSprites();
+    FadeStep();
+    sub_103FA();
+}
