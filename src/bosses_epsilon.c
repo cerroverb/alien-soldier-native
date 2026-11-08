@@ -736,7 +736,7 @@ void PillarSink(uint16_t obj)
 /* $04779E. State $10, blown up (sub_2BEBC), its row's offset $FF00, it falls as a piece. */
 void PillarBlast(uint16_t obj)
 {
-    sub_2BEBC(obj);
+    SpawnExplosionUp(obj);
     wr16(PILLAR_ROWS + rd16(obj + 0x4A) * 2, 0xFF00);
     wr16(obj + 4, rd16(obj + 4) + 2);
     wr32(obj + 8, 0xE953C);

@@ -357,7 +357,7 @@ void ShipFly(uint16_t obj)
 void ShipDefeat(uint16_t obj)
 {
     ShipSteer(obj);
-    sub_2BEF0(obj);
+    SpawnExplosionBurst(obj);
     QueueSoundUnless2(0xBC);
     wr16(obj + 2, rd16(obj + 2) & 0x7FFF);
     wr16(obj + 0x48, 0x10);
@@ -366,7 +366,7 @@ void ShipDefeat(uint16_t obj)
     wr16(obj + 4, rd16(obj + 4) + 2);
     uint16_t slot, type;
     if (!FreeSlot28(&slot, &type)) return;
-    sub_2BD20(slot, 3);
+    DropHealthMaybe(slot, 3);
     wr16(slot + 0x10, rd16(obj + 0x10));
     wr16(slot + 0x14, rd16(obj + 0x14));
 }
@@ -389,7 +389,7 @@ void ShipBreakUp(uint16_t obj)
     wr16(obj + 0x48, 0xA);
     uint16_t slot, type;
     if (!FreeSlot28(&slot, &type)) return;
-    sub_2BD20(slot, 3);
+    DropHealthMaybe(slot, 3);
     wr16(slot + 0x10, rd16(part + 0x10));
     wr16(slot + 0x14, rd16(part + 0x14));
     QueueSoundUnless2(0xBB);

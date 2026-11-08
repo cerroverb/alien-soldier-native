@@ -187,7 +187,7 @@ void StageMode(void)
     DebugColour(0xE00);
     RunShots();
     DebugColour(0);
-    sub_2C33A();
+    WalkerSpawner();
     RasterEffect();
     DebugColour(0);
     StageProcess();

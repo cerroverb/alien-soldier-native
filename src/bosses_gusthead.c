@@ -185,7 +185,7 @@ static void debris_break(uint16_t obj)
         wr16(slot + 0x10, rd16(obj + 0x10));
         wr16(slot + 0x14, rd16(obj + 0x14));
     }
-    sub_2BCFE(obj);
+    DropHealthHere(obj);
 }
 
 /* debris hit, broken when its health (+$24) is spent or the hit carried bit 4, else it stops

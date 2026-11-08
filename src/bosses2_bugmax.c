@@ -68,7 +68,7 @@ void BugmaxPodBounce(uint16_t obj)
             clr8((uint16_t)(obj + 0x22), 7);
             if (bit8((uint16_t)(obj + 0x22), 4)) {
                 clr8((uint16_t)(obj + 0x22), 4);
-                sub_2BCFE(obj);
+                DropHealthHere(obj);
                 return;
             }
             wr32((uint16_t)(obj + 0x18), 0);
@@ -276,7 +276,7 @@ void BugmaxBomb(uint16_t obj)
             return;
         }
     }
-    sub_2BD1E(7, obj);
+    DropHealthMaybeHere(obj, 7);
 }
 
 /* $04D7DA. The bomb's state 0, three bounces, then the bounce (the same frame). */
