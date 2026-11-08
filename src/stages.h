@@ -248,5 +248,4 @@ void FlowB22(uint16_t obj);                                          /* $00DBBC 
 void sub_125EE(void);
 void sub_3C110(void);
 void sub_14F06(void);
-int sub_1C11C(uint16_t from, uint16_t *slot);
 void sub_2F504(void);

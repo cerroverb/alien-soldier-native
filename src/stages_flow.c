@@ -18,7 +18,7 @@ static void stage_on(void)
 {
     wr16(0x820C, 0);
     wr16(v_stage, (uint16_t)(rd16(v_stage) + 2));
-    clr8(v_stageFlags, 7);
+    clr8(v_spawnList, 7);
     wr8(0xA209, 0);
 }
 
@@ -335,7 +335,7 @@ void FlowA34(uint16_t obj)
 {
     if (!rd16(TRANSITION)) {
         wr16(v_camBY, 0);
-        wr32(v_stageFlags, 0x1A9D4);
+        wr32(v_spawnList, 0x1A9D4);
         PreloadNextStageLong();
     }
     CameraFollowX(obj);
@@ -365,8 +365,8 @@ void TrainReset(void)
 void TrainSpawn(void)
 {
     if (bit8(0xA001, 0)) return;
-    uint16_t obj;
-    if (sub_1C11C(0xD700, &obj)) return;
+    uint16_t obj = 0xD700, type;
+    if (!FreeSlot8(&obj, &type)) return;
     wr16(obj, 0x178);
     wr16((uint16_t)(obj + 2), 0x8100);
     wr16((uint16_t)(obj + 0xE), 0x2240);
