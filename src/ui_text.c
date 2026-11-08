@@ -13,6 +13,7 @@ static void queue_row(uint16_t count, uint16_t vram, uint16_t low)
     uint8_t hi = rd8(DMA_BUF), lo = rd8((uint16_t)(DMA_BUF + 1));
     uint8_t src_mid = (uint8_t)((int8_t)hi >> 1);               /* asr.b, roxr.b, the address / 2 */
     uint8_t src_lo = (uint8_t)((hi & 1) << 7 | lo >> 1);
+    reg_d2 = (reg_d2 & 0xFFFFFF00u) | src_lo;
     q -= 2; wr16(q, low);
     q -= 2; wr16(q, vram);
     q -= 1; wr8(q, src_lo);
@@ -57,7 +58,10 @@ static uint16_t text_row(uint16_t tile, uint32_t text)
     uint16_t at = rd16(DMA_BUF), n = 0;
     for (;;) {
         uint8_t c = bus_rd8(text++);
-        if (c == 0xFF) break;
+        if (c == 0xFF) {
+            reg_d2 = 0xFF;                       /* moveq #0, move.b, the end mark */
+            break;
+        }
         wr16(at, (uint16_t)(c * 2 + tile));
         at += 2;
         n++;
@@ -106,6 +110,7 @@ void DrawNumber(uint32_t bcd, uint16_t tile, uint16_t vram, uint16_t digits)
         wr16(at, (uint16_t)(d * 2 + tile));
         at += 2;
     }
+    reg_d2 = (reg_d2 & 0xFFFF0000u) | 0xFFFF;     /* the bottom row's dbf counter */
     bottom_row(digits);
     QueueRowDma(digits, vram);
     vram = (uint16_t)(vram + 0x80);
