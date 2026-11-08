@@ -21,7 +21,7 @@ WARN    := -Wall -Wextra -Wshadow -Wstrict-prototypes -Wmissing-prototypes $(WER
 CFLAGS  ?= -std=c11 -O1 -g $(WARN)
 SRC     := $(wildcard src/*.c)
 HDR     := $(wildcard src/*.h)
-TESTSRC := test/captest.c test/replay.c test/stubs.c test/ports.c test/hal_replay.c
+TESTSRC := test/captest.c test/replay.c $(wildcard test/stubs*.c) test/ports.c test/hal_replay.c
 TESTHDR := test/replay.h test/ports.h test/stubs.h
 CAPS    := $(wildcard out/captures/*.cap)
 ROM     := Alien Soldier (J) [!].bin

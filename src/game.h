@@ -61,4 +61,4 @@ extern uint32_t reg_a6;     /* a6, the tests set it from each recorded call (tes
 
 /* the work RAM words the game's wait loops spin on, each followed by a comma, test/replay.c
  * finds the waits for the vertical blank by them (none named yet) */
-#define WAIT_VARS
+#define WAIT_VARS v_jobBufferFull,
