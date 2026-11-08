@@ -1,5 +1,5 @@
 /* The two-footed boss of the attract demo and stage 0 (type $30), a metasprite of 25 parts
- * (MetaBuild's lists at $349B6) driven by poses, each a set of fifteen 8.8 angles at $9400
+ * (MetaBuild's lists at $349B6, the root at $C620) driven by poses, each a set of fifteen 8.8 angles at $9400
  * tweened to the bytes at $383F8 by the sequences at $3832C-$383EE. It stands on one foot
  * (the parts at $CB60 and $CF80), steps, stomps, jumps, leaps across the arena, and throws
  * bouncing balls (type $158). Alien Soldier's instructions, routine by routine. */
@@ -12,10 +12,10 @@
 #define LEGS_D 0x9430u
 #define POSES 0x0383F8u             /* the poses' angle bytes, 15 each, from the sequences' offsets */
 #define OFFSETS 0x034A36u           /* AnglesTween's offsets, 15 bytes */
-#define FOOT_A 0xCB60u              /* the two feet, the parts 13 and 24 of a root at $C680 */
+#define FOOT_A 0xCB60u              /* the two feet, the parts 14 and 25 of a root at $C620 */
 #define FOOT_B 0xCF80u
 #define FLOOR 0x14E                 /* a foot's y on the floor */
-#define HEAD_ART 0xC8u              /* the head (the part 1), its art (+8) and attribute (+$E) */
+#define HEAD_ART 0xC8u              /* the head (the part 2), its art (+8) and attribute (+$E) */
 #define HEAD_ATTR 0xCEu
 #define ART_OPEN 0xEB720u           /* the head's two arts */
 #define ART_SHUT 0xEB732u
@@ -885,7 +885,7 @@ void BipedFace(uint16_t obj)
     BipedFaceSet(obj);
 }
 
-/* $037FA0. The flips (bit 11 of the attributes) of the root and the parts 1, 2, 3, 7, 11, 15
+/* $037FA0. The flips (bit 11 of the attributes) of the root and the parts 1, 2, 3, 4, 11, 15
  * and 22 by the facing (+$54), set facing right (the head's cleared), cleared facing left. */
 void BipedFaceSet(uint16_t obj)
 {
@@ -898,7 +898,7 @@ void BipedFaceSet(uint16_t obj)
     }
 }
 
-/* $037FEC. On even frames, in a free slot, a ball (type $158) from the part 1's place plus
+/* $037FEC. On even frames, in a free slot, a ball (type $158) from the part 2's place plus
  * 8 by 8, 6 frames a frame of its art, bouncing, thrown forward at (the count's remainder
  * from $20 plus 2 plus a random 0-15) / 4 a frame and up a random 0-3 / 4, facing right,
  * mirrored and $10 to the left. */

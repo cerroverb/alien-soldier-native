@@ -769,6 +769,45 @@ void BipedPose(uint16_t obj, uint32_t seq);                          /* $03811A 
 void BipedTween(uint16_t obj, uint32_t pose, uint16_t frames);       /* $0382BC a5, a0, d3.w */
 void BipedSwapLegs(uint16_t obj);                                    /* $0382F8 a5 */
 
+/* ---- stage 6's stomping boss, its shells and pieces (enemies_stomper.c) ---- */
+void Stomper(uint16_t obj);                                          /* $038518 a5 */
+void StomperClear(uint16_t obj);                                     /* $0385A4 a5 */
+void StomperBuild(uint16_t obj);                                     /* $0385CA a5 */
+void StomperWalk(uint16_t obj);                                      /* $0386EE a5 */
+void StomperStep(uint16_t obj);                                      /* $03878A a5 */
+void StomperStep2(uint16_t obj);                                     /* $038844 a5 */
+void StomperFire(uint16_t obj);                                      /* $038932 a5 */
+void StomperRiseStart(uint16_t obj);                                 /* $0389CA a5 */
+void StomperRise(uint16_t obj);                                      /* $0389DC a5 */
+void StomperDrop(uint16_t obj);                                      /* $0389F4 a5 */
+void StomperRoar(uint16_t obj);                                      /* $038A1E a5 */
+void StomperRoarWait(uint16_t obj);                                  /* $038A8C a5 */
+void StomperIntro(uint16_t obj);                                     /* $038AB0 a5 */
+void StomperDie(uint16_t obj);                                       /* $038B5C a5 */
+void StomperCamB(uint16_t obj);                                      /* $038BA6 a5 */
+void StomperDeathDebris(uint16_t obj);                               /* $038BC0 a5 */
+void StomperDeathFade(uint16_t obj);                                 /* $038C66 a5 */
+void StomperFadeOut(uint16_t obj);                                   /* $038CBE a5 */
+void StomperGone(uint16_t obj);                                      /* $038CD2 a5 */
+void StomperTint(uint16_t obj);                                      /* $038CEA a5 */
+void StomperGlow(uint16_t obj);                                      /* $038CF4 a5 */
+void StomperLanded(uint16_t obj);                                    /* $038D1C a5 */
+void StomperSprites(uint16_t obj);                                   /* $038D4C a5 */
+uint16_t StomperUpdate(uint16_t obj);                                /* $038E08 a5 -> a0 */
+void StomperShot(uint16_t obj);                                      /* $038E1C a5 */
+void StomperShell(uint16_t obj);                                     /* $038EA2 a5 */
+void StomperBurst(uint16_t obj, uint32_t table);                     /* $03902C a5, a4 */
+void StomperSmoke(uint16_t obj, uint32_t table);                     /* $03909A a5, a4 */
+void StomperPiece(uint16_t obj);                                     /* $0390F0 a5 */
+void StomperPose(uint16_t obj, uint32_t seq);                        /* $0391CC a5, a1 */
+void StomperAngles(uint16_t obj);                                    /* $03923E a5 */
+void StomperTween(uint16_t obj, uint32_t pose, uint16_t frames);     /* $0392B0 a5, a0, d3.w */
+void StomperAnglesSet(uint16_t obj, uint32_t pose);                  /* $0392C6 a5, a0 */
+void StomperLayoutRow(void);                                         /* $0393A6 */
+void StomperChunks(uint16_t index);                                  /* $0393BE d0.w */
+
 /* ---- called, not ported yet (test/stubs_enemies.c has their recorded stand-ins) ---- */
 int sub_0E2F6(uint16_t angle, uint16_t x, uint16_t y);              /* d4.w, d5.w, d6.w -> Z, a spark off at an angle, Z when a slot was found */
 void sub_2690E(uint16_t obj);                                        /* a5, a type $354 object at $C680 */
+void sub_2AFDE(uint16_t slot, uint16_t obj, uint16_t angle, uint16_t dx, uint16_t dy);   /* a0, a5, d0.w, d1.w, d2.w, a type $50 shot */
+void sub_2B60C(uint16_t slot, uint16_t obj, uint16_t dx, uint16_t dy);   /* a0, a5, d1.w, d2.w, a type $54 shot */
