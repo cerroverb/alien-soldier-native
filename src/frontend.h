@@ -153,6 +153,18 @@ void DrawSetupScreen(void);                                          /* $01F02E 
 void WeaponSetupInit(void);                                          /* $01EE9E */
 void WeaponSetupState(void);                                         /* $01F12C */
 void WeaponSetup(void);                                              /* $01F084 */
+void DrawSetupTitle(void);                                           /* $01F612 */
+void DrawControlsLineLit(void);                                      /* ($01F68A, in DrawControlsLine's routine) */
+void DrawControlsLine(void);                                         /* $01F696 */
+void FindControls(void);                                             /* $01F6AC */
+void DrawSetupLine3(void);                                           /* $01F70C */
+void DrawSetupLine3Lit(void);                                        /* ($01F700, in DrawSetupLine3's routine) */
+int ScrollToward(void);                                              /* $01F720 -> !Z */
+void SetupArrows3(void);                                             /* $01F73C */
+void SetupArrows2(void);                                             /* $01F784 */
+void SetupFlash(void);                                               /* $01F7BE */
+void FloorCell(uint16_t at, uint8_t a, uint8_t b);                   /* $01F9C4 d0.w, d1.b, d2.b */
+void SetupFloor(void);                                               /* $01F82E */
 
 /* ---- called, not ported yet (test/stubs_frontend.c has their recorded stand-ins) ---- */
 int sub_10DB2(void);
@@ -187,8 +199,3 @@ void sub_12B68(void);
 void sub_14F06(void);
 void sub_1319E(void);
 void sub_131AE(uint16_t d0, uint16_t d3);
-void sub_1F612(void);
-void sub_1F6AC(void);
-void sub_1F696(void);
-void sub_1F70C(void);
-void sub_1F82E(void);
