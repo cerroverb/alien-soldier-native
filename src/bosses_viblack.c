@@ -67,6 +67,7 @@ void ChainHead(uint16_t obj)
     }
 
     uint16_t angle = rd16(obj + 6);
+    reg_d2 = (reg_d2 & 0xFFFF0000u) | angle;
     int16_t speed = (int16_t)rd16(obj + 0x44) < 0 ? 15 : 20;
     int16_t sy = (int16_t)rom16(BOSS_SINES - 0x80 + (int16_t)angle);
     int32_t sx = (int16_t)rom16(BOSS_SINES + (int16_t)angle);
@@ -76,6 +77,7 @@ void ChainHead(uint16_t obj)
     wr16(obj + 0x44, rd16(obj + 0x44) - 1);
     if ((int16_t)rd16(obj + 0x44) >= 0) return;
     uint16_t d = (uint16_t)(rd16(obj + 0x40) - rd16(obj + 6));
+    reg_d2 = (reg_d2 & 0xFFFF0000u) | d;
     if ((int16_t)d == 0) {
         wr16(obj + 0x42, rd16(obj + 0x42) ^ 2);
         wr16(obj + 0x40, rom16(CHAIN_TURNS + rd16(obj + 0x42)));

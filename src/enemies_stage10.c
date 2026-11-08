@@ -944,6 +944,7 @@ void GunshipFire(uint16_t obj)
             angle = 0;
             dx = 0x18;
         }
+        reg_d2 = (reg_d2 & 0xFFFF0000u) | 0x8004;
         AimedShotDefault(slot, gun, dx, 0, 0x8004, angle);
         if (bit8(O(obj, 0xE), 3)) wr16(O(slot, 0x50), 0xFFFA);
         else wr16(O(slot, 0x50), 6);

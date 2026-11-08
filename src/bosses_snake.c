@@ -139,6 +139,7 @@ void SnakeRoamGoal(uint16_t obj)
     if (!(rd16(v_gameFrames) & 0x7F)) wr16(obj + 0x52, rd16(obj + 0x52) + 1);
     uint16_t i = rom16(ROAM_STEPS + (rd16(obj + 0x52) & 0xF) * 2);
     wr16(SNAKE_GOAL_X, (uint16_t)(rd16(v_camX) + rom16(ROAM_X + i)));
+    reg_d2 = (reg_d2 & 0xFFFF0000u) | (uint16_t)(rd16(v_camX) + rom16(ROAM_X + i));
     wr16(SNAKE_GOAL_Y, rom16(ROAM_Y + i));
 }
 

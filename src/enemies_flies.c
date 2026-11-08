@@ -79,6 +79,7 @@ void FlyHeading(uint16_t obj)
  * its slot) a shot at the player (sub_2B206) when it is $20 or more away. */
 void FlyMove(uint16_t obj, uint16_t rx, uint16_t ry)
 {
+    reg_d2 = (reg_d2 & 0xFFFF0000u) | rx;   /* rx is d2.w (the callers' move.w) */
     uint16_t a = rd16(O(obj, 0x4C)) & 0x1FE;
     int16_t sy = (int16_t)rom16(SINE_TABLE - 0x80 + a);
     int16_t sx = (int16_t)rom16(SINE_TABLE + a);
@@ -93,6 +94,7 @@ void FlyMove(uint16_t obj, uint16_t rx, uint16_t ry)
     wr16(O(obj, 0x56), slot);
     uint32_t d1, a0;
     uint16_t angle = AngleToPlayer(obj, &d1, &a0);
+    reg_d2 = (reg_d2 & 0xFFFF0000u) | 0x8004;
     AimedShotDefault(rd16(O(obj, 0x56)), obj, 0, 0, 0x8004, angle);
 }
 
@@ -253,6 +255,7 @@ void FlyEnd(uint16_t obj)
         if (FreeSlot28(&slot, &type)) {
             wr16(O(slot, 0x10), rd16(O(obj, 0x10)));
             wr16(O(slot, 0x14), rd16(O(obj, 0x14)));
+            reg_d2 = (reg_d2 & 0xFFFF0000u) | 0x8004;
             DescribedShot0(slot, 0x8004, 0);   /* (d6 unused, the description at $2B526 aims at the player) */
         }
     }

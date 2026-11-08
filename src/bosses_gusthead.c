@@ -62,6 +62,7 @@ void GustheadSegment(uint16_t obj)
         old = rd8(obj + 0x58 + k); wr8(obj + 0x58 + k, b2); b2 = old;
         old = rd8(obj + 0x5C + k); wr8(obj + 0x5C + k, b3); b3 = old;
     }
+    reg_d2 = (reg_d2 & 0xFFFF0000u) | (d2 & 0xFF00) | b2;   /* clr.w d2, then d2.w, then its low byte */
     SegmentMapping(obj);
 }
 
@@ -78,6 +79,7 @@ void SegmentLoose(uint16_t obj)
     uint32_t y = (uint32_t)vy << 3;
     if ((int32_t)y >= 0) y = (uint32_t)-y;
     wr32(obj + 0x1C, y);
+    reg_d2 = y;
 }
 
 /* $04016A. State 2, falling (gravity $1000), from y $150 it stops and lies there (sub_2A79C,
@@ -382,6 +384,7 @@ void GustheadArms(uint16_t obj)
 
             uint32_t y = (uint32_t)(sa * cc) << 2;
             y += (uint32_t)(high4(ca * cb) * sc) << 2;
+            reg_d2 = (uint32_t)(high4(ca * cb) * sc) << 2;   /* that product, the last in d2 */
             y = (uint32_t)((int16_t)(y >> 16) * dist) << 2;
             wr32(seg + 0x14, y + rd32(prev + 0x14));
 

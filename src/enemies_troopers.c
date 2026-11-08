@@ -284,6 +284,7 @@ void GunnerFire(uint16_t obj)
     uint16_t angle = TrooperAim(obj, &dx, &dy);
     uint16_t slot, type;
     if (!FreeSlot28(&slot, &type)) return;
+    reg_d2 = (reg_d2 & 0xFFFF0000u) | (uint16_t)(rd16(v_shotPriority) + 0x40);
     AimedShot(slot, obj, dx, dy, (uint16_t)(rd16(v_shotPriority) + 0x40), angle, 10);
 }
 

@@ -440,6 +440,7 @@ void RingShuffle(uint16_t obj)
     uint16_t i = rd8(v_random) & 7, j = rd8(v_random + 1) & 7;
     if (i == j) return;
     uint8_t b = rd8(obj + 0x50 + i);
+    reg_d2 = (reg_d2 & 0xFFFFFF00u) | b;
     wr8(obj + 0x50 + i, rd8(obj + 0x50 + j));
     wr8(obj + 0x50 + j, b);
     wr16(obj + 0x48, rd16(obj + 0x48) - 1);

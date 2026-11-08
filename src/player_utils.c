@@ -94,12 +94,13 @@ int FreeOrSpareSlot(uint16_t *slot, uint16_t *type)
 /* $01C288. Every object of the 61 from $C620 cleared but types `keep` and `keep2`. */
 void ClearObjectsBut(uint16_t keep, uint16_t keep2)
 {
-    uint16_t a = 0xC620;
+    uint16_t a = 0xC620, t = 0;
     for (int n = 60; n >= 0; n--, a = (uint16_t)(a + 0x60)) {
-        uint16_t t = rd16(a);
+        t = rd16(a);
         if (!t || t == keep || t == keep2) continue;
         for (int i = 0; i < 0x60; i += 4) wr32((uint16_t)(a + i), 0);
     }
+    reg_d2 = (reg_d2 & 0xFFFF0000u) | t;   /* d2.w, the last slot's type */
 }
 
 /* $01C398. The slot's $60 bytes cleared (a0 left). */
@@ -162,6 +163,7 @@ uint16_t PlayerDistance(uint16_t obj, uint16_t *dx, uint16_t *dy, uint32_t *one)
     *dx = (uint16_t)(rd16(PLAYER_OBJ + 0x10) - rd16((uint16_t)(obj + 0x10)));
     uint16_t size = (int16_t)*dx < 0 ? (uint16_t)(0 - *dx) : *dx;
     *dy = (uint16_t)(rd16(PLAYER_OBJ + 0x14) - rd16((uint16_t)(obj + 0x14)));
+    reg_d2 = (reg_d2 & 0xFFFF0000u) | *dy;
     *one = 1;
     return size;
 }
@@ -209,6 +211,7 @@ void QueueDmaRam(uint16_t vram, uint32_t length, uint16_t reg, uint32_t src)
     q = (uint16_t)(q - 2); wr16(q, reg);
     q = (uint16_t)(q - 4); wr32(q, length);
     wr16(v_dmaQueue, q);
+    reg_d2 = high;   /* moveq #0, then the source's high byte */
 }
 
 /* $01B784. The tiles staged (v_tileStage) to VRAM vram, the auto increment 2 ($8F02). */
