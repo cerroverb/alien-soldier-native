@@ -39,6 +39,9 @@ void NewGame(void);                                                  /* $01CCF4 
 void SaveSplitTime(void);                                            /* $01CDF4 */
 void SaveClearTime(void);                                            /* $01CE04 */
 void CountVisit(void);                                               /* $01CE14 */
+void StageReset(void);                                               /* ($01CD3A, in NewGame's routine) */
+void ReadyInit(void);                                                /* $01DFB6 */
+void Ready(void);                                                    /* $01E024 */
 
 /* ---- the messages' dispatcher (frontend_message.c) ---- */
 void MessageDispatch(void);                                          /* $00A970 */
@@ -117,3 +120,6 @@ uint16_t sub_1B404(uint16_t d0);
 void sub_106FE(uint16_t d0, uint16_t d1);
 void sub_10F4E(uint32_t a0);
 void sub_1FBEC(void);
+void sub_11292(void);
+void sub_11722(void);
+void sub_1B8CA(void);

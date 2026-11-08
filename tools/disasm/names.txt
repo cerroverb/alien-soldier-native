@@ -450,6 +450,8 @@
 01CE14 CountVisit
 01CE26 ClearStageTimes
 01CE3A StageTime             # the time a stage starts with (the table at $1CE4C)
+01DFB6 ReadyInit             # mode $3C
+01E024 Ready                 # mode $40
 
 # ---- the demos' playback
 023CBA DemoFrame             # GameFrame's first call, a demo's set-up, its recorded pads, its end
