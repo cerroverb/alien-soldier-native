@@ -263,10 +263,10 @@
 #define SYM_PasswordLine1 0x00A7FCu
 #define SYM_PasswordLine2 0x00A802u
 #define SYM_sub_0A970 0x00A970u
-#define SYM_sub_0AAA2 0x00AAA2u
-#define SYM_sub_0AAC6 0x00AAC6u
-#define SYM_sub_0AADC 0x00AADCu
-#define SYM_sub_0AB14 0x00AB14u
+#define SYM_MessageType 0x00AAA2u
+#define SYM_MessageBlink 0x00AAC6u
+#define SYM_MessageDrop 0x00AADCu
+#define SYM_MessageFall 0x00AB14u
 #define SYM_sub_0AE9A 0x00AE9Au
 #define SYM_sub_0AEB8 0x00AEB8u
 #define SYM_sub_0AEE4 0x00AEE4u
@@ -284,16 +284,16 @@
 #define SYM_sub_0B156 0x00B156u
 #define SYM_sub_0B16C 0x00B16Cu
 #define SYM_sub_0B18C 0x00B18Cu
-#define SYM_sub_0B1E0 0x00B1E0u
-#define SYM_sub_0B1F8 0x00B1F8u
-#define SYM_sub_0B22C 0x00B22Cu
-#define SYM_sub_0B268 0x00B268u
-#define SYM_sub_0B2EA 0x00B2EAu
-#define SYM_sub_0B326 0x00B326u
-#define SYM_sub_0B38C 0x00B38Cu
-#define SYM_sub_0B3E6 0x00B3E6u
-#define SYM_sub_0B3F0 0x00B3F0u
-#define SYM_sub_0B40A 0x00B40Au
+#define SYM_ResultText 0x00B1E0u
+#define SYM_ResultTextDigits 0x00B1F8u
+#define SYM_ResultSprites 0x00B22Cu
+#define SYM_ResultRays 0x00B268u
+#define SYM_ResultDigits 0x00B2EAu
+#define SYM_SpriteLetters 0x00B326u
+#define SYM_MessageLetter 0x00B38Cu
+#define SYM_MessageSpritesAt 0x00B3E6u
+#define SYM_MessageSprites 0x00B3F0u
+#define SYM_MessageRow 0x00B40Au
 #define SYM_sub_0B44E 0x00B44Eu
 #define SYM_sub_0B4E4 0x00B4E4u
 #define SYM_sub_0B788 0x00B788u
@@ -3876,10 +3876,10 @@ static const struct sym rom_syms[] = {
     { 0x00A7FCu, "PasswordLine1" },
     { 0x00A802u, "PasswordLine2" },
     { 0x00A970u, "sub_0A970" },
-    { 0x00AAA2u, "sub_0AAA2" },
-    { 0x00AAC6u, "sub_0AAC6" },
-    { 0x00AADCu, "sub_0AADC" },
-    { 0x00AB14u, "sub_0AB14" },
+    { 0x00AAA2u, "MessageType" },
+    { 0x00AAC6u, "MessageBlink" },
+    { 0x00AADCu, "MessageDrop" },
+    { 0x00AB14u, "MessageFall" },
     { 0x00AE9Au, "sub_0AE9A" },
     { 0x00AEB8u, "sub_0AEB8" },
     { 0x00AEE4u, "sub_0AEE4" },
@@ -3897,16 +3897,16 @@ static const struct sym rom_syms[] = {
     { 0x00B156u, "sub_0B156" },
     { 0x00B16Cu, "sub_0B16C" },
     { 0x00B18Cu, "sub_0B18C" },
-    { 0x00B1E0u, "sub_0B1E0" },
-    { 0x00B1F8u, "sub_0B1F8" },
-    { 0x00B22Cu, "sub_0B22C" },
-    { 0x00B268u, "sub_0B268" },
-    { 0x00B2EAu, "sub_0B2EA" },
-    { 0x00B326u, "sub_0B326" },
-    { 0x00B38Cu, "sub_0B38C" },
-    { 0x00B3E6u, "sub_0B3E6" },
-    { 0x00B3F0u, "sub_0B3F0" },
-    { 0x00B40Au, "sub_0B40A" },
+    { 0x00B1E0u, "ResultText" },
+    { 0x00B1F8u, "ResultTextDigits" },
+    { 0x00B22Cu, "ResultSprites" },
+    { 0x00B268u, "ResultRays" },
+    { 0x00B2EAu, "ResultDigits" },
+    { 0x00B326u, "SpriteLetters" },
+    { 0x00B38Cu, "MessageLetter" },
+    { 0x00B3E6u, "MessageSpritesAt" },
+    { 0x00B3F0u, "MessageSprites" },
+    { 0x00B40Au, "MessageRow" },
     { 0x00B44Eu, "sub_0B44E" },
     { 0x00B4E4u, "sub_0B4E4" },
     { 0x00B788u, "sub_0B788" },
