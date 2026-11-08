@@ -806,30 +806,30 @@
 #define SYM_PlayerPriority 0x016B5Cu
 #define SYM_PlayerBox 0x016B74u
 #define SYM_PlayerBlink 0x016C00u
-#define SYM_sub_16C40 0x016C40u
-#define SYM_sub_16C62 0x016C62u
+#define SYM_PlayerFaceByPad 0x016C40u
+#define SYM_ShotSlot12 0x016C62u
 #define SYM_PlayerPalette 0x016C6Eu
-#define SYM_sub_16CC8 0x016CC8u
-#define SYM_sub_16CD8 0x016CD8u
-#define SYM_sub_16CE8 0x016CE8u
-#define SYM_sub_16CFE 0x016CFEu
-#define SYM_sub_16D14 0x016D14u
-#define SYM_sub_16D2A 0x016D2Au
-#define SYM_sub_16D40 0x016D40u
-#define SYM_sub_16D60 0x016D60u
+#define SYM_PlayerSides 0x016CC8u
+#define SYM_PlayerSidesTall 0x016CD8u
+#define SYM_PlayerFloor 0x016CE8u
+#define SYM_PlayerFloorFalling 0x016CFEu
+#define SYM_PlayerCeiling 0x016D14u
+#define SYM_PlayerCeilingRising 0x016D2Au
+#define SYM_PlayerFloorOrCeiling 0x016D40u
+#define SYM_PlayerSidesUp 0x016D60u
 #define SYM_PlayerAim 0x016D80u
-#define SYM_sub_16DF6 0x016DF6u
-#define SYM_sub_16E34 0x016E34u
-#define SYM_sub_16EA4 0x016EA4u
-#define SYM_sub_16EAA 0x016EAAu
+#define SYM_PlayerFaceAim 0x016DF6u
+#define SYM_PlayerAccelerate 0x016E34u
+#define SYM_PlayerSlowDefault 0x016EA4u
+#define SYM_PlayerSlow 0x016EAAu
 #define SYM_sub_16FCC 0x016FCCu
 #define SYM_sub_16FDC 0x016FDCu
 #define SYM_sub_16FEC 0x016FECu
 #define SYM_sub_1717A 0x01717Au
-#define SYM_sub_171D6 0x0171D6u
-#define SYM_sub_17262 0x017262u
+#define SYM_PlayerAnimStep 0x0171D6u
+#define SYM_SpriteEntry 0x017262u
 #define SYM_sub_173FA 0x0173FAu
-#define SYM_sub_174A8 0x0174A8u
+#define SYM_PlayerSprites 0x0174A8u
 #define SYM_sub_17514 0x017514u
 #define SYM_sub_176A0 0x0176A0u
 #define SYM_DashTrail 0x017884u
@@ -4532,30 +4532,30 @@ static const struct sym rom_syms[] = {
     { 0x016B5Cu, "PlayerPriority" },
     { 0x016B74u, "PlayerBox" },
     { 0x016C00u, "PlayerBlink" },
-    { 0x016C40u, "sub_16C40" },
-    { 0x016C62u, "sub_16C62" },
+    { 0x016C40u, "PlayerFaceByPad" },
+    { 0x016C62u, "ShotSlot12" },
     { 0x016C6Eu, "PlayerPalette" },
-    { 0x016CC8u, "sub_16CC8" },
-    { 0x016CD8u, "sub_16CD8" },
-    { 0x016CE8u, "sub_16CE8" },
-    { 0x016CFEu, "sub_16CFE" },
-    { 0x016D14u, "sub_16D14" },
-    { 0x016D2Au, "sub_16D2A" },
-    { 0x016D40u, "sub_16D40" },
-    { 0x016D60u, "sub_16D60" },
+    { 0x016CC8u, "PlayerSides" },
+    { 0x016CD8u, "PlayerSidesTall" },
+    { 0x016CE8u, "PlayerFloor" },
+    { 0x016CFEu, "PlayerFloorFalling" },
+    { 0x016D14u, "PlayerCeiling" },
+    { 0x016D2Au, "PlayerCeilingRising" },
+    { 0x016D40u, "PlayerFloorOrCeiling" },
+    { 0x016D60u, "PlayerSidesUp" },
     { 0x016D80u, "PlayerAim" },
-    { 0x016DF6u, "sub_16DF6" },
-    { 0x016E34u, "sub_16E34" },
-    { 0x016EA4u, "sub_16EA4" },
-    { 0x016EAAu, "sub_16EAA" },
+    { 0x016DF6u, "PlayerFaceAim" },
+    { 0x016E34u, "PlayerAccelerate" },
+    { 0x016EA4u, "PlayerSlowDefault" },
+    { 0x016EAAu, "PlayerSlow" },
     { 0x016FCCu, "sub_16FCC" },
     { 0x016FDCu, "sub_16FDC" },
     { 0x016FECu, "sub_16FEC" },
     { 0x01717Au, "sub_1717A" },
-    { 0x0171D6u, "sub_171D6" },
-    { 0x017262u, "sub_17262" },
+    { 0x0171D6u, "PlayerAnimStep" },
+    { 0x017262u, "SpriteEntry" },
     { 0x0173FAu, "sub_173FA" },
-    { 0x0174A8u, "sub_174A8" },
+    { 0x0174A8u, "PlayerSprites" },
     { 0x017514u, "sub_17514" },
     { 0x0176A0u, "sub_176A0" },
     { 0x017884u, "DashTrail" },

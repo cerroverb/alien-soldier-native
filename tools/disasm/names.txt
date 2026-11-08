@@ -542,6 +542,25 @@
 01B8B8 PlayMusic
 01B8CA PlayStageMusic
 
+# ---- the player's movement helpers
+016CC8 PlayerSides
+016CD8 PlayerSidesTall
+016CE8 PlayerFloor
+016CFE PlayerFloorFalling
+016D14 PlayerCeiling
+016D2A PlayerCeilingRising
+016D40 PlayerFloorOrCeiling
+016D60 PlayerSidesUp
+016C40 PlayerFaceByPad
+016C62 ShotSlot12
+016DF6 PlayerFaceAim
+016E34 PlayerAccelerate
+016EAA PlayerSlow
+016EA4 PlayerSlowDefault
+0171D6 PlayerAnimStep
+017262 SpriteEntry
+0174A8 PlayerSprites         # the player's sprites built at $8780 from two lists
+
 # ---- work RAM
 FFF700 v_dmaCommand          # a DMA's command, written out from here as two words
 FFF704 v_frameReady          # set at the reset's end
