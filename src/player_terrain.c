@@ -23,6 +23,9 @@ static uint16_t map_word(uint16_t x, uint16_t y, uint16_t less)
     return rd16((uint16_t)(TERRAIN_MAP + cell));
 }
 
+/* d2's low word (its high word as it was) */
+static void d2_word(uint16_t w) { reg_d2 = (reg_d2 & 0xFFFF0000u) | w; }
+
 static uint16_t kind_of(uint16_t word)
 {
     return rd8((uint16_t)(TERRAIN_KINDS + (word & 0x7FF))) & 0xFE;
@@ -175,6 +178,7 @@ static void floor_under(uint16_t obj, uint16_t x, uint16_t y, uint16_t kind, uin
 {
     floor_met(obj, kind);
     kind &= 0x7E;
+    d2_word(kind);
     if ((int16_t)(kind - 0x40) >= 0) { snap_down(obj, y); return; }
     slope_target(base, table, kind, obj, x, y);
 }
@@ -185,6 +189,7 @@ static void ceiling_over(uint16_t obj, uint16_t x, uint16_t y, uint16_t kind, ui
     if ((int16_t)(kind - 0x80) < 0) { set8((uint16_t)(obj + 6), 2); return; }
     set8((uint16_t)(obj + 6), 1);
     kind = (uint16_t)((kind & 0x7E) - 0x40);
+    d2_word(kind);
     if ((int16_t)kind < 0) { snap_up(obj, y); return; }
     slope_target(base, table, kind, obj, x, y);
 }
@@ -200,6 +205,7 @@ static void feet(uint16_t obj, uint16_t x, uint16_t y, uint16_t kind, int right)
     }
     uint16_t full = kind;
     kind &= 0x7E;
+    d2_word(kind);
     if ((int16_t)(kind - 0x40) >= 0) return;
     if ((int16_t)(kind - 0x10) >= 0) {
         set8((uint16_t)(obj + 6), 0);
@@ -217,6 +223,7 @@ static void head(uint16_t obj, uint16_t x, uint16_t y, uint16_t kind, int right)
         return;
     }
     kind = (uint16_t)((kind & 0x7E) - 0x40);
+    d2_word(kind);
     if ((int16_t)kind < 0) return;
     if ((int16_t)(kind - 0x10) >= 0) set8((uint16_t)(obj + 6), 1);
     if (right) slope_target(0x014BBC, 0x014B8C, kind, obj, x, y);
@@ -230,12 +237,14 @@ uint16_t TerrainAt(uint16_t obj, uint16_t less, uint16_t *x, uint16_t *y, uint16
 {
     *x = (uint16_t)(*x + rd16((uint16_t)(obj + 0x10)));
     *y = (uint16_t)(*y + rd16((uint16_t)(obj + 0x14)));
-    if ((int16_t)(*y - 0xA0) < 0) { *word = 0; return 0; }
+    if ((int16_t)(*y - 0xA0) < 0) { *word = 0; reg_d2 = 0; return 0; }
     *word = map_word(*x, *y, less);
     uint16_t kind = kind_of(*word);
-    if (!kind) return 0;
-    if (*word & 0x0800) kind = (uint16_t)(kind + 8);
-    if (*word & 0x1000) kind = (uint16_t)(kind + 0x40);
+    if (kind) {
+        if (*word & 0x0800) kind = (uint16_t)(kind + 8);
+        if (*word & 0x1000) kind = (uint16_t)(kind + 0x40);
+    }
+    d2_word(kind);
     return kind;
 }
 
@@ -355,7 +364,9 @@ void TerrainSidesTall(uint16_t obj)
 uint16_t TileAt(uint16_t x, uint16_t y, uint16_t *word)
 {
     *word = map_word(x, y, 0x80);
-    return kind_of(*word);
+    uint16_t kind = kind_of(*word);
+    d2_word(kind);
+    return kind;
 }
 
 /* $0144CC. The tile at the object's place. */
@@ -378,7 +389,7 @@ uint16_t TileNear(uint16_t obj, uint16_t *x, uint16_t *y, uint16_t *word)
 uint16_t WallUnder(uint16_t obj, uint16_t *x, uint16_t *y, uint16_t *word)
 {
     uint16_t k = TileUnder(obj, x, y, word);
-    if (k && (int16_t)(k - 0x80) < 0) k = 0;
+    if (k && (int16_t)(k - 0x80) < 0) { k = 0; reg_d2 = 0; }
     return k;
 }
 

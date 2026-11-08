@@ -89,6 +89,7 @@ void CaterpillarWave(uint16_t obj)
         wr16(to, (uint16_t)(v - 0x10));
         to += 2;
     }
+    reg_d2 = (reg_d2 & 0xFFFF0000u) | 0x1FE;   /* the mask */
 }
 
 /* $03D450. A segment on the wave, x from its x in the stage and plane B's, shown and given its
@@ -107,6 +108,7 @@ void SegmentOnWave(uint16_t obj)
     int32_t s = (int16_t)rom16(BOSS_SINES + a);
     uint16_t d = (uint16_t)((uint32_t)(s << 6) >> 16);
     wr16(obj + 0x14, (uint16_t)(0xA8 - d));
+    reg_d2 = (reg_d2 & 0xFFFF0000u) | (uint16_t)(0xA8 - d);
 }
 
 /* the first time, state 2, collision kind $80, the box, the health, a random delay (0-15) */
@@ -168,6 +170,7 @@ void SegmentShooter(uint16_t obj)
     uint16_t angle = rom16(SHOOTER_AIMS + aim);
     uint16_t dx = rom16(SHOOTER_AIMS + 2 + aim);
     uint16_t dy = rom16(SHOOTER_AIMS + 4 + aim);
+    reg_d2 = (reg_d2 & 0xFFFF0000u) | 0x8000;
     AimedShotDefault(shot, obj, dx, dy, 0x8000, angle);
     wr32(shot + 0x18, 0xFFFEE000);
     wr32(shot + 0x50, rd32(shot + 0x50) - 0x12000);
@@ -411,6 +414,7 @@ void ShipSteer(uint16_t obj)
     wr16(SHIP_ANGLE, rd16(SHIP_ANGLE) & 0x1FF);
     uint16_t a = (uint16_t)((rd16(SHIP_ANGLE) + 0x100) & 0x1FE);
     int16_t speed = (int16_t)rd16(SHIP_SPEED);
+    reg_d2 = (reg_d2 & 0xFFFF0000u) | (uint16_t)speed;
     int32_t vx = (int16_t)rom16(BOSS_SINES + a) * speed;
     int32_t vy = (int16_t)rom16(BOSS_SINES - 0x80 + a) * speed;
     wr32(obj + 0x18, (uint32_t)vx);

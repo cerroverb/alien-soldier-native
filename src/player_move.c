@@ -177,7 +177,10 @@ void PlayerSprites(uint16_t obj, uint8_t dx, uint8_t dy, uint32_t *list, uint32_
             wr16(a3, (uint16_t)(p + tile)); a3 = (uint16_t)(a3 + 2);
             wr32(a3, bus_rd32(a2)); a2 += 4; a3 = (uint16_t)(a3 + 4);
             wr16(a3, bus_rd16(a2)); a2 += 2; a3 = (uint16_t)(a3 + 2);
-            if (p & 0x8000) break;
+            if (p & 0x8000) {
+                reg_d2 = (reg_d2 & 0xFFFF0000u) | (uint16_t)(p + tile);   /* d2.w, the last tile */
+                break;
+            }
         }
         break;
     }
