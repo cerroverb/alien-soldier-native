@@ -1206,6 +1206,27 @@
 04B80C DestroyerPieceGone     # an rts
 04BA64 DestroyerCoreIdle      # an rts
 
+# ---- Bugmax's pieces, stage 12 (types $338-$344)
+04D3C4 BugmaxWreck           # type $344
+04D444 BugmaxPod             # type $338 (the words at $4D45C)
+04D462 BugmaxPodInit
+04D47E BugmaxPodBounce
+04D506 BugmaxPodBlink
+04D53C BugmaxFlicker
+04D568 BugmaxSpawnEgg
+04D5C8 BugmaxEgg             # type $33C (the words at $4D5FE)
+04D608 BugmaxEggFall
+04D692 BugmaxEggDarken
+04D6AE BugmaxEggDark
+04D6BE BugmaxEggLighten
+04D6EA BugmaxEggTint
+04D718 BugmaxSpawnBomb
+04D79C BugmaxBomb            # type $340 (the words at $4D7D6)
+04D7DA BugmaxBombInit
+04D7E4 BugmaxBombBounce
+04D53A BugmaxPodRest          # an rts
+04D6E8 BugmaxEggGone          # an rts
+
 # ---- work RAM
 FFF700 v_dmaCommand          # a DMA's command, written out from here as two words
 FFF704 v_frameReady          # set at the reset's end
