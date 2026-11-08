@@ -176,6 +176,12 @@
 004368 EffectBrighten
 004316 PaletteEffect         # the stage's palette effect (v_paletteEffect, the table at $432E)
 
+# ---- text drawn by DMA
+004594 QueueRowDma           # a DMA of d3 words from the DMA buffer's free end to VRAM (command d4)
+0045D2 DrawTextTall          # a string (a0, until $FF) in two rows of tiles d0 + 2c, at d4
+004614 DrawText              # the same, the second row wrapped back $1000 past $5000
+004386 DrawNumber            # d7 BCD digits of d0, leading zeros left out, tiles d1 + 2d
+
 # ---- work RAM
 FFF700 v_dmaCommand          # a DMA's command, written out from here as two words
 FFF704 v_frameReady          # set at the reset's end
