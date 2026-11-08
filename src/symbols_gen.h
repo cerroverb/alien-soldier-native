@@ -887,27 +887,27 @@
 #define SYM_RunShots 0x019992u
 #define SYM_PlayerInput 0x0199F4u
 #define SYM_PlayerScript 0x019A10u
-#define SYM_sub_19A6C 0x019A6Cu
-#define SYM_sub_19A90 0x019A90u
-#define SYM_sub_19AB4 0x019AB4u
-#define SYM_sub_19B14 0x019B14u
+#define SYM_ScriptWalkTo1BF8 0x019A6Cu
+#define SYM_ScriptWalkTo12C0 0x019A90u
+#define SYM_ScriptWalkTo1640 0x019AB4u
+#define SYM_ScriptLand 0x019B14u
 #define SYM_sub_19B32 0x019B32u
-#define SYM_sub_19B34 0x019B34u
-#define SYM_sub_19B40 0x019B40u
-#define SYM_sub_19B80 0x019B80u
-#define SYM_sub_19BB0 0x019BB0u
-#define SYM_sub_19C5E 0x019C5Eu
-#define SYM_sub_19C82 0x019C82u
-#define SYM_sub_19CA6 0x019CA6u
-#define SYM_sub_19CEC 0x019CECu
-#define SYM_sub_19D20 0x019D20u
-#define SYM_sub_19D42 0x019D42u
-#define SYM_sub_19D4E 0x019D4Eu
-#define SYM_sub_19D5C 0x019D5Cu
-#define SYM_sub_19D64 0x019D64u
-#define SYM_sub_19D6C 0x019D6Cu
-#define SYM_sub_19D72 0x019D72u
-#define SYM_sub_19D82 0x019D82u
+#define SYM_ScriptWait 0x019B34u
+#define SYM_ScriptWalkRight 0x019B40u
+#define SYM_ScriptJump 0x019B80u
+#define SYM_ScriptExit 0x019BB0u
+#define SYM_ScriptCentreStart 0x019C5Eu
+#define SYM_ScriptCentre 0x019C82u
+#define SYM_ScriptFlyInStart 0x019CA6u
+#define SYM_ScriptFlyIn 0x019CECu
+#define SYM_ScriptFlyInEnd 0x019D20u
+#define SYM_ScriptCountdown 0x019D42u
+#define SYM_ScriptState48 0x019D4Eu
+#define SYM_ScriptFire 0x019D5Cu
+#define SYM_ScriptFaceRight 0x019D64u
+#define SYM_ScriptFaceLeft 0x019D6Cu
+#define SYM_ScriptFireIfAction6 0x019D72u
+#define SYM_ScriptMoveTo 0x019D82u
 #define SYM_sub_19DAE 0x019DAEu
 #define SYM_sub_19E06 0x019E06u
 #define SYM_sub_19E56 0x019E56u
@@ -3608,6 +3608,7 @@ enum {
     v_gameOver = 0x8230,
     v_bossTimer = 0x8234,
     v_bossTimerReload = 0x8236,
+    v_scriptEndSpeed = 0x8240,
     v_playerAction = 0x8244,
     v_playerX = 0x8248,
     v_playerY = 0x824A,
@@ -3624,6 +3625,9 @@ enum {
     v_soundCountdown = 0x830E,
     v_padMask = 0x830F,
     v_playerFrameFlags = 0x8311,
+    v_scriptWait = 0x8644,
+    v_scriptX = 0x8646,
+    v_scriptCount = 0x8648,
     v_playerMapX = 0x8652,
     v_hostileCount = 0x8D76,
     v_targetCount = 0x8D78,
@@ -4607,27 +4611,27 @@ static const struct sym rom_syms[] = {
     { 0x019992u, "RunShots" },
     { 0x0199F4u, "PlayerInput" },
     { 0x019A10u, "PlayerScript" },
-    { 0x019A6Cu, "sub_19A6C" },
-    { 0x019A90u, "sub_19A90" },
-    { 0x019AB4u, "sub_19AB4" },
-    { 0x019B14u, "sub_19B14" },
+    { 0x019A6Cu, "ScriptWalkTo1BF8" },
+    { 0x019A90u, "ScriptWalkTo12C0" },
+    { 0x019AB4u, "ScriptWalkTo1640" },
+    { 0x019B14u, "ScriptLand" },
     { 0x019B32u, "sub_19B32" },
-    { 0x019B34u, "sub_19B34" },
-    { 0x019B40u, "sub_19B40" },
-    { 0x019B80u, "sub_19B80" },
-    { 0x019BB0u, "sub_19BB0" },
-    { 0x019C5Eu, "sub_19C5E" },
-    { 0x019C82u, "sub_19C82" },
-    { 0x019CA6u, "sub_19CA6" },
-    { 0x019CECu, "sub_19CEC" },
-    { 0x019D20u, "sub_19D20" },
-    { 0x019D42u, "sub_19D42" },
-    { 0x019D4Eu, "sub_19D4E" },
-    { 0x019D5Cu, "sub_19D5C" },
-    { 0x019D64u, "sub_19D64" },
-    { 0x019D6Cu, "sub_19D6C" },
-    { 0x019D72u, "sub_19D72" },
-    { 0x019D82u, "sub_19D82" },
+    { 0x019B34u, "ScriptWait" },
+    { 0x019B40u, "ScriptWalkRight" },
+    { 0x019B80u, "ScriptJump" },
+    { 0x019BB0u, "ScriptExit" },
+    { 0x019C5Eu, "ScriptCentreStart" },
+    { 0x019C82u, "ScriptCentre" },
+    { 0x019CA6u, "ScriptFlyInStart" },
+    { 0x019CECu, "ScriptFlyIn" },
+    { 0x019D20u, "ScriptFlyInEnd" },
+    { 0x019D42u, "ScriptCountdown" },
+    { 0x019D4Eu, "ScriptState48" },
+    { 0x019D5Cu, "ScriptFire" },
+    { 0x019D64u, "ScriptFaceRight" },
+    { 0x019D6Cu, "ScriptFaceLeft" },
+    { 0x019D72u, "ScriptFireIfAction6" },
+    { 0x019D82u, "ScriptMoveTo" },
     { 0x019DAEu, "sub_19DAE" },
     { 0x019E06u, "sub_19E06" },
     { 0x019E56u, "sub_19E56" },
@@ -7327,6 +7331,7 @@ static const struct sym ram_syms[] = {
     { 0x8230u, "v_gameOver" },
     { 0x8234u, "v_bossTimer" },
     { 0x8236u, "v_bossTimerReload" },
+    { 0x8240u, "v_scriptEndSpeed" },
     { 0x8244u, "v_playerAction" },
     { 0x8248u, "v_playerX" },
     { 0x824Au, "v_playerY" },
@@ -7343,6 +7348,9 @@ static const struct sym ram_syms[] = {
     { 0x830Eu, "v_soundCountdown" },
     { 0x830Fu, "v_padMask" },
     { 0x8311u, "v_playerFrameFlags" },
+    { 0x8644u, "v_scriptWait" },
+    { 0x8646u, "v_scriptX" },
+    { 0x8648u, "v_scriptCount" },
     { 0x8652u, "v_playerMapX" },
     { 0x8D76u, "v_hostileCount" },
     { 0x8D78u, "v_targetCount" },

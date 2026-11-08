@@ -144,7 +144,8 @@ void PlayerScript(uint16_t obj)
     wr8((uint16_t)(obj + 0x69), 0);
     wr8((uint16_t)(obj + 0x6A), 0);
     wr16(v_playerMapX, (uint16_t)(rd16(v_camX) + rd16((uint16_t)(obj + 0x10))));
-    call_object(0x019A6C + (uint32_t)(int32_t)(int16_t)rom16(SCRIPTS + rd16(v_inputScript)), obj);
+    uint32_t at = 0x019A6C + (uint32_t)(int32_t)(int16_t)rom16(SCRIPTS + rd16(v_inputScript));
+    if (!ScriptHidden(at, obj)) call_object(at, obj);
 }
 
 /* $016B04. Without a script, the pad's buttons held (+$69) and pressed (+$6A), masked by
