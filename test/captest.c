@@ -120,12 +120,12 @@ int main(int argc, char **argv)
 {
     const char *rom = getenv("ALIENSOLDIER_ROM");
     if (!rom_load(rom ? rom : "Alien Soldier (J) [!].bin")) { fprintf(stderr, "cannot load the ROM (or not the retail image; ALIENSOLDIER_ROM names another path)\n"); return 2; }
-    const char *caps[256], *only[64];
+    const char *caps[4096], *only[64];
     int ncaps = 0, nonly = 0;
     for (int i = 1; i < argc; i++) {
         size_t len = strlen(argv[i]);
         if (!strcmp(argv[i], "-v")) verbose = 1;
-        else if (len > 4 && !strcmp(argv[i] + len - 4, ".cap")) { if (ncaps < 256) caps[ncaps++] = argv[i]; }
+        else if (len > 4 && !strcmp(argv[i] + len - 4, ".cap")) { if (ncaps < 4096) caps[ncaps++] = argv[i]; }
         else if (nonly < 64) only[nonly++] = argv[i];
     }
     if (!ncaps) { fprintf(stderr, "usage: captest FILE.cap... [routine ...] [-v]\n"); return 2; }

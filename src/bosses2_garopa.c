@@ -49,7 +49,7 @@ void GaropaRock(uint16_t obj)
         set8((uint16_t)(obj + 2), 4);
         return;
     }
-    sub_2BCFE();
+    sub_2BCFE(obj);
     setw(obj, 2, w(obj, 2) | 0xA00);
     wr32((uint16_t)(obj + 0x18), 0xFFFA8000);
 }

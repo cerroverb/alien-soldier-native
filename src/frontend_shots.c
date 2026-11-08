@@ -177,7 +177,7 @@ static int ShotHit(uint16_t obj, int (*hit)(uint16_t))
             return 1;
         }
     }
-    sub_2BCFE();
+    sub_2BCFE(obj);
     return 1;
 }
 
