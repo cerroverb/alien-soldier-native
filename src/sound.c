@@ -118,6 +118,7 @@
 static uint8_t flags(uint16_t t) { return rd8(t); }
 static uint8_t channel(uint16_t t) { return rd8((uint16_t)(t + TR_CHANNEL)); }
 static int is_psg(uint16_t t) { return channel(t) & 0x80; }
+static void d2_b(uint8_t v) { reg_d2 = (reg_d2 & 0xFFFFFF00u) | v; }   /* move.b ...,d2 */
 static int playing(uint16_t t) { return flags(t) & TF_PLAYING; }
 static uint8_t tr8(uint16_t t, int field) { return rd8((uint16_t)(t + field)); }
 static void tr8w(uint16_t t, int field, uint8_t v) { wr8((uint16_t)(t + field), v); }
@@ -198,6 +199,7 @@ void SoundYm(uint8_t reg, uint8_t value) { SoundYm1(reg, value); }
 void SoundYmChannel(uint16_t t, uint8_t reg, uint8_t value)
 {
     uint8_t ch = channel(t);
+    d2_b(ch & ~4);
     if (ch & 4) SoundYm2((uint8_t)(reg + (ch & ~4)), value);
     else SoundYm1((uint8_t)(reg + ch), value);
 }
@@ -246,6 +248,7 @@ void SoundSilenceTl(void)
             SoundYm2(reg, 0x7F);
         }
     }
+    reg_d2 = 0xFFFF;                                 /* moveq #2, then dbf */
 }
 
 /* $083454. The track's channel silent, its operators' total levels and release rates at most. */
@@ -457,6 +460,7 @@ static void sound_pause(void)
             SoundYm2(reg, rd8((uint16_t)(v_sndTotalLevels + 0x10 + reg)));
         }
     }
+    reg_d2 = 0xFFFF;                                 /* moveq #2, then dbf */
 }
 
 /* $08342A. Every v_sndTempo frames, every note of the music's ten tracks lasts a frame more. */
@@ -611,12 +615,17 @@ void SoundTakeRequests(void)
         wr8(slot, 0);
         if (!id) continue;
         uint8_t prio = rom8(PRIORITIES + (uint8_t)(id - 1));
+        d2_b(prio);
         if (prio == 0xFF) {
             wr8(v_sndRequest, id);
             while (i-- > 0) {
                 slot--;
                 uint8_t other = rd8(slot);
-                if (other && rom8(PRIORITIES + (uint8_t)(other - 1)) == 0xFF) continue;
+                if (other) {
+                    uint8_t p = rom8(PRIORITIES + (uint8_t)(other - 1));
+                    d2_b(p);
+                    if (p == 0xFF) continue;
+                }
                 wr8(slot, 0);
             }
             return;
@@ -682,10 +691,12 @@ uint8_t SoundSampleHeader(uint32_t desc, uint8_t *b1, uint8_t *b2, uint8_t *b3)
     uint32_t bank = (uint32_t)rom16(desc) << 8;
     uint16_t off = (uint16_t)((rom8(desc + 3) << 8 | rom8(desc + 2)) & 0x7FFF);
     uint32_t p = bank + off;
+    uint8_t b0 = bus_rd8(p);
     *b1 = bus_rd8(p + 1);
     *b2 = bus_rd8(p + 2);
     *b3 = bus_rd8(p + 3);
-    return bus_rd8(p);
+    d2_b(b0);
+    return b0;
 }
 
 /* a voice that asks for the music lowered (its flags' bit 5), when none is playing that did */
@@ -736,6 +747,7 @@ static void play_voice(uint8_t id)
         uint8_t b = z80_ram_read8(Z80_SLOT_B + 7);
         z80_give();
         cpu_set_sr(sr);
+        d2_b(was & 1 ? a & 0xC0 : a);
         if (was & 1) {
             if (prio < (a & 0xC0) || prio < (b & 0xC0)) return;
         } else if (prio < (was & 0xC0)) return;
@@ -763,8 +775,10 @@ static void play_voice(uint8_t id)
     uint8_t b_on = z80_ram_read8(Z80_SLOT_B + 6);
     z80_give();
     cpu_set_sr(sr);
+    d2_b(a);
     if (!(was & 1) && prio < (was & 0xC0)) return;
     a &= 0xC0;
+    d2_b(a);
     b &= 0xC0;
     uint8_t want = rom8(desc + 6) & 0xC0;
     int slot_a;
@@ -1871,6 +1885,7 @@ static int cmd_pause_music(uint16_t t, uint32_t *data)
     uint8_t voice_pan = z80_ram_read8(Z80_PAN_VOICE);
     z80_give();
     cpu_set_sr(sr);
+    d2_b(voice_pan);
     if (state) SoundYm2(0xB6, state & 0x80 ? voice_pan : pan);
     if (bit8(m, TB_PAUSED)) { set8(m, TB_PLAYING); clr8(m, TB_PAUSED); }
     for (int i = 0; i < 6; i++) {
@@ -1903,6 +1918,7 @@ static int cmd_divider_all(uint16_t t, uint32_t *data)
     uint8_t v = next(data);
     uint16_t m = T_DAC;
     for (int i = 0; i < 10; i++, m += TRACK_SIZE) tr8w(m, TR_DIVIDER, v);
+    reg_d2 = 0xFFFF;                                 /* moveq #9, then dbf */
     return 0;
 }
 
