@@ -269,10 +269,10 @@
 #define SYM_MessageFall 0x00AB14u
 #define SYM_MessageDark 0x00AE9Au
 #define SYM_MessageDarkType 0x00AEB8u
-#define SYM_sub_0AEE4 0x00AEE4u
+#define SYM_MessageNumber 0x00AEE4u
 #define SYM_MessageSound 0x00AF82u
 #define SYM_MessageSoundType 0x00AF94u
-#define SYM_sub_0AFB8 0x00AFB8u
+#define SYM_MessageBlinkWord 0x00AFB8u
 #define SYM_MessageWaitStart 0x00B00Eu
 #define SYM_MessageWait 0x00B018u
 #define SYM_MessageText3 0x00B026u
@@ -3882,10 +3882,10 @@ static const struct sym rom_syms[] = {
     { 0x00AB14u, "MessageFall" },
     { 0x00AE9Au, "MessageDark" },
     { 0x00AEB8u, "MessageDarkType" },
-    { 0x00AEE4u, "sub_0AEE4" },
+    { 0x00AEE4u, "MessageNumber" },
     { 0x00AF82u, "MessageSound" },
     { 0x00AF94u, "MessageSoundType" },
-    { 0x00AFB8u, "sub_0AFB8" },
+    { 0x00AFB8u, "MessageBlinkWord" },
     { 0x00B00Eu, "MessageWaitStart" },
     { 0x00B018u, "MessageWait" },
     { 0x00B026u, "MessageText3" },

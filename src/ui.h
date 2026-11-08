@@ -153,6 +153,8 @@ void ResultBonusIn(void);                                            /* $00B136 
 void ResultBonusWait(void);                                          /* $00B156 */
 void ResultBonusApart(void);                                         /* $00B16C */
 void ResultBonusAdd(void);                                           /* $00B18C */
+void MessageNumber(void);                                            /* $00AEE4 */
+void MessageBlinkWord(void);                                         /* $00AFB8 */
 
 /* ---- called, not ported yet (test/stubs_ui.c has their recorded stand-ins) ---- */
 void sub_103FA(void);

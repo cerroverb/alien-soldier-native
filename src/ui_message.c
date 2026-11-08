@@ -424,3 +424,57 @@ void ResultBonusAdd(void)
     wr16(MSG_STATE, 0);
     AddScore(rd16(v_scoreOn));
 }
+
+/* $00AEE4. A message with a two-digit number ($FF8232, BCD) moving down to $FC for
+ * $FF80D4 frames (at $40 the sound $FF80C8 holds, once), the word at $B37A, x $EC. */
+void MessageNumber(void)
+{
+    wr16(0x80C6, (uint16_t)(rd16(0x80C6) + 1));
+    if ((int16_t)(uint16_t)(rd16(0x80C6) - 0xFC) >= 0) wr16(0x80C6, 0xFC);
+    if (rd16(0x80D4) == 0x40) {
+        uint8_t sound = rd8(0x80C8);
+        if (sound) {
+            wr8(0x80C8, 0);
+            QueueSoundUnless2(sound);
+        }
+    }
+    wr16(0x80D4, (uint16_t)(rd16(0x80D4) - 1));
+    if ((int16_t)rd16(0x80D4) < 0) wr16(MSG_STATE, 0);
+    SpriteLetters(0x00B37A);
+    uint8_t b = rd8(0x8232);
+    uint16_t lo = (uint16_t)((b & 0xF) * 2 + 0xC6A0), hi = (uint16_t)(((b >> 4) & 0xF) * 2 + 0xC6A0);
+    uint16_t y = rd16(0x80C6), at = READY;
+    for (int i = 0; i < 5; i++, at += 8) {
+        wr16(at, 0xEC);
+        wr16((uint16_t)(at + 6), y);
+        y = (uint16_t)(y + 0xC);
+    }
+    y = (uint16_t)(y + 6);
+    wr16(at, 0xEC);
+    wr16((uint16_t)(at + 6), y);
+    wr16((uint16_t)(at + 4), hi);
+    y = (uint16_t)(y + 0xC);
+    at += 8;
+    wr16(at, 0xEC);
+    wr16((uint16_t)(at + 6), y);
+    wr16((uint16_t)(at + 4), lo);
+    DrawSpriteList(0xFFFFA100);
+}
+
+/* $00AFB8. A message (the word at $B382, x $EC, nine letters) blinking for $FF80D4 frames, a
+ * sound at $5C. */
+void MessageBlinkWord(void)
+{
+    if (rd16(0x80D4) == 0x5C) QueueSoundUnless2(0x15);
+    wr16(0x80D4, (uint16_t)(rd16(0x80D4) - 1));
+    if ((int16_t)rd16(0x80D4) < 0) wr16(MSG_STATE, 0);
+    if (bit8(0x80D5, 4)) return;
+    SpriteLetters(0x00B382);
+    uint16_t y = rd16(0x80C6), at = READY;
+    for (int i = 0; i < 9; i++, at += 8) {
+        wr16(at, 0xEC);
+        wr16((uint16_t)(at + 6), y);
+        y = (uint16_t)(y + 0xC);
+    }
+    DrawSpriteList(0xFFFFA100);
+}
