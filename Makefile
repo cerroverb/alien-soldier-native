@@ -1,11 +1,11 @@
-# gunstars, Gunstar Heroes rebuilt in C.
+# aliensoldier, Alien Soldier rebuilt in C.
 #   make test           the function-level capture tests (out/captures/*.cap), fails on any mismatch
 #                       (DRAFT=build/draft/NAME.c ..., with drafts under test, tools/disasm/draft.py)
 #   make oracle         the hooked oracle core (build/oracle.so)
 #   make evidence       the disassembly's evidence from every recorded session (out/evidence)
 #   make disasm         the disassembly (build/disasm), byte-exact source, routines, symbols
 #   make gen            the committed generated headers (src/symbols_gen.h) from the disassembly
-#   make gunstar        the native game (build/gunstar, on pulseman at MDRT)
+#   make aliensoldier        the native game (build/aliensoldier, on pulseman at MDRT)
 #   make windows        the game for Windows, cross-built with Zig (tools/build_windows.sh)
 #   make macos          the game for macOS, an app for Apple Silicon and Intel, cross-built with Zig (tools/build_macos.sh)
 #   make sweep          the native game through every stage, headless (tools/native_sweep.sh)
@@ -24,10 +24,10 @@ HDR     := $(wildcard src/*.h)
 TESTSRC := test/captest.c test/replay.c test/stubs.c test/ports.c test/hal_replay.c
 TESTHDR := test/replay.h test/ports.h test/stubs.h
 CAPS    := $(wildcard out/captures/*.cap)
-ROM     := Gunstar Heroes (U) [!].gen
+ROM     := Alien Soldier (J) [!].bin
 PY      := python3
 
-.PHONY: FORCE all test oracle evidence disasm gen clean gunstar mdrt z80test windows macos sweep release golden golden-check netplay-check linux golden-cross golden-ubsan
+.PHONY: FORCE all test oracle evidence disasm gen clean aliensoldier mdrt z80test windows macos sweep release golden golden-check netplay-check linux golden-cross golden-ubsan
 
 all: build/captest                   # the default: the tests' build (not just their adapters)
 
@@ -42,7 +42,7 @@ build/captest: $(SRC) $(HDR) $(TESTSRC) $(TESTHDR) build/ports_gen.inc $(DRAFT)
 	@mkdir -p build
 	$(CC) $(CFLAGS) $(DRAFTFLAGS) -Isrc -Itest -Ibuild -o $@ $(SRC) $(DRAFT) $(TESTSRC) -lz
 
-# the native game, build/gunstar, on pulseman (MDRT, the submodule ext/pulseman, its release
+# the native game, build/aliensoldier, on pulseman (MDRT, the submodule ext/pulseman, its release
 # build with the SDL2 platform)
 MDRT    ?= ext/pulseman
 MDRTB   ?= build/release
@@ -59,8 +59,8 @@ CXXLIB  ?= -lstdc++                  # (pulseman's ymfm core is C++)
 ifeq ($(OS),Windows_NT)
 NETLIB  ?= -lws2_32                  # (netplay's sockets)
 endif
-gunstar: build/gunstar$(EXE)
-build/gunstar$(EXE): $(SRC) $(HDR) $(NATIVE) native/native.h build/ports_gen.inc build/build_id.h mdrt
+aliensoldier: build/aliensoldier$(EXE)
+build/aliensoldier$(EXE): $(SRC) $(HDR) $(NATIVE) native/native.h build/ports_gen.inc build/build_id.h mdrt
 	@mkdir -p build
 	$(CC) $(CFLAGS) -O2 -Isrc -Ibuild -Inative -I$(MDRT)/include $(shell pkg-config --cflags sdl2 2>/dev/null) \
 	    -o $@ $(SRC) $(NATIVE) $(MDRTLIBS) $(SDLLIBS) -lm $(CXXLIB) $(NETLIB)
@@ -70,22 +70,22 @@ build/gunstar$(EXE): $(SRC) $(HDR) $(NATIVE) native/native.h build/ports_gen.inc
 build/build_id.h: FORCE
 	@mkdir -p build
 	@c=$$(git rev-parse HEAD 2>/dev/null | cut -c1-12); git diff --quiet HEAD 2>/dev/null || c="$$c-dirty"; \
-	    id='#define GUNSTAR_BUILD "'"$${c:-unknown}"'"'; \
+	    id='#define ALIENSOLDIER_BUILD "'"$${c:-unknown}"'"'; \
 	    [ "$$(cat $@ 2>/dev/null)" = "$$id" ] || echo "$$id" > $@
 FORCE:
-# Windows from Linux, build/win/gunstar.exe and build/gunstars-windows-x64.zip, with Zig
+# Windows from Linux, build/win/aliensoldier.exe and build/aliensoldier-windows-x64.zip, with Zig
 # (tools/build_windows.sh)
 windows:
 	tools/build_windows.sh
 macos:
 	tools/build_macos.sh
-sweep: build/gunstar
+sweep: build/aliensoldier
 	tools/native_sweep.sh
-golden: build/gunstar
+golden: build/aliensoldier
 	$(PY) tools/golden.py record
-golden-check: build/gunstar
+golden-check: build/aliensoldier
 	$(PY) tools/golden.py check
-netplay-check: build/gunstar
+netplay-check: build/aliensoldier
 	$(PY) tools/netplay_check.py
 # the same code built otherwise must play the golden runs bit for bit (netplay's peers may have
 # either build), the Linux release's (Zig's Clang, tools/build_linux.sh), and one that stops at
@@ -93,13 +93,13 @@ netplay-check: build/gunstar
 linux:
 	tools/build_linux.sh
 golden-cross: linux
-	$(PY) tools/golden.py check --bin build/linux-x64/gunstar
-build/ubsan/gunstar: $(SRC) $(HDR) $(NATIVE) native/native.h build/ports_gen.inc build/build_id.h mdrt
+	$(PY) tools/golden.py check --bin build/linux-x64/aliensoldier
+build/ubsan/aliensoldier: $(SRC) $(HDR) $(NATIVE) native/native.h build/ports_gen.inc build/build_id.h mdrt
 	@mkdir -p build/ubsan
 	$(CC) $(CFLAGS) -O2 -fsanitize=undefined -fno-sanitize-recover=undefined -Isrc -Ibuild -Inative -I$(MDRT)/include \
 	    $(shell pkg-config --cflags sdl2 2>/dev/null) -o $@ $(SRC) $(NATIVE) $(MDRTLIBS) $(SDLLIBS) -lm $(CXXLIB) $(NETLIB)
-golden-ubsan: build/ubsan/gunstar
-	$(PY) tools/golden.py check --bin build/ubsan/gunstar
+golden-ubsan: build/ubsan/aliensoldier
+	$(PY) tools/golden.py check --bin build/ubsan/aliensoldier
 release:
 	tools/package_release.sh
 mdrt:

@@ -29,7 +29,7 @@ typedef struct {
 #define IO_READ_FLAG 0x80000000u
 #define IO_WRITE_FLAG 0x40000000u
 #define IRQ_FLAG 0x20000000u
-#define HINT_HANDLER 0xFFFFEE00u  /* the H-interrupt vector, work RAM (PLAN.md) */
+#define HINT_HANDLER 0xFFFFEE00u  /* the H-interrupt vector ($70), work RAM */
 #define SR_PSEUDO 0xFFFFFEu       /* a status register write, as the shim logs it */
 void hal_replay_sr(uint16_t v);   /* the status register at the record's call */
 

@@ -1,6 +1,6 @@
 /* The native game's entry, a window (pulseman's SDL2 platform), or headless with pictures.
  *
- *   gunstar [--rom FILE] [--headless] [--frames N] [--shot FILE.ppm] [--shots DIR --every N]
+ *   aliensoldier [--rom FILE] [--headless] [--frames N] [--shot FILE.ppm] [--shots DIR --every N]
  *           [--input FILE] (both pads from a script, as tools/oracle/script.py's, pad 1's RESET the
  *           host's reset)
  *           [--sound FILE.sndtrace] (headless, the runtime's sound trace, as the oracle's)
@@ -28,12 +28,12 @@
 #include "native.h"
 #include "z80.h"
 
-#ifndef GUNSTAR_VERSION
-#define GUNSTAR_VERSION "0.2.2"
+#ifndef ALIENSOLDIER_VERSION
+#define ALIENSOLDIER_VERSION "0.2.2"
 #endif
-/* netplay's options (mdrt_net_parse) as gunstar takes them, two players, one at each machine (not
+/* netplay's options (mdrt_net_parse) as aliensoldier takes them, two players, one at each machine (not
  * pulseman's --here and --players) */
-#define GUNSTAR_NET_USAGE "[--host [PORT] | --join ADDR[:PORT] | --peer ADDR[:PORT]] [--port PORT] [--delay N] [--name NAME] [--net-sim MS,MS,%,%]"
+#define ALIENSOLDIER_NET_USAGE "[--host [PORT] | --join ADDR[:PORT] | --peer ADDR[:PORT]] [--port PORT] [--delay N] [--name NAME] [--net-sim MS,MS,%,%]"
 
 static jmp_buf out, again, fresh;
 static long stop_after = -1;
@@ -326,7 +326,7 @@ void native_frame_done(long frame)
     for (size_t i = 0; i < nholds; i++)
         if (!holds[i].when || rd16(holds[i].when_addr) == holds[i].when_value) wr16(holds[i].addr, holds[i].value);
     static int trace = -1;
-    if (trace < 0) trace = getenv("GUNSTAR_TRACE") != NULL;
+    if (trace < 0) trace = getenv("ALIENSOLDIER_TRACE") != NULL;
     if (trace && frame % 30 == 0)
         fprintf(stderr, "frame %ld: mode %02X step %02X stage %02X fade %04X/%04X display %02X timer %04X jobs %04X\n", frame,
                 rd16(v_mode), rd16(v_modeState), rd16(0xA204), rd16(v_fadeSpeed), rd16(v_fadeLevel), rd8(v_displayOn),
@@ -376,7 +376,7 @@ static void add_setup(char *setup, size_t size, const char *opt, const char *val
 static const char *rom_ok(const uint8_t *b, size_t n, void *user)
 {
     (void)user;
-    return rom_check(b, (long)n) ? NULL : "not Gunstar Heroes (U), 1 MB";
+    return rom_check(b, (long)n) ? NULL : "not Alien Soldier (J), 2 MB";
 }
 
 static void rom_use(const uint8_t *b, size_t n, void *user) { (void)n; (void)user; rom_image = b; }
@@ -385,8 +385,8 @@ static void sink(void *user, const void *bytes, size_t n) { fwrite(bytes, 1, n, 
 
 int main(int argc, char **argv)
 {
-    mdrt_sdl_home("gunstars");                            /* (a macOS app from the Finder, its files in Application Support) */
-    const char *rom = "Gunstar Heroes (U) [!].gen", *rom_given = NULL;
+    mdrt_sdl_home("aliensoldier");                            /* (a macOS app from the Finder, its files in Application Support) */
+    const char *rom = "Alien Soldier (J) [!].bin", *rom_given = NULL;
     const char *sound_path = NULL, *save_path = NULL, *load_path = NULL, *fm_core = NULL, *golden_path = NULL;
     const char *load_at_path = NULL, *net_load_path = NULL, *net_save_path = NULL;
     long save_frame = -1, load_at = -1, net_load_at = -1, net_save_at = -1;
@@ -396,7 +396,7 @@ int main(int argc, char **argv)
     char setup[2048] = "", err[256];                      /* (the options that change the simulation, netplay's identity) */
     int net;
     for (int i = 1; i < argc; i++) {
-        if (!strcmp(argv[i], "--version")) { printf("gunstar %s (gunstars: Gunstar Heroes, rebuilt in C)\n", GUNSTAR_VERSION); return 0; }
+        if (!strcmp(argv[i], "--version")) { printf("aliensoldier %s (aliensoldier: Alien Soldier, rebuilt in C)\n", ALIENSOLDIER_VERSION); return 0; }
         else if (!strcmp(argv[i], "--rom") && i + 1 < argc) rom = rom_given = argv[++i];
         else if (!strcmp(argv[i], "--headless")) headless = 1;
         else if (!strcmp(argv[i], "--frames") && i + 1 < argc) stop_after = atol(argv[++i]);
@@ -429,7 +429,7 @@ int main(int argc, char **argv)
         else if (!strcmp(argv[i], "--poke") && i + 1 < argc) { add_setup(setup, sizeof setup, argv[i], argv[i + 1]); if (!read_pokes(argv[++i])) { fprintf(stderr, "bad --poke\n"); return 2; } }
         else if ((net = mdrt_net_parse(&netopt, argc, argv, &i, err, sizeof err)) < 0) { fprintf(stderr, "%s\n", err); return 2; }
         else if (!net) {
-            fprintf(stderr, "usage: %s [--version] [--rom FILE] [--headless] [--frames N] [--shot FILE.ppm] [--shots DIR --every N] [--scale N] [--input FILE] [--sound FILE.sndtrace] [--golden FILE] [--fm-core nuked|ymfm] [--save-state FRAME:FILE] [--load-state FILE] [--load-at FRAME:FILE] [--net-load FRAME:FILE] [--net-save FRAME:FILE] [--requests FILE --state FILE] [--hold ADDR=VAL,...] [--hold-if WADDR=WVAL:ADDR=VAL,...] [--poke FRAME:ADDR=VAL,...;...] %s\n", argv[0], GUNSTAR_NET_USAGE);
+            fprintf(stderr, "usage: %s [--version] [--rom FILE] [--headless] [--frames N] [--shot FILE.ppm] [--shots DIR --every N] [--scale N] [--input FILE] [--sound FILE.sndtrace] [--golden FILE] [--fm-core nuked|ymfm] [--save-state FRAME:FILE] [--load-state FILE] [--load-at FRAME:FILE] [--net-load FRAME:FILE] [--net-save FRAME:FILE] [--requests FILE --state FILE] [--hold ADDR=VAL,...] [--hold-if WADDR=WVAL:ADDR=VAL,...] [--poke FRAME:ADDR=VAL,...;...] %s\n", argv[0], ALIENSOLDIER_NET_USAGE);
             return 2;
         }
     }
@@ -441,17 +441,17 @@ int main(int argc, char **argv)
     c.read68k = read68k;
     c.fm_core = fm_core;
     if (!headless) {
-        mdrt_sdl_options o = { .title = "Gunstar Heroes", .scale = scale, .app = "gunstar",
+        mdrt_sdl_options o = { .title = "Alien Soldier", .scale = scale, .app = "aliensoldier",
                                .rom_path = rom_given, .rom_default = rom,
-                               .rom_hint = "Gunstar Heroes (U): the 1 MB cartridge",
+                               .rom_hint = "Alien Soldier (J): the 2 MB cartridge",
                                .rom_check = rom_ok, .rom_use = rom_use };
-        o.net_identity = native_net_identity(GUNSTAR_VERSION, setup);   /* (the menu's Online page) */
+        o.net_identity = native_net_identity(ALIENSOLDIER_VERSION, setup);   /* (the menu's Online page) */
         o.net_reset = 1;                                  /* (the host's Reset in a session, the console for everyone) */
         o.net_states = 1;                                 /* (save slots in a session, anyone saves, the host loads for everyone) */
         o.state_check = native_state_check;
         if (netopt.on) {                                  /* (the window connects, then powers on) */
             native_input_fn local = script_n ? script_pad : window_pad;   /* (--input, the script's column, for tests) */
-            if (!native_net_open(&netopt, GUNSTAR_VERSION, setup, local, err, sizeof err)) { fprintf(stderr, "netplay: %s\n", err); return 1; }
+            if (!native_net_open(&netopt, ALIENSOLDIER_VERSION, setup, local, err, sizeof err)) { fprintf(stderr, "netplay: %s\n", err); return 1; }
             native_net_load_at(net_load_at, net_load_path);
             native_net_save_at(net_save_at, net_save_path);
             o.net = native_net();
@@ -476,7 +476,7 @@ int main(int argc, char **argv)
     if (script_n) mdrt_set_pad_source(m, script_source, NULL);
     native_states_options(save_frame, save_path, load_path, load_at, load_at_path);
     if (netopt.on) {                                      /* (from power on, the session's pads replace the script's) */
-        if (!native_net_open(&netopt, GUNSTAR_VERSION, setup, script_pad, err, sizeof err)) { fprintf(stderr, "netplay: %s\n", err); return 1; }
+        if (!native_net_open(&netopt, ALIENSOLDIER_VERSION, setup, script_pad, err, sizeof err)) { fprintf(stderr, "netplay: %s\n", err); return 1; }
         native_net_load_at(net_load_at, net_load_path);
         native_net_save_at(net_save_at, net_save_path);
         if (!native_net_connect()) return 1;
@@ -493,7 +493,7 @@ int main(int argc, char **argv)
     }
     if (golden && fclose(golden)) { fprintf(stderr, "cannot write %s\n", golden_path); return 1; }
     if (shot_path) write_ppm(shot_path);
-    if (getenv("GUNSTAR_TRACE")) {
+    if (getenv("ALIENSOLDIER_TRACE")) {
         mdrt_vdp_state st;
         mdrt_vdp_get_state(mdrt_get_vdp(m), &st);
         fprintf(stderr, "VDP registers:");

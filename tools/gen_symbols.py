@@ -24,7 +24,7 @@ def main():
     for n, r in routines.items():
         rom[r['addr']] = n
     for ad, n in names.items():
-        if ad < 0x100000:
+        if ad < 0x200000:
             rom[ad] = n
     ramv = {ad & 0xFFFF: n for ad, n in names.items() if ad >= 0xFF0000}
     trivial = sorted(r['addr'] for r in routines.values() if r['insns'] == 1)
@@ -36,6 +36,8 @@ def main():
     out.append('')
     out.append('/* work RAM: offsets ($FFxxxx & $FFFF) */')
     out.append('enum {')
+    if not ramv:
+        out.append('    v_none_yet = 0,')
     for ad in sorted(ramv):
         out.append(f'    {ramv[ad]} = 0x{ad:04X},')
     out.append('};')

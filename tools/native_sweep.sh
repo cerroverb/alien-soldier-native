@@ -13,11 +13,11 @@
 #   tools/native_sweep.sh [NAME...]     (default, inv0-inv6 rush0-rush6 continue, JOBS=7 at once)
 set -uo pipefail
 cd "$(dirname "$0")/.."
-BIN=build/gunstar
+BIN=build/aliensoldier
 INV="FFA424=03E7,FFA624=03E7,FFC9A4=0001"
 JOBS=${JOBS:-7}
 mkdir -p out/sweep
-[ -x "$BIN" ] || { echo "no $BIN (make gunstar)"; exit 1; }
+[ -x "$BIN" ] || { echo "no $BIN (make aliensoldier)"; exit 1; }
 
 one() {
   if [ "$1" = continue ]; then
@@ -25,7 +25,7 @@ one() {
     # the continue screen it takes the choice)
     { awk -F: '$1 + 0 < 2000' out/scripts/stage1.txt
       for f in $(seq 2000 40 29960); do echo "$f:START"; echo "$((f + 2)):"; done; } > out/sweep/continue.txt
-    GUNSTAR_TRACE=1 timeout --signal=KILL 1200 "$BIN" --headless --frames 30000 --input out/sweep/continue.txt \
+    ALIENSOLDIER_TRACE=1 timeout --signal=KILL 1200 "$BIN" --headless --frames 30000 --input out/sweep/continue.txt \
         --poke "2000:FFA424=0000,FFA624=0000" --hold-if "FFA284=003C:FFA28A=0000" \
         > out/sweep/continue.out 2> out/sweep/continue.log
     echo "$?" > out/sweep/continue.status
@@ -36,7 +36,7 @@ one() {
   [ -f "out/scripts/$name.txt" ] || { echo "$name: no out/scripts/$name.txt (tools/hybrid/evidence_all.sh)"; return 1; }
   local pick=""
   [ "$n" -gt 0 ] && pick=$(printf 'FFA284=0028:FFA204=%04X' $((4 * n)))
-  GUNSTAR_TRACE=1 timeout --signal=KILL $((frames / 60 + 600)) "$BIN" --headless --frames "$frames" \
+  ALIENSOLDIER_TRACE=1 timeout --signal=KILL $((frames / 60 + 600)) "$BIN" --headless --frames "$frames" \
       --input "out/scripts/$name.txt" --hold "$INV" ${pick:+--hold-if "$pick"} > "out/sweep/$name.out" 2> "out/sweep/$name.log"
   echo "$?" > "out/sweep/$name.status"
 }

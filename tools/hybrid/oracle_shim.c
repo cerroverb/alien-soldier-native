@@ -48,7 +48,7 @@
 #include "debug/cpuhook.h"
 #include <zlib.h>
 
-#define ROM_SIZE 0x100000u
+#define ROM_SIZE 0x200000u
 #define RAM_SIZE 0x10000u
 #define NREGS 18                 /* d0-d7 a0-a7 pc sr */
 #define MAXDEPTH 4               /* simultaneously open capture frames */

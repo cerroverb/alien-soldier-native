@@ -63,7 +63,7 @@ static uint32_t crc32(const uint8_t *p, long n)
     return ~c;
 }
 
-#define ROM_CRC32 0xB813CF0Du
+#define ROM_CRC32 0x90FA1539u     /* SHA-1 8f6eb584ed9487b8504fbc21d86783f58e6c9cd6 */
 
 int rom_check(const uint8_t *data, long size)
 {

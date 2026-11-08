@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build the disassembly, Gunstar Heroes as vasm source that assembles to the ROM byte for byte.
+"""Build the disassembly, Alien Soldier as vasm source that assembles to the ROM byte for byte.
 
 Code is found from the oracle's evidence (out/evidence, tools/hybrid/evidence.py), every ROM
 address the 68k executed is an instruction, from those the branches not taken in the recorded
@@ -8,26 +8,28 @@ data. The rest is data. Names come from tools/disasm/names.txt (ADDRESS NAME, he
 made up, sub_XXXXX for routines (called, or reached through a jump table), loc_XXXXX for branch
 targets, dat_XXXXX for data the code points at.
 
-Writes build/disasm/, gunstar.s (the source), gunstar.bin (assembled, checked against the ROM),
+Writes build/disasm/, aliensoldier.s (the source), aliensoldier.bin (assembled with vasm when there is one, checked against the ROM),
 symbols.json (name -> address), routines.json (each routine, its range, instructions, callees,
 whether it ran), code.json (every instruction's address, the executed ones, the entries, what
 program.py loads for the analyses), report.txt.
 
 usage, build.py ROM [--evidence DIR] [--out DIR]
 """
-import argparse, array, json, os, re, subprocess, sys
+import argparse, array, json, os, re, shutil, subprocess, sys
 sys.path.insert(0, os.path.dirname(__file__))
 import m68k  # noqa, E402
 from m68k import Bad, SEQ, BRANCH, COND, CALL, JUMP, RET, STOP  # noqa, E402
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
-VASM = os.path.join(ROOT, 'ref', 'vasm-src', 'vasm', 'vasmm68k_mot')
-ROM_SIZE = 0x100000
+# vasm (m68k, Motorola syntax) checks that the source assembles to the ROM byte for byte, VASM=path,
+# else vasmm68k_mot on the PATH, without it the source is written and the check is skipped
+VASM = os.environ.get('VASM') or shutil.which('vasmm68k_mot')
+ROM_SIZE = 0x200000
 
 
 # tables of routines the game reaches through data (not a jump table's pattern), every entry is
-# code. ObjectRoutines, each object type's routine, by the type ($54C, 409 entries to $BB0)
-CODE_TABLES = [(0x00054C, 409)]
+# code. (address, entries), none listed yet
+CODE_TABLES = []
 
 
 def code_table_entries(rom):
@@ -74,7 +76,7 @@ class Disasm:
                 s, t, k, c = line.split()
                 self.edges.append((int(s, 16), int(t, 16), int(k), int(c)))
         # readers that swept the ROM do not make bytes data, the checksum, and a search with no
-        # end mark that runs on through the ROM ($5F3A4, an object's), each read where 64 or more
+        # end mark that runs on through the ROM, each read where 64 or more
         # executed instructions start (a data reader reads a handful at most)
         counts = {}
         for a, v in enumerate(self.reader):
@@ -263,7 +265,7 @@ class Disasm:
 
     def emit(self, path):
         """write the source, returns the line -> address map"""
-        lines = ['; Gunstar Heroes (U), disassembled by tools/disasm/build.py from the ROM and the oracle\'s',
+        lines = ['; Alien Soldier (J), disassembled by tools/disasm/build.py from the ROM and the oracle\'s',
                  '; evidence. Generated: do not edit (names: tools/disasm/names.txt).',
                  '; ";!" marks code no recorded run executed (found by following branches).', '']
         where = [None] * len(lines)
@@ -368,9 +370,12 @@ def main():
     d = Disasm(rom, a.evidence)
     d.discover()
     d.label(load_names(os.path.join(os.path.dirname(__file__), 'names.txt')))
-    src, binp = os.path.join(a.out, 'gunstar.s'), os.path.join(a.out, 'gunstar.bin')
+    src, binp = os.path.join(a.out, 'aliensoldier.s'), os.path.join(a.out, 'aliensoldier.bin')
     for attempt in range(20):
         where = d.emit(src)
+        if not VASM:
+            print('no vasm (VASM=path): the source is not checked against the ROM')
+            break
         rc, errs, msg = assemble(src, binp)
         bad = set()
         for ln in errs:
@@ -410,7 +415,7 @@ def main():
     n_exec = len(d.executed)
     n_static = len(d.insn) - sum(1 for x in d.insn if x in d.executed)
     code_bytes = sum(i.size for i in d.insn.values())
-    rep = [f'byte-exact: build/disasm/gunstar.bin == ROM',
+    rep = [f'byte-exact: build/disasm/aliensoldier.bin == ROM' if VASM else 'byte-exact: not checked (no vasm)',
            f'instructions: {len(d.insn)} ({n_exec} executed, {n_static} found by following branches), {code_bytes} bytes of code',
            f'routines: {len(d.entries)} ({sum(1 for r in routines.values() if r["ran"])} ran)',
            f'written as dc.w: {len(d.raw)}',

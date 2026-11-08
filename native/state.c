@@ -153,7 +153,7 @@ const char *native_state_check(const void *state, size_t size, void *user)
     if (!mdrt_state_part(state, size, "RAM ", &ram_n) || !mdrt_state_part(state, size, "Z80 ", &z80_n)
         || !mdrt_state_part(state, size, "GSTR", &gstr_n) || ram_n != RAM_SIZE || z80_n != sizeof z80_mem + Z80_REGS
         || gstr_n != GSTR_PORT + native_hal_save(NULL))
-        return "that state is not gunstar's";
+        return "that state is not aliensoldier's";
     return NULL;
 }
 
@@ -189,10 +189,10 @@ static int load(const char *path)
 {
     size_t n;
     uint8_t *b = native_read_state(path, &n);
-    if (!b) { fprintf(stderr, "gunstar: cannot read %s\n", path); return -1; }
+    if (!b) { fprintf(stderr, "aliensoldier: cannot read %s\n", path); return -1; }
     int bad = mdrt_set_state(m, b, n);
     free(b);
-    if (bad) fprintf(stderr, "gunstar: %s is not a state of this build\n", path);
+    if (bad) fprintf(stderr, "aliensoldier: %s is not a state of this build\n", path);
     return bad ? -1 : 0;
 }
 
@@ -213,7 +213,7 @@ void native_states_wait(int at_main)
         const char *p = load_path;
         load_path = NULL;
         if (load(p) == 0) {
-            printf("gunstar: state loaded from %s (frame %ld)\n", p, native_frames());
+            printf("aliensoldier: state loaded from %s (frame %ld)\n", p, native_frames());
             native_restart();
         }
     }
@@ -221,14 +221,14 @@ void native_states_wait(int at_main)
         load_at = -1;
         if (load(load_at_path) == 0) {
             mdrt_set_frame_count(m, (uint64_t)frame);
-            printf("gunstar: state loaded from %s at frame %ld\n", load_at_path, frame);
+            printf("aliensoldier: state loaded from %s at frame %ld\n", load_at_path, frame);
             ring_n = 0;
             pending[0] = 0;
             native_restart();
         }
     }
     if ((req & MDRT_REQUEST_LOAD) && path && load(path) == 0) {
-        printf("gunstar: state loaded from %s (frame %ld)\n", path, native_frames());
+        printf("aliensoldier: state loaded from %s (frame %ld)\n", path, native_frames());
         ring_n = 0;
         pending[0] = 0;
         native_restart();
@@ -239,14 +239,14 @@ void native_states_wait(int at_main)
     }
     if (!at_main) return;
     if (pending[0]) {
-        if (save(pending)) printf("gunstar: state saved at frame %ld into %s\n", frame, pending);
-        else fprintf(stderr, "gunstar: cannot write %s\n", pending);
+        if (save(pending)) printf("aliensoldier: state saved at frame %ld into %s\n", frame, pending);
+        else fprintf(stderr, "aliensoldier: cannot write %s\n", pending);
         pending[0] = 0;
     }
     if (save_frame >= 0 && frame >= save_frame) {         /* --save-state */
         save_frame = -1;
-        if (save(save_path)) printf("gunstar: state saved at frame %ld into %s\n", frame, save_path);
-        else fprintf(stderr, "gunstar: cannot write %s\n", save_path);
+        if (save(save_path)) printf("aliensoldier: state saved at frame %ld into %s\n", frame, save_path);
+        else fprintf(stderr, "aliensoldier: cannot write %s\n", save_path);
     }
     if ((req & MDRT_REQUEST_REWIND) && ring_n) {          /* a step back, the newest, kept when it is the last */
         int i = (ring_first + ring_n - 1) % REWIND_STATES;

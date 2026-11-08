@@ -178,7 +178,7 @@ int replay_irq(void)
 
 /* A wait loop, a conditional Bcc.s back (within 16 bytes) over code that reads one of the
  * variables the game waits on, by absolute short address, at or just after pc. */
-static const uint16_t wait_vars[] = { v_jobBufferFull, v_frameReady };
+static const uint16_t wait_vars[] = { WAIT_VARS 0 };     /* (game.h's, the 0 ends it) */
 
 static int in_wait_loop(uint32_t pc)
 {
@@ -190,7 +190,7 @@ static int in_wait_loop(uint32_t pc)
         if (target > pc || pc - target > 16) continue;
         for (uint32_t a = target; a < b; a += 2) {
             uint16_t w = (uint16_t)(rom_image[a] << 8 | rom_image[a + 1]);
-            for (size_t k = 0; k < sizeof wait_vars / sizeof *wait_vars; k++) if (w == wait_vars[k]) return 1;
+            for (size_t k = 0; k + 1 < sizeof wait_vars / sizeof *wait_vars; k++) if (w == wait_vars[k]) return 1;
         }
     }
     return 0;

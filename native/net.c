@@ -45,7 +45,7 @@ const char *native_net_identity(const char *version, const char *setup)
     static char identity[256];
     uint64_t h = 0xCBF29CE484222325ull;                   /* (the command line's part, hashed, the string stays short) */
     for (const char *s = setup ? setup : ""; *s; s++) h = (h ^ (uint8_t)*s) * 0x100000001B3ull;
-    snprintf(identity, sizeof identity, "gunstar %s %s, Gunstar Heroes (U) 7721e302, setup %016llx", version, GUNSTAR_BUILD,
+    snprintf(identity, sizeof identity, "aliensoldier %s %s, Alien Soldier (J) 8f6eb584, setup %016llx", version, ALIENSOLDIER_BUILD,
              (unsigned long long)h);
     return identity;
 }

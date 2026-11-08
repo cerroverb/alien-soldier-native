@@ -47,7 +47,7 @@ def main():
     p = [(), ()]
     while f < a.frames:
         if a.rush and (f - max(a.start, a.cut)) // a.rush % 2:
-            # both pads jump right and fire, gets up stage 0's pyramid that random play stalls on
+            # jump right and fire (both pads with --pads 2), gets past what random play stalls on
             up = ('RIGHT', 'C', 'B') if a.pads == 2 else ()
             entries += [(f, ('RIGHT', 'C', 'B'), up), (f + 24, ('RIGHT', 'B'), up[::2]), (f + 30, ('B',), up[2:])]
             f += 34
@@ -60,7 +60,7 @@ def main():
         f += rng.randint(2, 24)
     if a.start_every:
         extra = []
-        for g in range(max(a.start, a.cut), a.frames, a.start_every):
+        for g in range(max(a.start, a.cut) + a.start_every, a.frames, a.start_every):
             extra += [(g, ('START',), ('START',)), (g + 2, (), ())]
         entries = sorted(entries + extra, key=lambda e: e[0])
     write(a.out, entries)

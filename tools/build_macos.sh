@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
-# gunstars for macOS 11 or later, Apple Silicon and Intel in one program, cross-built on Linux with
+# aliensoldier for macOS 11 or later, Apple Silicon and Intel in one program, cross-built on Linux with
 # Zig's Clang against SDL2's official macOS framework
-#   build/mac/pkg/gunstars/gunstars.app (Contents/MacOS/gunstar, SDL2.framework in
-#   Contents/Frameworks) with the licence and README, and build/gunstars-macos-universal.zip.
+#   build/mac/pkg/aliensoldier/aliensoldier.app (Contents/MacOS/aliensoldier, SDL2.framework in
+#   Contents/Frameworks) with the licence and README, and build/aliensoldier-macos-universal.zip.
 # Zig strips each program as it links it and signs the Apple Silicon one ad hoc (stripped after,
 # that signature would no longer hold), llvm-lipo joins the two and leaves each as it is. No
 # registered developer signs it, the README says how to open it the first time.
@@ -13,7 +13,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 SDL_VERSION=2.32.10
-VERSION=$(sed -n 's/^#define GUNSTAR_VERSION "\(.*\)"/\1/p' native/main.c)
+VERSION=$(sed -n 's/^#define ALIENSOLDIER_VERSION "\(.*\)"/\1/p' native/main.c)
 if [ -z "${ZIG:-}" ]; then
   if command -v zig > /dev/null; then ZIG=zig
   elif python3 -c "import ziglang" 2> /dev/null; then ZIG="python3 -m ziglang"
@@ -44,15 +44,15 @@ for a in arm64:aarch64 x64:x86_64; do
   mkdir -p "$B/$N/obj"
   ls src/*.c native/*.c | xargs -P "$(nproc)" -I{} sh -c \
     "$ZIG cc $T $CFLAGS -Isrc -Ibuild -Inative -Iext/pulseman/include $SDLCFLAGS -c {} -o $B/$N/obj/\$(basename {} .c).o"
-  $ZIG c++ $T -s -o "$B/$N/gunstar" "$B/$N"/obj/*.o "ext/pulseman/build/$N/libmdrt_sdl2.a" \
+  $ZIG c++ $T -s -o "$B/$N/aliensoldier" "$B/$N"/obj/*.o "ext/pulseman/build/$N/libmdrt_sdl2.a" \
     "ext/pulseman/build/$N/libmdrt.a" -F"$SDL" -framework SDL2 -Wl,-rpath,@executable_path/../Frameworks -lm
 done
 
 # the app, one program for both, SDL2's framework inside (its links kept)
-P=$B/pkg/gunstars
-APP=$P/gunstars.app/Contents
+P=$B/pkg/aliensoldier
+APP=$P/aliensoldier.app/Contents
 mkdir -p "$APP/MacOS" "$APP/Frameworks"
-"$LIPO" -create "$B/mac-arm64/gunstar" "$B/mac-x64/gunstar" -output "$APP/MacOS/gunstar"
+"$LIPO" -create "$B/mac-arm64/aliensoldier" "$B/mac-x64/aliensoldier" -output "$APP/MacOS/aliensoldier"
 cp -a "$SDL/SDL2.framework" "$APP/Frameworks/"
 cat > "$APP/Info.plist" <<EOF
 <?xml version="1.0" encoding="UTF-8"?>
@@ -62,15 +62,15 @@ cat > "$APP/Info.plist" <<EOF
 	<key>CFBundleDevelopmentRegion</key>
 	<string>en</string>
 	<key>CFBundleDisplayName</key>
-	<string>gunstars</string>
+	<string>aliensoldier</string>
 	<key>CFBundleExecutable</key>
-	<string>gunstar</string>
+	<string>aliensoldier</string>
 	<key>CFBundleIdentifier</key>
-	<string>io.github.1nputs.gunstars</string>
+	<string>io.github.1nputs.aliensoldier</string>
 	<key>CFBundleInfoDictionaryVersion</key>
 	<string>6.0</string>
 	<key>CFBundleName</key>
-	<string>gunstars</string>
+	<string>aliensoldier</string>
 	<key>CFBundlePackageType</key>
 	<string>APPL</string>
 	<key>CFBundleShortVersionString</key>
@@ -90,15 +90,15 @@ cat > "$APP/Info.plist" <<EOF
 EOF
 cp LICENSE "$P/LICENSE.txt"
 cat > "$P/README.txt" <<EOF
-gunstars $VERSION: Gunstar Heroes, rebuilt in C (https://github.com/1nputs/gunstars).
+aliensoldier $VERSION: Alien Soldier, rebuilt in C (https://github.com/1nputs/aliensoldier).
 
-Open gunstars.app. The first time it asks for your ROM: Gunstar Heroes (U), the 1 MB retail
+Open aliensoldier.app. The first time it asks for your ROM: Alien Soldier (J), the 2 MB retail
 cartridge; pick it in the file browser.
 
 The first time, macOS will not open it with a double-click: no registered Apple developer signed
-it. Control-click (or right-click) gunstars.app, choose Open, then Open again. On macOS 15 and
+it. Control-click (or right-click) aliensoldier.app, choose Open, then Open again. On macOS 15 and
 newer, try to open it once, then in System Settings, Privacy & Security, choose Open Anyway.
-(Or in Terminal: xattr -dr com.apple.quarantine gunstars.app)
+(Or in Terminal: xattr -dr com.apple.quarantine aliensoldier.app)
 
 Keys: pad 1 arrows, Z / X / C = A / B / C, Enter = Start (A weapon, B shoot, C jump);
 pad 2 I J K L, Q / W / E, Tab. Esc opens the menu (save slots, video, sound, controls).
@@ -113,18 +113,18 @@ router must let UDP port 7000 in, unless you share a LAN or a VPN), join, or bot
 (each types the other's address). Both need this same version. Playing together, either of
 you can save a state; the host's Load state and Reset do it for both games at once.
 Allow incoming connections when macOS asks. The first time you join, macOS asks whether
-gunstars may find devices on your local network: allow it (without it a Mac can host but not
-join). If the question was missed, turn gunstars on in System Settings, Privacy & Security,
+aliensoldier may find devices on your local network: allow it (without it a Mac can host but not
+join). If the question was missed, turn aliensoldier on in System Settings, Privacy & Security,
 Local Network.
 
 Opened from the Finder, it keeps its settings, saves and screenshots in
-~/Library/Application Support/gunstars (in the Finder: Go, Go to Folder, and paste that).
-Run from Terminal (gunstars.app/Contents/MacOS/gunstar, --rom "/path/to/the.gen" for the ROM),
+~/Library/Application Support/aliensoldier (in the Finder: Go, Go to Folder, and paste that).
+Run from Terminal (aliensoldier.app/Contents/MacOS/aliensoldier, --rom "/path/to/the.gen" for the ROM),
 in the folder you run it from.
 
 macOS 11 (Big Sur) or newer, on Apple Silicon or Intel: one app, with SDL2 inside it (SDL's,
 zlib licence). Built on Linux with Zig's Clang and not yet run on a Mac: tell us how it runs.
-The game's code is MIT (LICENSE.txt); Gunstar Heroes itself belongs to Sega and Treasure.
+The game's code is MIT (LICENSE.txt); Alien Soldier itself belongs to Sega and Treasure.
 EOF
-(cd "$B/pkg" && rm -f ../../gunstars-macos-universal.zip && zip -qrXy ../../gunstars-macos-universal.zip gunstars)
-echo "$P/gunstars.app, build/gunstars-macos-universal.zip"
+(cd "$B/pkg" && rm -f ../../aliensoldier-macos-universal.zip && zip -qrXy ../../aliensoldier-macos-universal.zip aliensoldier)
+echo "$P/aliensoldier.app, build/aliensoldier-macos-universal.zip"
