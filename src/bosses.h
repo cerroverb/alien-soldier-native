@@ -67,6 +67,51 @@ void GustheadSwingEdge(uint16_t obj);                                /* $03F6F0 
 void GustheadSwingCount(uint16_t obj);                               /* $03F718 a5 */
 void GustheadSwingOut(uint16_t obj);                                 /* $03F748 a5 */
 void GustheadWindEnd(uint16_t obj);                                  /* $03F77E a5 */
+void Gusthead(uint16_t obj);                                         /* $03F1A0 a5 */
+void GustheadFrame(uint16_t obj);                                    /* $03F1A4 a5 */
+void GustheadChoose(uint16_t obj);                                   /* $03F4EA a5 */
+void GustheadSweepStart(uint16_t obj);                               /* $03F79A a5 */
+void GustheadSweepTurn(uint16_t obj);                                /* $03F7E2 a5 */
+void GustheadSweep(uint16_t obj);                                    /* $03F854 a5 */
+void GustheadSweepGoal(uint16_t obj);                                /* $03F898 a5 */
+void GustheadSlamSparks(uint16_t obj);                               /* $03F8BC a5 */
+void GustheadSweepSpeed(uint16_t obj);                               /* $03F93E a5 */
+void GustheadSweepEnd(uint16_t obj);                                 /* $03F97A a5 */
+void GustheadSweepRest(uint16_t obj);                                /* $03F9DE a5 */
+void GustheadDiveStart(uint16_t obj);                                /* $03FA2A a5 */
+void GustheadDiveSpin(uint16_t obj);                                 /* $03FA42 a5 */
+void GustheadDiveWarn(uint16_t obj);                                 /* $03FA7C a5 */
+void GustheadDiveBlink(uint16_t obj);                                /* $03FAB2 a5 */
+void GustheadDiveOff(uint16_t obj);                                  /* $03FAEE a5 */
+void GustheadDiveSlow(uint16_t obj);                                 /* $03FB2E a5 */
+void GustheadDiveShow(uint16_t obj);                                 /* $03FB70 a5 */
+void GustheadDiveEnd(uint16_t obj);                                  /* $03FBA2 a5 */
+void GustheadHalfStart(uint16_t obj);                                /* $03FBCA a5 */
+void GustheadHalfWait(uint16_t obj);                                 /* $03FBEC a5 */
+void GustheadRetreatStart(uint16_t obj);                             /* $03FC1A a5 */
+void GustheadRetreatSpin(uint16_t obj);                              /* $03FC32 a5 */
+void GustheadRetreatBlink(uint16_t obj);                             /* $03FC6E a5 */
+void GustheadRetreatOff(uint16_t obj);                               /* $03FCAA a5 */
+void GustheadRetreatSlow(uint16_t obj);                              /* $03FCD6 a5 */
+void GustheadRetreatShow(uint16_t obj);                              /* $03FD18 a5 */
+void GustheadRetreatEnd(uint16_t obj);                               /* $03FD4A a5 */
+void GustheadFinalChoose(uint16_t obj);                              /* $03FD76 a5 */
+void GustheadFinalStart(uint16_t obj);                               /* $03FD86 a5 */
+void GustheadFinalTurn(uint16_t obj);                                /* $03FDCE a5 */
+void GustheadFinalBlow(uint16_t obj);                                /* $03FDF4 a5 */
+void GustheadFinalWait(uint16_t obj);                                /* $03FE3C a5 */
+void GustheadFinalMarker(uint16_t obj);                              /* $03FE6C a5 */
+void GustheadFinalBack(uint16_t obj);                                /* $03FECE a5 */
+void GustheadDefeat(uint16_t obj);                                   /* $03FEF2 a5 */
+void GustheadDefeatSlow(uint16_t obj);                               /* $03FF00 a5 */
+void GustheadDefeatFall(uint16_t obj);                               /* $03FF1E a5 */
+void GustheadDefeatSparks(uint16_t obj);                             /* $03FF46 a5 */
+void GustheadDefeatTint(uint16_t obj);                               /* $03FFE4 a5 */
+void GustheadTint(void);                                             /* $03FFFE */
+void GustheadDefeatHold(uint16_t obj);                               /* $040018 a5 */
+void GustheadDefeatFade(uint16_t obj);                               /* $040026 a5 */
+void GustheadDefeatStop(uint16_t obj);                               /* $040040 a5 */
+void GustheadDefeatGone(uint16_t obj);                               /* $040060 a5 */
 
 /* ---- the Snake (bosses_snake.c) ---- */
 void Snake(uint16_t obj);                                            /* $04079E a5 */
@@ -149,3 +194,4 @@ void BouncerLand(uint16_t obj);                                      /* $03F182 
 
 /* ---- called, not ported yet (test/stubs_bosses.c has their recorded stand-ins) ---- */
 void sub_2A418(uint16_t obj);
+uint16_t sub_30670(uint16_t kind, uint16_t side, uint16_t x, uint16_t y, uint16_t obj);   /* d3.w, d4.w, d5.w, d6.w, a5 -> a0 */

@@ -1316,6 +1316,51 @@
 03F718 GustheadSwingCount
 03F748 GustheadSwingOut
 03F77E GustheadWindEnd
+03F1A0 Gusthead              # type $1B0, the boss (the table at $3F24C)
+03F1A4 GustheadFrame
+03F4EA GustheadChoose        # state $10, the next attack at random, or the retreat under $3200 health
+03F79A GustheadSweepStart
+03F7E2 GustheadSweepTurn
+03F854 GustheadSweep
+03F898 GustheadSweepGoal     # the third joint's goals at $3F8B4
+03F8BC GustheadSlamSparks
+03F93E GustheadSweepSpeed
+03F97A GustheadSweepEnd
+03F9DE GustheadSweepRest
+03FA2A GustheadDiveStart
+03FA42 GustheadDiveSpin
+03FA7C GustheadDiveWarn      # a marker (sub_30670) past the easiest setting
+03FAB2 GustheadDiveBlink
+03FAEE GustheadDiveOff
+03FB2E GustheadDiveSlow
+03FB70 GustheadDiveShow
+03FBA2 GustheadDiveEnd
+03FBCA GustheadHalfStart
+03FBEC GustheadHalfWait      # states $3A-$3E, the boss counter up to full
+03FC1A GustheadRetreatStart
+03FC32 GustheadRetreatSpin
+03FC6E GustheadRetreatBlink
+03FCAA GustheadRetreatOff
+03FCD6 GustheadRetreatSlow
+03FD18 GustheadRetreatShow
+03FD4A GustheadRetreatEnd
+03FD76 GustheadFinalChoose
+03FD86 GustheadFinalStart
+03FDCE GustheadFinalTurn
+03FDF4 GustheadFinalBlow
+03FE3C GustheadFinalWait
+03FE6C GustheadFinalMarker
+03FECE GustheadFinalBack
+03FEF2 GustheadDefeat        # state $5C
+03FF00 GustheadDefeatSlow
+03FF1E GustheadDefeatFall
+03FF46 GustheadDefeatSparks
+03FFE4 GustheadDefeatTint
+03FFFE GustheadTint          # the palette's $3F colours by $9424
+040018 GustheadDefeatHold
+040026 GustheadDefeatFade
+040040 GustheadDefeatStop
+040060 GustheadDefeatGone
 
 # ---- the Snake
 04079E Snake                 # type $298, the head (the table at $40844)
