@@ -212,7 +212,7 @@ void GaropaState00(uint16_t obj)
     wr8(PLAYER_LAYER, 0x18);
     setw(obj, 8, 1);
     wr16(v_scratch, 0x288);
-    sub_343EE(0x03530C, 0x035370, 0x03538A, 24, obj);
+    MetaBuildRoot(obj, 24, 0x03530C, 0x035370, 0x03538A, obj);   /* (a4, the object itself) */
     wr16(obj, 0x3E8);
     setw(obj, 2, 0xC00);
     setw(obj, FOOT1_ANGLE, 0x1F8);
@@ -814,7 +814,7 @@ void GaropaPhase0E(uint16_t obj)
  * cannon, the stage's chunks by the frame. */
 void GaropaBody(uint16_t obj)
 {
-    sub_343CE(24);
+    MetaUpdate(obj, 24);
     GaropaSmoke(obj);
     GaropaTintLine1(obj);
     setw(obj, BODY_X, w(obj, 0x10));
@@ -930,7 +930,7 @@ void GaropaCannon(uint16_t obj)
     setw(obj, CANNON + 0x10, d2);
     uint16_t a0 = part(obj, CANNON);
     wr16((uint16_t)(a0 + 0xE), rd16((uint16_t)(a0 + 0xE)) & 0xE7FF);
-    sub_34874(a0, CANNON_TABLE, obj);
+    PartFrame(a0, CANNON_TABLE, obj);
     FlickerFrame(part(obj, BEAM_OBJ));
     int16_t len = (int16_t)w(obj, BEAM);
     if (bit8(part(obj, BEAM_FLAGS), 3)) {
@@ -1025,7 +1025,7 @@ void GaropaScript(uint32_t a1, uint16_t obj)
         }
     }
     addw(part(obj, 0xC), -1);
-    sub_348DC(ANIM, 18);
+    AnglesStep(ANIM, 18);
 angles:;
     uint16_t a0 = ANIM;
     int16_t v = (int8_t)rd8(a0);

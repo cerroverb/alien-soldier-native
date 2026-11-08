@@ -482,8 +482,4 @@ void GaropaPiece(uint16_t obj);                                     /* $050E0C a
 /* ---- called, not ported yet (test/stubs_bosses2.c has their recorded stand-ins) ---- */
 uint16_t sub_269E6(uint16_t obj);          /* a5 -> a0 */
 void sub_0F752(void);
-void sub_343EE(uint32_t a0, uint32_t a1, uint32_t a2, uint16_t count, uint16_t a4);
-void sub_343CE(uint16_t count);
-void sub_348DC(uint16_t a0, uint16_t count);
-void sub_34874(uint16_t a0, uint32_t table, uint16_t obj);
 int sub_2A0D6(uint16_t *a0);

@@ -2168,6 +2168,140 @@
 01A122 SevenKnocked          # state $A
 01A152 SevenSteer            # the speeds by the pad
 01A1F2 SevenHalfSpeeds       # both speeds halved
+# ---- the stars and the yacht (stage 11)
+02F504 StarsSpawn            # six stars from $D8E0
+02F516 StarInit
+02F580 Star                  # type $208
+02F5C0 Yacht                 # type $1B8, the table at $2F5D8 from $2F5E8 (8 states)
+02F5E8 YachtInit
+02F62C YachtIdle
+02F62E YachtColumns
+02F672 YachtLaunch
+02F690 YachtRide
+02F6CA YachtJump             # state $A, inside YachtRide's code
+02F6EC YachtDip              # state $C
+02F706 YachtWreck            # state $E
+02F73E YachtBob
+02F790 YachtDrag
+02F7D6 YachtSteer
+02F82E YachtCenter
+02F868 YachtCells
+02F8B8 YachtDebris
+
+# ---- the raider of stage 11
+02F90E Raider                # type $368, the table at $2F91E from $2F93E (16 states)
+02F93E RaiderInit
+02F97A RaiderWait
+02F9E0 RaiderDone
+02F9E2 RaiderCount
+02FA00 RaiderFall
+02FA3E RaiderLand
+02FA5E RaiderStand
+02FA86 RaiderCrouch
+02FAB6 RaiderLeap
+02FAE4 RaiderBoard
+02FB10 RaiderSettle
+02FB4A RaiderRide
+02FB54 RaiderAim
+02FB64 RaiderFire
+02FB68 RaiderDrown
+02FB7E RaiderSink
+02FBEA RaiderOnYacht
+02FC0E RaiderFace
+
+# ---- stages 13 and 14's droppers, cluster bombs and rocks
+0304E4 DropperSpawner        # type $39C, the table at $304F0 (offsets from each entry)
+0304F4 DropperSpawnerInit
+030516 DropperSpawnerWait
+03057A Dropper               # type $3A0, the table at $30586
+03058E DropperInit
+0305D6 DropperWait
+030612 DropperRun
+030660 DropperLeave
+030670 SpawnCluster
+0306EA Cluster               # type $3A4, the table at $306F6
+030702 ClusterHeld
+030844 ClusterShare
+0308E8 ClusterWait
+030868 PadDirection
+030908 ClusterFly
+030A42 ClusterPiece
+030A4E ClusterBurst
+030A60 ClusterKnocked        # state $A, MineKnocked's (loc_30ABA)
+030A76 ClusterHit
+030B24 DamageByDifficultyAt  # a0's
+030B3A RockSpawner           # type $380, the table at $30B46
+030B4A RockSpawnerInit
+030B7E RockSpawnerWait
+030CBE Rock                  # type $384, the table at $30CCA
+030CCE RockInit
+030D20 RockFall
+
+# ---- stages 10 and 11's spitter and tentacles
+030D90 Spitter               # type $388, the table at $30DB2
+030DCA SpitterInit
+030E1C SpitterRise
+030E3C SpitterSpit
+030E86 SpitterBack
+030EA2 SpitterPause
+030EC4 SpitterDrop
+030EDA SpitterFall
+030EF6 SpitterSwayLeft
+030F12 SpitterSwayRight
+030F2E SpitterSwayBack
+030F56 SpitterDie
+030F68 SpitterDead
+030F7E SpitterSparks
+030FA6 Spit                  # type $38C, the table at $30FB2
+030FB6 SpitInit
+031048 SpitFall
+03106A SpitCycle
+031076 SpitColour
+031096 SpitHit
+0310E6 TentacleBase          # type $390, the table at $310F6
+0310FC TentacleBaseInit
+03110E TentacleBaseSpawn
+03116C TentacleBaseDone
+03116E TentacleRetire
+031194 TentacleLink          # type $394, the table at $311A0
+0311AE TentacleLinkInit
+0311CE TentacleLinkWait
+031208 TentacleHeadWait
+031232 TentacleLinkGrow
+031254 TentacleLinkSweep
+03126C TentacleThrow
+03129A TentacleHeadReturn
+03129E TentacleLinkReturn
+0312C2 TentacleLinkShrink
+0312E2 TentacleHeadShrink
+03130E TentacleSplashes
+03131C TentacleHeadUnder
+03133A SineXY
+031352 TentacleHead          # type $398, the table at $313B4
+0313C4 TentacleHeadInit
+031410 TentacleHeadFall
+031446 TentaclePieceFall
+03146C TentacleSpark
+031F8E TentacleSwing
+
+# ---- the metasprites, a root and its parts
+0343CE MetaUpdate            # MetaPlace, then the root and the parts on screen
+0343D6 MetaUpdateFrom        # from a4, the n+2 objects from a3 on screen, n from v_scratch
+0343DE MetaUpdate4           # 4 rotated arts
+0343E6 MetaUpdateScaled      # from the parents' +$38, +$3C
+0343EE MetaBuildRoot
+0343F2 MetaBuild             # the parts from three tables, arts (longs), radii (bytes), links (words)
+034502 MetaPlace
+03450E MetaPlaceFrom
+0345B2 MetaUpdateD3          # the mirror from the caller's d3
+034698 MetaPlace4
+034748 MetaPlaceScaled
+03483E MetaScreen
+034874 PartFrame             # a0's art from a1's 4 rotated arts
+034900 PartFrameD3           # the object's own, the mirror from the caller's d3
+0348AA AnglesTween           # a2's 8.8 angles' steps to a0's targets in d3 frames
+0348CC AnglesSet
+0348DC AnglesStep
 
 # ---- work RAM
 FFF700 v_dmaCommand          # a DMA's command, written out from here as two words

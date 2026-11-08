@@ -347,6 +347,7 @@ static void power_on(mdrt *m)
     memset(ram, 0, RAM_SIZE);
     reg_a6 = 0;
     reg_d2 = 0;
+    reg_a3 = 0;
 }
 
 void native_game(mdrt *m, void *user)

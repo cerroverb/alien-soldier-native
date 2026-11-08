@@ -297,11 +297,5 @@ void BouncerLand(uint16_t obj);                                      /* $03F182 
 
 /* ---- called, not ported yet (test/stubs_bosses.c has their recorded stand-ins) ---- */
 void sub_2A418(uint16_t obj);
-void sub_343CE(uint16_t count, uint16_t obj);                                 /* d7.w, a5 */
-void sub_343EE(uint16_t count, uint32_t l0, uint32_t l1, uint32_t l2, uint16_t obj);   /* d7.w, a0, a1, a2, a5 */
-void sub_348DC(uint16_t count, uint16_t joints);                             /* d7.w, a0 */
 void sub_0E288(uint16_t x, uint16_t y);                                      /* d5.w, d6.w */
-uint16_t sub_34698(uint16_t count, uint16_t obj);                            /* d7.w, a5 -> a3 */
-void sub_3483E(uint16_t count, uint16_t first, uint16_t obj);               /* d7.w, a3, a5 */
 void sub_2A85E(uint16_t slot);                                               /* a0 */
-uint16_t sub_30670(uint16_t kind, uint16_t side, uint16_t x, uint16_t y, uint16_t obj);   /* d3.w, d4.w, d5.w, d6.w, a5 -> a0 */

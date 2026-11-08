@@ -145,7 +145,7 @@ void TigerCameraB(uint16_t obj)
 /* $03E050. The parts placed (sub_343CE, 24), the camera and the flanks. */
 void TigerPlace(uint16_t obj)
 {
-    sub_343CE(23, obj);
+    MetaUpdate(obj, 23);
     TigerCameraB(obj);
     TigerFlanks(obj);
 }
@@ -227,7 +227,7 @@ void TigerAnimate(uint32_t script, uint16_t obj)
         }
     }
     wr16(obj + 0xC, rd16(obj + 0xC) - 1);
-    sub_348DC(15, JOINTS);
+    AnglesStep(JOINTS, 15);
 angles:;
     /* d0, d1 as the 68k has them, a byte moved into the low byte of the last value */
     uint16_t d0, d1, d6;
@@ -330,7 +330,7 @@ void TigerStart(uint16_t obj)
 {
     if ((int16_t)rd16(v_jobKind) < 0) return;
     wr16(v_scratch, 0x8280);
-    sub_343EE(24, 0x34CF6, 0x34D5A, 0x34D74, obj);
+    MetaBuildRoot(obj, 24, 0x34CF6, 0x34D5A, 0x34D74, obj);   /* (a4, the object itself) */
     set8(obj + 2, 0);
     set8(obj + 0x6C2, 0);
     set8(obj + 0x902, 0);

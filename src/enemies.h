@@ -308,4 +308,141 @@ void HatchOpenWait(uint16_t obj);                                    /* $02F48E 
 void HatchClose(uint16_t obj);                                       /* $02F49A a5 */
 void HatchShut(uint16_t obj);                                        /* $02F4C8 a5 */
 
+/* ---- the stars and the yacht (enemies_yacht.c) ---- */
+void StarsSpawn(void);                                               /* $02F504 */
+void StarInit(uint16_t star);                                        /* $02F516 a0 */
+void Star(uint16_t obj);                                             /* $02F580 a5 */
+void Yacht(uint16_t obj);                                            /* $02F5C0 a5 */
+void YachtInit(uint16_t obj);                                        /* $02F5E8 a5 */
+void YachtIdle(uint16_t obj);                                        /* $02F62C a5 */
+void YachtColumns(uint16_t obj);                                     /* $02F62E a5 */
+void YachtLaunch(uint16_t obj);                                      /* $02F672 a5 */
+void YachtRide(uint16_t obj);                                        /* $02F690 a5 */
+void YachtJump(uint16_t obj);                                        /* $02F6CA a5 */
+void YachtDip(uint16_t obj);                                         /* $02F6EC a5 */
+void YachtWreck(uint16_t obj);                                       /* $02F706 a5 */
+void YachtBob(uint16_t obj);                                         /* $02F73E a5 */
+void YachtDrag(uint16_t obj);                                        /* $02F790 a5 */
+void YachtSteer(uint16_t obj);                                       /* $02F7D6 a5 */
+void YachtCenter(uint16_t obj);                                      /* $02F82E a5 */
+void YachtCells(uint16_t obj);                                       /* $02F868 a5 */
+void YachtDebris(uint16_t obj);                                      /* $02F8B8 a5 */
+
+/* ---- the raider of stage 11 (enemies_raider.c) ---- */
+void Raider(uint16_t obj);                                           /* $02F90E a5 */
+void RaiderInit(uint16_t obj);                                       /* $02F93E a5 */
+void RaiderWait(uint16_t obj);                                       /* $02F97A a5 */
+void RaiderDone(uint16_t obj);                                       /* $02F9E0 a5 */
+void RaiderCount(uint16_t obj);                                      /* $02F9E2 a5 */
+void RaiderFall(uint16_t obj);                                       /* $02FA00 a5 */
+void RaiderLand(uint16_t obj);                                       /* $02FA3E a5 */
+void RaiderStand(uint16_t obj);                                      /* $02FA5E a5 */
+void RaiderCrouch(uint16_t obj);                                     /* $02FA86 a5 */
+void RaiderLeap(uint16_t obj);                                       /* $02FAB6 a5 */
+void RaiderBoard(uint16_t obj);                                      /* $02FAE4 a5 */
+void RaiderSettle(uint16_t obj);                                     /* $02FB10 a5 */
+void RaiderRide(uint16_t obj);                                       /* $02FB4A a5 */
+void RaiderAim(uint16_t obj);                                        /* $02FB54 a5 */
+void RaiderFire(uint16_t obj);                                       /* $02FB64 a5 */
+void RaiderDrown(uint16_t obj);                                      /* $02FB68 a5 */
+void RaiderSink(uint16_t obj);                                       /* $02FB7E a5 */
+void RaiderOnYacht(uint16_t obj);                                    /* $02FBEA a5 */
+void RaiderFace(uint16_t obj);                                       /* $02FC0E a5 */
+
+/* ---- stages 13 and 14's droppers, cluster bombs and rocks (enemies_clusters.c) ---- */
+void DropperSpawner(uint16_t obj);                                   /* $0304E4 a5 */
+void DropperSpawnerInit(uint16_t obj);                               /* $0304F4 a5 */
+void DropperSpawnerWait(uint16_t obj);                               /* $030516 a5 */
+void Dropper(uint16_t obj);                                          /* $03057A a5 */
+void DropperInit(uint16_t obj);                                      /* $03058E a5 */
+void DropperWait(uint16_t obj);                                      /* $0305D6 a5 */
+void DropperRun(uint16_t obj);                                       /* $030612 a5 */
+void DropperLeave(uint16_t obj);                                     /* $030660 a5 */
+uint16_t SpawnCluster(uint16_t obj, uint16_t n, uint16_t dir, uint16_t x, uint16_t y);   /* $030670 a5, d3.w, d4.w, d5.w, d6.w -> a0 */
+void Cluster(uint16_t obj);                                          /* $0306EA a5 */
+void ClusterHeld(uint16_t obj);                                      /* $030702 a5 */
+void ClusterShare(uint16_t obj, uint16_t piece);                     /* $030844 a5, a0 */
+void ClusterWait(uint16_t obj);                                      /* $0308E8 a5 */
+uint16_t PadDirection(void);                                         /* $030868 -> d4.w */
+void ClusterFly(uint16_t obj);                                       /* $030908 a5 */
+void ClusterPiece(uint16_t obj);                                     /* $030A42 a5 */
+void ClusterBurst(uint16_t obj);                                     /* $030A4E a5 */
+void ClusterKnocked(uint16_t obj);                                   /* $030A60 a5 */
+void ClusterHit(uint16_t obj);                                       /* $030A76 a5 */
+void DamageByDifficultyAt(uint16_t slot);                            /* $030B24 a0 */
+void RockSpawner(uint16_t obj);                                      /* $030B3A a5 */
+void RockSpawnerInit(uint16_t obj);                                  /* $030B4A a5 */
+void RockSpawnerWait(uint16_t obj);                                  /* $030B7E a5 */
+void Rock(uint16_t obj);                                             /* $030CBE a5 */
+void RockInit(uint16_t obj);                                         /* $030CCE a5 */
+void RockFall(uint16_t obj);                                         /* $030D20 a5 */
+
+/* ---- stages 10 and 11's spitter and tentacles (enemies_tentacle.c) ---- */
+void Spitter(uint16_t obj);                                          /* $030D90 a5 */
+void SpitterInit(uint16_t obj);                                      /* $030DCA a5 */
+void SpitterRise(uint16_t obj);                                      /* $030E1C a5 */
+void SpitterSpit(uint16_t obj);                                      /* $030E3C a5 */
+void SpitterBack(uint16_t obj);                                      /* $030E86 a5 */
+void SpitterPause(uint16_t obj);                                     /* $030EA2 a5 */
+void SpitterDrop(uint16_t obj);                                      /* $030EC4 a5 */
+void SpitterFall(uint16_t obj);                                      /* $030EDA a5 */
+void SpitterSwayLeft(uint16_t obj);                                  /* $030EF6 a5 */
+void SpitterSwayRight(uint16_t obj);                                 /* $030F12 a5 */
+void SpitterSwayBack(uint16_t obj);                                  /* $030F2E a5 */
+void SpitterDie(uint16_t obj);                                       /* $030F56 a5 */
+void SpitterDead(uint16_t obj);                                      /* $030F68 a5 */
+void SpitterSparks(uint16_t obj);                                    /* $030F7E a5 */
+void Spit(uint16_t obj);                                             /* $030FA6 a5 */
+void SpitInit(uint16_t obj);                                         /* $030FB6 a5 */
+void SpitFall(uint16_t obj);                                         /* $031048 a5 */
+void SpitCycle(uint16_t obj);                                        /* $03106A a5 */
+void SpitColour(uint16_t obj);                                       /* $031076 a5 */
+void SpitHit(uint16_t obj);                                          /* $031096 a5 */
+void TentacleBase(uint16_t obj);                                     /* $0310E6 a5 */
+void TentacleBaseInit(uint16_t obj);                                 /* $0310FC a5 */
+void TentacleBaseSpawn(uint16_t obj);                                /* $03110E a5 */
+void TentacleBaseDone(uint16_t obj);                                 /* $03116C a5 */
+void TentacleRetire(uint16_t obj);                                   /* $03116E a5 */
+void TentacleLink(uint16_t obj);                                     /* $031194 a5 */
+void TentacleLinkInit(uint16_t obj);                                 /* $0311AE a5 */
+void TentacleLinkWait(uint16_t obj);                                 /* $0311CE a5 */
+void TentacleHeadWait(uint16_t obj);                                 /* $031208 a5 */
+void TentacleLinkGrow(uint16_t obj);                                 /* $031232 a5 */
+void TentacleLinkSweep(uint16_t obj);                                /* $031254 a5 */
+void TentacleThrow(uint16_t obj);                                    /* $03126C a5 */
+void TentacleHeadReturn(uint16_t obj);                               /* $03129A a5 */
+void TentacleLinkReturn(uint16_t obj);                               /* $03129E a5 */
+void TentacleLinkShrink(uint16_t obj);                               /* $0312C2 a5 */
+void TentacleHeadShrink(uint16_t obj);                               /* $0312E2 a5 */
+void TentacleSplashes(uint16_t obj);                                 /* $03130E a5 */
+void TentacleHeadUnder(uint16_t obj);                                /* $03131C a5 */
+uint16_t SineXY(uint16_t angle, uint16_t *y);                        /* $03133A d0.w -> d0.w, d1.w */
+void TentacleHead(uint16_t obj);                                     /* $031352 a5 */
+void TentacleHeadInit(uint16_t obj);                                 /* $0313C4 a5 */
+void TentacleHeadFall(uint16_t obj);                                 /* $031410 a5 */
+void TentaclePieceFall(uint16_t obj);                                /* $031446 a5 */
+void TentacleSpark(uint16_t obj, uint16_t slot);                     /* $03146C a5, a0 */
+void TentacleSwing(uint16_t obj);                                    /* $031F8E a5 */
+
+/* ---- the metasprites, a root and its parts (enemies_meta.c) ---- */
+extern uint32_t reg_a3;    /* a3 as the last routine to write it left it, MetaBuild reads it */
+void MetaBuildRoot(uint16_t root, uint16_t n, uint32_t arts, uint32_t radii, uint32_t links, uint16_t first);   /* $0343EE a5, d7.w, a0, a1, a2, a4, a3=reg_a3 -> a3=reg_a3 */
+void MetaBuild(uint16_t root, uint16_t n, uint32_t arts, uint32_t radii, uint32_t links, uint16_t first);   /* $0343F2 a5, d7.w, a0, a1, a2, a4, a3=reg_a3 -> a3=reg_a3 */
+void MetaPlaceFrom(uint16_t root, uint16_t first, uint16_t n);       /* $03450E a5, a4, d7.w */
+void MetaPlace(uint16_t root, uint16_t n);                           /* $034502 a5, d7.w */
+void MetaPlace4(uint16_t root, uint16_t n);                          /* $034698 a5, d7.w */
+void MetaPlaceScaled(uint16_t root, uint16_t n);                     /* $034748 a5, d7.w */
+void MetaScreen(uint16_t root, uint16_t first, uint16_t n);          /* $03483E a5, a3, d7.w */
+void MetaUpdate(uint16_t root, uint16_t n);                          /* $0343CE a5, d7.w */
+void MetaUpdateFrom(uint16_t root, uint16_t first, uint16_t n, uint16_t screen);   /* $0343D6 a5, a4, d7.w, a3 */
+void MetaUpdate4(uint16_t root, uint16_t n);                         /* $0343DE a5, d7.w */
+void MetaUpdateScaled(uint16_t root, uint16_t n);                    /* $0343E6 a5, d7.w */
+void MetaUpdateD3(uint16_t root, uint16_t n, uint16_t flip);         /* $0345B2 a5, d7.w, d3.w */
+void PartFrame(uint16_t part, uint32_t table, uint16_t root);        /* $034874 a0, a1, a5 */
+void PartFrameD3(uint16_t obj, uint16_t flip);                       /* $034900 a5, d3.w */
+void AnglesTween(uint32_t targets, uint32_t offsets, uint16_t angles, uint16_t steps, uint16_t n);   /* $0348AA a0, a1, a2, d3.w, d7.w */
+void AnglesSet(uint32_t values, uint16_t angles, uint16_t n);        /* $0348CC a0, a1, d7.w */
+void AnglesStep(uint16_t angles, uint16_t n);                        /* $0348DC a0, d7.w */
+
 /* ---- called, not ported yet (test/stubs_enemies.c has their recorded stand-ins) ---- */
+void sub_0E2F6(uint16_t angle, uint16_t x, uint16_t y);             /* d4.w, d5.w, d6.w, a spark off at an angle */

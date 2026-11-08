@@ -949,9 +949,9 @@ void GustheadDiveWarn(uint16_t obj)
     if (!rd16(v_difficulty)) return;
     uint16_t y = rd16(obj + 0x674);
     if ((int16_t)(rd16(obj + 0x10) - rd16(v_playerX)) < 0)
-        sub_30670(2, 0, rd16(obj + 0x670), y, obj);
+        SpawnCluster(obj, 2, 0, rd16(obj + 0x670), y);
     else
-        sub_30670(2, 0x10, (uint16_t)(rd16(obj + 0x670) - 0x34), y, obj);
+        SpawnCluster(obj, 2, 0x10, (uint16_t)(rd16(obj + 0x670) - 0x34), y);
 }
 
 /* $03FAB2. State $2E, blinking every 4 frames for +$48 frames, then off the screen (y $200) for
@@ -1247,7 +1247,7 @@ void GustheadFinalMarker(uint16_t obj)
     if (x & 0x7E) return;
     wr16(obj + 4, rd16(obj + 4) + 2);
     if ((x & 0x1FE) == 0x100) return;
-    uint16_t slot = sub_30670(2, 0x10, (uint16_t)(rd16(obj + 0x670) - 0x34), rd16(obj + 0x674), obj);
+    uint16_t slot = SpawnCluster(obj, 2, 0x10, (uint16_t)(rd16(obj + 0x670) - 0x34), rd16(obj + 0x674));
     wr16(slot + 2, rd16(slot + 2) & 0xFEFF);
 }
 
