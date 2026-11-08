@@ -7,7 +7,8 @@
 # Groups
 #   frame      the vertical-blank interrupt ($A7A, the level 6 vector) and every routine under it
 #   boot       the reset ($200, the reset vector) and every routine under it, up to the main loop
-#   sound      the 68k's sound driver (the routines from $82324 to $83E6F)
+#   sound      the 68k's sound driver (the routines from $82324 to $83E6F and from $84A70 to
+#              $84C17, the PSG part after the Z80's program)
 #   all        every routine of the disassembly
 #   HEADING    (any other word) the routines tools/disasm/names.txt lists under a heading
 #              "# ---- ..." that contains it
@@ -55,7 +56,7 @@ group() {
   case $1 in
     frame) tree 000A7A ;;
     boot)  tree 000200 ;;
-    sound) range 082324 083E70 ;;
+    sound) echo "$(range 082324 083E70),$(range 084A70 084C18)" ;;
     all)   range 000000 200000 ;;
     *)     names "$1" ;;
   esac
