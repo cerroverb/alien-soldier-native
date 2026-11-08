@@ -218,7 +218,8 @@ European release (slower).
   object loop at `$19992`), the modes at `$C7C` (37), the H-interrupt effects at `$1360` (23),
   the command lists' at `$2650` and the jobs' at `$288C`. The engine is Treasure's, the same
   family as Gunstar's, where Alien Soldier's code matches, gunstars' C is the template.
-- **Ported (step 3, in progress).** `make test`, 32,352 / 32,352 records pass (329 captures).
+- **Ported (step 3, in progress).** `make test`, 52,531 / 52,531 records pass (394 captures),
+  2,586 of the disassembly's 3,630 routines have C (2,274 of the 2,973 that ran).
   - The engine below `$354A`, Start and the main loop, the vertical blank, the pads, the VDP's
     registers and DMAs, the H-interrupt effects, the jobs and command lists with their decoders,
     the clears and screen resets, the sprite builder, the palette loader, Random, the sound queue.
@@ -254,16 +255,24 @@ European release (slower).
     dispatcher `$A970`. Left, the cutscene modes `$68`/`$6C` (`$1E76C`-`$1ED7C`) and `$34`/`$38`,
     the stage-times screen's states (`$1FBEC`-`$205AE`), the cutscenes and raster effects
     (`$26700`-`$274CA`), and about 80 routines that never ran.
-  - `$2B6D4`-`$2F1A1` and the hatches (`src/enemies_*.c`, `src/enemies.h`), 280 routines (mines,
-    pickups, explosions, soldiers, troopers, flies, birds, stage 10/12 enemies, skaters, gunships,
-    Xi-Tiger's entrance). Left, about 610 routines from `$2F504` (the shared metasprite code at
-    `$343CE`-`$348DC` first, then the bosses of that range).
-  - The bosses, `$3D0AE`-`$4912D` 124 routines (the Caterpillar, Gusthead's parts, the Snake,
-    Viblack's chain, Epsilon 1's opening, shots, ring and pillars), `$4912E`-`$5A43B` 253 routines
-    (Jampan and Destroyer-Mk2 whole, small objects of Bugmax, Shield Viper and Garopa).
-  - Paused (8 November 2026, the session's usage limit), the branches `area/bossesr` (the rest of
-    `$3D0AE`-`$4912D`) and `area/bosses2r` (the rest of `$4912E`-`$5A43B`) on origin hold work in
-    progress, not yet merged or checked here.
+  - `$2B6D4`-`$3D0AD` (`src/enemies_*.c`, `src/enemies.h`), 670 routines (mines, pickups,
+    explosions, soldiers, troopers, flies, birds, stage 10/12 enemies, skaters, gunships,
+    Xi-Tiger's entrance, the shared metasprite code `$343CE`-`$348DC`, the stars and the yacht,
+    the raiders, the cluster bombs and rocks, the spitters and tentacles, stage 13's two bosses,
+    the asteroids and Missiray's shots, the worms, Sniper Honeyviper, stage 3's long-necked boss).
+    Left, being ported, type `$30` (`$374C6`, the attract demo's and stage 0's walking boss, where
+    the native game stops), the stage 2-7 enemies `$33F30` and `$38518`-`$3D0AD`, two types that
+    never ran (`$2FC26`, `$2FCF6`).
+  - The bosses, `$3D0AE`-`$4912D` (`src/bosses_*.c`), 454 routines (the Caterpillar, Gusthead,
+    Xi-Tiger, Deep Strider, Viblack, the Snake, Sharpsteel, Epsilon 1, Back Stringer's shells).
+    Left, being ported, Back Stringer's main (`$446AE`), Sunset Sting (`$42A10`-`$43930`), the
+    `$1C0` family (`$40CEE`-`$418FC`), `$45A90` (reads a d3 the previous object's routine leaves).
+  - The bosses, `$4912E`-`$5A43B` (`src/bosses2_*.c`), 507 routines (Jampan, Destroyer-Mk2,
+    Bugmax, Shield Viper, Wolf Garopa, Z-Leo). Left, being ported, Missiray (`$537B8`-`$54B83`)
+    and Seven Force (`$54B84`-`$5A43B`). Dead variants kept as bytes (`$50FA6`, `$515AE`,
+    `$51842`, `$53500`) are not ported.
+  - Boss states the scripted player never reaches (deaths, the last phases) are ported from the
+    disassembly alone, each file's comments say which.
   - d2 carried from one object's routine to the next, BirdFall (`$2DEFE`) starts its ring of sparks
     at the angle in d2, which it and the object loop never set (the previous object's routine
     leaves it). The C keeps it in the global `reg_d2` (game.h), the tests set it from each record
@@ -272,7 +281,14 @@ European release (slower).
     not, none). A routine ported from now on keeps the rule.
 - **Registers a routine leaves for the next.** Where the 68k passes on a register a routine left
   (StageMode hands HudSprites the d0 PaletteCycle left), the C returns it ("-> d0.w") and the
-  records check it.
+  records check it. a3, MetaBuild (`$343F2`) takes two bits of the caller's a3 into a part's
+  attribute when the arts table's first entry is 0 (every boss root), at a boss's first frame that
+  a3 is the sprite pointer BuildSprites left, so BuildSprites sets the global `reg_a3`
+  (enemies.h) and the tests set it from each record. MetaUpdateD3, PartFrameD3 and AnglesTween
+  take the stale d3 as a parameter.
+- **A word used as an address.** `movea.w` sign-extends, a part whose parent word is still 0
+  reads the ROM's vectors at `$40` and `$44` (MetaPlace), `parent_long` in enemies_meta.c does
+  the same.
 - **Other emulators as checks.** `tools/mame/run.py` plays the ROM in MAME 0.264 (apt's,
   `/usr/games/mame`, the Japanese Mega Drive `megadrij`) headless with the same input scripts,
   pokes and holds, and writes a line a frame with a hash of work RAM, `tools/oracle/run.py --trace`
@@ -302,15 +318,17 @@ European release (slower).
   60 s), it is for one final run at the end. The owner has a SuperStation One that runs Nuked-MD's FPGA
   core at full speed, a fallback for whole runs (the same inputs, the lag frames compared from
   its video). Genesis Plus GX stays the everyday oracle.
-- **Step 4, begun.** `make aliensoldier` builds `build/aliensoldier` on pulseman, it plays the
-  attract mode's first 3,000 frames headless (the logos, the story, the title). `native/missing.c`
+- **Step 4, begun.** `make aliensoldier` builds `build/aliensoldier` on pulseman,
+  `tools/native_sweep.sh game stage0 stage1 attract` plays the attract mode to its stage 0 demo
+  (frame 15,939) and the game script into stage 2 (frame 21,206), where every run stops at the
+  type `$30` boss (`$374C6`, being ported). `native/missing.c`
   stops the game at a routine not ported yet. Differences from the oracle so far, all timing
   the oracle's Start takes 45 frames before the first vertical blank is served (the checksum of
   `$60000` words, the clears) and each logo step a few frames more (the screen reset's VRAM clear
   with interrupts masked), where the native code runs at once, the lag frames of step 5. The Z80
   player is not told the vertical blank's DMAs yet (pulseman's VDP has no DMA time, a cost model
-  in step 5). `tools/golden.py`, `tools/native_sweep.sh` and `tools/netplay_check.py` still
-  describe Gunstar's runs.
+  in step 5). `tools/golden.py` and `tools/native_sweep.sh` describe this game's runs,
+  `tools/netplay_check.py` still describes Gunstar's.
 - **Not done yet.** Step 2 (every capture session), step 3 (the port's remaining ranges), step 5 (lag frames from a cycle cost model), step 6 (run-ahead,
   later).
 - **The byte-exact check.** `tools/disasm/build.py` checks its source with vasm when `VASM=path`
