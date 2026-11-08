@@ -3447,94 +3447,94 @@
 #define SYM_sub_5A43C 0x05A43Cu
 #define SYM_SoundDriver 0x082324u
 #define SYM_SoundInit 0x082328u
-#define SYM_sub_823D6 0x0823D6u
-#define SYM_sub_82552 0x082552u
-#define SYM_sub_8257C 0x08257Cu
-#define SYM_sub_825B2 0x0825B2u
-#define SYM_sub_825E4 0x0825E4u
-#define SYM_sub_82604 0x082604u
-#define SYM_sub_8264C 0x08264Cu
-#define SYM_sub_82674 0x082674u
-#define SYM_sub_826C4 0x0826C4u
-#define SYM_sub_82714 0x082714u
-#define SYM_sub_827F0 0x0827F0u
-#define SYM_sub_82802 0x082802u
-#define SYM_sub_82804 0x082804u
-#define SYM_sub_82806 0x082806u
-#define SYM_sub_82808 0x082808u
-#define SYM_sub_8280A 0x08280Au
-#define SYM_sub_8281C 0x08281Cu
-#define SYM_sub_8281E 0x08281Eu
-#define SYM_sub_82820 0x082820u
-#define SYM_sub_82822 0x082822u
-#define SYM_sub_82824 0x082824u
-#define SYM_sub_8289A 0x08289Au
-#define SYM_sub_829AA 0x0829AAu
-#define SYM_sub_82A1A 0x082A1Au
-#define SYM_sub_82A7E 0x082A7Eu
-#define SYM_sub_82A82 0x082A82u
-#define SYM_sub_82A86 0x082A86u
-#define SYM_sub_82A8A 0x082A8Au
-#define SYM_sub_82DC2 0x082DC2u
-#define SYM_sub_8329C 0x08329Cu
-#define SYM_sub_83340 0x083340u
-#define SYM_sub_833BC 0x0833BCu
-#define SYM_sub_8342A 0x08342Au
-#define SYM_sub_83454 0x083454u
-#define SYM_sub_8347C 0x08347Cu
-#define SYM_sub_83490 0x083490u
-#define SYM_sub_834D2 0x0834D2u
-#define SYM_sub_8357E 0x08357Eu
-#define SYM_sub_8358A 0x08358Au
-#define SYM_sub_83596 0x083596u
-#define SYM_sub_835A0 0x0835A0u
-#define SYM_sub_835A4 0x0835A4u
-#define SYM_sub_835B0 0x0835B0u
-#define SYM_sub_83618 0x083618u
-#define SYM_sub_8367E 0x08367Eu
-#define SYM_sub_836A0 0x0836A0u
-#define SYM_sub_83820 0x083820u
-#define SYM_sub_8382A 0x08382Au
-#define SYM_sub_8382E 0x08382Eu
-#define SYM_sub_83832 0x083832u
-#define SYM_sub_83836 0x083836u
-#define SYM_sub_8383A 0x08383Au
-#define SYM_sub_8383E 0x08383Eu
-#define SYM_sub_83842 0x083842u
-#define SYM_sub_83846 0x083846u
-#define SYM_sub_8384A 0x08384Au
-#define SYM_sub_8384E 0x08384Eu
-#define SYM_sub_83852 0x083852u
-#define SYM_sub_83856 0x083856u
-#define SYM_sub_8385A 0x08385Au
-#define SYM_sub_8385E 0x08385Eu
-#define SYM_sub_83862 0x083862u
-#define SYM_sub_83866 0x083866u
-#define SYM_sub_8386A 0x08386Au
-#define SYM_sub_8386E 0x08386Eu
-#define SYM_sub_83872 0x083872u
-#define SYM_sub_83876 0x083876u
-#define SYM_sub_8387A 0x08387Au
-#define SYM_sub_8387E 0x08387Eu
-#define SYM_sub_83882 0x083882u
-#define SYM_sub_83886 0x083886u
-#define SYM_sub_8388A 0x08388Au
-#define SYM_sub_8388E 0x08388Eu
-#define SYM_sub_83892 0x083892u
-#define SYM_sub_83896 0x083896u
-#define SYM_sub_8389A 0x08389Au
-#define SYM_sub_8389E 0x08389Eu
-#define SYM_sub_838A2 0x0838A2u
-#define SYM_sub_839DC 0x0839DCu
-#define SYM_sub_83A8E 0x083A8Eu
-#define SYM_sub_84A70 0x084A70u
-#define SYM_sub_84A96 0x084A96u
-#define SYM_sub_84ACA 0x084ACAu
-#define SYM_sub_84AFA 0x084AFAu
-#define SYM_sub_84B46 0x084B46u
-#define SYM_sub_84B98 0x084B98u
-#define SYM_sub_84BEA 0x084BEAu
-#define SYM_sub_84BF0 0x084BF0u
+#define SYM_SoundDacTrack 0x0823D6u
+#define SYM_SoundFmTrack 0x082552u
+#define SYM_SoundFmNextNote 0x08257Cu
+#define SYM_SoundFmNote 0x0825B2u
+#define SYM_SoundSetDuration 0x0825E4u
+#define SYM_SoundNoteStart 0x082604u
+#define SYM_SoundNoteFill 0x08264Cu
+#define SYM_SoundModulate 0x082674u
+#define SYM_SoundFmNoteFreq 0x0826C4u
+#define SYM_SoundFreq 0x082714u
+#define SYM_SoundPanStart 0x0827F0u
+#define SYM_SoundPan0Start 0x082802u
+#define SYM_SoundPan1Start 0x082804u
+#define SYM_SoundPan2Start 0x082806u
+#define SYM_SoundPan3Start 0x082808u
+#define SYM_SoundPanStep 0x08280Au
+#define SYM_SoundPan0Step 0x08281Cu
+#define SYM_SoundPan1Step 0x08281Eu
+#define SYM_SoundPan2Step 0x082820u
+#define SYM_SoundPan3Step 0x082822u
+#define SYM_SoundPanRestart 0x082824u
+#define SYM_SoundWritePan 0x08289Au
+#define SYM_SoundTakeRequests 0x0829AAu
+#define SYM_SoundPlayRequest 0x082A1Au
+#define SYM_SoundCmdFadeOut 0x082A7Eu
+#define SYM_SoundCmdStopEffects 0x082A82u
+#define SYM_SoundCmdStopSpecial 0x082A86u
+#define SYM_SoundCmdStop 0x082A8Au
+#define SYM_SoundSampleHeader 0x082DC2u
+#define SYM_SoundStopEffects 0x08329Cu
+#define SYM_SoundStopSpecial 0x083340u
+#define SYM_SoundFadeOut 0x0833BCu
+#define SYM_SoundTempo 0x08342Au
+#define SYM_SoundSilenceOps 0x083454u
+#define SYM_SoundKeyOffAll 0x08347Cu
+#define SYM_SoundSilenceTl 0x083490u
+#define SYM_SoundClearMusic 0x0834D2u
+#define SYM_SoundNoteOff 0x08357Eu
+#define SYM_SoundKeyOff 0x08358Au
+#define SYM_SoundYmFree 0x083596u
+#define SYM_SoundYm 0x0835A0u
+#define SYM_SoundYmChannel 0x0835A4u
+#define SYM_SoundYm1 0x0835B0u
+#define SYM_SoundYm2 0x083618u
+#define SYM_SoundDelay 0x08367Eu
+#define SYM_SoundDuck 0x0836A0u
+#define SYM_SoundCommand 0x083820u
+#define SYM_SoundCmdPan 0x08382Au
+#define SYM_SoundCmdDetune 0x08382Eu
+#define SYM_SoundCmdComm 0x083832u
+#define SYM_SoundCmdSilence 0x083836u
+#define SYM_SoundCmdPanAnim 0x08383Au
+#define SYM_SoundCmdVolumeFmPsg 0x08383Eu
+#define SYM_SoundCmdVolumeFm 0x083842u
+#define SYM_SoundCmdTie 0x083846u
+#define SYM_SoundCmdNoteFill 0x08384Au
+#define SYM_SoundCmdLfo 0x08384Eu
+#define SYM_SoundCmdTempo 0x083852u
+#define SYM_SoundCmdQueue 0x083856u
+#define SYM_SoundCmdVolumePsg 0x08385Au
+#define SYM_SoundCmdYmChannel 0x08385Eu
+#define SYM_SoundCmdYm 0x083862u
+#define SYM_SoundCmdVoice 0x083866u
+#define SYM_SoundCmdModulation 0x08386Au
+#define SYM_SoundCmdEnvelopeFmPsg 0x08386Eu
+#define SYM_SoundCmdStopTrack 0x083872u
+#define SYM_SoundCmdNoise 0x083876u
+#define SYM_SoundCmdEnvelope 0x08387Au
+#define SYM_SoundCmdVolEnvelope 0x08387Eu
+#define SYM_SoundCmdJump 0x083882u
+#define SYM_SoundCmdLoop 0x083886u
+#define SYM_SoundCmdCall 0x08388Au
+#define SYM_SoundCmdReturn 0x08388Eu
+#define SYM_SoundCmdDivider 0x083892u
+#define SYM_SoundCmdTranspose 0x083896u
+#define SYM_SoundCmdModOn 0x08389Au
+#define SYM_SoundCmdModOff 0x08389Eu
+#define SYM_SoundCmdFm3 0x0838A2u
+#define SYM_SoundLoadVoice 0x0839DCu
+#define SYM_SoundFmVolume 0x083A8Eu
+#define SYM_SoundPsgTrack 0x084A70u
+#define SYM_SoundPsgNextNote 0x084A96u
+#define SYM_SoundPsgNote 0x084ACAu
+#define SYM_SoundPsgNoteFreq 0x084AFAu
+#define SYM_SoundPsgEnvelope 0x084B46u
+#define SYM_SoundPsgSetVolume 0x084B98u
+#define SYM_SoundPsgNoteOff 0x084BEAu
+#define SYM_SoundPsgOff 0x084BF0u
 
 /* work RAM, offsets ($FFxxxx & $FFFF) */
 enum {
@@ -3580,8 +3580,30 @@ enum {
     v_soundDelay = 0xF762,
     v_soundNext = 0xF764,
     v_vdpRegs = 0xF7D0,
+    v_sndPriority = 0xF800,
+    v_sndTempoCount = 0xF801,
+    v_sndTempo = 0xF802,
+    v_sndComm = 0xF803,
+    v_sndFadeSteps = 0xF804,
+    v_sndFadeDelay = 0xF806,
     v_soundPause = 0xF807,
+    v_sndDacPlayed = 0xF808,
+    v_sndRequest = 0xF809,
     v_soundQueue = 0xF80A,
+    v_sndGroup = 0xF80E,
+    v_sndFm3Special = 0xF80F,
+    v_sndFm3Freqs = 0xF810,
+    v_sndVoices = 0xF820,
+    v_sndSpecialVoices = 0xF824,
+    v_sndDuck = 0xF828,
+    v_sndDuckFm = 0xF829,
+    v_sndDuckPsg = 0xF82A,
+    v_sndVoiceDuck = 0xF82B,
+    v_sndVoiceSlot = 0xF82C,
+    v_sndTracks = 0xF840,
+    v_sndSpecialFm = 0xFB40,
+    v_sndSpecialPsg = 0xFB70,
+    v_sndTotalLevels = 0xFBA0,
     v_padId = 0xFF06,
     v_random = 0xFF08,
     v_buttonMap = 0xFF20,
@@ -7036,94 +7058,94 @@ static const struct sym rom_syms[] = {
     { 0x05A43Cu, "sub_5A43C" },
     { 0x082324u, "SoundDriver" },
     { 0x082328u, "SoundInit" },
-    { 0x0823D6u, "sub_823D6" },
-    { 0x082552u, "sub_82552" },
-    { 0x08257Cu, "sub_8257C" },
-    { 0x0825B2u, "sub_825B2" },
-    { 0x0825E4u, "sub_825E4" },
-    { 0x082604u, "sub_82604" },
-    { 0x08264Cu, "sub_8264C" },
-    { 0x082674u, "sub_82674" },
-    { 0x0826C4u, "sub_826C4" },
-    { 0x082714u, "sub_82714" },
-    { 0x0827F0u, "sub_827F0" },
-    { 0x082802u, "sub_82802" },
-    { 0x082804u, "sub_82804" },
-    { 0x082806u, "sub_82806" },
-    { 0x082808u, "sub_82808" },
-    { 0x08280Au, "sub_8280A" },
-    { 0x08281Cu, "sub_8281C" },
-    { 0x08281Eu, "sub_8281E" },
-    { 0x082820u, "sub_82820" },
-    { 0x082822u, "sub_82822" },
-    { 0x082824u, "sub_82824" },
-    { 0x08289Au, "sub_8289A" },
-    { 0x0829AAu, "sub_829AA" },
-    { 0x082A1Au, "sub_82A1A" },
-    { 0x082A7Eu, "sub_82A7E" },
-    { 0x082A82u, "sub_82A82" },
-    { 0x082A86u, "sub_82A86" },
-    { 0x082A8Au, "sub_82A8A" },
-    { 0x082DC2u, "sub_82DC2" },
-    { 0x08329Cu, "sub_8329C" },
-    { 0x083340u, "sub_83340" },
-    { 0x0833BCu, "sub_833BC" },
-    { 0x08342Au, "sub_8342A" },
-    { 0x083454u, "sub_83454" },
-    { 0x08347Cu, "sub_8347C" },
-    { 0x083490u, "sub_83490" },
-    { 0x0834D2u, "sub_834D2" },
-    { 0x08357Eu, "sub_8357E" },
-    { 0x08358Au, "sub_8358A" },
-    { 0x083596u, "sub_83596" },
-    { 0x0835A0u, "sub_835A0" },
-    { 0x0835A4u, "sub_835A4" },
-    { 0x0835B0u, "sub_835B0" },
-    { 0x083618u, "sub_83618" },
-    { 0x08367Eu, "sub_8367E" },
-    { 0x0836A0u, "sub_836A0" },
-    { 0x083820u, "sub_83820" },
-    { 0x08382Au, "sub_8382A" },
-    { 0x08382Eu, "sub_8382E" },
-    { 0x083832u, "sub_83832" },
-    { 0x083836u, "sub_83836" },
-    { 0x08383Au, "sub_8383A" },
-    { 0x08383Eu, "sub_8383E" },
-    { 0x083842u, "sub_83842" },
-    { 0x083846u, "sub_83846" },
-    { 0x08384Au, "sub_8384A" },
-    { 0x08384Eu, "sub_8384E" },
-    { 0x083852u, "sub_83852" },
-    { 0x083856u, "sub_83856" },
-    { 0x08385Au, "sub_8385A" },
-    { 0x08385Eu, "sub_8385E" },
-    { 0x083862u, "sub_83862" },
-    { 0x083866u, "sub_83866" },
-    { 0x08386Au, "sub_8386A" },
-    { 0x08386Eu, "sub_8386E" },
-    { 0x083872u, "sub_83872" },
-    { 0x083876u, "sub_83876" },
-    { 0x08387Au, "sub_8387A" },
-    { 0x08387Eu, "sub_8387E" },
-    { 0x083882u, "sub_83882" },
-    { 0x083886u, "sub_83886" },
-    { 0x08388Au, "sub_8388A" },
-    { 0x08388Eu, "sub_8388E" },
-    { 0x083892u, "sub_83892" },
-    { 0x083896u, "sub_83896" },
-    { 0x08389Au, "sub_8389A" },
-    { 0x08389Eu, "sub_8389E" },
-    { 0x0838A2u, "sub_838A2" },
-    { 0x0839DCu, "sub_839DC" },
-    { 0x083A8Eu, "sub_83A8E" },
-    { 0x084A70u, "sub_84A70" },
-    { 0x084A96u, "sub_84A96" },
-    { 0x084ACAu, "sub_84ACA" },
-    { 0x084AFAu, "sub_84AFA" },
-    { 0x084B46u, "sub_84B46" },
-    { 0x084B98u, "sub_84B98" },
-    { 0x084BEAu, "sub_84BEA" },
-    { 0x084BF0u, "sub_84BF0" },
+    { 0x0823D6u, "SoundDacTrack" },
+    { 0x082552u, "SoundFmTrack" },
+    { 0x08257Cu, "SoundFmNextNote" },
+    { 0x0825B2u, "SoundFmNote" },
+    { 0x0825E4u, "SoundSetDuration" },
+    { 0x082604u, "SoundNoteStart" },
+    { 0x08264Cu, "SoundNoteFill" },
+    { 0x082674u, "SoundModulate" },
+    { 0x0826C4u, "SoundFmNoteFreq" },
+    { 0x082714u, "SoundFreq" },
+    { 0x0827F0u, "SoundPanStart" },
+    { 0x082802u, "SoundPan0Start" },
+    { 0x082804u, "SoundPan1Start" },
+    { 0x082806u, "SoundPan2Start" },
+    { 0x082808u, "SoundPan3Start" },
+    { 0x08280Au, "SoundPanStep" },
+    { 0x08281Cu, "SoundPan0Step" },
+    { 0x08281Eu, "SoundPan1Step" },
+    { 0x082820u, "SoundPan2Step" },
+    { 0x082822u, "SoundPan3Step" },
+    { 0x082824u, "SoundPanRestart" },
+    { 0x08289Au, "SoundWritePan" },
+    { 0x0829AAu, "SoundTakeRequests" },
+    { 0x082A1Au, "SoundPlayRequest" },
+    { 0x082A7Eu, "SoundCmdFadeOut" },
+    { 0x082A82u, "SoundCmdStopEffects" },
+    { 0x082A86u, "SoundCmdStopSpecial" },
+    { 0x082A8Au, "SoundCmdStop" },
+    { 0x082DC2u, "SoundSampleHeader" },
+    { 0x08329Cu, "SoundStopEffects" },
+    { 0x083340u, "SoundStopSpecial" },
+    { 0x0833BCu, "SoundFadeOut" },
+    { 0x08342Au, "SoundTempo" },
+    { 0x083454u, "SoundSilenceOps" },
+    { 0x08347Cu, "SoundKeyOffAll" },
+    { 0x083490u, "SoundSilenceTl" },
+    { 0x0834D2u, "SoundClearMusic" },
+    { 0x08357Eu, "SoundNoteOff" },
+    { 0x08358Au, "SoundKeyOff" },
+    { 0x083596u, "SoundYmFree" },
+    { 0x0835A0u, "SoundYm" },
+    { 0x0835A4u, "SoundYmChannel" },
+    { 0x0835B0u, "SoundYm1" },
+    { 0x083618u, "SoundYm2" },
+    { 0x08367Eu, "SoundDelay" },
+    { 0x0836A0u, "SoundDuck" },
+    { 0x083820u, "SoundCommand" },
+    { 0x08382Au, "SoundCmdPan" },
+    { 0x08382Eu, "SoundCmdDetune" },
+    { 0x083832u, "SoundCmdComm" },
+    { 0x083836u, "SoundCmdSilence" },
+    { 0x08383Au, "SoundCmdPanAnim" },
+    { 0x08383Eu, "SoundCmdVolumeFmPsg" },
+    { 0x083842u, "SoundCmdVolumeFm" },
+    { 0x083846u, "SoundCmdTie" },
+    { 0x08384Au, "SoundCmdNoteFill" },
+    { 0x08384Eu, "SoundCmdLfo" },
+    { 0x083852u, "SoundCmdTempo" },
+    { 0x083856u, "SoundCmdQueue" },
+    { 0x08385Au, "SoundCmdVolumePsg" },
+    { 0x08385Eu, "SoundCmdYmChannel" },
+    { 0x083862u, "SoundCmdYm" },
+    { 0x083866u, "SoundCmdVoice" },
+    { 0x08386Au, "SoundCmdModulation" },
+    { 0x08386Eu, "SoundCmdEnvelopeFmPsg" },
+    { 0x083872u, "SoundCmdStopTrack" },
+    { 0x083876u, "SoundCmdNoise" },
+    { 0x08387Au, "SoundCmdEnvelope" },
+    { 0x08387Eu, "SoundCmdVolEnvelope" },
+    { 0x083882u, "SoundCmdJump" },
+    { 0x083886u, "SoundCmdLoop" },
+    { 0x08388Au, "SoundCmdCall" },
+    { 0x08388Eu, "SoundCmdReturn" },
+    { 0x083892u, "SoundCmdDivider" },
+    { 0x083896u, "SoundCmdTranspose" },
+    { 0x08389Au, "SoundCmdModOn" },
+    { 0x08389Eu, "SoundCmdModOff" },
+    { 0x0838A2u, "SoundCmdFm3" },
+    { 0x0839DCu, "SoundLoadVoice" },
+    { 0x083A8Eu, "SoundFmVolume" },
+    { 0x084A70u, "SoundPsgTrack" },
+    { 0x084A96u, "SoundPsgNextNote" },
+    { 0x084ACAu, "SoundPsgNote" },
+    { 0x084AFAu, "SoundPsgNoteFreq" },
+    { 0x084B46u, "SoundPsgEnvelope" },
+    { 0x084B98u, "SoundPsgSetVolume" },
+    { 0x084BEAu, "SoundPsgNoteOff" },
+    { 0x084BF0u, "SoundPsgOff" },
 };
 static const struct sym ram_syms[] = {
     { 0x8086u, "v_cameraY" },
@@ -7168,8 +7190,30 @@ static const struct sym ram_syms[] = {
     { 0xF762u, "v_soundDelay" },
     { 0xF764u, "v_soundNext" },
     { 0xF7D0u, "v_vdpRegs" },
+    { 0xF800u, "v_sndPriority" },
+    { 0xF801u, "v_sndTempoCount" },
+    { 0xF802u, "v_sndTempo" },
+    { 0xF803u, "v_sndComm" },
+    { 0xF804u, "v_sndFadeSteps" },
+    { 0xF806u, "v_sndFadeDelay" },
     { 0xF807u, "v_soundPause" },
+    { 0xF808u, "v_sndDacPlayed" },
+    { 0xF809u, "v_sndRequest" },
     { 0xF80Au, "v_soundQueue" },
+    { 0xF80Eu, "v_sndGroup" },
+    { 0xF80Fu, "v_sndFm3Special" },
+    { 0xF810u, "v_sndFm3Freqs" },
+    { 0xF820u, "v_sndVoices" },
+    { 0xF824u, "v_sndSpecialVoices" },
+    { 0xF828u, "v_sndDuck" },
+    { 0xF829u, "v_sndDuckFm" },
+    { 0xF82Au, "v_sndDuckPsg" },
+    { 0xF82Bu, "v_sndVoiceDuck" },
+    { 0xF82Cu, "v_sndVoiceSlot" },
+    { 0xF840u, "v_sndTracks" },
+    { 0xFB40u, "v_sndSpecialFm" },
+    { 0xFB70u, "v_sndSpecialPsg" },
+    { 0xFBA0u, "v_sndTotalLevels" },
     { 0xFF06u, "v_padId" },
     { 0xFF08u, "v_random" },
     { 0xFF20u, "v_buttonMap" },
