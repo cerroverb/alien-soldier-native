@@ -14,17 +14,26 @@
 #define SYM_VdpWriteRegs 0x000E9Cu
 #define SYM_VdpWriteReg0 0x000EDCu
 #define SYM_HintEffect 0x001356u
-#define SYM_sub_013BC 0x0013BCu
-#define SYM_sub_013DE 0x0013DEu
-#define SYM_sub_01436 0x001436u
-#define SYM_sub_014B6 0x0014B6u
-#define SYM_sub_014EE 0x0014EEu
-#define SYM_sub_01546 0x001546u
-#define SYM_sub_015BC 0x0015BCu
-#define SYM_sub_015F4 0x0015F4u
-#define SYM_sub_0162C 0x00162Cu
-#define SYM_sub_0169A 0x00169Au
-#define SYM_sub_01782 0x001782u
+#define SYM_HintNone 0x0013BCu
+#define SYM_HintLines0 0x0013DEu
+#define SYM_HintLines1Regs 0x001436u
+#define SYM_HintLines7 0x00147Eu
+#define SYM_HintLines7b 0x0014B6u
+#define SYM_HintBands0 0x0014EEu
+#define SYM_HintScroll 0x001546u
+#define SYM_HintBands1 0x0015BCu
+#define SYM_HintBands3 0x0015F4u
+#define SYM_HintBands7 0x00162Cu
+#define SYM_HintLines1 0x001662u
+#define SYM_HintSplit 0x00169Au
+#define SYM_HintRows1 0x00172Au
+#define SYM_HintPlanes 0x001782u
+#define SYM_HintLine3 0x001904u
+#define SYM_HintWater 0x00195Cu
+#define SYM_HintLine3b 0x001A8Eu
+#define SYM_HintLines1c 0x001ADCu
+#define SYM_HintRows0 0x001B24u
+#define SYM_HintHalf 0x001C1Eu
 #define SYM_sub_01F6A 0x001F6Au
 #define SYM_sub_01FC8 0x001FC8u
 #define SYM_sub_01FE2 0x001FE2u
@@ -1333,6 +1342,7 @@ enum {
     v_jobBuffer = 0xB600,
     v_sprites = 0xE000,
     v_palette = 0xE300,
+    v_hintCode = 0xEE00,
     v_dmaCommand = 0xF700,
     v_frameReady = 0xF704,
     v_pauseFlags = 0xF705,
@@ -1350,6 +1360,8 @@ enum {
     v_bitsLeft = 0xF730,
     v_bitBuffer = 0xF732,
     v_soundBusy = 0xF745,
+    v_hintEffect = 0xF74A,
+    v_hintState = 0xF74E,
     v_jobBufferFull = 0xF754,
     v_displayOn = 0xF755,
     v_soundDelay = 0xF762,
@@ -1378,17 +1390,26 @@ static const struct sym rom_syms[] = {
     { 0x000E9Cu, "VdpWriteRegs" },
     { 0x000EDCu, "VdpWriteReg0" },
     { 0x001356u, "HintEffect" },
-    { 0x0013BCu, "sub_013BC" },
-    { 0x0013DEu, "sub_013DE" },
-    { 0x001436u, "sub_01436" },
-    { 0x0014B6u, "sub_014B6" },
-    { 0x0014EEu, "sub_014EE" },
-    { 0x001546u, "sub_01546" },
-    { 0x0015BCu, "sub_015BC" },
-    { 0x0015F4u, "sub_015F4" },
-    { 0x00162Cu, "sub_0162C" },
-    { 0x00169Au, "sub_0169A" },
-    { 0x001782u, "sub_01782" },
+    { 0x0013BCu, "HintNone" },
+    { 0x0013DEu, "HintLines0" },
+    { 0x001436u, "HintLines1Regs" },
+    { 0x00147Eu, "HintLines7" },
+    { 0x0014B6u, "HintLines7b" },
+    { 0x0014EEu, "HintBands0" },
+    { 0x001546u, "HintScroll" },
+    { 0x0015BCu, "HintBands1" },
+    { 0x0015F4u, "HintBands3" },
+    { 0x00162Cu, "HintBands7" },
+    { 0x001662u, "HintLines1" },
+    { 0x00169Au, "HintSplit" },
+    { 0x00172Au, "HintRows1" },
+    { 0x001782u, "HintPlanes" },
+    { 0x001904u, "HintLine3" },
+    { 0x00195Cu, "HintWater" },
+    { 0x001A8Eu, "HintLine3b" },
+    { 0x001ADCu, "HintLines1c" },
+    { 0x001B24u, "HintRows0" },
+    { 0x001C1Eu, "HintHalf" },
     { 0x001F6Au, "sub_01F6A" },
     { 0x001FC8u, "sub_01FC8" },
     { 0x001FE2u, "sub_01FE2" },
@@ -2696,6 +2717,7 @@ static const struct sym ram_syms[] = {
     { 0xB600u, "v_jobBuffer" },
     { 0xE000u, "v_sprites" },
     { 0xE300u, "v_palette" },
+    { 0xEE00u, "v_hintCode" },
     { 0xF700u, "v_dmaCommand" },
     { 0xF704u, "v_frameReady" },
     { 0xF705u, "v_pauseFlags" },
@@ -2713,6 +2735,8 @@ static const struct sym ram_syms[] = {
     { 0xF730u, "v_bitsLeft" },
     { 0xF732u, "v_bitBuffer" },
     { 0xF745u, "v_soundBusy" },
+    { 0xF74Au, "v_hintEffect" },
+    { 0xF74Eu, "v_hintState" },
     { 0xF754u, "v_jobBufferFull" },
     { 0xF755u, "v_displayOn" },
     { 0xF762u, "v_soundDelay" },

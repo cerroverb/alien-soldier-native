@@ -5,12 +5,14 @@
 #   capture_all.sh NAME...       those sessions
 # A session is GROUP_SCENARIO, the routines of a group, recorded over a scenario's play.
 # Groups
+#   engine     the engine's routines, names.txt's headings for the reset's set-up, the pads,
+#              the vertical blank, H-interrupt effects, the VDP, background jobs, arithmetic
 #   frame      the vertical-blank interrupt ($A7A, the level 6 vector) and every routine under it
 #   boot       the reset ($200, the reset vector) and every routine under it, up to the main loop
 #   sound      the 68k's sound driver (the routines from $82324 to $83E6F)
 #   all        every routine of the disassembly
 #   HEADING    (any other word) the routines tools/disasm/names.txt lists under a heading
-#              "# ---- ..." that contains it
+#              "# ---- ..." that contains it ('|' between several)
 # Scenarios (evidence_all.sh's), attract (power on, no input), game (a game from the title,
 # Start every 600 frames), stageN and rushN (stage N, 0-24, the player's health held).
 # Every session keeps a record only when it runs an instruction or a branch direction no kept
@@ -43,7 +45,7 @@ import sys
 out, on = [], False
 for line in open('tools/disasm/names.txt'):
     if line.startswith('# ----'):
-        on = sys.argv[1] in line
+        on = any(w in line for w in sys.argv[1].split('|'))
         continue
     w = line.split('#', 1)[0].split()
     if on and len(w) >= 2 and int(w[0], 16) < 0xFF0000 and not w[1].startswith('.'):   # '.': inner
@@ -53,6 +55,7 @@ PYEOF
 }
 group() {
   case $1 in
+    engine) names "the reset's set-up|the pads|the vertical blank|H-interrupt effects|the VDP|background jobs|arithmetic|the sound, the 68k" ;;
     frame) tree 000A7A ;;
     boot)  tree 000200 ;;
     sound) range 082324 083E70 ;;
@@ -93,10 +96,8 @@ run() {
 SCEN="attract game"
 for n in $(seq 0 $((NSTAGES - 1))); do SCEN="$SCEN stage$n"; done
 ALL=""
-for g in frame boot sound; do
-  for s in $SCEN; do
-    [ "$g" = boot ] && [ "$s" != attract ] && continue
-    ALL="$ALL ${g}_$s"
-  done
+for g in engine; do
+  for s in $SCEN; do ALL="$ALL ${g}_$s"; done
 done
+ALL="$ALL engine_attract_spread engine_game_spread"
 for s in ${@:-$ALL}; do run "$s"; done

@@ -5,8 +5,6 @@
 #include <stddef.h>
 #include "game.h"
 
-uint32_t reg_a6;
-
 /* a routine that is a bare rts (gen_symbols.py's trivial_syms, the object table's empty entry
  * $BB0, a state that waits), nothing to do */
 static int trivial(uint32_t addr)
