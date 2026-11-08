@@ -136,6 +136,25 @@
 # ---- arithmetic
 003980 Random                # the next random number (v_random)
 
+# ---- angles and the score
+003580 Atan2                 # the angle of (d0, d1), $10000 a turn
+00355A AngleIndex            # Atan2 as one of 256 directions, times 2
+00354A AngleToPlayer         # the direction from the object (a5) to the player's centre
+003954 AddScore              # BCD points to v_score
+
+# ---- the palette's fades and flashes
+003B9A TintColour            # a colour's components moved by levels, kept within 0-14
+003B66 TintLevels
+0039AA FadeStep              # a fade's step (v_fadeMode), the palette from its copy at $FFE380
+003AE4 FlashLevel
+003B32 TintColours           # colours from their copies $80 bytes on, tinted
+003B28 TintPalette
+003ABA FlashLine1
+003ADE FlashList
+003C0E FlashReset
+003C26 FlashColours          # a hit's flash on the colours a list names
+003C20 FlashColoursDefault
+
 # ---- work RAM
 FFF700 v_dmaCommand          # a DMA's command, written out from here as two words
 FFF704 v_frameReady          # set at the reset's end
@@ -187,3 +206,14 @@ FFA284 v_mode                # word, the mode, an index times 4 into the table a
 FFA204 v_stage               # word, the stage, times 2 (0-$30, the 25 stages)
 FFA216 v_health              # word, the player's health
 FFA218 v_healthMax           # word, its most ($200 at a new game)
+FFA000 v_gameFrames          # word, the frames the modes ran (each adds one)
+FFA212 v_score               # long, the score, 8 BCD digits
+FFA270 v_scoreOn             # word, AddScore adds nothing while it is 0
+FF8248 v_playerX             # word, the player's centre, x
+FF824A v_playerY             # word, the player's centre, y
+FF80EC v_flashFlags          # bit 0, a flash asked for (bit 3, a long one)
+FF80EE v_flashTimer          # word, the flash's level, 5 less each frame
+FF80F0 v_fadeLevel           # word, the fade's level, signed (added to each component)
+FF80F2 v_fadeMode            # word, the fade running (0, none), bit 15 up, bit 1 white
+FF80F4 v_fadeComponents      # word, the components the fade's next step moves ($E000, $8000, $C000)
+FF80F8 v_fadeFlags           # bit 0, bit 1, end the fade, bit 2, white fades every 4 frames

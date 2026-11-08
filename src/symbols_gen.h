@@ -115,24 +115,24 @@
 #define SYM_QueueSoundUnless1 0x0034DAu
 #define SYM_QueueSoundUnless2 0x0034E4u
 #define SYM_QueueSound 0x0034EEu
-#define SYM_sub_0354A 0x00354Au
-#define SYM_sub_0355A 0x00355Au
+#define SYM_AngleToPlayer 0x00354Au
+#define SYM_AngleIndex 0x00355Au
 #define SYM_sub_03564 0x003564u
-#define SYM_sub_03580 0x003580u
-#define SYM_sub_03954 0x003954u
+#define SYM_Atan2 0x003580u
+#define SYM_AddScore 0x003954u
 #define SYM_Random 0x003980u
-#define SYM_sub_039AA 0x0039AAu
-#define SYM_sub_03ABA 0x003ABAu
-#define SYM_sub_03ADE 0x003ADEu
-#define SYM_sub_03AE4 0x003AE4u
-#define SYM_sub_03B28 0x003B28u
-#define SYM_sub_03B32 0x003B32u
-#define SYM_sub_03B66 0x003B66u
-#define SYM_sub_03B9A 0x003B9Au
+#define SYM_FadeStep 0x0039AAu
+#define SYM_FlashLine1 0x003ABAu
+#define SYM_FlashList 0x003ADEu
+#define SYM_FlashLevel 0x003AE4u
+#define SYM_TintPalette 0x003B28u
+#define SYM_TintColours 0x003B32u
+#define SYM_TintLevels 0x003B66u
+#define SYM_TintColour 0x003B9Au
 #define SYM_sub_03C08 0x003C08u
-#define SYM_sub_03C0E 0x003C0Eu
-#define SYM_sub_03C20 0x003C20u
-#define SYM_sub_03C26 0x003C26u
+#define SYM_FlashReset 0x003C0Eu
+#define SYM_FlashColoursDefault 0x003C20u
+#define SYM_FlashColours 0x003C26u
 #define SYM_sub_03E5A 0x003E5Au
 #define SYM_sub_03F3E 0x003F3Eu
 #define SYM_sub_04030 0x004030u
@@ -3540,10 +3540,21 @@
 enum {
     v_cameraY = 0x8086,
     v_frameDivider = 0x8096,
+    v_flashFlags = 0x80EC,
+    v_flashTimer = 0x80EE,
+    v_fadeLevel = 0x80F0,
+    v_fadeMode = 0x80F2,
+    v_fadeComponents = 0x80F4,
+    v_fadeFlags = 0x80F8,
+    v_playerX = 0x8248,
+    v_playerY = 0x824A,
     v_soundCountdown = 0x830E,
+    v_gameFrames = 0xA000,
     v_stage = 0xA204,
+    v_score = 0xA212,
     v_health = 0xA216,
     v_healthMax = 0xA218,
+    v_scoreOn = 0xA270,
     v_vblankCount = 0xA280,
     v_modeTimer = 0xA282,
     v_mode = 0xA284,
@@ -3704,24 +3715,24 @@ static const struct sym rom_syms[] = {
     { 0x0034DAu, "QueueSoundUnless1" },
     { 0x0034E4u, "QueueSoundUnless2" },
     { 0x0034EEu, "QueueSound" },
-    { 0x00354Au, "sub_0354A" },
-    { 0x00355Au, "sub_0355A" },
+    { 0x00354Au, "AngleToPlayer" },
+    { 0x00355Au, "AngleIndex" },
     { 0x003564u, "sub_03564" },
-    { 0x003580u, "sub_03580" },
-    { 0x003954u, "sub_03954" },
+    { 0x003580u, "Atan2" },
+    { 0x003954u, "AddScore" },
     { 0x003980u, "Random" },
-    { 0x0039AAu, "sub_039AA" },
-    { 0x003ABAu, "sub_03ABA" },
-    { 0x003ADEu, "sub_03ADE" },
-    { 0x003AE4u, "sub_03AE4" },
-    { 0x003B28u, "sub_03B28" },
-    { 0x003B32u, "sub_03B32" },
-    { 0x003B66u, "sub_03B66" },
-    { 0x003B9Au, "sub_03B9A" },
+    { 0x0039AAu, "FadeStep" },
+    { 0x003ABAu, "FlashLine1" },
+    { 0x003ADEu, "FlashList" },
+    { 0x003AE4u, "FlashLevel" },
+    { 0x003B28u, "TintPalette" },
+    { 0x003B32u, "TintColours" },
+    { 0x003B66u, "TintLevels" },
+    { 0x003B9Au, "TintColour" },
     { 0x003C08u, "sub_03C08" },
-    { 0x003C0Eu, "sub_03C0E" },
-    { 0x003C20u, "sub_03C20" },
-    { 0x003C26u, "sub_03C26" },
+    { 0x003C0Eu, "FlashReset" },
+    { 0x003C20u, "FlashColoursDefault" },
+    { 0x003C26u, "FlashColours" },
     { 0x003E5Au, "sub_03E5A" },
     { 0x003F3Eu, "sub_03F3E" },
     { 0x004030u, "sub_04030" },
@@ -7128,10 +7139,21 @@ static const struct sym rom_syms[] = {
 static const struct sym ram_syms[] = {
     { 0x8086u, "v_cameraY" },
     { 0x8096u, "v_frameDivider" },
+    { 0x80ECu, "v_flashFlags" },
+    { 0x80EEu, "v_flashTimer" },
+    { 0x80F0u, "v_fadeLevel" },
+    { 0x80F2u, "v_fadeMode" },
+    { 0x80F4u, "v_fadeComponents" },
+    { 0x80F8u, "v_fadeFlags" },
+    { 0x8248u, "v_playerX" },
+    { 0x824Au, "v_playerY" },
     { 0x830Eu, "v_soundCountdown" },
+    { 0xA000u, "v_gameFrames" },
     { 0xA204u, "v_stage" },
+    { 0xA212u, "v_score" },
     { 0xA216u, "v_health" },
     { 0xA218u, "v_healthMax" },
+    { 0xA270u, "v_scoreOn" },
     { 0xA280u, "v_vblankCount" },
     { 0xA282u, "v_modeTimer" },
     { 0xA284u, "v_mode" },

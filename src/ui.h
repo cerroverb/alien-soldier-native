@@ -1,0 +1,23 @@
+/* The routines in $00354A-$00C83D, arithmetic, the score, the palette's fades, the results,
+ * the text engine, the story, planet, credits and ship sequences, the title, options and
+ * password screens. Included from game.h, the comments' format is game.h's. */
+#pragma once
+
+/* ---- angles and the score (ui_math.c) ---- */
+uint16_t Atan2(uint16_t dx, uint32_t *d1, uint32_t *a0);             /* $003580 d0.w -> d2.w, d1, a0 */
+uint16_t AngleIndex(uint16_t dx, uint32_t *d1, uint32_t *a0);        /* $00355A d0.w -> d2.w, d1, a0 */
+uint16_t AngleToPlayer(uint16_t obj, uint32_t *d1, uint32_t *a0);    /* $00354A a5 -> d2.w, d1, a0 */
+void AddScore(uint32_t points);                                      /* $003954 d0 */
+
+/* ---- the palette's fades and flashes (ui_math.c) ---- */
+uint16_t TintColour(uint16_t colour, uint16_t which, uint16_t red, uint16_t green, uint16_t blue);   /* $003B9A d6.w, d0.w, d1.w, d2.w, d3.w -> d6.w */
+void TintLevels(uint16_t level, uint16_t *red, uint16_t *green, uint16_t *blue);   /* $003B66 d0.w -> d1.w, d2.w, d3.w */
+void FadeStep(void);                                                 /* $0039AA */
+uint16_t FlashLevel(uint16_t *which);                                /* $003AE4 -> d0.w, d7.w */
+void TintColours(uint16_t level, uint16_t count, uint16_t which, uint16_t pal);   /* $003B32 d0.w, d5.w, d7.w, a0 */
+void TintPalette(uint16_t level);                                    /* $003B28 d0.w */
+void FlashLine1(void);                                               /* $003ABA */
+void FlashList(uint32_t list);                                       /* $003ADE a4 */
+void FlashReset(void);                                               /* $003C0E */
+void FlashColours(uint32_t list);                                    /* $003C26 a2 */
+void FlashColoursDefault(void);                                      /* $003C20 */

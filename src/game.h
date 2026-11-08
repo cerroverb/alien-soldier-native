@@ -9,6 +9,7 @@
 #include "mem.h"
 #include "hal.h"
 #include "symbols_gen.h"
+#include "ui.h"
 
 /* ---- the reset and the main loop (boot.c) ---- */
 extern int checksum_check;
