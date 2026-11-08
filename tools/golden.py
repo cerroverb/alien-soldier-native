@@ -7,11 +7,10 @@ same input whatever out/scripts becomes), `check` runs the build again and compa
 by frame, so a change (the RAM as native structs, pulseman, the native client) can be shown to
 change nothing it was not meant to, everything must match bit for bit.
 
-The runs, the attract loop, the options screen, the TAS's two-player game to its game over,
-every stage (invN, random play on both pads with both players' vitality and the boss's held,
-stage N picked at the stage select, as tools/native_sweep.sh), stage 0 cleared into stage 1
-(rush0), a game over continued (stage 1's script to frame 2000, both players knocked out, Start
-every 40 frames with the continue screen's choice held at "yes").
+The runs, the attract loop, a game from the title (game.txt, Start every 600 frames, the pauses
+and the game over), every stage (stageN, random play with the player's health held, stage N
+picked by holding $FFA204 while the weapon setup is up, as tools/native_sweep.sh), stage 0 run
+through (rush0).
 
 `check` also saves a native state in four of the runs, loads it in a new process and plays on
 every frame must be the run's own (a state holds everything the game goes on from). And it plays
@@ -19,9 +18,9 @@ the window's requests (SAVE at handshake 2000, LOAD at 3000, REWIND held from 40
 inv0), every frame must be inv0's frame of that number, the load must go back to the save's
 frame and the rewind back three frames a frame.
 
-The out/scripts inputs come from tools/hybrid/evidence_all.sh (the TAS's menus, then seeded random
-play) and tools/hybrid/options_script.py. tools/native_sweep.sh plays the same runs for longer
-(1.29 million frames) and checks only that they play out.
+The out/scripts inputs come from tools/hybrid/evidence_all.sh (the menu's Starts, then seeded
+random play). tools/native_sweep.sh plays the same runs for longer and checks only that they play
+out.
 
     tools/golden.py record [--force]     (make golden, the runs not yet recorded, --force, all of them)
     tools/golden.py check [--bin GAME]   (make golden-check, another build of the same code against
@@ -38,43 +37,29 @@ from concurrent.futures import ThreadPoolExecutor
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SCRIPTS = os.path.join(ROOT, 'out', 'scripts')
-GUNSTAR = os.path.join(ROOT, 'build', 'aliensoldier')
+GAME = os.path.join(ROOT, 'build', 'aliensoldier')
 
-INV = ['--hold', 'FFA424=03E7,FFA624=03E7,FFC9A4=0001']
+HOLD = ['--hold', 'FFA216=0200']
 
 
 def pick(n):
-    """stage n held while the stage select is up (mode $28)"""
-    return ['--hold-if', 'FFA284=0028:FFA204=%04X' % (4 * n)] if n else []
+    """stage n held while the weapon setup is up (mode $74)"""
+    return ['--hold-if', 'FFA284=0074:FFA204=%04X' % (2 * n)]
 
 
-# (name, frames, options), an --input names a script of out/scripts (continue.txt is made here)
+# (name, frames, options), an --input names a script of out/scripts
 RUNS = [
     ('attract', 7500, []),
-    ('options', 3600, ['--input', 'options.txt']),
-    ('tas2p', 7000, ['--input', 'tas2p.txt']),
-    *[('inv%d' % n, 24000, ['--input', 'inv%d.txt' % n] + INV + pick(n)) for n in range(7)],
-    ('rush0', 40000, ['--input', 'rush0.txt'] + INV),
-    ('continue', 12000, ['--input', 'continue.txt', '--poke', '2000:FFA424=0000,FFA624=0000',
-                         '--hold-if', 'FFA284=003C:FFA28A=0000']),
+    ('game', 12000, ['--input', 'game.txt']),
+    *[('stage%d' % n, 12000, ['--input', 'stage%d.txt' % n] + HOLD + pick(n)) for n in range(25)],
+    ('rush0', 30000, ['--input', 'rush0.txt'] + HOLD + pick(0)),
 ]
 # the runs a state is saved in (at the first MainLoop wait from this frame on) and loaded from
-STATES = {'tas2p': 4000, 'inv3': 12000, 'rush0': 37000, 'continue': 8740}
-# the window's requests, by handshake, in inv0 (the frames all inv0's)
-KEYS = ('inv0', 4000, ['2000:SAVE', '2001:', '3000:LOAD', '3001:', '4000:REWIND', '4150:'])
+STATES = {'game': 4000, 'stage3': 8000, 'rush0': 25000}
+# the window's requests, by handshake, in stage0 (the frames all stage0's)
+KEYS = ('stage0', 4000, ['2000:SAVE', '2001:', '3000:LOAD', '3001:', '4000:REWIND', '4150:'])
 COLUMNS = ['frame', 'work RAM', 'VDP state', 'Z80 RAM', 'picture', 'sound', 'samples']
 SAVED = re.compile(r'state saved at frame (\d+)')
-
-
-def continue_script(path):
-    """stage1.txt to frame 2000, then Start every 40 frames (in play it pauses and goes on, on the
-    continue screen it takes the choice)"""
-    with open(os.path.join(SCRIPTS, 'stage1.txt')) as f:
-        lines = [l.strip() for l in f if l.strip() and not l.startswith('#') and int(l.split(':')[0]) < 2000]
-    for k in range(2000, 29961, 40):
-        lines += ['%d:START' % k, '%d:' % (k + 2)]
-    with open(path, 'w') as f:
-        f.write('\n'.join(lines) + '\n')
 
 
 def inputs(golden_dir):
@@ -86,17 +71,15 @@ def inputs(golden_dir):
             if o != '--input' or os.path.exists(os.path.join(d, opts[k + 1])):
                 continue
             name = opts[k + 1]
-            if name == 'continue.txt':
-                continue_script(os.path.join(d, name))
-            elif os.path.exists(os.path.join(SCRIPTS, name)):
+            if os.path.exists(os.path.join(SCRIPTS, name)):
                 shutil.copy(os.path.join(SCRIPTS, name), os.path.join(d, name))
             else:
-                sys.exit('no out/scripts/%s (tools/hybrid/evidence_all.sh, tools/hybrid/options_script.py)' % name)
+                sys.exit('no out/scripts/%s (tools/hybrid/evidence_all.sh)' % name)
 
 
 def run(name, frames, opts, out, input_dir, extra=()):
     """aliensoldier headless into out, returns (name, error or None, the frame a state was saved at)"""
-    args = [GUNSTAR, '--frames', str(frames), '--golden', out, *extra]
+    args = [GAME, '--frames', str(frames), '--golden', out, *extra]
     for k, o in enumerate(opts):
         args.append(os.path.join(input_dir, o) if k and opts[k - 1] == '--input' else o)
     try:
@@ -172,13 +155,13 @@ def main():
     ap.add_argument('--jobs', type=int, default=os.cpu_count() or 4)
     ap.add_argument('--bin', help='check this build (default build/aliensoldier)')
     a = ap.parse_args()
-    global GUNSTAR
+    global GAME
     if a.bin:
         if a.action == 'record':
             sys.exit('golden runs are recorded with build/aliensoldier')
-        GUNSTAR = os.path.abspath(a.bin)
-    if not os.path.exists(GUNSTAR):
-        sys.exit('no %s (make aliensoldier)' % os.path.relpath(GUNSTAR, ROOT))
+        GAME = os.path.abspath(a.bin)
+    if not os.path.exists(GAME):
+        sys.exit('no %s (make aliensoldier)' % os.path.relpath(GAME, ROOT))
     golden_inputs = os.path.join(a.dir, 'inputs')
     if a.action == 'record':                              # (without --force, only the runs it has none of)
         if a.force and os.path.isdir(a.dir):

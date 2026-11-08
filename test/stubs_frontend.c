@@ -8,5 +8,4 @@
 #define N_STUB(name) STUB int name(void) { TAKE_RET(name, 0); replay_apply(c); return CCR_N(c); }
 
 VOID_STUB(sub_1FBEC)
-VOID_STUB(sub_12B68)
 VOID_STUB(sub_14F06)

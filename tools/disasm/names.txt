@@ -510,6 +510,7 @@
 01320C HudDigits             # BCD bytes as digit tiles, leading zeros blank
 012E50 DrawWeaponLine        # the weapon line, ammunition gauge, the hit's percentage
 0133D4 QueueWeaponArt        # the weapon art asked for, as the fixed DMA at $FF8478
+012B68 HudNothing            # an rts
 012B6A UpdateHud             # the HUD each frame, the timer, the boss counter, the lines
 013278 HudSprites            # the HUD's sprites (and the debug frame divider)
 
