@@ -16,6 +16,7 @@ static void FontDma(void)
     uint32_t src = 0x0ED7A4 >> 1;
     wr32(0x8040, src);
     uint8_t mid = rd8(0x8042), high = rd8(0x8041) & 0x7F;
+    reg_d2 = (reg_d2 & 0xFFFFFF00u) | mid;
     q -= 1; wr8(q, (uint8_t)src);
     q -= 1; wr8(q, 0x95);
     q -= 1; wr8(q, mid);
@@ -191,6 +192,7 @@ static void QueueVramDma(uint16_t vram, uint32_t src, uint16_t step, uint32_t le
     src >>= 1;
     wr32(0x8040, src);
     uint8_t mid = rd8(0x8042), high = rd8(0x8041) & 0x7F;
+    reg_d2 = high;                               /* (moveq #0, the command's top bits, then move.b) */
     q -= 1; wr8(q, (uint8_t)src);
     q -= 1; wr8(q, 0x95);
     q -= 1; wr8(q, mid);

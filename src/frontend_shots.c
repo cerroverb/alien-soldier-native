@@ -70,6 +70,7 @@ void StageBlock(uint16_t obj)
         uint16_t row = (uint16_t)(y - 0x80 - rd16(0xA904) + bus_rd16(t + 0xC + k));
         row = (uint16_t)(row << 4) & 0x1F80;
         at = (uint16_t)(at + row);
+        reg_d2 = (reg_d2 & 0xFFFF0000u) | at;
         wr16(at, cell);
         k += 4;
     } while (bus_rd16(t + 0xA + k) != 0x8000);
@@ -102,6 +103,7 @@ void AimedShot(uint16_t shot, uint16_t obj, uint16_t dx, uint16_t dy, uint16_t a
     wr32((uint16_t)(shot + 0x50), (uint32_t)x);
     wr32((uint16_t)(shot + 0x18), (uint32_t)(x >> 2));
     wr32((uint16_t)(shot + 0x1C), (uint32_t)(y >> 2));
+    reg_d2 = (uint32_t)(x >> 2);
 }
 
 /* $02B206. AimedShot at the difficulty's speed (10, or 11 above 0). */
@@ -128,6 +130,7 @@ static void DescribedShot(uint16_t shot, uint32_t desc, uint16_t attr, uint16_t 
     wr16((uint16_t)(shot + 0xC), 0);
     wr8((uint16_t)(shot + 0x21), 0);
     wr8((uint16_t)(shot + 0x23), 0);
+    reg_d2 = (reg_d2 & 0xFFFF0000u) | (uint16_t)((attr & 0x8000) + 0x480);
     if (!bus_rd16(desc + 12)) {
         uint32_t d1;
         angle = AngleToPlayerFrom(shot, &d1);
@@ -212,6 +215,7 @@ void BurstingShot(uint16_t obj)
     uint32_t x = (uint32_t)-(int32_t)((int32_t)rd32((uint16_t)(obj + 0x18)) >> 1);
     wr32((uint16_t)(piece + 0x1C), y);
     wr32((uint16_t)(piece + 0x18), x);
+    reg_d2 = x;
     SpawnEffect(piece, 0x02ACA6);
 }
 
