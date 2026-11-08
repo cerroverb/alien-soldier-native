@@ -269,6 +269,6 @@ void GaropaDoor(uint16_t obj);                                      /* $050D50 a
 void GaropaPiece(uint16_t obj);                                     /* $050E0C a5 */
 
 /* ---- called, not ported yet (test/stubs_bosses2.c has their recorded stand-ins) ---- */
-void sub_3FF46(uint16_t obj);
+uint16_t sub_3FF46(uint16_t obj);          /* a5 -> a0, the debris slot */
 void sub_269E6(uint16_t obj);
 void sub_0F752(void);

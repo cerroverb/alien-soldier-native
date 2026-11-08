@@ -424,6 +424,239 @@ void TentaclePieceFall(uint16_t obj);                                /* $031446 
 void TentacleSpark(uint16_t obj, uint16_t slot);                     /* $03146C a5, a0 */
 void TentacleSwing(uint16_t obj);                                    /* $031F8E a5 */
 
+/* ---- stage 13's first boss, the orbiter (enemies_orbiter.c) ---- */
+void Orbiter(uint16_t obj);                                          /* $0314C2 a5 */
+void OrbiterCore(uint16_t obj);                                      /* $0314D8 a5 */
+void OrbiterGlow(uint16_t obj);                                      /* $031540 a5 */
+void OrbiterInit(uint16_t obj);                                      /* $031594 a5 */
+void OrbiterEnter(uint16_t obj);                                     /* $0316C4 a5 */
+void OrbiterDrift(uint16_t obj);                                     /* $0316F8 a5 */
+void OrbiterCamera(uint16_t obj);                                    /* $03171C a5 */
+void OrbiterTurn(uint16_t obj, uint16_t d, uint16_t d2);             /* $031736 a5, d0.w, d1.w */
+void PodTurn(uint16_t pod, uint16_t d);                              /* $031768 a4, d0.w */
+void PodTurn2(uint16_t pod, uint16_t d);                             /* $031774 a4, d1.w */
+void OrbiterPodsIn(uint16_t obj);                                    /* $03178A a5 */
+void OrbiterPodsOut(uint16_t obj);                                   /* $0317A8 a5 */
+void OrbiterAlign(uint16_t obj);                                     /* $0317D2 a5 */
+void OrbiterArrive(uint16_t obj);                                    /* $0317FE a5 */
+void OrbiterPause(uint16_t obj);                                     /* $031830 a5 */
+void OrbiterApproach(uint16_t obj);                                  /* $0318AC a5 */
+void OrbiterChoose(uint16_t obj);                                    /* $0318EC a5 */
+void OrbiterSpread(uint16_t obj);                                    /* $03198C a5 */
+void OrbiterCharge(uint16_t obj);                                    /* $03199E a5 */
+void OrbiterFire(uint16_t obj);                                      /* $0319CC a5 */
+void OrbiterRest(uint16_t obj);                                      /* $0319EC a5 */
+void OrbiterRegroup(uint16_t obj);                                   /* $031A00 a5 */
+void OrbiterSpin(uint16_t obj);                                      /* $031A28 a5 */
+void OrbiterSpinCharge(uint16_t obj);                                /* $031A46 a5 */
+void OrbiterSpray(uint16_t obj);                                     /* $031A7E a5 */
+void OrbiterSprayShot(uint16_t obj);                                 /* $031AA2 a5 */
+void OrbiterSmallShot(uint16_t slot);                                /* $031B02 a0 */
+void OrbiterSprayEnd(uint16_t obj);                                  /* $031B72 a5 */
+void OrbiterSprayRegroup(uint16_t obj);                              /* $031B9A a5 */
+void OrbiterSpread2(uint16_t obj);                                   /* $031BFE a5 */
+void OrbiterChargeVolley(uint16_t obj);                              /* $031C10 a5 */
+void OrbiterVolleyWait(uint16_t obj);                                /* $031C42 a5 */
+void OrbiterVolley(uint16_t obj);                                    /* $031C56 a5 */
+void OrbiterVolleyShot(uint16_t obj);                                /* $031C72 a5 */
+void OrbiterShotFrom(uint16_t pod, uint16_t slot);                   /* $031CBC a4, a0 */
+void OrbiterVolleySpin(uint16_t obj);                                /* $031CF8 a5 */
+void OrbiterVolleyEnd(uint16_t obj);                                 /* $031D42 a5 */
+void OrbiterRest2(uint16_t obj);                                     /* $031D5E a5 */
+void OrbiterRegroup2(uint16_t obj);                                  /* $031D72 a5 */
+void OrbiterDie(uint16_t obj);                                       /* $031D9A a5 */
+void OrbiterBlast(uint16_t obj);                                     /* $031DF6 a5 */
+void OrbiterDead(uint16_t obj);                                      /* $031E9C a5 */
+void OrbiterWarp(uint16_t obj);                                      /* $031EDE a5 */
+void OrbiterTint(uint16_t obj, uint16_t which);                      /* $031F48 a5, d7.w */
+void OrbiterFadeIn(uint16_t obj);                                    /* $031F5E a5 */
+void OrbiterPod(uint16_t obj);                                       /* $031F86 a5 */
+void OrbiterRing(uint16_t obj);                                      /* $031FB4 a5 */
+void OrbiterRingArt(uint16_t obj);                                   /* $031FC0 a5 */
+void OrbiterShots2(uint16_t obj);                                    /* $032158 a5 */
+void OrbiterShotSetup(uint16_t pod, uint16_t slot);                  /* $03216C a4, a0 */
+void OrbiterShot(uint16_t obj);                                      /* $032208 a5 */
+void OrbiterShotWait(uint16_t obj);                                  /* $032222 a5 */
+void OrbiterBigShot(uint16_t obj);                                   /* $032308 a5 */
+void OrbiterBigShotBack(uint16_t obj);                               /* $032312 a5 */
+void OrbiterOffscreen(uint16_t obj);                                 /* $03231A a5 */
+void OrbiterShotCopy(uint16_t obj);                                  /* $032368 a5 */
+void OrbiterSmallShotRun(uint16_t obj);                              /* $032382 a5 */
+void OrbiterSmallShotHit(uint16_t obj);                              /* (loc_3239E) */
+void OrbiterVanish(uint16_t obj);                                    /* $032DCC a5 */
+
+/* ---- stage 13's second boss, the lasher (enemies_lasher.c) ---- */
+void Lasher(uint16_t obj);                                           /* $0323E2 a5 */
+void LasherCore(uint16_t obj);                                       /* $0323FA a5 */
+void LasherInit(uint16_t obj);                                       /* $03244E a5 */
+void LasherPartInit(uint16_t obj, uint16_t part);                    /* $032584 a5, a4 */
+void LasherCamera(uint16_t obj);                                     /* $0325C0 a5 */
+void LasherBackdrop(uint16_t obj);                                   /* $0325DA a5 */
+void LasherEnter(uint16_t obj);                                      /* $032676 a5 */
+void LasherArrive(uint16_t obj);                                     /* $0326A0 a5 */
+void LasherTintBlue(uint16_t obj);                                   /* $0326C4 a5 */
+void LasherChoose(uint16_t obj);                                     /* $0326D8 a5 */
+void LasherChainSpawn(uint16_t obj);                                 /* $032708 a5 */
+uint16_t LasherChainSide(uint16_t obj);                              /* $0327A4 a5 -> d5.w */
+void LasherChainFold(uint16_t obj);                                  /* $032836 a5 */
+void LasherChainCast(uint16_t obj);                                  /* $0328C0 a5 */
+void LasherChainWait(uint16_t obj);                                  /* $03297A a5 */
+void LasherRingsStart(uint16_t obj);                                 /* $0329A6 a5 */
+void LasherRingsIn(uint16_t obj);                                    /* $0329E0 a5 */
+void LasherRingsOut(uint16_t obj);                                   /* $032A06 a5 */
+void LasherRingShot(uint16_t obj);                                   /* $032A60 a5 */
+void LasherShotDir(uint16_t obj, uint16_t slot);                     /* $032ACC a5, a4 */
+void LasherRingsEnd(uint16_t obj);                                   /* $032AE6 a5 */
+void LasherSprayStart(uint16_t obj);                                 /* $032AFE a5 */
+void LasherSpray(uint16_t obj);                                      /* $032B12 a5 */
+void LasherSprayShots(uint16_t obj);                                 /* $032B32 a5 */
+void LasherSprayShot(uint16_t obj, uint16_t slot, uint16_t k);       /* $032B92 a5, a0, d6.w */
+void LasherSprayEnd(uint16_t obj);                                   /* $032BE2 a5 */
+void LasherDie(uint16_t obj);                                        /* $032BFA a5 */
+void LasherDead(uint16_t obj);                                       /* $032C0A a5 */
+void LasherEye(uint16_t obj);                                        /* $032C6C a5 */
+void LasherEyeTrack(uint16_t obj);                                   /* $032C86 a5 */
+void LasherEyeTurn(uint16_t obj);                                    /* $032C98 a5 */
+void LasherRing(uint16_t obj);                                       /* $032CD2 a5 */
+void LasherRingState(uint16_t obj);                                  /* $032CE4 a5 */
+void LasherRingIn(uint16_t obj);                                     /* $032CF6 a5 */
+void LasherRingOut(uint16_t obj);                                    /* $032D12 a5 */
+void LasherRingHold(uint16_t obj);                                   /* $032D2E a5 */
+void LasherLink(uint16_t obj);                                       /* $032D46 a5 */
+void LasherLinkGrow(uint16_t obj);                                   /* $032D5C a5 */
+void LasherLinkSwing(uint16_t obj);                                  /* $032D68 a5 */
+void LasherLinkShrink(uint16_t obj);                                 /* $032D80 a5 */
+void LasherShot(uint16_t obj);                                       /* $032D9C a5 */
+
+/* ---- stage 20's asteroids, the formations, the health stream, Missiray's shots (enemies_space.c) ---- */
+void HealthStream(uint16_t obj);                                     /* $032DFE a5 */
+void HealthStreamInit(uint16_t obj);                                 /* $032E10 a5 */
+void HealthStreamRun(uint16_t obj);                                  /* $032E3C a5 */
+void HealthStreamRun2(uint16_t obj);                                 /* $032EA2 a5 */
+void Formation(uint16_t obj);                                        /* $032EE0 a5 */
+void FormationState(uint16_t obj);                                   /* $032F32 a5 */
+void FormationSpawn(uint16_t obj);                                   /* $032F60 a5 */
+uint16_t FormationMember(uint16_t obj, uint16_t slot, uint16_t state, uint16_t dx);   /* $032F84 a5, a0, d5.w, d6.w -> d6.w */
+void FormationStraight(uint16_t obj);                                /* $032FF4 a5 */
+void FormationLeft(uint16_t obj);                                    /* $033004 a5 */
+void FormationWaveStart(uint16_t obj);                               /* $033016 a5 */
+void FormationWave(uint16_t obj);                                    /* $03303A a5 */
+void FormationDiveStart(uint16_t obj);                               /* $03305A a5 */
+void FormationDive(uint16_t obj);                                    /* $033076 a5 */
+void FormationClimbStart(uint16_t obj);                              /* $033082 a5 */
+void FormationNone(uint16_t obj);                                    /* $0330A4 a5 */
+void AsteroidSpawner(uint16_t obj);                                  /* $0330A6 a5 */
+void AsteroidSpawnerInit(uint16_t obj);                              /* $0330F2 a5 */
+void AsteroidSpawnerWait(uint16_t obj);                              /* $033124 a5 */
+void AsteroidSpawnerSpawn(uint16_t obj);                             /* $03313A a5 */
+void AsteroidDelay(uint16_t obj);                                    /* $03322E a5 */
+void AsteroidSpawnerMove(uint16_t obj);                              /* $033258 a5 */
+void Asteroid(uint16_t obj);                                         /* $0332D0 a5 */
+void AsteroidStart(uint16_t obj);                                    /* $033358 a5 */
+void AsteroidFly(uint16_t obj);                                      /* $033396 a5 */
+void AsteroidNone(uint16_t obj);                                     /* $033400 a5 */
+void AsteroidSplit(uint16_t obj);                                    /* $033402 a5 */
+void AsteroidInit(uint16_t slot);                                    /* $0334DC a0 */
+void AsteroidDrifters(uint16_t obj);                                 /* $0334FE a5 */
+void FragmentInit(uint16_t slot);                                    /* $0335CA a0 */
+void Fragment(uint16_t obj);                                         /* $0335EE a5 */
+void FragmentStart(uint16_t obj);                                    /* $033602 a5 */
+void FragmentBob(uint16_t obj);                                      /* $03360C a5 */
+void FragmentFly(uint16_t obj);                                      /* $033640 a5 */
+void FragmentDone(uint16_t obj);                                     /* $033662 a5 */
+void MissileLauncher(uint16_t obj);                                  /* $033664 a5 */
+void MissileLauncherInit(uint16_t obj);                              /* $03367A a5 */
+void MissileLauncherWait(uint16_t obj);                              /* $0336A8 a5 */
+void MissileLauncherSlots(uint16_t obj);                             /* $0336B4 a5 */
+void MissileLauncherFire(uint16_t obj);                              /* $0336EA a5 */
+void MissileLauncherPause(uint16_t obj);                             /* $0337D6 a5 */
+void MissileStanding(uint16_t slot, uint16_t x, uint16_t y, uint32_t speed, uint32_t accel);   /* $033956 a0, d0.w, d1.w, d2, d3 */
+void MissileLaunched(uint16_t slot, uint16_t x, uint16_t y, uint32_t speed, uint32_t accel, uint16_t wait);   /* $033976 a0, d0.w, d1.w, d2, d3, d4.w */
+void Missile(uint16_t obj);                                          /* $0339DE a5 */
+void MissileStart(uint16_t obj);                                     /* $033A66 a5 */
+void MissileRise(uint16_t obj);                                      /* $033A7A a5 */
+void MissileTop(uint16_t obj);                                       /* $033A92 a5 */
+void MissileSmoke4(uint16_t obj);                                    /* $033AE0 a5 */
+void MissileSmoke(uint16_t obj);                                     /* $033B14 a5 */
+void MissileIgnite(uint16_t obj);                                    /* $033B54 a5 */
+void MissileLaunch(uint16_t obj);                                    /* $033B86 a5 */
+void MissileWait(uint16_t obj);                                      /* $033BA4 a5 */
+void MissileFly(uint16_t obj);                                       /* $033BD0 a5 */
+void MissileDie(uint16_t obj);                                       /* $033BEC a5 */
+void MissileFall(uint16_t obj);                                      /* $033C22 a5 */
+void MissileHitBoss(uint16_t obj);                                   /* $033C4A a5 */
+void MissileHitBossRun(uint16_t obj);                                /* $033C72 a5 */
+void MissileBurst3(uint16_t obj);                                    /* $033CEE a5 */
+void MissileSpark(uint16_t obj, uint32_t dx, uint32_t dy);           /* $033D26 a5, d2, d3 */
+void DartInit(uint16_t slot, uint16_t x, uint16_t y, uint32_t speed);   /* $033D58 a0, d0.w, d1.w, d2 */
+void Dart(uint16_t obj);                                             /* $033DB0 a5 */
+void DartStart(uint16_t obj);                                        /* $033DFA a5 */
+void DartRise(uint16_t obj);                                         /* $033E0E a5 */
+void DartPause(uint16_t obj);                                        /* $033E26 a5 */
+void DartAim(uint16_t obj);                                          /* $033E32 a5 */
+void DartLaunch(uint16_t obj);                                       /* $033E66 a5 */
+void DartFly(uint16_t obj);                                          /* $033E80 a5 */
+void DartDie(uint16_t obj);                                          /* $033EA2 a5 */
+void DartBurst(uint16_t obj);                                        /* $033EBE a5 */
+void DartSpark(uint16_t obj, uint16_t slot, uint16_t dx);            /* $033F06 a5, a0, d0.w */
+
+/* ---- stage 18's bobbers and worms (enemies_worm.c) ---- */
+void Bobber(uint16_t obj);                                           /* $02FDAA a5 */
+void Worm(uint16_t obj);                                             /* $02FED4 a5 */
+void WormInit(uint16_t obj);                                         /* $02FF1C a5 */
+void WormSegmentStart(uint16_t obj);                                 /* $02FFE0 a5 */
+void WormHeadInit(uint16_t obj);                                     /* $02FFE4 a5 */
+void WormRun(uint16_t obj);                                          /* $03015C a5 */
+void WormSparkle(uint16_t obj);                                      /* $030230 a5 */
+void WormSparkFly(uint16_t obj, uint16_t spark);                     /* $030258 a5, a4 */
+void WormPass(uint16_t obj);                                         /* $030288 a5 */
+void WormBreak(uint16_t obj);                                        /* $0302CC a5 */
+uint32_t WormFling(uint32_t *dy);                                    /* $03034A -> d0, d1 */
+void WormFall(uint16_t obj);                                         /* $030366 a5 */
+void WormTumble(uint16_t obj);                                       /* $0303B8 a5 */
+uint16_t WormHeading(uint16_t obj);                                  /* $0303F0 a5 -> d0.w */
+uint16_t WormDirection(uint16_t obj);                                /* $030402 a5 -> d0.w */
+void WormSegmentInit(uint16_t obj);                                  /* $0304A4 a5 */
+void WormSegmentRun(uint16_t obj);                                   /* $0304A8 a5 */
+
+/* ---- Sniper Honeyviper, stage 1's boss (enemies_honeyviper.c) ---- */
+void Honeyviper(uint16_t obj);                                       /* $035656 a5 */
+void HoneyviperRun(uint16_t obj);                                    /* $035682 a5 */
+void HoneyviperInit(uint16_t obj);                                   /* $0356FA a5 */
+void HoneyviperSpawn(uint16_t obj);                                  /* $03570E a5 */
+void HoneyviperApproach(uint16_t obj);                               /* $0357C8 a5 */
+void HoneyviperEnter2(uint16_t obj);                                 /* $0357E8 a5 */
+void HoneyviperRoar(uint16_t obj);                                   /* $0357EC a5 */
+void HoneyviperStart(uint16_t obj);                                  /* $035814 a5 */
+void HoneyviperTurnRight(uint16_t obj);                              /* $03583C a5 */
+void HoneyviperRight(uint16_t obj);                                  /* $035898 a5 */
+void HoneyviperTurnLeft(uint16_t obj);                               /* $035922 a5 */
+void HoneyviperLeft(uint16_t obj);                                   /* $035954 a5 */
+void HoneyviperSway(uint16_t obj);                                   /* $0359BC a5 */
+void HoneyviperEnter(uint16_t obj);                                  /* $035A02 a5 */
+void HoneyviperWander(uint16_t obj);                                 /* $035A4E a5 */
+void HoneyviperDive(uint16_t obj);                                   /* $035B24 a5 */
+void HoneyviperCoil(uint16_t obj);                                   /* $035B88 a5 */
+void HoneyviperLeap(uint16_t obj);                                   /* $035C6C a5 */
+void HoneyviperFrame(uint16_t obj);                                  /* $035D36 a5 */
+void HoneyviperDie(uint16_t obj);                                    /* $035D54 a5 */
+void HoneyviperDead(uint16_t obj);                                   /* $035DDC a5 */
+void HoneyviperDepth(uint16_t obj);                                  /* $035DF2 a5 */
+void HoneyviperLowest(uint16_t obj);                                 /* $035E8C a5 */
+void HoneyviperArts(uint16_t obj);                                   /* $035EBE a5 */
+uint16_t HoneyviperHeadArt(uint16_t obj, uint16_t o, uint32_t arts, uint16_t n);   /* $035EDC a5, a0, a1, d7.w -> a0 */
+uint16_t HoneyviperSegmentArts(uint16_t obj, uint16_t o, uint32_t arts, uint16_t n);   /* $035F2C a5, a0, a1, d7.w -> a0 */
+void HoneyviperFillAngles(uint16_t angle);                           /* $035FCA d0.w */
+void HoneyviperFillAnglesStep(uint16_t obj, uint16_t step);          /* $035FDA a5, d1.w */
+void HoneyviperRadii(uint16_t obj);                                  /* $035FF6 a5 */
+uint32_t HoneyviperBob(uint16_t obj);                                /* $036058 a5 -> d2 */
+void HoneyviperPlace(uint16_t obj);                                  /* $03610E a5 */
+void HoneyviperGlow(uint16_t obj);                                   /* $03619C a5 */
+void HoneyviperSegment(uint16_t obj);                                /* $0361DE a5 */
+void HoneyviperPiece(uint16_t obj);                                  /* $0361EE a5 */
+void HoneyviperSpit(uint16_t obj);                                   /* $0362CE a5 */
+void Venom(uint16_t obj);                                            /* $036368 a5 */
+
 /* ---- the metasprites, a root and its parts (enemies_meta.c) ---- */
 extern uint32_t reg_a3;    /* a3 as the last routine to write it left it, MetaBuild reads it */
 void MetaBuildRoot(uint16_t root, uint16_t n, uint32_t arts, uint32_t radii, uint32_t links, uint16_t first);   /* $0343EE a5, d7.w, a0, a1, a2, a4, a3=reg_a3 -> a3=reg_a3 */
