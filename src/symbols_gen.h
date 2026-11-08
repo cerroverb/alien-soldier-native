@@ -71,40 +71,40 @@
 #define SYM_PackTile 0x002BDCu
 #define SYM_WriteTileVram 0x002C08u
 #define SYM_QueueTileDma 0x002C62u
-#define SYM_sub_02D40 0x002D40u
-#define SYM_sub_02D6C 0x002D6Cu
-#define SYM_sub_02D94 0x002D94u
-#define SYM_sub_02DB4 0x002DB4u
-#define SYM_sub_02DCA 0x002DCAu
+#define SYM_ScreenResetBoot 0x002D40u
+#define SYM_ScreenReset 0x002D6Cu
+#define SYM_ClearVideo 0x002D94u
+#define SYM_ClearObjects 0x002DB4u
+#define SYM_ClearPalette 0x002DCAu
 #define SYM_FrameInit 0x002DD0u
-#define SYM_sub_02DFE 0x002DFEu
+#define SYM_ClearTiles 0x002DFEu
 #define SYM_VdpInitRegs 0x002E08u
-#define SYM_sub_02E2A 0x002E2Au
-#define SYM_sub_02E32 0x002E32u
+#define SYM_VdpShadowRegsBoot 0x002E2Au
+#define SYM_VdpShadowRegs 0x002E32u
 #define SYM_IoInit 0x002E7Eu
-#define SYM_sub_02EBC 0x002EBCu
-#define SYM_sub_02EF0 0x002EF0u
-#define SYM_sub_02F08 0x002F08u
-#define SYM_sub_02F36 0x002F36u
-#define SYM_sub_02FAE 0x002FAEu
-#define SYM_sub_02FDC 0x002FDCu
-#define SYM_sub_02FF4 0x002FF4u
-#define SYM_sub_0300C 0x00300Cu
-#define SYM_sub_0303C 0x00303Cu
+#define SYM_ClearRamFF0000 0x002EBCu
+#define SYM_ClearRam8000 0x002EF0u
+#define SYM_ClearRamA000 0x002F08u
+#define SYM_ClearRamA200 0x002F36u
+#define SYM_ClearRamA400 0x002FAEu
+#define SYM_ClearRamA800 0x002FDCu
+#define SYM_ClearRamA800Head 0x002FF4u
+#define SYM_ClearRamA900 0x00300Cu
+#define SYM_ClearTilePixelArea 0x00303Cu
 #define SYM_ClearRamB800 0x003054u
-#define SYM_sub_0306C 0x00306Cu
-#define SYM_sub_03084 0x003084u
-#define SYM_sub_030BC 0x0030BCu
-#define SYM_sub_030D4 0x0030D4u
-#define SYM_sub_030EC 0x0030ECu
-#define SYM_sub_03104 0x003104u
+#define SYM_ClearRamBE00 0x00306Cu
+#define SYM_ClearObjectRam 0x003084u
+#define SYM_ClearSprites 0x0030BCu
+#define SYM_ClearPaletteRam 0x0030D4u
+#define SYM_ClearHScroll 0x0030ECu
+#define SYM_ClearVScroll 0x003104u
 #define SYM_ClearRamF000 0x00311Cu
 #define SYM_ClearDmaArea 0x003134u
-#define SYM_sub_0317C 0x00317Cu
-#define SYM_sub_0320C 0x00320Cu
-#define SYM_sub_0326C 0x00326Cu
-#define SYM_sub_0329C 0x00329Cu
-#define SYM_sub_032CC 0x0032CCu
+#define SYM_ClearTilesVram 0x00317Cu
+#define SYM_ClearPlaneA 0x00320Cu
+#define SYM_ClearPlaneB 0x00326Cu
+#define SYM_ClearHScrollVram 0x00329Cu
+#define SYM_ClearSpritesVram 0x0032CCu
 #define SYM_ResetPads 0x0033A4u
 #define SYM_ReadPads 0x0033BAu
 #define SYM_ReadPad1 0x0033D8u
@@ -1447,40 +1447,40 @@ static const struct sym rom_syms[] = {
     { 0x002BDCu, "PackTile" },
     { 0x002C08u, "WriteTileVram" },
     { 0x002C62u, "QueueTileDma" },
-    { 0x002D40u, "sub_02D40" },
-    { 0x002D6Cu, "sub_02D6C" },
-    { 0x002D94u, "sub_02D94" },
-    { 0x002DB4u, "sub_02DB4" },
-    { 0x002DCAu, "sub_02DCA" },
+    { 0x002D40u, "ScreenResetBoot" },
+    { 0x002D6Cu, "ScreenReset" },
+    { 0x002D94u, "ClearVideo" },
+    { 0x002DB4u, "ClearObjects" },
+    { 0x002DCAu, "ClearPalette" },
     { 0x002DD0u, "FrameInit" },
-    { 0x002DFEu, "sub_02DFE" },
+    { 0x002DFEu, "ClearTiles" },
     { 0x002E08u, "VdpInitRegs" },
-    { 0x002E2Au, "sub_02E2A" },
-    { 0x002E32u, "sub_02E32" },
+    { 0x002E2Au, "VdpShadowRegsBoot" },
+    { 0x002E32u, "VdpShadowRegs" },
     { 0x002E7Eu, "IoInit" },
-    { 0x002EBCu, "sub_02EBC" },
-    { 0x002EF0u, "sub_02EF0" },
-    { 0x002F08u, "sub_02F08" },
-    { 0x002F36u, "sub_02F36" },
-    { 0x002FAEu, "sub_02FAE" },
-    { 0x002FDCu, "sub_02FDC" },
-    { 0x002FF4u, "sub_02FF4" },
-    { 0x00300Cu, "sub_0300C" },
-    { 0x00303Cu, "sub_0303C" },
+    { 0x002EBCu, "ClearRamFF0000" },
+    { 0x002EF0u, "ClearRam8000" },
+    { 0x002F08u, "ClearRamA000" },
+    { 0x002F36u, "ClearRamA200" },
+    { 0x002FAEu, "ClearRamA400" },
+    { 0x002FDCu, "ClearRamA800" },
+    { 0x002FF4u, "ClearRamA800Head" },
+    { 0x00300Cu, "ClearRamA900" },
+    { 0x00303Cu, "ClearTilePixelArea" },
     { 0x003054u, "ClearRamB800" },
-    { 0x00306Cu, "sub_0306C" },
-    { 0x003084u, "sub_03084" },
-    { 0x0030BCu, "sub_030BC" },
-    { 0x0030D4u, "sub_030D4" },
-    { 0x0030ECu, "sub_030EC" },
-    { 0x003104u, "sub_03104" },
+    { 0x00306Cu, "ClearRamBE00" },
+    { 0x003084u, "ClearObjectRam" },
+    { 0x0030BCu, "ClearSprites" },
+    { 0x0030D4u, "ClearPaletteRam" },
+    { 0x0030ECu, "ClearHScroll" },
+    { 0x003104u, "ClearVScroll" },
     { 0x00311Cu, "ClearRamF000" },
     { 0x003134u, "ClearDmaArea" },
-    { 0x00317Cu, "sub_0317C" },
-    { 0x00320Cu, "sub_0320C" },
-    { 0x00326Cu, "sub_0326C" },
-    { 0x00329Cu, "sub_0329C" },
-    { 0x0032CCu, "sub_032CC" },
+    { 0x00317Cu, "ClearTilesVram" },
+    { 0x00320Cu, "ClearPlaneA" },
+    { 0x00326Cu, "ClearPlaneB" },
+    { 0x00329Cu, "ClearHScrollVram" },
+    { 0x0032CCu, "ClearSpritesVram" },
     { 0x0033A4u, "ResetPads" },
     { 0x0033BAu, "ReadPads" },
     { 0x0033D8u, "ReadPad1" },
