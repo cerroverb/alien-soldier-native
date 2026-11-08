@@ -429,7 +429,52 @@ void ViperBladeFly(uint16_t obj);                                     /* $04F1FC
 void ViperSpark(uint16_t obj);                                        /* $04F22C a5 */
 void ViperPicture(uint16_t angle, uint16_t a0, uint32_t table);       /* $04F530 d0.w, a0, a1 */
 
-/* ---- objects of Wolf Garopa's stage (bosses2_garopa.c) ---- */
+/* ---- Wolf Garopa, stage 22's boss, and the objects of its stage (bosses2_garopa.c) ---- */
+void Garopa(uint16_t obj);                                            /* $04F8F0 a5 */
+void GaropaState00(uint16_t obj);                                     /* $04F956 a5 */
+void GaropaState02(uint16_t obj);                                     /* $04FAD8 a5 */
+void GaropaState04(uint16_t obj);                                     /* $04FB1C a5 */
+void GaropaState06(uint16_t obj);                                     /* $04FB3A a5 */
+void GaropaState08(uint16_t obj);                                     /* $04FBA2 a5 */
+void GaropaState0A(uint16_t obj);                                     /* $04FDC6 a5 */
+void GaropaState0C(uint16_t obj);                                     /* $04FE08 a5 */
+void GaropaState0E(uint16_t obj);                                     /* $04FE50 a5 */
+void GaropaState10(uint16_t obj);                                     /* $050F3E a5 */
+void GaropaState12(uint16_t obj);                                     /* $050F54 a5 */
+void GaropaState14(uint16_t obj);                                     /* $04FC9A a5 */
+void GaropaState16(uint16_t obj);                                     /* $04FCBA a5 */
+void GaropaState18(uint16_t obj);                                     /* $04FCD0 a5 */
+void GaropaState1A(uint16_t obj);                                     /* $04FD0E a5 */
+void GaropaState1C(uint16_t obj);                                     /* $04FD2C a5 */
+void GaropaState1E(uint16_t obj);                                     /* $04FD50 a5 */
+void GaropaJawOpen(uint16_t obj);                                     /* $04FD76 a5 */
+void GaropaPhase(uint16_t obj);                                       /* $04FE62 a5 */
+void GaropaPhaseInit(uint16_t obj);                                   /* $04FE82 a5 */
+void GaropaPhase02(uint16_t obj);                                     /* $04FE94 a5 */
+void GaropaPhase04(uint16_t obj);                                     /* $04FFB0 a5 */
+void GaropaPhase06(uint16_t obj);                                     /* $050004 a5 */
+void GaropaPhase08(uint16_t obj);                                     /* $050060 a5 */
+void GaropaPhase0A(uint16_t obj);                                     /* $050120 a5 */
+void GaropaPhase0C(uint16_t obj);                                     /* $050160 a5 */
+void GaropaPhase0E(uint16_t obj);                                     /* $0501A6 a5 */
+void GaropaBody(uint16_t obj);                                        /* $050220 a5 */
+void GaropaFacePlayer(uint16_t obj);                                  /* $0503AC a5 */
+void GaropaDoorLeft(void);                                            /* $0503D2 */
+void GaropaDoorRight(void);                                           /* $050430 */
+void GaropaCannon(uint16_t obj);                                      /* $0504A0 a5 */
+void GaropaScript(uint32_t a1, uint16_t obj);                         /* $0505D2 a1, a5 */
+void GaropaFrame(uint32_t a0, uint16_t length, uint16_t obj);         /* $0507C6 a0, d3.w, a5 */
+uint16_t GaropaAimPlayer(uint16_t obj);                               /* $0509B0 a5 -> d3.w */
+uint16_t GaropaTurnCannon(uint16_t angle, uint16_t near, uint16_t step);/* $0509D2 d2.w, d3.w, d7.w -> d3.w */
+void GaropaFire(uint16_t obj);                                        /* $050A14 a5 */
+void GaropaBeamSparks(uint16_t obj);                                  /* $050B7E a5 */
+void GaropaSmoke(uint16_t obj);                                       /* $050BEC a5 */
+void GaropaMuzzle(uint16_t obj, uint16_t *y, uint16_t *x, uint32_t *sy, uint32_t *sx);/* $050C5C a5 -> d3.w, d4.w, d5, d6 */
+void GaropaSpark(uint16_t obj);                                       /* $050C88 a5 */
+void GaropaDoorSpawn(uint16_t kind, uint16_t y);                      /* $050CD4 d0.w, d1.w */
+void GaropaDeathStart(uint16_t obj);                                  /* $050E3C a5 */
+void GaropaDying(uint16_t obj);                                       /* $050E5E a5 */
+void GaropaTintLine1(uint16_t obj);                                   /* $050F82 a5 */
 void GaropaRock(uint16_t obj);                                      /* $050AF0 a5 */
 void GaropaDoor(uint16_t obj);                                      /* $050D50 a5 */
 void GaropaPiece(uint16_t obj);                                     /* $050E0C a5 */
@@ -438,3 +483,8 @@ void GaropaPiece(uint16_t obj);                                     /* $050E0C a
 void sub_3FF46(uint16_t obj);
 void sub_269E6(uint16_t obj);
 void sub_0F752(void);
+void sub_343EE(uint32_t a0, uint32_t a1, uint32_t a2, uint16_t count, uint16_t a4);
+void sub_343CE(uint16_t count);
+void sub_348DC(uint16_t a0, uint16_t count);
+void sub_34874(uint16_t a0, uint32_t table, uint16_t obj);
+int sub_2A0D6(uint16_t *a0);
