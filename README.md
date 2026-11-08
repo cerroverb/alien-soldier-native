@@ -286,10 +286,16 @@ European release (slower).
   60 s), it is for one final run at the end. The owner has a SuperStation One that runs Nuked-MD's FPGA
   core at full speed, a fallback for whole runs (the same inputs, the lag frames compared from
   its video). Genesis Plus GX stays the everyday oracle.
-- **Not done yet.** Step 2 (every capture session), step 3 (the port), step 4 (the native game
-  `native/` still calls Gunstar's routines and Z80 player and does not build, `tools/golden.py`,
-  and `tools/native_sweep.sh`, `tools/netplay_check.py` still describe Gunstar's runs,
-  `native/hal_native.c` must give the Z80 player the DMAs (`z80_player_dma`)), step 5 (lag frames from a cycle cost model), step 6 (run-ahead,
+- **Step 4, begun.** `make aliensoldier` builds `build/aliensoldier` on pulseman, it plays the
+  attract mode's first 3,000 frames headless (the logos, the story, the title). `native/missing.c`
+  stops the game at a routine not ported yet. Differences from the oracle so far, all timing
+  the oracle's Start takes 45 frames before the first vertical blank is served (the checksum of
+  `$60000` words, the clears) and each logo step a few frames more (the screen reset's VRAM clear
+  with interrupts masked), where the native code runs at once, the lag frames of step 5. The Z80
+  player is not told the vertical blank's DMAs yet (pulseman's VDP has no DMA time, a cost model
+  in step 5). `tools/golden.py`, `tools/native_sweep.sh` and `tools/netplay_check.py` still
+  describe Gunstar's runs.
+- **Not done yet.** Step 2 (every capture session), step 3 (the port's remaining ranges), step 5 (lag frames from a cycle cost model), step 6 (run-ahead,
   later).
 - **The byte-exact check.** `tools/disasm/build.py` checks its source with vasm when `VASM=path`
   is given (or `vasmm68k_mot` is on the PATH). vasm is built outside the repository from the
