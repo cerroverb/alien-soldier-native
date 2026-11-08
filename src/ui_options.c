@@ -371,7 +371,7 @@ void Options(void)
     sub_1C97A();
     SpritesStart();
     sub_1C8F2();
-    sub_1A29C();
+    RunObjects();
     OptionsInput();
     sub_1C902();
     BuildSprites();
@@ -641,7 +641,7 @@ void Password(void)
     PasswordInput();
     DrawText(0x8300, 0x4714, 0xFFFF9900);
     DrawText(0x8300, 0x4814, 0xFFFF9980);
-    sub_1A29C();
+    RunObjects();
     sub_1C902();
     BuildSprites();
     FadeStep();

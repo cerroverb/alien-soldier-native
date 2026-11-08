@@ -11,6 +11,7 @@
 #include "symbols_gen.h"
 #include "sound.h"
 #include "ui.h"
+#include "player.h"
 
 /* ---- the reset and the main loop (boot.c) ---- */
 extern int checksum_check;

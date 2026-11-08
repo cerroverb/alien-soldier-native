@@ -884,7 +884,7 @@
 #define SYM_sub_19244 0x019244u
 #define SYM_sub_1924C 0x01924Cu
 #define SYM_sub_1925A 0x01925Au
-#define SYM_sub_19992 0x019992u
+#define SYM_RunShots 0x019992u
 #define SYM_sub_199F4 0x0199F4u
 #define SYM_sub_19A10 0x019A10u
 #define SYM_sub_19A6C 0x019A6Cu
@@ -922,14 +922,14 @@
 #define SYM_sub_1A122 0x01A122u
 #define SYM_sub_1A152 0x01A152u
 #define SYM_sub_1A1F2 0x01A1F2u
-#define SYM_sub_1A280 0x01A280u
-#define SYM_sub_1A29C 0x01A29Cu
-#define SYM_sub_1A2FA 0x01A2FAu
-#define SYM_sub_1A324 0x01A324u
-#define SYM_sub_1A38A 0x01A38Au
-#define SYM_sub_1A39C 0x01A39Cu
-#define SYM_sub_1A3B0 0x01A3B0u
-#define SYM_sub_1A3B2 0x01A3B2u
+#define SYM_ObjectsFrame 0x01A280u
+#define SYM_RunObjects 0x01A29Cu
+#define SYM_SpawnObjects 0x01A2FAu
+#define SYM_SpawnObject 0x01A324u
+#define SYM_FindFreeSlot 0x01A38Au
+#define SYM_FindSpareSlot 0x01A39Cu
+#define SYM_DeleteObject 0x01A3B0u
+#define SYM_ClearSlot 0x01A3B2u
 #define SYM_sub_1B404 0x01B404u
 #define SYM_sub_1B410 0x01B410u
 #define SYM_sub_1B44C 0x01B44Cu
@@ -3563,6 +3563,7 @@ enum {
     v_introLevel = 0x0176,
     v_paletteLevel = 0x8068,
     v_cameraY = 0x8086,
+    v_spawnDelay = 0x808C,
     v_frameDivider = 0x8096,
     v_flashFlags = 0x80EC,
     v_flashTimer = 0x80EE,
@@ -3583,6 +3584,7 @@ enum {
     v_soundCountdown = 0x830E,
     v_gameFrames = 0xA000,
     v_stage = 0xA204,
+    v_spawnList = 0xA20E,
     v_score = 0xA212,
     v_health = 0xA216,
     v_healthMax = 0xA218,
@@ -3591,6 +3593,9 @@ enum {
     v_modeTimer = 0xA282,
     v_mode = 0xA284,
     v_modeState = 0xA286,
+    v_camX = 0xA900,
+    v_camY = 0xA904,
+    v_camDX = 0xA910,
     v_tilePixels = 0xB400,
     v_jobBuffer = 0xB600,
     v_sprites = 0xE000,
@@ -3620,6 +3625,7 @@ enum {
     v_jobBufferFull = 0xF754,
     v_displayOn = 0xF755,
     v_reservedSprites = 0xF756,
+    v_drawCursor = 0xF758,
     v_drawCount = 0xF75A,
     v_soundDelay = 0xF762,
     v_soundNext = 0xF764,
@@ -3650,6 +3656,7 @@ enum {
     v_sndTotalLevels = 0xFBA0,
     v_padId = 0xFF06,
     v_random = 0xFF08,
+    v_difficulty = 0xFF0E,
     v_buttonMap = 0xFF20,
     v_consoleVersion = 0xFF26,
     v_fadeColor = 0xFF28,
@@ -4540,7 +4547,7 @@ static const struct sym rom_syms[] = {
     { 0x019244u, "sub_19244" },
     { 0x01924Cu, "sub_1924C" },
     { 0x01925Au, "sub_1925A" },
-    { 0x019992u, "sub_19992" },
+    { 0x019992u, "RunShots" },
     { 0x0199F4u, "sub_199F4" },
     { 0x019A10u, "sub_19A10" },
     { 0x019A6Cu, "sub_19A6C" },
@@ -4578,14 +4585,14 @@ static const struct sym rom_syms[] = {
     { 0x01A122u, "sub_1A122" },
     { 0x01A152u, "sub_1A152" },
     { 0x01A1F2u, "sub_1A1F2" },
-    { 0x01A280u, "sub_1A280" },
-    { 0x01A29Cu, "sub_1A29C" },
-    { 0x01A2FAu, "sub_1A2FA" },
-    { 0x01A324u, "sub_1A324" },
-    { 0x01A38Au, "sub_1A38A" },
-    { 0x01A39Cu, "sub_1A39C" },
-    { 0x01A3B0u, "sub_1A3B0" },
-    { 0x01A3B2u, "sub_1A3B2" },
+    { 0x01A280u, "ObjectsFrame" },
+    { 0x01A29Cu, "RunObjects" },
+    { 0x01A2FAu, "SpawnObjects" },
+    { 0x01A324u, "SpawnObject" },
+    { 0x01A38Au, "FindFreeSlot" },
+    { 0x01A39Cu, "FindSpareSlot" },
+    { 0x01A3B0u, "DeleteObject" },
+    { 0x01A3B2u, "ClearSlot" },
     { 0x01B404u, "sub_1B404" },
     { 0x01B410u, "sub_1B410" },
     { 0x01B44Cu, "sub_1B44C" },
@@ -7218,6 +7225,7 @@ static const struct sym ram_syms[] = {
     { 0x0176u, "v_introLevel" },
     { 0x8068u, "v_paletteLevel" },
     { 0x8086u, "v_cameraY" },
+    { 0x808Cu, "v_spawnDelay" },
     { 0x8096u, "v_frameDivider" },
     { 0x80ECu, "v_flashFlags" },
     { 0x80EEu, "v_flashTimer" },
@@ -7238,6 +7246,7 @@ static const struct sym ram_syms[] = {
     { 0x830Eu, "v_soundCountdown" },
     { 0xA000u, "v_gameFrames" },
     { 0xA204u, "v_stage" },
+    { 0xA20Eu, "v_spawnList" },
     { 0xA212u, "v_score" },
     { 0xA216u, "v_health" },
     { 0xA218u, "v_healthMax" },
@@ -7246,6 +7255,9 @@ static const struct sym ram_syms[] = {
     { 0xA282u, "v_modeTimer" },
     { 0xA284u, "v_mode" },
     { 0xA286u, "v_modeState" },
+    { 0xA900u, "v_camX" },
+    { 0xA904u, "v_camY" },
+    { 0xA910u, "v_camDX" },
     { 0xB400u, "v_tilePixels" },
     { 0xB600u, "v_jobBuffer" },
     { 0xE000u, "v_sprites" },
@@ -7275,6 +7287,7 @@ static const struct sym ram_syms[] = {
     { 0xF754u, "v_jobBufferFull" },
     { 0xF755u, "v_displayOn" },
     { 0xF756u, "v_reservedSprites" },
+    { 0xF758u, "v_drawCursor" },
     { 0xF75Au, "v_drawCount" },
     { 0xF762u, "v_soundDelay" },
     { 0xF764u, "v_soundNext" },
@@ -7305,6 +7318,7 @@ static const struct sym ram_syms[] = {
     { 0xFBA0u, "v_sndTotalLevels" },
     { 0xFF06u, "v_padId" },
     { 0xFF08u, "v_random" },
+    { 0xFF0Eu, "v_difficulty" },
     { 0xFF20u, "v_buttonMap" },
     { 0xFF26u, "v_consoleVersion" },
     { 0xFF28u, "v_fadeColor" },
@@ -7313,19 +7327,15 @@ static const struct sym ram_syms[] = {
 };
 /* routines of one instruction (a shared rts, a jump), their recorded calls need no port */
 static const uint32_t trivial_syms[] = {
-    0x000A78u, 0x00410Au, 0x007558u, 0x008C40u, 0x009320u, 0x00A368u, 0x00AA14u, 0x00ABD0u,
-    0x00B788u, 0x00C8C2u, 0x00CBBAu, 0x00D4BAu, 0x00DA40u, 0x00DB9Eu, 0x00DF8Eu, 0x00E288u,
-    0x00E4FAu, 0x0116A8u, 0x012154u, 0x012184u, 0x012B68u, 0x016EA4u, 0x0184D6u, 0x019B32u,
-    0x019D6Cu, 0x01A3B0u, 0x01CB30u, 0x01F494u, 0x0214B4u, 0x021BBEu, 0x026BBAu, 0x029F5Au,
-    0x02A2A2u, 0x02A614u, 0x02A6C8u, 0x02A6D0u, 0x02A79Cu, 0x02A7BCu, 0x02A7DEu, 0x02A804u,
-    0x02BCFCu, 0x02BCFEu, 0x02BD1Eu, 0x02C35Eu, 0x02D61Au, 0x02D77Cu, 0x02E436u, 0x02E438u,
-    0x02F62Cu, 0x02FFE0u, 0x0304A4u, 0x03116Cu, 0x03129Au, 0x032F52u, 0x0330A4u, 0x033400u,
-    0x033662u, 0x0343EEu, 0x0357E8u, 0x036AACu, 0x039E5Au, 0x03C4DEu, 0x03D78Au, 0x040198u,
-    0x0403D6u, 0x040AF4u, 0x040BA8u, 0x041D54u, 0x043392u, 0x043592u, 0x043890u, 0x043944u,
-    0x046CCAu, 0x046DBAu, 0x046F38u, 0x046F7Eu, 0x0470BAu, 0x04743Eu, 0x047506u, 0x04765Au,
-    0x0476FEu, 0x047F9Cu, 0x048484u, 0x049A7Au, 0x049A7Cu, 0x049DB0u, 0x04A016u, 0x04A116u,
-    0x04A2FEu, 0x04A366u, 0x04ADCCu, 0x04B3FCu, 0x04B4B0u, 0x04B80Cu, 0x04BA64u, 0x04BD50u,
-    0x04D53Au, 0x04D6E8u, 0x04E306u, 0x04E308u, 0x04EDB8u, 0x04EE9Au, 0x04F01Eu, 0x04F26Cu,
-    0x052EE2u, 0x0546FEu, 0x056E6Eu, 0x057D86u, 0x05A43Cu, 0x082802u, 0x082806u, 0x082808u,
-    0x08281Cu, 0x08281Eu, 0x082A82u, 0x082A86u, 0x0835A0u,
+    0x000A78u, 0x00410Au, 0x007558u, 0x008C40u, 0x009320u, 0x00A368u, 0x00ABD0u, 0x00B788u,
+    0x00DB9Eu, 0x00DF8Eu, 0x00E4FAu, 0x012154u, 0x012184u, 0x012B68u, 0x0184D6u, 0x019B32u,
+    0x01CB30u, 0x01F494u, 0x0214B4u, 0x021BBEu, 0x026BBAu, 0x029F5Au, 0x02BCFCu, 0x02C35Eu,
+    0x02D61Au, 0x02D77Cu, 0x02E436u, 0x02E438u, 0x02F62Cu, 0x0304A4u, 0x03116Cu, 0x032F52u,
+    0x0330A4u, 0x033400u, 0x033662u, 0x0357E8u, 0x036AACu, 0x03C4DEu, 0x03D78Au, 0x040198u,
+    0x0403D6u, 0x040AF4u, 0x040BA8u, 0x043890u, 0x043944u, 0x046CCAu, 0x046DBAu, 0x046F38u,
+    0x046F7Eu, 0x0470BAu, 0x04743Eu, 0x047506u, 0x0476FEu, 0x048484u, 0x049A7Au, 0x049A7Cu,
+    0x049DB0u, 0x04A016u, 0x04A116u, 0x04A2FEu, 0x04A366u, 0x04B4B0u, 0x04B80Cu, 0x04BA64u,
+    0x04D53Au, 0x04D6E8u, 0x04E306u, 0x04E308u, 0x04EDB8u, 0x04EE9Au, 0x04F26Cu, 0x052EE2u,
+    0x0546FEu, 0x057D86u, 0x05A43Cu, 0x082802u, 0x082806u, 0x082808u, 0x08281Cu, 0x08281Eu,
+    0x082A82u, 0x082A86u, 0x0835A0u,
 };
