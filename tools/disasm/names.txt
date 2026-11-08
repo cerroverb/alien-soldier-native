@@ -403,6 +403,32 @@
 01D37E ThirdLogoOut
 01D3C8 LogosEnd
 
+# ---- the game's end, the scores, the continue (modes $2C, $30)
+01D628 GameOverInit          # mode $2C
+01D7BE GameOver              # mode $30, its states are the words at $1D7CE (from $1D7E2)
+01D7E2 GameOverAway
+01D81E GameOverWhite
+01D8AC GameOverScroll
+01D8EA GameOverTint
+01D930 TintRow
+01D95A DrawCredits
+01D9A0 DrawContinue
+01D9B4 DrawCountdown
+01D9CA DrawStageReached
+01DA90 ContinueInit
+01DB28 ContinueFadeIn
+01DB5C ContinueCount
+01DC34 ContinueLeave
+01DC4C DrawScoresAll
+01DC52 ScoresIn
+01DCDA Scores
+01DD16 ScoresLeave
+01DDCC DrawScores
+01DEA4 DrawHiScore
+01DECC DrawScore
+01DF0E DrawCount42
+01DF24 DrawCount44
+
 # ---- a stage's modes
 01C3FA StageEnter            # mode $0C, the planes drawn, a fade from white
 01C546 StageEnterLit         # mode $80
@@ -559,3 +585,5 @@ FFFF62 v_demoIndex           # word, the next demo, times 2 (0-6)
 FFFF64 v_demoStage           # word, the demo's stage (v_stage's)
 FFFF66 v_savedControls       # v_controls, kept
 FF8090 v_scrollLayout        # word, the scroll buffers' layout, an index times 2 (ScrollLayout)
+FFFF2C v_hiScore             # long, the high score (BCD)
+FFA228 v_credits             # word, the credits left (BCD)

@@ -8,6 +8,7 @@ uint16_t Atan2(uint16_t dx, uint32_t *d1, uint32_t *a0);             /* $003580 
 uint16_t AngleIndex(uint16_t dx, uint32_t *d1, uint32_t *a0);        /* $00355A d0.w -> d2.w, d1, a0 */
 uint16_t AngleToPlayer(uint16_t obj, uint32_t *d1, uint32_t *a0);    /* $00354A a5 -> d2.w, d1, a0 */
 void AddScore(uint32_t points);                                      /* $003954 d0 */
+uint8_t Abcd(uint8_t a, uint8_t b, int *x);                          /* (a helper, the 68k's abcd) */
 
 /* ---- the palette's fades and flashes (ui_math.c) ---- */
 uint16_t TintColour(uint16_t colour, uint16_t which, uint16_t red, uint16_t green, uint16_t blue);   /* $003B9A d6.w, d0.w, d1.w, d2.w, d3.w -> d6.w */

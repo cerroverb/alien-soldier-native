@@ -70,6 +70,32 @@ void ThirdLogoHold(void);                                            /* $01D36E 
 void ThirdLogoOut(void);                                             /* $01D37E */
 void LogosEnd(void);                                                 /* $01D3C8 */
 
+/* ---- the game's end, the scores, the continue (frontend_gameover.c) ---- */
+void GameOverInit(void);                                             /* $01D628 */
+void GameOver(void);                                                 /* $01D7BE */
+void GameOverAway(void);                                             /* $01D7E2 */
+void GameOverWhite(void);                                            /* $01D81E */
+void GameOverScroll(uint32_t step);                                  /* $01D8AC d0 */
+void GameOverTint(void);                                             /* $01D8EA */
+void TintRow(uint16_t from, uint16_t to, uint16_t count);           /* $01D930 a1, a2, d5 */
+void DrawCredits(void);                                              /* $01D95A */
+void DrawContinue(void);                                             /* $01D9A0 */
+void DrawCountdown(void);                                            /* $01D9B4 */
+void DrawStageReached(void);                                         /* $01D9CA */
+void ContinueInit(void);                                             /* $01DA90 */
+void ContinueFadeIn(void);                                           /* $01DB28 */
+void ContinueCount(void);                                            /* $01DB5C */
+void ContinueLeave(void);                                            /* $01DC34 */
+void DrawScoresAll(void);                                            /* $01DC4C */
+void ScoresIn(void);                                                 /* $01DC52 */
+void Scores(void);                                                   /* $01DCDA */
+void ScoresLeave(void);                                              /* $01DD16 */
+void DrawScores(void);                                               /* $01DDCC */
+void DrawHiScore(void);                                              /* $01DEA4 */
+void DrawScore(void);                                                /* $01DECC */
+void DrawCount42(void);                                              /* $01DF0E */
+void DrawCount44(void);                                              /* $01DF24 */
+
 /* ---- called, not ported yet (test/stubs_frontend.c has their recorded stand-ins) ---- */
 int sub_10DB2(void);
 void sub_10AE4(uint16_t d0, uint16_t d1);
@@ -87,3 +113,7 @@ void sub_19992(void);
 void sub_2C33A(void);
 void sub_26B8C(void);
 void sub_12B6A(void);
+uint16_t sub_1B404(uint16_t d0);
+void sub_106FE(uint16_t d0, uint16_t d1);
+void sub_10F4E(uint32_t a0);
+void sub_1FBEC(void);
