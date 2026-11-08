@@ -964,6 +964,30 @@
 02D9E0 FlyChainSend
 02DA1A FlyChainWait
 
+# ---- the birds
+02DA3A BirdInit
+02DA8C BirdArt
+02DAB0 BirdFace
+02DACE Bird                  # type $90
+02DB2E BirdState             # the table at $2DB3E by +4
+02DB5C BirdStart
+02DBAE BirdFlyIn
+02DBDA BirdFlyAcross
+02DBE0 BirdHopIn
+02DC04 BirdHop
+02DC62 BirdLanded
+02DC8C BirdHopToPlayer
+02DCEC BirdRest
+02DCFE BirdRise
+02DD16 BirdTakeOff
+02DD2E BirdClimb
+02DD52 BirdHover
+02DD6C BirdDip
+02DD84 BirdLeave
+02DDB0 BirdFollow            # toward $60 over the player
+02DE70 BirdDrop              # a type $2BC every $20 frames
+02DEFE BirdFall              # type $1DC
+
 # ---- work RAM
 FFF700 v_dmaCommand          # a DMA's command, written out from here as two words
 FFF704 v_frameReady          # set at the reset's end
