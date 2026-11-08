@@ -102,6 +102,124 @@ void JampanJawOpen(uint16_t obj);                                     /* $04A57E
 void JampanJawClose(uint16_t obj);                                    /* $04A5F0 a5 */
 void JampanDebugPad(void);                                            /* $04A65E */
 
+/* ---- Destroyer-Mk2, stage 17's boss (bosses2_destroyer.c) ---- */
+extern uint32_t destroyer_d1;  /* d1 as the type's routine and DestroyerParts leave it */
+void Destroyer(uint16_t obj);                                         /* $04A84E a5 */
+void DestroyerInit(uint16_t obj);                                     /* $04A938 a5 */
+void DestroyerState02(uint16_t obj);                                  /* $04AB38 a5 */
+void DestroyerState04(uint16_t obj);                                  /* $04AB44 a5 */
+void DestroyerState06(uint16_t obj);                                  /* $04AB70 a5 */
+void DestroyerState08(uint16_t obj);                                  /* $04AB90 a5 */
+void DestroyerState0A(uint16_t obj);                                  /* $04ABC6 a5 */
+void DestroyerState0C(uint16_t obj);                                  /* $04ABFC a5 */
+void DestroyerState0E(uint16_t obj);                                  /* $04AC12 a5 */
+void DestroyerHarm(uint16_t obj);                                     /* $04AC30 a5 */
+void DestroyerHarmless(uint16_t obj);                                 /* $04AC5A a5 */
+void DestroyerState10(uint16_t obj);                                  /* $04AC7C a5 */
+void DestroyerState12(uint16_t obj);                                  /* $04ACAC a5 */
+void DestroyerState14(uint16_t obj);                                  /* $04ACC4 a5 */
+void DestroyerRowOrder(void);                                         /* $04ACEA */
+void DestroyerRingBlink(void);                                        /* $04ACFA */
+void DestroyerRingHide(void);                                         /* $04AD12 */
+void DestroyerRingShow(void);                                         /* $04AD2E */
+void DestroyerState16(uint16_t obj);                                  /* $04AD4C a5 */
+void DestroyerShuffle(void);                                          /* $04AD9E */
+void DestroyerTint(uint16_t level);                                   /* $04ADCC d0.w */
+void DestroyerTintWith(uint16_t level, uint16_t which);               /* $04ADD0 d0.w, d7.w */
+void DestroyerMark(uint16_t x, uint16_t obj);                         /* $04ADE0 d0.w, a5 */
+void DestroyerPush(uint16_t obj);                                     /* $04AE0C a5 */
+void DestroyerRowsMove(void);                                         /* $04AE42 */
+void DestroyerState18(uint16_t obj);                                  /* $04AE68 a5 */
+void DestroyerState1A(uint16_t obj);                                  /* $04AEAC a5 */
+void DestroyerState1C(uint16_t obj);                                  /* $04AEDE a5 */
+void DestroyerState1E(uint16_t obj);                                  /* $04AF14 a5 */
+void DestroyerState20(uint16_t obj);                                  /* $04AF4A a5 */
+void DestroyerState22(uint16_t obj);                                  /* $04AF5A a5 */
+void DestroyerState24(uint16_t obj);                                  /* $04AFE2 a5, d1=destroyer_d1 -> d1=destroyer_d1 */
+void DestroyerNext(uint16_t obj);                                     /* $04B046 a5 */
+void DestroyerHatchesAttack(uint16_t obj);                            /* $04B04C a5 */
+void DestroyerHatches0(uint16_t obj);                                 /* $04B060 a5 */
+void DestroyerHatches1(uint16_t obj);                                 /* $04B084 a5 */
+void DestroyerHatches2(uint16_t obj);                                 /* $04B0AE a5 */
+void DestroyerCoreAttack(uint16_t obj);                               /* $04B0E6 a5 */
+void DestroyerCore0(uint16_t obj);                                    /* $04B0F8 a5 */
+void DestroyerStepNext(uint16_t obj);                                 /* $04B102 a5 */
+void DestroyerFanAttack(uint16_t obj);                                /* $04B108 a5 */
+void DestroyerFan0(uint16_t obj);                                     /* $04B118 a5 */
+void DestroyerFan1(uint16_t obj);                                     /* $04B150 a5 */
+void DestroyerDropAttack(uint16_t obj);                               /* $04B19A a5, d1=destroyer_d1 */
+void DestroyerDrop0(uint16_t obj);                                    /* $04B1AC a5, d1=destroyer_d1 */
+void DestroyerDrop1(uint16_t obj);                                    /* $04B1B6 a5, d1=destroyer_d1 */
+void DestroyerDrop2(uint16_t obj);                                    /* $04B22A a5 */
+void DestroyerThrowAttack(uint16_t obj);                              /* $04B23E a5, d1=destroyer_d1 */
+void DestroyerThrow0(uint16_t obj);                                   /* $04B24E a5, d1=destroyer_d1 */
+void DestroyerState26(uint16_t obj);                                  /* $04B2E2 a5 */
+void DestroyerState28(uint16_t obj);                                  /* $04B2F2 a5 */
+void DestroyerState2A(uint16_t obj);                                  /* $04B304 a5 */
+void DestroyerState2C(uint16_t obj);                                  /* $04B336 a5 */
+void DestroyerFade(uint16_t obj);                                     /* $04B378 a5 */
+void DestroyerState2E(uint16_t obj);                                  /* $04B348 a5 */
+void DestroyerState30(uint16_t obj);                                  /* $04B394 a5 */
+void DestroyerState32(uint16_t obj);                                  /* $04B3B6 a5 */
+void DestroyerState34(uint16_t obj);                                  /* $04B3D0 a5 */
+void DestroyerState36(uint16_t obj);                                  /* $04B3EC a5 */
+void DestroyerOpenCore(void);                                         /* $04B3FC */
+void DestroyerOpen(uint16_t a0);                                      /* $04B400 a0 */
+uint16_t DestroyerRaise(uint16_t up);                                 /* $04B470 d0.w -> d0.w */
+void DestroyerHatch(uint16_t obj);                                    /* $04B490 a5 */
+void DestroyerHatchOpen(uint16_t obj);                                /* $04B4B2 a5 */
+void DestroyerCells0(void);                                           /* $04B4E4 */
+void DestroyerCells1(void);                                           /* $04B4F2 */
+void DestroyerCells2(void);                                           /* $04B500 */
+void DestroyerCells3(void);                                           /* $04B50E */
+void DestroyerHatchShow(uint16_t obj);                                /* $04B524 a5 */
+void DestroyerHatchShoot(uint16_t obj);                               /* $04B540 a5 */
+void DestroyerHatchSlide(uint16_t obj);                               /* $04B606 a5 */
+void DestroyerHatchMove(uint16_t obj);                                /* $04B652 a5 */
+void DestroyerHatchLines(uint16_t x, uint16_t at);                    /* $04B68C d0.w, a0 */
+void DestroyerHatchShut(uint16_t obj);                                /* $04B6AC a5 */
+void DestroyerHatchWait(uint16_t obj);                                /* $04B6C6 a5 */
+void DestroyerHatchClose(uint16_t obj);                               /* $04B6D2 a5 */
+void DestroyerShut0(void);                                            /* $04B6F8 */
+void DestroyerShut1(void);                                            /* $04B706 */
+void DestroyerShut2(void);                                            /* $04B714 */
+void DestroyerShut3(void);                                            /* $04B722 */
+void DestroyerHatchDone(uint16_t obj);                                /* $04B730 a5 */
+void DestroyerPiece(uint16_t obj);                                    /* $04B73C a5 */
+void DestroyerPieceRing(uint16_t obj);                                /* $04B74E a5 */
+void DestroyerPieceHeld(uint16_t obj);                                /* $04B760 a5 */
+void DestroyerPieceFall(uint16_t obj);                                /* $04B7A0 a5 */
+void DestroyerPieceDrop(uint16_t obj);                                /* $04B80E a5 */
+void DestroyerDrop0Out(uint16_t obj);                                 /* $04B852 a5 */
+void DestroyerDrop1Stop(uint16_t obj);                                /* $04B87A a5 */
+void DestroyerDrop2Turn(uint16_t obj);                                /* $04B894 a5 */
+void DestroyerPieceOff(uint16_t obj);                                 /* $04B8B8 a5 */
+void DestroyerPieceKnocked(uint16_t obj);                             /* $04B8DA a5 */
+void DestroyerPieceThrown(uint16_t obj);                              /* $04B904 a5 */
+void DestroyerThrow0Out(uint16_t obj);                                /* $04B95C a5 */
+void DestroyerThrow1Stop(uint16_t obj);                               /* $04B96E a5 */
+void DestroyerThrow2Spread(uint16_t obj);                             /* $04B984 a5 */
+void DestroyerThrowOff(uint16_t obj);                                 /* $04B9B0 a5 */
+void DestroyerThrowKnocked(uint16_t obj);                             /* $04B9D2 a5 */
+void DestroyerShot(uint16_t obj);                                     /* $04B9FC a5 */
+void DestroyerShotWait(uint16_t obj);                                 /* $04BA20 a5 */
+void DestroyerShotFly(uint16_t obj);                                  /* $04BA3E a5 */
+void DestroyerCore(uint16_t obj);                                     /* $04BA50 a5 */
+void DestroyerCoreBombs(uint16_t obj);                                /* $04BA66 a5 */
+void DestroyerCoreWait(uint16_t obj);                                 /* $04BB0C a5 */
+void DestroyerCoreRest(uint16_t obj);                                 /* $04BB1E a5 */
+void DestroyerBomb(uint16_t obj);                                     /* $04BB2A a5 */
+void DestroyerBombWait(uint16_t obj);                                 /* $04BB3E a5 */
+void DestroyerBombOut(uint16_t obj);                                  /* $04BB56 a5 */
+void DestroyerBombTurn(uint16_t obj);                                 /* $04BB72 a5 */
+void DestroyerBombFall(uint16_t obj);                                 /* $04BB88 a5 */
+void DestroyerPalette(void);                                          /* $04BBF0 */
+void DestroyerParts(uint16_t obj);                                    /* $04BC44 a5, d1=destroyer_d1 -> d1=destroyer_d1 */
+void DestroyerFrameSelf(uint16_t obj, uint16_t angle);                /* $04BD50 a5, d2.w */
+void DestroyerFrame(uint16_t a0, uint16_t angle);                     /* $04BD52 a0, d2.w */
+void DestroyerScrollTop(void);                                        /* $04BDFE */
+void DestroyerSparks(uint16_t obj);                                   /* $04BE16 a5 */
+
 /* ---- called, not ported yet (test/stubs_bosses2.c has their recorded stand-ins) ---- */
 void sub_3FF46(uint16_t obj);
 void sub_269E6(uint16_t obj);

@@ -2850,124 +2850,124 @@
 #define SYM_JampanCamera 0x04A6E0u
 #define SYM_JampanTurn 0x04A6FAu
 #define SYM_PlaceTurned 0x04A78Au
-#define SYM_sub_4A84E 0x04A84Eu
-#define SYM_sub_4A938 0x04A938u
-#define SYM_sub_4AB38 0x04AB38u
-#define SYM_sub_4AB44 0x04AB44u
-#define SYM_sub_4AB70 0x04AB70u
-#define SYM_sub_4AB90 0x04AB90u
-#define SYM_sub_4ABC6 0x04ABC6u
-#define SYM_sub_4ABFC 0x04ABFCu
-#define SYM_sub_4AC12 0x04AC12u
-#define SYM_sub_4AC30 0x04AC30u
-#define SYM_sub_4AC5A 0x04AC5Au
-#define SYM_sub_4AC7C 0x04AC7Cu
-#define SYM_sub_4ACAC 0x04ACACu
-#define SYM_sub_4ACC4 0x04ACC4u
-#define SYM_sub_4ACEA 0x04ACEAu
-#define SYM_sub_4ACFA 0x04ACFAu
-#define SYM_sub_4AD12 0x04AD12u
-#define SYM_sub_4AD2E 0x04AD2Eu
-#define SYM_sub_4AD4C 0x04AD4Cu
-#define SYM_sub_4AD9E 0x04AD9Eu
-#define SYM_sub_4ADCC 0x04ADCCu
-#define SYM_sub_4ADD0 0x04ADD0u
-#define SYM_sub_4ADE0 0x04ADE0u
-#define SYM_sub_4AE0C 0x04AE0Cu
-#define SYM_sub_4AE42 0x04AE42u
-#define SYM_sub_4AE68 0x04AE68u
-#define SYM_sub_4AEAC 0x04AEACu
-#define SYM_sub_4AEDE 0x04AEDEu
-#define SYM_sub_4AF14 0x04AF14u
-#define SYM_sub_4AF4A 0x04AF4Au
-#define SYM_sub_4AF5A 0x04AF5Au
-#define SYM_sub_4AFE2 0x04AFE2u
-#define SYM_sub_4B046 0x04B046u
-#define SYM_sub_4B04C 0x04B04Cu
-#define SYM_sub_4B060 0x04B060u
-#define SYM_sub_4B084 0x04B084u
-#define SYM_sub_4B0AE 0x04B0AEu
-#define SYM_sub_4B0E6 0x04B0E6u
-#define SYM_sub_4B0F8 0x04B0F8u
-#define SYM_sub_4B102 0x04B102u
-#define SYM_sub_4B108 0x04B108u
-#define SYM_sub_4B118 0x04B118u
-#define SYM_sub_4B150 0x04B150u
-#define SYM_sub_4B19A 0x04B19Au
-#define SYM_sub_4B1AC 0x04B1ACu
-#define SYM_sub_4B1B6 0x04B1B6u
-#define SYM_sub_4B22A 0x04B22Au
-#define SYM_sub_4B23E 0x04B23Eu
-#define SYM_sub_4B24E 0x04B24Eu
-#define SYM_sub_4B2E2 0x04B2E2u
-#define SYM_sub_4B2F2 0x04B2F2u
-#define SYM_sub_4B304 0x04B304u
-#define SYM_sub_4B336 0x04B336u
-#define SYM_sub_4B348 0x04B348u
-#define SYM_sub_4B378 0x04B378u
-#define SYM_sub_4B394 0x04B394u
-#define SYM_sub_4B3B6 0x04B3B6u
-#define SYM_sub_4B3D0 0x04B3D0u
-#define SYM_sub_4B3EC 0x04B3ECu
-#define SYM_sub_4B3FC 0x04B3FCu
-#define SYM_sub_4B400 0x04B400u
-#define SYM_sub_4B470 0x04B470u
-#define SYM_sub_4B490 0x04B490u
-#define SYM_sub_4B4B0 0x04B4B0u
-#define SYM_sub_4B4B2 0x04B4B2u
-#define SYM_sub_4B4E4 0x04B4E4u
-#define SYM_sub_4B4F2 0x04B4F2u
-#define SYM_sub_4B500 0x04B500u
-#define SYM_sub_4B50E 0x04B50Eu
-#define SYM_sub_4B524 0x04B524u
-#define SYM_sub_4B540 0x04B540u
-#define SYM_sub_4B606 0x04B606u
-#define SYM_sub_4B652 0x04B652u
-#define SYM_sub_4B68C 0x04B68Cu
-#define SYM_sub_4B6AC 0x04B6ACu
-#define SYM_sub_4B6C6 0x04B6C6u
-#define SYM_sub_4B6D2 0x04B6D2u
-#define SYM_sub_4B6F8 0x04B6F8u
-#define SYM_sub_4B706 0x04B706u
-#define SYM_sub_4B714 0x04B714u
-#define SYM_sub_4B722 0x04B722u
-#define SYM_sub_4B730 0x04B730u
-#define SYM_sub_4B73C 0x04B73Cu
-#define SYM_sub_4B74E 0x04B74Eu
-#define SYM_sub_4B760 0x04B760u
-#define SYM_sub_4B7A0 0x04B7A0u
-#define SYM_sub_4B80C 0x04B80Cu
-#define SYM_sub_4B80E 0x04B80Eu
-#define SYM_sub_4B852 0x04B852u
-#define SYM_sub_4B87A 0x04B87Au
-#define SYM_sub_4B894 0x04B894u
-#define SYM_sub_4B8B8 0x04B8B8u
-#define SYM_sub_4B8DA 0x04B8DAu
-#define SYM_sub_4B904 0x04B904u
-#define SYM_sub_4B95C 0x04B95Cu
-#define SYM_sub_4B96E 0x04B96Eu
-#define SYM_sub_4B984 0x04B984u
-#define SYM_sub_4B9B0 0x04B9B0u
-#define SYM_sub_4B9D2 0x04B9D2u
-#define SYM_sub_4B9FC 0x04B9FCu
-#define SYM_sub_4BA20 0x04BA20u
-#define SYM_sub_4BA3E 0x04BA3Eu
-#define SYM_sub_4BA50 0x04BA50u
-#define SYM_sub_4BA64 0x04BA64u
-#define SYM_sub_4BA66 0x04BA66u
-#define SYM_sub_4BB0C 0x04BB0Cu
-#define SYM_sub_4BB1E 0x04BB1Eu
-#define SYM_sub_4BB2A 0x04BB2Au
-#define SYM_sub_4BB3E 0x04BB3Eu
-#define SYM_sub_4BB56 0x04BB56u
-#define SYM_sub_4BB72 0x04BB72u
-#define SYM_sub_4BB88 0x04BB88u
-#define SYM_sub_4BBF0 0x04BBF0u
-#define SYM_sub_4BC44 0x04BC44u
-#define SYM_sub_4BD50 0x04BD50u
-#define SYM_sub_4BD52 0x04BD52u
-#define SYM_sub_4BDFE 0x04BDFEu
-#define SYM_sub_4BE16 0x04BE16u
+#define SYM_Destroyer 0x04A84Eu
+#define SYM_DestroyerInit 0x04A938u
+#define SYM_DestroyerState02 0x04AB38u
+#define SYM_DestroyerState04 0x04AB44u
+#define SYM_DestroyerState06 0x04AB70u
+#define SYM_DestroyerState08 0x04AB90u
+#define SYM_DestroyerState0A 0x04ABC6u
+#define SYM_DestroyerState0C 0x04ABFCu
+#define SYM_DestroyerState0E 0x04AC12u
+#define SYM_DestroyerHarm 0x04AC30u
+#define SYM_DestroyerHarmless 0x04AC5Au
+#define SYM_DestroyerState10 0x04AC7Cu
+#define SYM_DestroyerState12 0x04ACACu
+#define SYM_DestroyerState14 0x04ACC4u
+#define SYM_DestroyerRowOrder 0x04ACEAu
+#define SYM_DestroyerRingBlink 0x04ACFAu
+#define SYM_DestroyerRingHide 0x04AD12u
+#define SYM_DestroyerRingShow 0x04AD2Eu
+#define SYM_DestroyerState16 0x04AD4Cu
+#define SYM_DestroyerShuffle 0x04AD9Eu
+#define SYM_DestroyerTint 0x04ADCCu
+#define SYM_DestroyerTintWith 0x04ADD0u
+#define SYM_DestroyerMark 0x04ADE0u
+#define SYM_DestroyerPush 0x04AE0Cu
+#define SYM_DestroyerRowsMove 0x04AE42u
+#define SYM_DestroyerState18 0x04AE68u
+#define SYM_DestroyerState1A 0x04AEACu
+#define SYM_DestroyerState1C 0x04AEDEu
+#define SYM_DestroyerState1E 0x04AF14u
+#define SYM_DestroyerState20 0x04AF4Au
+#define SYM_DestroyerState22 0x04AF5Au
+#define SYM_DestroyerState24 0x04AFE2u
+#define SYM_DestroyerNext 0x04B046u
+#define SYM_DestroyerHatchesAttack 0x04B04Cu
+#define SYM_DestroyerHatches0 0x04B060u
+#define SYM_DestroyerHatches1 0x04B084u
+#define SYM_DestroyerHatches2 0x04B0AEu
+#define SYM_DestroyerCoreAttack 0x04B0E6u
+#define SYM_DestroyerCore0 0x04B0F8u
+#define SYM_DestroyerStepNext 0x04B102u
+#define SYM_DestroyerFanAttack 0x04B108u
+#define SYM_DestroyerFan0 0x04B118u
+#define SYM_DestroyerFan1 0x04B150u
+#define SYM_DestroyerDropAttack 0x04B19Au
+#define SYM_DestroyerDrop0 0x04B1ACu
+#define SYM_DestroyerDrop1 0x04B1B6u
+#define SYM_DestroyerDrop2 0x04B22Au
+#define SYM_DestroyerThrowAttack 0x04B23Eu
+#define SYM_DestroyerThrow0 0x04B24Eu
+#define SYM_DestroyerState26 0x04B2E2u
+#define SYM_DestroyerState28 0x04B2F2u
+#define SYM_DestroyerState2A 0x04B304u
+#define SYM_DestroyerState2C 0x04B336u
+#define SYM_DestroyerState2E 0x04B348u
+#define SYM_DestroyerFade 0x04B378u
+#define SYM_DestroyerState30 0x04B394u
+#define SYM_DestroyerState32 0x04B3B6u
+#define SYM_DestroyerState34 0x04B3D0u
+#define SYM_DestroyerState36 0x04B3ECu
+#define SYM_DestroyerOpenCore 0x04B3FCu
+#define SYM_DestroyerOpen 0x04B400u
+#define SYM_DestroyerRaise 0x04B470u
+#define SYM_DestroyerHatch 0x04B490u
+#define SYM_DestroyerHatchIdle 0x04B4B0u
+#define SYM_DestroyerHatchOpen 0x04B4B2u
+#define SYM_DestroyerCells0 0x04B4E4u
+#define SYM_DestroyerCells1 0x04B4F2u
+#define SYM_DestroyerCells2 0x04B500u
+#define SYM_DestroyerCells3 0x04B50Eu
+#define SYM_DestroyerHatchShow 0x04B524u
+#define SYM_DestroyerHatchShoot 0x04B540u
+#define SYM_DestroyerHatchSlide 0x04B606u
+#define SYM_DestroyerHatchMove 0x04B652u
+#define SYM_DestroyerHatchLines 0x04B68Cu
+#define SYM_DestroyerHatchShut 0x04B6ACu
+#define SYM_DestroyerHatchWait 0x04B6C6u
+#define SYM_DestroyerHatchClose 0x04B6D2u
+#define SYM_DestroyerShut0 0x04B6F8u
+#define SYM_DestroyerShut1 0x04B706u
+#define SYM_DestroyerShut2 0x04B714u
+#define SYM_DestroyerShut3 0x04B722u
+#define SYM_DestroyerHatchDone 0x04B730u
+#define SYM_DestroyerPiece 0x04B73Cu
+#define SYM_DestroyerPieceRing 0x04B74Eu
+#define SYM_DestroyerPieceHeld 0x04B760u
+#define SYM_DestroyerPieceFall 0x04B7A0u
+#define SYM_DestroyerPieceGone 0x04B80Cu
+#define SYM_DestroyerPieceDrop 0x04B80Eu
+#define SYM_DestroyerDrop0Out 0x04B852u
+#define SYM_DestroyerDrop1Stop 0x04B87Au
+#define SYM_DestroyerDrop2Turn 0x04B894u
+#define SYM_DestroyerPieceOff 0x04B8B8u
+#define SYM_DestroyerPieceKnocked 0x04B8DAu
+#define SYM_DestroyerPieceThrown 0x04B904u
+#define SYM_DestroyerThrow0Out 0x04B95Cu
+#define SYM_DestroyerThrow1Stop 0x04B96Eu
+#define SYM_DestroyerThrow2Spread 0x04B984u
+#define SYM_DestroyerThrowOff 0x04B9B0u
+#define SYM_DestroyerThrowKnocked 0x04B9D2u
+#define SYM_DestroyerShot 0x04B9FCu
+#define SYM_DestroyerShotWait 0x04BA20u
+#define SYM_DestroyerShotFly 0x04BA3Eu
+#define SYM_DestroyerCore 0x04BA50u
+#define SYM_DestroyerCoreIdle 0x04BA64u
+#define SYM_DestroyerCoreBombs 0x04BA66u
+#define SYM_DestroyerCoreWait 0x04BB0Cu
+#define SYM_DestroyerCoreRest 0x04BB1Eu
+#define SYM_DestroyerBomb 0x04BB2Au
+#define SYM_DestroyerBombWait 0x04BB3Eu
+#define SYM_DestroyerBombOut 0x04BB56u
+#define SYM_DestroyerBombTurn 0x04BB72u
+#define SYM_DestroyerBombFall 0x04BB88u
+#define SYM_DestroyerPalette 0x04BBF0u
+#define SYM_DestroyerParts 0x04BC44u
+#define SYM_DestroyerFrameSelf 0x04BD50u
+#define SYM_DestroyerFrame 0x04BD52u
+#define SYM_DestroyerScrollTop 0x04BDFEu
+#define SYM_DestroyerSparks 0x04BE16u
 #define SYM_sub_4BEBC 0x04BEBCu
 #define SYM_sub_4BEF0 0x04BEF0u
 #define SYM_sub_4C008 0x04C008u
@@ -6683,124 +6683,124 @@ static const struct sym rom_syms[] = {
     { 0x04A6E0u, "JampanCamera" },
     { 0x04A6FAu, "JampanTurn" },
     { 0x04A78Au, "PlaceTurned" },
-    { 0x04A84Eu, "sub_4A84E" },
-    { 0x04A938u, "sub_4A938" },
-    { 0x04AB38u, "sub_4AB38" },
-    { 0x04AB44u, "sub_4AB44" },
-    { 0x04AB70u, "sub_4AB70" },
-    { 0x04AB90u, "sub_4AB90" },
-    { 0x04ABC6u, "sub_4ABC6" },
-    { 0x04ABFCu, "sub_4ABFC" },
-    { 0x04AC12u, "sub_4AC12" },
-    { 0x04AC30u, "sub_4AC30" },
-    { 0x04AC5Au, "sub_4AC5A" },
-    { 0x04AC7Cu, "sub_4AC7C" },
-    { 0x04ACACu, "sub_4ACAC" },
-    { 0x04ACC4u, "sub_4ACC4" },
-    { 0x04ACEAu, "sub_4ACEA" },
-    { 0x04ACFAu, "sub_4ACFA" },
-    { 0x04AD12u, "sub_4AD12" },
-    { 0x04AD2Eu, "sub_4AD2E" },
-    { 0x04AD4Cu, "sub_4AD4C" },
-    { 0x04AD9Eu, "sub_4AD9E" },
-    { 0x04ADCCu, "sub_4ADCC" },
-    { 0x04ADD0u, "sub_4ADD0" },
-    { 0x04ADE0u, "sub_4ADE0" },
-    { 0x04AE0Cu, "sub_4AE0C" },
-    { 0x04AE42u, "sub_4AE42" },
-    { 0x04AE68u, "sub_4AE68" },
-    { 0x04AEACu, "sub_4AEAC" },
-    { 0x04AEDEu, "sub_4AEDE" },
-    { 0x04AF14u, "sub_4AF14" },
-    { 0x04AF4Au, "sub_4AF4A" },
-    { 0x04AF5Au, "sub_4AF5A" },
-    { 0x04AFE2u, "sub_4AFE2" },
-    { 0x04B046u, "sub_4B046" },
-    { 0x04B04Cu, "sub_4B04C" },
-    { 0x04B060u, "sub_4B060" },
-    { 0x04B084u, "sub_4B084" },
-    { 0x04B0AEu, "sub_4B0AE" },
-    { 0x04B0E6u, "sub_4B0E6" },
-    { 0x04B0F8u, "sub_4B0F8" },
-    { 0x04B102u, "sub_4B102" },
-    { 0x04B108u, "sub_4B108" },
-    { 0x04B118u, "sub_4B118" },
-    { 0x04B150u, "sub_4B150" },
-    { 0x04B19Au, "sub_4B19A" },
-    { 0x04B1ACu, "sub_4B1AC" },
-    { 0x04B1B6u, "sub_4B1B6" },
-    { 0x04B22Au, "sub_4B22A" },
-    { 0x04B23Eu, "sub_4B23E" },
-    { 0x04B24Eu, "sub_4B24E" },
-    { 0x04B2E2u, "sub_4B2E2" },
-    { 0x04B2F2u, "sub_4B2F2" },
-    { 0x04B304u, "sub_4B304" },
-    { 0x04B336u, "sub_4B336" },
-    { 0x04B348u, "sub_4B348" },
-    { 0x04B378u, "sub_4B378" },
-    { 0x04B394u, "sub_4B394" },
-    { 0x04B3B6u, "sub_4B3B6" },
-    { 0x04B3D0u, "sub_4B3D0" },
-    { 0x04B3ECu, "sub_4B3EC" },
-    { 0x04B3FCu, "sub_4B3FC" },
-    { 0x04B400u, "sub_4B400" },
-    { 0x04B470u, "sub_4B470" },
-    { 0x04B490u, "sub_4B490" },
-    { 0x04B4B0u, "sub_4B4B0" },
-    { 0x04B4B2u, "sub_4B4B2" },
-    { 0x04B4E4u, "sub_4B4E4" },
-    { 0x04B4F2u, "sub_4B4F2" },
-    { 0x04B500u, "sub_4B500" },
-    { 0x04B50Eu, "sub_4B50E" },
-    { 0x04B524u, "sub_4B524" },
-    { 0x04B540u, "sub_4B540" },
-    { 0x04B606u, "sub_4B606" },
-    { 0x04B652u, "sub_4B652" },
-    { 0x04B68Cu, "sub_4B68C" },
-    { 0x04B6ACu, "sub_4B6AC" },
-    { 0x04B6C6u, "sub_4B6C6" },
-    { 0x04B6D2u, "sub_4B6D2" },
-    { 0x04B6F8u, "sub_4B6F8" },
-    { 0x04B706u, "sub_4B706" },
-    { 0x04B714u, "sub_4B714" },
-    { 0x04B722u, "sub_4B722" },
-    { 0x04B730u, "sub_4B730" },
-    { 0x04B73Cu, "sub_4B73C" },
-    { 0x04B74Eu, "sub_4B74E" },
-    { 0x04B760u, "sub_4B760" },
-    { 0x04B7A0u, "sub_4B7A0" },
-    { 0x04B80Cu, "sub_4B80C" },
-    { 0x04B80Eu, "sub_4B80E" },
-    { 0x04B852u, "sub_4B852" },
-    { 0x04B87Au, "sub_4B87A" },
-    { 0x04B894u, "sub_4B894" },
-    { 0x04B8B8u, "sub_4B8B8" },
-    { 0x04B8DAu, "sub_4B8DA" },
-    { 0x04B904u, "sub_4B904" },
-    { 0x04B95Cu, "sub_4B95C" },
-    { 0x04B96Eu, "sub_4B96E" },
-    { 0x04B984u, "sub_4B984" },
-    { 0x04B9B0u, "sub_4B9B0" },
-    { 0x04B9D2u, "sub_4B9D2" },
-    { 0x04B9FCu, "sub_4B9FC" },
-    { 0x04BA20u, "sub_4BA20" },
-    { 0x04BA3Eu, "sub_4BA3E" },
-    { 0x04BA50u, "sub_4BA50" },
-    { 0x04BA64u, "sub_4BA64" },
-    { 0x04BA66u, "sub_4BA66" },
-    { 0x04BB0Cu, "sub_4BB0C" },
-    { 0x04BB1Eu, "sub_4BB1E" },
-    { 0x04BB2Au, "sub_4BB2A" },
-    { 0x04BB3Eu, "sub_4BB3E" },
-    { 0x04BB56u, "sub_4BB56" },
-    { 0x04BB72u, "sub_4BB72" },
-    { 0x04BB88u, "sub_4BB88" },
-    { 0x04BBF0u, "sub_4BBF0" },
-    { 0x04BC44u, "sub_4BC44" },
-    { 0x04BD50u, "sub_4BD50" },
-    { 0x04BD52u, "sub_4BD52" },
-    { 0x04BDFEu, "sub_4BDFE" },
-    { 0x04BE16u, "sub_4BE16" },
+    { 0x04A84Eu, "Destroyer" },
+    { 0x04A938u, "DestroyerInit" },
+    { 0x04AB38u, "DestroyerState02" },
+    { 0x04AB44u, "DestroyerState04" },
+    { 0x04AB70u, "DestroyerState06" },
+    { 0x04AB90u, "DestroyerState08" },
+    { 0x04ABC6u, "DestroyerState0A" },
+    { 0x04ABFCu, "DestroyerState0C" },
+    { 0x04AC12u, "DestroyerState0E" },
+    { 0x04AC30u, "DestroyerHarm" },
+    { 0x04AC5Au, "DestroyerHarmless" },
+    { 0x04AC7Cu, "DestroyerState10" },
+    { 0x04ACACu, "DestroyerState12" },
+    { 0x04ACC4u, "DestroyerState14" },
+    { 0x04ACEAu, "DestroyerRowOrder" },
+    { 0x04ACFAu, "DestroyerRingBlink" },
+    { 0x04AD12u, "DestroyerRingHide" },
+    { 0x04AD2Eu, "DestroyerRingShow" },
+    { 0x04AD4Cu, "DestroyerState16" },
+    { 0x04AD9Eu, "DestroyerShuffle" },
+    { 0x04ADCCu, "DestroyerTint" },
+    { 0x04ADD0u, "DestroyerTintWith" },
+    { 0x04ADE0u, "DestroyerMark" },
+    { 0x04AE0Cu, "DestroyerPush" },
+    { 0x04AE42u, "DestroyerRowsMove" },
+    { 0x04AE68u, "DestroyerState18" },
+    { 0x04AEACu, "DestroyerState1A" },
+    { 0x04AEDEu, "DestroyerState1C" },
+    { 0x04AF14u, "DestroyerState1E" },
+    { 0x04AF4Au, "DestroyerState20" },
+    { 0x04AF5Au, "DestroyerState22" },
+    { 0x04AFE2u, "DestroyerState24" },
+    { 0x04B046u, "DestroyerNext" },
+    { 0x04B04Cu, "DestroyerHatchesAttack" },
+    { 0x04B060u, "DestroyerHatches0" },
+    { 0x04B084u, "DestroyerHatches1" },
+    { 0x04B0AEu, "DestroyerHatches2" },
+    { 0x04B0E6u, "DestroyerCoreAttack" },
+    { 0x04B0F8u, "DestroyerCore0" },
+    { 0x04B102u, "DestroyerStepNext" },
+    { 0x04B108u, "DestroyerFanAttack" },
+    { 0x04B118u, "DestroyerFan0" },
+    { 0x04B150u, "DestroyerFan1" },
+    { 0x04B19Au, "DestroyerDropAttack" },
+    { 0x04B1ACu, "DestroyerDrop0" },
+    { 0x04B1B6u, "DestroyerDrop1" },
+    { 0x04B22Au, "DestroyerDrop2" },
+    { 0x04B23Eu, "DestroyerThrowAttack" },
+    { 0x04B24Eu, "DestroyerThrow0" },
+    { 0x04B2E2u, "DestroyerState26" },
+    { 0x04B2F2u, "DestroyerState28" },
+    { 0x04B304u, "DestroyerState2A" },
+    { 0x04B336u, "DestroyerState2C" },
+    { 0x04B348u, "DestroyerState2E" },
+    { 0x04B378u, "DestroyerFade" },
+    { 0x04B394u, "DestroyerState30" },
+    { 0x04B3B6u, "DestroyerState32" },
+    { 0x04B3D0u, "DestroyerState34" },
+    { 0x04B3ECu, "DestroyerState36" },
+    { 0x04B3FCu, "DestroyerOpenCore" },
+    { 0x04B400u, "DestroyerOpen" },
+    { 0x04B470u, "DestroyerRaise" },
+    { 0x04B490u, "DestroyerHatch" },
+    { 0x04B4B0u, "DestroyerHatchIdle" },
+    { 0x04B4B2u, "DestroyerHatchOpen" },
+    { 0x04B4E4u, "DestroyerCells0" },
+    { 0x04B4F2u, "DestroyerCells1" },
+    { 0x04B500u, "DestroyerCells2" },
+    { 0x04B50Eu, "DestroyerCells3" },
+    { 0x04B524u, "DestroyerHatchShow" },
+    { 0x04B540u, "DestroyerHatchShoot" },
+    { 0x04B606u, "DestroyerHatchSlide" },
+    { 0x04B652u, "DestroyerHatchMove" },
+    { 0x04B68Cu, "DestroyerHatchLines" },
+    { 0x04B6ACu, "DestroyerHatchShut" },
+    { 0x04B6C6u, "DestroyerHatchWait" },
+    { 0x04B6D2u, "DestroyerHatchClose" },
+    { 0x04B6F8u, "DestroyerShut0" },
+    { 0x04B706u, "DestroyerShut1" },
+    { 0x04B714u, "DestroyerShut2" },
+    { 0x04B722u, "DestroyerShut3" },
+    { 0x04B730u, "DestroyerHatchDone" },
+    { 0x04B73Cu, "DestroyerPiece" },
+    { 0x04B74Eu, "DestroyerPieceRing" },
+    { 0x04B760u, "DestroyerPieceHeld" },
+    { 0x04B7A0u, "DestroyerPieceFall" },
+    { 0x04B80Cu, "DestroyerPieceGone" },
+    { 0x04B80Eu, "DestroyerPieceDrop" },
+    { 0x04B852u, "DestroyerDrop0Out" },
+    { 0x04B87Au, "DestroyerDrop1Stop" },
+    { 0x04B894u, "DestroyerDrop2Turn" },
+    { 0x04B8B8u, "DestroyerPieceOff" },
+    { 0x04B8DAu, "DestroyerPieceKnocked" },
+    { 0x04B904u, "DestroyerPieceThrown" },
+    { 0x04B95Cu, "DestroyerThrow0Out" },
+    { 0x04B96Eu, "DestroyerThrow1Stop" },
+    { 0x04B984u, "DestroyerThrow2Spread" },
+    { 0x04B9B0u, "DestroyerThrowOff" },
+    { 0x04B9D2u, "DestroyerThrowKnocked" },
+    { 0x04B9FCu, "DestroyerShot" },
+    { 0x04BA20u, "DestroyerShotWait" },
+    { 0x04BA3Eu, "DestroyerShotFly" },
+    { 0x04BA50u, "DestroyerCore" },
+    { 0x04BA64u, "DestroyerCoreIdle" },
+    { 0x04BA66u, "DestroyerCoreBombs" },
+    { 0x04BB0Cu, "DestroyerCoreWait" },
+    { 0x04BB1Eu, "DestroyerCoreRest" },
+    { 0x04BB2Au, "DestroyerBomb" },
+    { 0x04BB3Eu, "DestroyerBombWait" },
+    { 0x04BB56u, "DestroyerBombOut" },
+    { 0x04BB72u, "DestroyerBombTurn" },
+    { 0x04BB88u, "DestroyerBombFall" },
+    { 0x04BBF0u, "DestroyerPalette" },
+    { 0x04BC44u, "DestroyerParts" },
+    { 0x04BD50u, "DestroyerFrameSelf" },
+    { 0x04BD52u, "DestroyerFrame" },
+    { 0x04BDFEu, "DestroyerScrollTop" },
+    { 0x04BE16u, "DestroyerSparks" },
     { 0x04BEBCu, "sub_4BEBC" },
     { 0x04BEF0u, "sub_4BEF0" },
     { 0x04C008u, "sub_4C008" },
