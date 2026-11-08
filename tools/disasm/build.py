@@ -43,7 +43,12 @@ WORD_TABLES = [(0x00A9A2, 48, 0x00AA02),
                (0x014B2A, 24, 0x014B5A), (0x014B8C, 24, 0x014BBC), (0x014BE2, 24, 0x014C12),
                (0x014C38, 24, 0x014C68), (0x015062, 48, 0x0150C2), (0x017984, 11, 0x01799A),
                (0x019A34, 28, 0x019A6C), (0x03D888, 21, 0x03D8B2), (0x03E5CA, 21, 0x03E5F4),
-               (0x0439DC, 16, 0x0439FC), (0x044712, 23, 0x044740), (0x047C5C, 28, 0x047C94)]
+               (0x0439DC, 16, 0x0439FC), (0x044712, 23, 0x044740), (0x047C5C, 28, 0x047C94),
+               # the ship cutscene's variants and states ($1E84E, $1E864, $1E912), the cutscene
+               # objects' states ($26938, $26A10, $26AFE) and the raster effects ($26B9C)
+               (0x01E84E, 3, 0x01E854), (0x01E864, 3, 0x01E86A), (0x01E912, 9, 0x01E924),
+               (0x026938, 5, 0x026942), (0x026A10, 5, 0x026A1A), (0x026AFE, 5, 0x026B08),
+               (0x026B9C, 5, 0x026BA6)]
 
 
 def code_table_entries(rom):

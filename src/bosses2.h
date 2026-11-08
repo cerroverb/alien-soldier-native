@@ -544,8 +544,3 @@ void ZLeoCarrier(uint16_t obj);                                       /* $0534AC
 void ZLeoPaletteCycle(void);                                          /* $052512 */
 
 /* ---- called, not ported yet (test/stubs_bosses2.c has their recorded stand-ins) ---- */
-uint16_t sub_269E6(uint16_t obj);          /* a5 -> a0 */
-void sub_0F752(void);
-int sub_2A0D6(uint16_t *a0);
-void sub_2A85E(uint16_t a0);
-void sub_2A0BE(uint16_t a0);

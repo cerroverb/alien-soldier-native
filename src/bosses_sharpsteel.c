@@ -226,8 +226,8 @@ void SharpsteelTrack(void)
     }
 }
 
-/* $04809A. `count` + 1 sparks (sub_0E2F6) at (x, $150) at angles $120 to $15E from the random
- * bytes (the first, sub_0E2F6 leaves a4 on the sine table, so the next take its bytes), until
+/* $04809A. `count` + 1 sparks (SparkAtAngle) at (x, $150) at angles $120 to $15E from the random
+ * bytes (the first, SparkAtAngle leaves a4 on the sine table, so the next take its bytes), until
  * one finds no slot, sound $4C. */
 void SharpsteelHopSparks(uint16_t x, uint16_t count)
 {
@@ -237,7 +237,7 @@ void SharpsteelHopSparks(uint16_t x, uint16_t count)
         uint8_t b = in_ram ? rd8((uint16_t)at) : rom8(at);
         at++;
         uint16_t angle = (uint16_t)((b & 0x3E) + 0x120);
-        int found = sub_0E2F6(angle, x, 0x150);
+        int found = SparkAtAngle(angle, x, 0x150);
         at = BOSS_SINES;
         in_ram = 0;
         if (!found) break;
@@ -1092,7 +1092,7 @@ static void SharpsteelOffWait(uint16_t obj)
 }
 
 /* $048246. State $22, the leap (falling $4000 a frame more, from y $160 once, 4 sparks
- * (sub_0E28A, bucket 96) at (x, $150) with the shots' priority 0, sound $4D) to y $200, then
+ * (FourSparksBucket, bucket 96) at (x, $150) with the shots' priority 0, sound $4D) to y $200, then
  * off the screen. */
 void SharpsteelLeap(uint16_t obj)
 {
@@ -1104,7 +1104,7 @@ void SharpsteelLeap(uint16_t obj)
     if (!rd16(obj + 0x11E) && (int16_t)(rd16(obj + 0x14) - 0x160) >= 0) {
         wr16(obj + 0x11E, rd16(obj + 0x11E) + 1);
         wr16(v_shotPriority, 0);
-        sub_0E28A(96, rd16(obj + 0x10), 0x150);
+        FourSparksBucket(96, rd16(obj + 0x10), 0x150);
         wr16(v_shotPriority, 0x8000);
         QueueSoundUnless2(0x4D);
     }
@@ -1207,13 +1207,13 @@ void SharpsteelDropFall(uint16_t obj)
 }
 
 /* $0483EA. State $A, the bounce (falling $3A00 a frame more, from y $160 once, the dust
- * (sub_0E288) at (x, $150), sound $4C) to y $240, then off the screen. */
+ * (FourSparks) at (x, $150), sound $4C) to y $240, then off the screen. */
 void SharpsteelBounce(uint16_t obj)
 {
     wr32(obj + 0xDC, rd32(obj + 0xDC) + 0x3A00);
     if (!rd16(obj + 0x11E) && (int16_t)(rd16(obj + 0xD4) - 0x160) >= 0) {
         wr16(obj + 0x11E, rd16(obj + 0x11E) + 1);
-        sub_0E288(rd16(obj + 0x10), 0x150);
+        FourSparks(rd16(obj + 0x10), 0x150);
         QueueSoundUnless2(0x4C);
     }
     if ((int16_t)(rd16(obj + 0xD4) - 0x240) >= 0) {

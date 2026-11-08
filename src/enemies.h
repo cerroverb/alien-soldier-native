@@ -723,5 +723,3 @@ void AnglesSet(uint32_t values, uint16_t angles, uint16_t n);        /* $0348CC 
 void AnglesStep(uint16_t angles, uint16_t n);                        /* $0348DC a0, d7.w */
 
 /* ---- called, not ported yet (test/stubs_enemies.c has their recorded stand-ins) ---- */
-int sub_0E2F6(uint16_t angle, uint16_t x, uint16_t y);              /* d4.w, d5.w, d6.w -> Z, a spark off at an angle, Z when a slot was found */
-void sub_2690E(uint16_t obj);                                        /* a5, a type $354 object at $C680 */

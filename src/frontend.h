@@ -139,6 +139,16 @@ void FlipWithFrame(uint16_t obj);                                    /* $02A824 
 void BlinkBySlot(uint16_t obj);                                      /* $02A834 a5 */
 void FlashingSpark(uint16_t obj);                                    /* $02A80C a5 */
 void FlashingSparkFalling(uint16_t obj);                             /* $02A804 a5 */
+void Spark88Shake(uint16_t obj);                                     /* $02A418 a5 */
+void Pickup424Look(uint16_t slot);                                   /* $02A0BE a0 */
+int Pickup424Spawn(uint16_t *slot);                                  /* $02A0D6 -> Z, a0 */
+void Pickup424(uint16_t obj);                                        /* $02A102 a5 */
+void FallingPiece174(uint16_t slot);                                 /* $02A85E a0 */
+void FallingPiece174Run(uint16_t obj);                               /* $02A8A2 a5 */
+
+/* ---- the cutscenes and their raster effects (frontend_cutscene.c) ---- */
+void Object354At(uint16_t obj);                                      /* $02690E a5 */
+uint16_t Object150At(uint16_t obj);                                  /* $0269E6 a5 -> a0 */
 
 /* ---- the enemies' shots (frontend_shots.c) ---- */
 void ReleaseHolders(uint16_t obj);                                   /* $02A8BA a5 */
@@ -190,6 +200,24 @@ uint32_t PutBcd2(uint8_t bcd, uint32_t at);                          /* $0201A8 
 uint32_t PutBcd3(uint16_t bcd, uint32_t at);                         /* $0201C8 d0.w, a0 -> a0 */
 uint8_t TimeDiff(uint8_t *seconds);                                  /* $020208 -> d2.b, d3.b */
 uint32_t PutTimeDiff(uint32_t at);                                   /* $0201F4 a0 -> a0 */
+uint16_t BcdToBin(uint16_t bcd);                                     /* $02040C d0.w -> d0.w */
+uint32_t PutBcdByte(uint16_t n, uint32_t at, uint32_t table);        /* $020420 d0.w, a0, a1 -> a0 */
+uint32_t PutHms(uint32_t seconds, uint32_t at, uint32_t table);      /* $0203E8 d6, a0, a1 -> a0 */
+void TimesTotalLines(void);                                          /* $020318 */
+void TimesTotals(void);                                              /* $02024A */
+void TimesInit(void);                                                /* $01FC26 */
+void TimesDrawLines(void);                                           /* $01FDEC */
+void TimesScrollIn(void);                                            /* $01FEAE */
+void TimesArrivalSound(void);                                        /* $01FFF0 */
+void TimesDrawMore(void);                                            /* $01FEE2 */
+void TimesCursorSound(void);                                         /* $020592 */
+void TimesRedrawLine(void);                                          /* $02042E */
+void TimesScrollStep(void);                                          /* $01FFCA */
+void TimesHighlight(void);                                           /* $0205AE */
+void TimesScroll(void);                                              /* $01FFAA */
+void TimesPadStep(void);                                             /* $020024 */
+void TimesInput(void);                                               /* $020016 */
+void StageTimesState(void);                                          /* $01FC0E */
+void StageTimes(void);                                               /* $01FBEC */
 
 /* ---- called, not ported yet (test/stubs_frontend.c has their recorded stand-ins) ---- */
-void sub_1FBEC(void);
