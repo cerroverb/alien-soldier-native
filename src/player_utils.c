@@ -211,6 +211,7 @@ void QueueDmaRam(uint16_t vram, uint32_t length, uint16_t reg, uint32_t src)
     q = (uint16_t)(q - 2); wr16(q, reg);
     q = (uint16_t)(q - 4); wr32(q, length);
     wr16(v_dmaQueue, q);
+    reg_d2 = high;   /* moveq #0, then the source's high byte */
 }
 
 /* $01B784. The tiles staged (v_tileStage) to VRAM vram, the auto increment 2 ($8F02). */

@@ -91,6 +91,7 @@ void DebrisPuff(uint16_t obj)
     d &= h;
     d = (uint16_t)(d - (h >> 1) + rd16(O(obj, 0x14)));
     wr16(O(slot, 0x14), d);
+    reg_d2 = (reg_d2 & 0xFFFF0000u) | (uint16_t)(h >> 1);
     wr16(O(obj, 0x50), 8);
     wr16(O(obj, 4), (uint16_t)(rd16(O(obj, 4)) + 2));
 }
@@ -179,6 +180,7 @@ uint16_t MapIndex(uint16_t x, uint16_t y, uint16_t off, uint16_t *row)
 {
     uint16_t i = (uint16_t)((int16_t)(uint16_t)(x - off + rd16(v_camX)) >> 2) & 0x7E;
     *row = (uint16_t)((uint16_t)(y - off - rd16(v_camY)) << 4) & 0x1F80;
+    reg_d2 = (reg_d2 & 0xFFFF0000u) | (uint16_t)(i + *row);
     return (uint16_t)(i + *row);
 }
 
@@ -200,7 +202,10 @@ int GroundSpot(uint16_t x, uint16_t y, uint16_t *y_found)
             clear++;
             if (clear - 7 >= 0) {
                 wr16(v_scratch, (uint16_t)(rd16(v_scratch) - 1));
-                if ((int16_t)rd16(v_scratch) < 0) return 1;
+                if ((int16_t)rd16(v_scratch) < 0) {
+                    reg_d2 = (reg_d2 & 0xFFFF0000u) | left;
+                    return 1;
+                }
                 clear = -1;
             }
         }
@@ -208,6 +213,7 @@ int GroundSpot(uint16_t x, uint16_t y, uint16_t *y_found)
         left = (uint16_t)(left - 0x80) & 0x1FFE;
         right = (uint16_t)(right - 0x80) & 0x1FFE;
     }
+    reg_d2 = (reg_d2 & 0xFFFF0000u) | left;
     return 0;
 }
 
@@ -280,6 +286,7 @@ static void walker_shoot(uint16_t obj)
         dx = (uint16_t)-(int16_t)dx;
     }
     uint16_t speed = (uint16_t)(((int16_t)rd16(v_difficulty) >> 1) + 9);
+    reg_d2 = (reg_d2 & 0xFFFF0000u) | look;
     AimedShot(slot, obj, dx, dy, look, angle, speed);
 }
 

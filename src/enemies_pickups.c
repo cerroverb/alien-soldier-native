@@ -534,6 +534,7 @@ void ExplosionRing(uint16_t obj, uint16_t shift, uint16_t speed, uint16_t angle,
             angle = (uint16_t)(angle + step);
         }
     } while (n-- != 0);
+    reg_d2 = (reg_d2 & 0xFFFF0000u) | angle;
 }
 
 /* the explosion's common part, at the object's place, shown, harmless, the screens shaken */
@@ -613,6 +614,7 @@ void ExplosionUpAim(uint16_t obj)
     uint32_t d1, a0;
     uint16_t angle = AngleToPlayer(obj, &d1, &a0);
     angle = (uint16_t)(angle + 0x100) & 0x1FE;
+    reg_d2 = (reg_d2 & 0xFFFF0000u) | angle;
     wr32(O(obj, 0x18), (uint32_t)(int32_t)(int16_t)rom16(SINE_TABLE + angle) << 4);
     wr32(O(obj, 0x1C), 0xFFFE0000);
     wr16(O(obj, 0x4E), (uint16_t)(rd16(O(obj, 0x4E)) + 2));
@@ -643,6 +645,7 @@ void ExplosionUpZigzagTurn(uint16_t obj)
 {
     wr16(O(obj, 0x5E), rd16(O(obj, 0x5E)) & 0x1FE);
     uint16_t angle = rd16(O(obj, 0x5E));
+    reg_d2 = (reg_d2 & 0xFFFF0000u) | angle;
     wr32(O(obj, 0x18), (uint32_t)(int32_t)(int16_t)rom16(SINE_TABLE + angle) << 4);
     wr32(O(obj, 0x1C), (uint32_t)(int32_t)(int16_t)rom16(SINE_TABLE - 0x80 + angle) << 4);
     wr16(O(obj, 0x5A), 4);
