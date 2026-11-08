@@ -849,6 +849,53 @@
 02C1D6 ExplosionBurstRings2
 02C224 ExplosionBurstRing
 
+# ---- the walking soldiers, the mine thrower, the debris
+02C256 SpawnDebris           # type $348 in a0, d0 frames of puffs over a d1 by d2 box
+02C280 Debris                # type $348
+02C2A0 DebrisWait
+02C2AC DebrisPuff
+02C32C DebrisPuffWait
+02C33A WalkerSpawner         # each frame, soldiers dropped on the ground ahead (the table at $2C354 by $8114)
+02C360 WalkerSpawnerStart
+02C36A WalkerSpawnerWait
+02C3BC WalkerSpawnDelay
+02C3CE WalkerSpawnX
+02C3F8 WalkerSlot            # a free one of the 4 slots from $CE00, Z
+02C41C GroundSpot            # up from (d0, d1), a place a soldier can stand (d5), Z
+02C4A2 MapIndex              # the map word's index for (d2 - d7, d1 - d7) on the screen
+02C4DC WalkerInit
+02C564 WalkerAccelerate
+02C5B4 WalkerSlow
+02C622 WalkerHit
+02C666 WalkerFall            # type $1D4
+02C6A8 Walker                # type $1C, the soldier
+02C6FE WalkerState           # the table at $2C712 from $2C71E by +4
+02C71E WalkerStart
+02C74A WalkerWalk
+02C7C6 WalkerRun
+02C850 WalkerAir
+02C886 WalkerLand
+02C8B2 WalkerFire
+02C8E4 WalkerArrive          # type $2B0
+02C8EA WalkerArriveState
+02C902 WalkerArriveStart
+02C928 WalkerArriveWait
+02C93A ThrowerInit
+02C990 Thrower               # type $44, the mine thrower
+02C9B4 ThrowerState          # the table at $2C9C8 from $2C9D0 by +4
+02C9D0 ThrowerStart
+02C9EA ThrowerWait
+02CA02 ThrowerRise
+02CA1A ThrowerThrow
+02CA40 TrooperInit
+02CAB8 TrooperRun
+02CAD4 TrooperSlow
+02CB0A TrooperAim            # the pose toward the player, the gun's place (d3, d4)
+02CF18 FacePlayer            # +$E bit 3 set when the player is to the left
+02CF32 SpeedFacing
+02CF40 FallGravity           # +$6000 a frame up to $7C000, N while rising
+02CF64 TerrainSidesDown
+
 # ---- work RAM
 FFF700 v_dmaCommand          # a DMA's command, written out from here as two words
 FFF704 v_frameReady          # set at the reset's end
