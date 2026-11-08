@@ -2659,20 +2659,20 @@
 #define SYM_sub_470BC 0x0470BCu
 #define SYM_sub_470C2 0x0470C2u
 #define SYM_sub_470CC 0x0470CCu
-#define SYM_sub_47146 0x047146u
-#define SYM_sub_4719E 0x04719Eu
-#define SYM_sub_471AA 0x0471AAu
-#define SYM_sub_47220 0x047220u
-#define SYM_sub_472AA 0x0472AAu
-#define SYM_sub_472C0 0x0472C0u
-#define SYM_sub_472D8 0x0472D8u
-#define SYM_sub_472E4 0x0472E4u
-#define SYM_sub_472F6 0x0472F6u
-#define SYM_sub_4734A 0x04734Au
-#define SYM_sub_47374 0x047374u
-#define SYM_sub_47382 0x047382u
-#define SYM_sub_4739E 0x04739Eu
-#define SYM_sub_473C8 0x0473C8u
+#define SYM_SpreadShot 0x047146u
+#define SYM_SpreadWait 0x04719Eu
+#define SYM_SpreadTrail 0x0471AAu
+#define SYM_SpreadBlink 0x047220u
+#define SYM_SpreadDropBeam 0x0472AAu
+#define SYM_BarrageEmitter 0x0472C0u
+#define SYM_EmitterStart 0x0472D8u
+#define SYM_EmitterWait 0x0472E4u
+#define SYM_EmitterFire 0x0472F6u
+#define SYM_BarrageRowSet 0x04734Au
+#define SYM_EmitterEnd 0x047374u
+#define SYM_BarrageRow 0x047382u
+#define SYM_BarrageRowFall 0x04739Eu
+#define SYM_BarrageRowOpen 0x0473C8u
 #define SYM_sub_4743E 0x04743Eu
 #define SYM_sub_47486 0x047486u
 #define SYM_sub_47506 0x047506u
@@ -2689,18 +2689,18 @@
 #define SYM_sub_47754 0x047754u
 #define SYM_sub_4779E 0x04779Eu
 #define SYM_sub_477CE 0x0477CEu
-#define SYM_sub_477D8 0x0477D8u
+#define SYM_EpsilonShotCheck 0x0477D8u
 #define SYM_sub_477F8 0x0477F8u
 #define SYM_sub_47832 0x047832u
 #define SYM_sub_478C2 0x0478C2u
 #define SYM_sub_47906 0x047906u
 #define SYM_sub_47A0E 0x047A0Eu
 #define SYM_sub_47B08 0x047B08u
-#define SYM_sub_47B8E 0x047B8Eu
-#define SYM_sub_47BA2 0x047BA2u
-#define SYM_sub_47BD4 0x047BD4u
-#define SYM_sub_47BEA 0x047BEAu
-#define SYM_sub_47C0E 0x047C0Eu
+#define SYM_EpsilonOpening 0x047B8Eu
+#define SYM_OpeningStart 0x047BA2u
+#define SYM_OpeningGo 0x047BD4u
+#define SYM_OpeningRound 0x047BEAu
+#define SYM_OpeningEnd 0x047C0Eu
 #define SYM_sub_47C1C 0x047C1Cu
 #define SYM_sub_47C96 0x047C96u
 #define SYM_sub_47CA6 0x047CA6u
@@ -6476,20 +6476,20 @@ static const struct sym rom_syms[] = {
     { 0x0470BCu, "sub_470BC" },
     { 0x0470C2u, "sub_470C2" },
     { 0x0470CCu, "sub_470CC" },
-    { 0x047146u, "sub_47146" },
-    { 0x04719Eu, "sub_4719E" },
-    { 0x0471AAu, "sub_471AA" },
-    { 0x047220u, "sub_47220" },
-    { 0x0472AAu, "sub_472AA" },
-    { 0x0472C0u, "sub_472C0" },
-    { 0x0472D8u, "sub_472D8" },
-    { 0x0472E4u, "sub_472E4" },
-    { 0x0472F6u, "sub_472F6" },
-    { 0x04734Au, "sub_4734A" },
-    { 0x047374u, "sub_47374" },
-    { 0x047382u, "sub_47382" },
-    { 0x04739Eu, "sub_4739E" },
-    { 0x0473C8u, "sub_473C8" },
+    { 0x047146u, "SpreadShot" },
+    { 0x04719Eu, "SpreadWait" },
+    { 0x0471AAu, "SpreadTrail" },
+    { 0x047220u, "SpreadBlink" },
+    { 0x0472AAu, "SpreadDropBeam" },
+    { 0x0472C0u, "BarrageEmitter" },
+    { 0x0472D8u, "EmitterStart" },
+    { 0x0472E4u, "EmitterWait" },
+    { 0x0472F6u, "EmitterFire" },
+    { 0x04734Au, "BarrageRowSet" },
+    { 0x047374u, "EmitterEnd" },
+    { 0x047382u, "BarrageRow" },
+    { 0x04739Eu, "BarrageRowFall" },
+    { 0x0473C8u, "BarrageRowOpen" },
     { 0x04743Eu, "sub_4743E" },
     { 0x047486u, "sub_47486" },
     { 0x047506u, "sub_47506" },
@@ -6506,18 +6506,18 @@ static const struct sym rom_syms[] = {
     { 0x047754u, "sub_47754" },
     { 0x04779Eu, "sub_4779E" },
     { 0x0477CEu, "sub_477CE" },
-    { 0x0477D8u, "sub_477D8" },
+    { 0x0477D8u, "EpsilonShotCheck" },
     { 0x0477F8u, "sub_477F8" },
     { 0x047832u, "sub_47832" },
     { 0x0478C2u, "sub_478C2" },
     { 0x047906u, "sub_47906" },
     { 0x047A0Eu, "sub_47A0E" },
     { 0x047B08u, "sub_47B08" },
-    { 0x047B8Eu, "sub_47B8E" },
-    { 0x047BA2u, "sub_47BA2" },
-    { 0x047BD4u, "sub_47BD4" },
-    { 0x047BEAu, "sub_47BEA" },
-    { 0x047C0Eu, "sub_47C0E" },
+    { 0x047B8Eu, "EpsilonOpening" },
+    { 0x047BA2u, "OpeningStart" },
+    { 0x047BD4u, "OpeningGo" },
+    { 0x047BEAu, "OpeningRound" },
+    { 0x047C0Eu, "OpeningEnd" },
     { 0x047C1Cu, "sub_47C1C" },
     { 0x047C96u, "sub_47C96" },
     { 0x047CA6u, "sub_47CA6" },
