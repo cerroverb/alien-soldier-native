@@ -120,6 +120,22 @@ void PasswordInput(void);                                            /* $00A550 
 void PasswordLine1(uint32_t *text);                                  /* $00A7FC -> a0 */
 void PasswordLine2(uint32_t *text);                                  /* $00A802 -> a0 */
 
+/* ---- the messages over a stage, the results' sprites (ui_message.c) ---- */
+void MessageRow(uint16_t dy, uint16_t dx, uint32_t *list);           /* $00B40A d5.w, d6.w -> a0 */
+void MessageSpritesAt(uint32_t list);                                /* $00B3E6 a0 */
+void MessageSprites(uint32_t list);                                  /* $00B3F0 a0 */
+void MessageLetter(void);                                            /* $00B38C */
+void MessageType(void);                                              /* $00AAA2 */
+void MessageBlink(void);                                             /* $00AAC6 */
+void MessageDrop(void);                                              /* $00AADC */
+void MessageFall(void);                                              /* $00AB14 */
+void SpriteLetters(uint32_t text);                                   /* $00B326 a0 */
+void ResultRays(uint32_t *a0, uint32_t *a1);                         /* $00B268 -> a0, a1 */
+void ResultSprites(void);                                            /* $00B22C */
+void ResultDigits(void);                                             /* $00B2EA */
+void ResultText(void);                                               /* $00B1E0 */
+void ResultTextDigits(void);                                         /* $00B1F8 */
+
 /* ---- called, not ported yet (test/stubs_ui.c has their recorded stand-ins) ---- */
 void sub_103FA(void);
 void sub_1C97A(void);
@@ -136,3 +152,4 @@ void sub_111B4(uint16_t d0, uint16_t d1, uint16_t d7, uint32_t a0);
 void sub_10AFA(uint16_t d0, uint16_t d1, uint32_t a0);
 void sub_10AF4(uint16_t d0, uint16_t d1);
 void sub_1CE26(void);
+void sub_1CDF4(void);

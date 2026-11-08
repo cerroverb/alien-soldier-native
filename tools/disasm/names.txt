@@ -254,6 +254,22 @@
 00A7FC PasswordLine1
 00A802 PasswordLine2
 
+# ---- the messages over a stage, the results' sprites
+00B40A MessageRow            # a row of sprites from a list into the ready list at $FFA100
+00B3E6 MessageSpritesAt
+00B3F0 MessageSprites
+00B38C MessageLetter         # the message's next letter from the font, by DMA
+00AAA2 MessageType
+00AAC6 MessageBlink
+00AADC MessageDrop
+00AB14 MessageFall
+00B326 SpriteLetters         # a word of letters as the ready list's tiles
+00B268 ResultRays
+00B22C ResultSprites
+00B2EA ResultDigits
+00B1E0 ResultText
+00B1F8 ResultTextDigits
+
 # ---- work RAM
 FFF700 v_dmaCommand          # a DMA's command, written out from here as two words
 FFF704 v_frameReady          # set at the reset's end
