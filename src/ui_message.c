@@ -101,7 +101,7 @@ void MessageDrop(void)
     wr32(MSG_POS, 0);
     wr32(MSG_SPEED, 0x20000);
     clr8(0xA272, 0);
-    sub_1CDF4();
+    SaveSplitTime();
 }
 
 /* $00AB14. The fall for MSG_TIMER frames, the position on by the speed, the speed less $2000,
@@ -272,7 +272,7 @@ void MessageDarkType(void)
 void MessageDark(void)
 {
     wr16(MSG_STATE, (uint16_t)(rd16(MSG_STATE) + 2));
-    sub_1CE3A();
+    StageTime();
     clr8(0xA272, 0);
     message_text(0x00B534);
     MessageDarkType();
@@ -370,7 +370,7 @@ void ResultBonus(void)
     if ((int16_t)rd16(0x80C8) >= 0) return;
     if (rd8(0x80FA)) QueueSoundUnless1(0x83);
     else QueueSoundUnless2(0xC4);
-    sub_1CE04();
+    SaveClearTime();
     if (rd16(v_scoreOn)) {
         wr16(MSG_STATE, (uint16_t)(rd16(MSG_STATE) + 2));
         wr16(0x80D4, 0xF0);

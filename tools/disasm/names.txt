@@ -378,6 +378,23 @@
 00AEE4 MessageNumber
 00AFB8 MessageBlinkWord
 
+# ---- a stage's frame, a new game
+01C8B2 StageBcd              # the stage's number in BCD
+01C8F2 DrawListStart
+01C902 DrawListEnd
+01C97A MoveObjects           # the player and the drawn objects by their speeds and the camera
+01CA86 MovePlayer
+01CAE4 MoveWithCamera
+01CAF2 KeepPlayerOnScreen
+01CB5A PlaneShake
+01CCF4 NewGame               # a new game's settings
+01CDB4 StageTimeReset
+01CDF4 SaveSplitTime
+01CE04 SaveClearTime
+01CE14 CountVisit
+01CE26 ClearStageTimes
+01CE3A StageTime             # the time a stage starts with (the table at $1CE4C)
+
 # ---- the demos' playback
 023CBA DemoFrame             # GameFrame's first call, a demo's set-up, its recorded pads, its end
 023E16 DemoNextInput
