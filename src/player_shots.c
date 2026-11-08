@@ -73,6 +73,7 @@ void ShotOrbit(uint16_t obj)
     int32_t dx = (int16_t)rom16(SINE_TABLE + a) * r;
     wr16((uint16_t)(obj + 0x14), (uint16_t)(((uint32_t)dy << 2 >> 16) + (uint16_t)cy));
     wr16((uint16_t)(obj + 0x10), (uint16_t)(((uint32_t)dx << 2 >> 16) + (uint16_t)cx));
+    reg_d2 = ((uint32_t)dx << 18) | (uint16_t)(((uint32_t)dx << 2 >> 16) + (uint16_t)cx);   /* swapped, x */
     if (rd16(v_orbitLead) != rd16((uint16_t)(obj + 0x48))) return;
     uint16_t mark = 0xC2C0;
     if (!(rd8(v_gameFrames + 1) & 1)) {
@@ -125,6 +126,7 @@ void ShotKnock(uint16_t obj)
     int32_t vy = (int16_t)rom16(SINE_TABLE - 0x80 + a), vx = (int16_t)rom16(SINE_TABLE + a);
     wr32((uint16_t)(obj + 0x1C), (uint32_t)vy << 4);
     wr32((uint16_t)(obj + 0x18), (uint32_t)vx << 4);
+    reg_d2 = (uint32_t)vx << 4;
     SpawnEffectA4Self(obj, 0x02AE8A);
     wr16((uint16_t)(obj + 2), 0x8C80);
 }
@@ -306,6 +308,7 @@ void ShotHoming(uint16_t obj)
     angle &= 0x7C;
     uint32_t t = rd32(v_homingTable);
     uint16_t shift = rd16(v_homingShift);
+    reg_d2 = (reg_d2 & 0xFFFF0000u) | shift;
     wr32((uint16_t)(obj + 0x1C), asr32(bus_rd32(t + angle), shift));
     wr32((uint16_t)(obj + 0x18), asr32(bus_rd32(t + 0x20 + angle), shift));
     uint16_t f = rd16((uint16_t)(obj + 0x48));
@@ -385,6 +388,7 @@ static void scatter(uint16_t piece, int shift)
     int32_t vy = (int16_t)rom16(SINE_TABLE - 0x80 + a), vx = (int16_t)rom16(SINE_TABLE + a);
     wr32((uint16_t)(piece + 0x1C), (uint32_t)vy << sy);
     wr32((uint16_t)(piece + 0x18), (uint32_t)vx << sx);
+    reg_d2 = (uint32_t)vx << sx;
 }
 
 /* $018F58. The slot a0 a piece ($2AF48) flying off at a random angle. */
@@ -462,6 +466,7 @@ void ThrowSpark(uint16_t obj)
     wr16((uint16_t)(s + 0x50), vx);
     wr32((uint16_t)(s + 0x1C), (uint32_t)(int32_t)(int16_t)vy << 5);
     wr32((uint16_t)(s + 0x18), (uint32_t)(int32_t)(int16_t)vx << 5);
+    reg_d2 = (uint32_t)(int32_t)(int16_t)vx << 5;
 }
 
 /* $019154. Type $7C, gone at the animation's end, else slowed by its +$4E (y), +$50 (x). */

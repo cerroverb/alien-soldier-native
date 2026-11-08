@@ -23,11 +23,13 @@ void WeaponsFrame(uint16_t obj)
     for (uint16_t i = 0; i < 8; i = (uint16_t)(i + 2), s = (uint16_t)(s + 2)) {
         if (i == skip) continue;
         uint16_t weapon = rd16(s);
+        reg_d2 = (reg_d2 & 0xFFFF0000u) | weapon;
         wr16((uint16_t)(s + 8), (uint16_t)(rd16((uint16_t)(s + 8)) - 1));
         if ((int16_t)rd16((uint16_t)(s + 8)) >= 0) continue;
         wr16((uint16_t)(s + 8), rom16(GAUGE_STEPS + (uint32_t)(int32_t)(int16_t)weapon));
         wr16((uint16_t)(s + 0x10), (uint16_t)(rd16((uint16_t)(s + 0x10)) + 2));
         uint16_t most = rd16((uint16_t)(s + 0x18));
+        reg_d2 = (reg_d2 & 0xFFFF0000u) | most;
         if ((int16_t)(most - rd16((uint16_t)(s + 0x10))) < 0) wr16((uint16_t)(s + 0x10), most);
     }
 }

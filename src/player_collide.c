@@ -128,6 +128,7 @@ void ShotsHitTerrain(uint16_t shots)
         cell = (uint16_t)(cell + ((uint16_t)((rd16((uint16_t)(s + 0x14)) - cy) << 4) & 0x1F80));
         uint16_t tile = rd16((uint16_t)(TERRAIN_MAP + (int16_t)cell)) & 0x7FF;
         uint8_t kind = rd8((uint16_t)(TERRAIN_KINDS + tile));
+        reg_d2 = (reg_d2 & 0xFFFF0000u) | (tile & 0xFF00) | kind;
         if (!kind || (int8_t)(kind - 4) < 0) continue;
         clr8((uint16_t)(s + 0x21), 6);
         set8((uint16_t)(s + 0x23), 6);
@@ -177,6 +178,7 @@ void ShotsHitTargets(uint16_t shots)
         if (!rd16(s) || !obit(s, 0x21, 6)) continue;
         uint16_t x0 = (uint16_t)(rd16((uint16_t)(s + 0x10)) - 8), x1 = (uint16_t)(x0 + 16);
         uint16_t y0 = (uint16_t)(rd16((uint16_t)(s + 0x14)) - 8), y1 = (uint16_t)(y0 + 16);
+        reg_d2 = (reg_d2 & 0xFFFF0000u) | y0;
         uint16_t list = v_targetList;
         uint16_t k = rd16(v_targetCount);
         do {
@@ -253,6 +255,7 @@ void PlayerHitHostiles(void)
     uint16_t x1 = (uint16_t)((int8_t)rd8((uint16_t)(p + 0x2B)) + rd16((uint16_t)(p + 0x10)));
     uint16_t y0 = (uint16_t)((int8_t)rd8((uint16_t)(p + 0x28)) + rd16((uint16_t)(p + 0x14)));
     uint16_t y1 = (uint16_t)((int8_t)rd8((uint16_t)(p + 0x29)) + rd16((uint16_t)(p + 0x14)));
+    reg_d2 = (reg_d2 & 0xFFFF0000u) | y0;
     uint16_t list = v_hostileList;
     uint16_t k = rd16(v_hostileCount);
     if ((int16_t)k < 0) return;
@@ -314,6 +317,7 @@ void SpecialHitsTargets(void)
     if (!rd16(a) || !rd8((uint16_t)(a + 0x21))) return;
     uint16_t x0 = (uint16_t)(rd16((uint16_t)(a + 0x10)) - 28), x1 = (uint16_t)(rd16((uint16_t)(a + 0x10)) + 28);
     uint16_t y0 = (uint16_t)(rd16((uint16_t)(a + 0x14)) - 30), y1 = (uint16_t)(rd16((uint16_t)(a + 0x14)) + 30);
+    reg_d2 = 0xFFFF0000u | y0;   /* moveq #-30 */
     uint16_t list = v_hostileList;
     uint16_t k = rd16(v_hostileCount);
     if ((int16_t)k >= 0) {
@@ -374,6 +378,7 @@ void StrikersHitTargets(void)
         list = (uint16_t)(list + 2);
         uint16_t x0 = (uint16_t)(rd16((uint16_t)(s + 0x10)) - 8), x1 = (uint16_t)(rd16((uint16_t)(s + 0x10)) + 8);
         uint16_t y0 = (uint16_t)(rd16((uint16_t)(s + 0x14)) - 8), y1 = (uint16_t)(rd16((uint16_t)(s + 0x14)) + 8);
+        reg_d2 = 0xFFFF0000u | y0;   /* moveq #-8 */
         uint16_t tl = v_targetList;
         uint16_t j = rd16(v_targetCount);
         if ((int16_t)j < 0) return;
