@@ -3252,49 +3252,57 @@
 #define SYM_ViperRing3 0x04F7FEu
 #define SYM_ViperAuraClear 0x04F83Cu
 #define SYM_ViperAuraDma 0x04F886u
-#define SYM_sub_4F8F0 0x04F8F0u
-#define SYM_sub_4F956 0x04F956u
-#define SYM_sub_4FB1C 0x04FB1Cu
-#define SYM_sub_4FB3A 0x04FB3Au
-#define SYM_sub_4FBA2 0x04FBA2u
-#define SYM_sub_4FC9A 0x04FC9Au
-#define SYM_sub_4FCBA 0x04FCBAu
-#define SYM_sub_4FCD0 0x04FCD0u
-#define SYM_sub_4FD0E 0x04FD0Eu
-#define SYM_sub_4FD2C 0x04FD2Cu
-#define SYM_sub_4FD50 0x04FD50u
-#define SYM_sub_4FD76 0x04FD76u
-#define SYM_sub_4FDC6 0x04FDC6u
-#define SYM_sub_4FE08 0x04FE08u
-#define SYM_sub_4FE50 0x04FE50u
-#define SYM_sub_4FE62 0x04FE62u
-#define SYM_sub_4FE82 0x04FE82u
-#define SYM_sub_4FE94 0x04FE94u
-#define SYM_sub_4FFB0 0x04FFB0u
-#define SYM_sub_50004 0x050004u
-#define SYM_sub_50060 0x050060u
-#define SYM_sub_50120 0x050120u
-#define SYM_sub_50160 0x050160u
-#define SYM_sub_501A6 0x0501A6u
-#define SYM_sub_503AC 0x0503ACu
-#define SYM_sub_503D2 0x0503D2u
-#define SYM_sub_50430 0x050430u
-#define SYM_sub_504A0 0x0504A0u
-#define SYM_sub_505D2 0x0505D2u
-#define SYM_sub_507C6 0x0507C6u
-#define SYM_sub_509B0 0x0509B0u
-#define SYM_sub_509D2 0x0509D2u
+#define SYM_Garopa 0x04F8F0u
+#define SYM_GaropaState00 0x04F956u
+#define SYM_GaropaPhaseNone 0x04FA94u
+#define SYM_GaropaState02 0x04FAD8u
+#define SYM_GaropaState04 0x04FB1Cu
+#define SYM_GaropaState06 0x04FB3Au
+#define SYM_GaropaState08 0x04FBA2u
+#define SYM_GaropaState14 0x04FC9Au
+#define SYM_GaropaState16 0x04FCBAu
+#define SYM_GaropaState18 0x04FCD0u
+#define SYM_GaropaState1A 0x04FD0Eu
+#define SYM_GaropaState1C 0x04FD2Cu
+#define SYM_GaropaState1E 0x04FD50u
+#define SYM_GaropaStateIdle 0x04FD72u
+#define SYM_GaropaStateIdle2 0x04FD74u
+#define SYM_GaropaJawOpen 0x04FD76u
+#define SYM_GaropaState0A 0x04FDC6u
+#define SYM_GaropaState0C 0x04FE08u
+#define SYM_GaropaState0E 0x04FE50u
+#define SYM_GaropaPhase 0x04FE62u
+#define SYM_GaropaPhaseInit 0x04FE82u
+#define SYM_GaropaPhase02 0x04FE94u
+#define SYM_GaropaPhase04 0x04FFB0u
+#define SYM_GaropaPhase06 0x050004u
+#define SYM_GaropaPhase08 0x050060u
+#define SYM_GaropaPhase0A 0x050120u
+#define SYM_GaropaPhase0C 0x050160u
+#define SYM_GaropaPhase0E 0x0501A6u
+#define SYM_GaropaBody 0x050220u
+#define SYM_GaropaFacePlayer 0x0503ACu
+#define SYM_GaropaDoorLeft 0x0503D2u
+#define SYM_GaropaDoorRight 0x050430u
+#define SYM_GaropaCannon 0x0504A0u
+#define SYM_GaropaScript 0x0505D2u
+#define SYM_GaropaFrame 0x0507C6u
+#define SYM_GaropaAimPlayer 0x0509B0u
+#define SYM_GaropaTurnCannon 0x0509D2u
+#define SYM_GaropaFire 0x050A14u
 #define SYM_GaropaRock 0x050AF0u
-#define SYM_sub_50BEC 0x050BECu
-#define SYM_sub_50C5C 0x050C5Cu
-#define SYM_sub_50C88 0x050C88u
-#define SYM_sub_50CD4 0x050CD4u
+#define SYM_GaropaBeamSparks 0x050B7Eu
+#define SYM_GaropaSmoke 0x050BECu
+#define SYM_GaropaMuzzle 0x050C5Cu
+#define SYM_GaropaSpark 0x050C88u
+#define SYM_GaropaDoorSpawn 0x050CD4u
 #define SYM_GaropaDoor 0x050D50u
 #define SYM_GaropaPiece 0x050E0Cu
-#define SYM_sub_50E5E 0x050E5Eu
-#define SYM_sub_50F3E 0x050F3Eu
-#define SYM_sub_50F54 0x050F54u
-#define SYM_sub_50F82 0x050F82u
+#define SYM_GaropaDeathStart 0x050E3Cu
+#define SYM_GaropaDying 0x050E5Eu
+#define SYM_GaropaState10 0x050F3Eu
+#define SYM_GaropaState12 0x050F54u
+#define SYM_GaropaTintLine1 0x050F82u
 #define SYM_sub_50FA6 0x050FA6u
 #define SYM_sub_515AE 0x0515AEu
 #define SYM_sub_51842 0x051842u
@@ -7158,49 +7166,57 @@ static const struct sym rom_syms[] = {
     { 0x04F7FEu, "ViperRing3" },
     { 0x04F83Cu, "ViperAuraClear" },
     { 0x04F886u, "ViperAuraDma" },
-    { 0x04F8F0u, "sub_4F8F0" },
-    { 0x04F956u, "sub_4F956" },
-    { 0x04FB1Cu, "sub_4FB1C" },
-    { 0x04FB3Au, "sub_4FB3A" },
-    { 0x04FBA2u, "sub_4FBA2" },
-    { 0x04FC9Au, "sub_4FC9A" },
-    { 0x04FCBAu, "sub_4FCBA" },
-    { 0x04FCD0u, "sub_4FCD0" },
-    { 0x04FD0Eu, "sub_4FD0E" },
-    { 0x04FD2Cu, "sub_4FD2C" },
-    { 0x04FD50u, "sub_4FD50" },
-    { 0x04FD76u, "sub_4FD76" },
-    { 0x04FDC6u, "sub_4FDC6" },
-    { 0x04FE08u, "sub_4FE08" },
-    { 0x04FE50u, "sub_4FE50" },
-    { 0x04FE62u, "sub_4FE62" },
-    { 0x04FE82u, "sub_4FE82" },
-    { 0x04FE94u, "sub_4FE94" },
-    { 0x04FFB0u, "sub_4FFB0" },
-    { 0x050004u, "sub_50004" },
-    { 0x050060u, "sub_50060" },
-    { 0x050120u, "sub_50120" },
-    { 0x050160u, "sub_50160" },
-    { 0x0501A6u, "sub_501A6" },
-    { 0x0503ACu, "sub_503AC" },
-    { 0x0503D2u, "sub_503D2" },
-    { 0x050430u, "sub_50430" },
-    { 0x0504A0u, "sub_504A0" },
-    { 0x0505D2u, "sub_505D2" },
-    { 0x0507C6u, "sub_507C6" },
-    { 0x0509B0u, "sub_509B0" },
-    { 0x0509D2u, "sub_509D2" },
+    { 0x04F8F0u, "Garopa" },
+    { 0x04F956u, "GaropaState00" },
+    { 0x04FA94u, "GaropaPhaseNone" },
+    { 0x04FAD8u, "GaropaState02" },
+    { 0x04FB1Cu, "GaropaState04" },
+    { 0x04FB3Au, "GaropaState06" },
+    { 0x04FBA2u, "GaropaState08" },
+    { 0x04FC9Au, "GaropaState14" },
+    { 0x04FCBAu, "GaropaState16" },
+    { 0x04FCD0u, "GaropaState18" },
+    { 0x04FD0Eu, "GaropaState1A" },
+    { 0x04FD2Cu, "GaropaState1C" },
+    { 0x04FD50u, "GaropaState1E" },
+    { 0x04FD72u, "GaropaStateIdle" },
+    { 0x04FD74u, "GaropaStateIdle2" },
+    { 0x04FD76u, "GaropaJawOpen" },
+    { 0x04FDC6u, "GaropaState0A" },
+    { 0x04FE08u, "GaropaState0C" },
+    { 0x04FE50u, "GaropaState0E" },
+    { 0x04FE62u, "GaropaPhase" },
+    { 0x04FE82u, "GaropaPhaseInit" },
+    { 0x04FE94u, "GaropaPhase02" },
+    { 0x04FFB0u, "GaropaPhase04" },
+    { 0x050004u, "GaropaPhase06" },
+    { 0x050060u, "GaropaPhase08" },
+    { 0x050120u, "GaropaPhase0A" },
+    { 0x050160u, "GaropaPhase0C" },
+    { 0x0501A6u, "GaropaPhase0E" },
+    { 0x050220u, "GaropaBody" },
+    { 0x0503ACu, "GaropaFacePlayer" },
+    { 0x0503D2u, "GaropaDoorLeft" },
+    { 0x050430u, "GaropaDoorRight" },
+    { 0x0504A0u, "GaropaCannon" },
+    { 0x0505D2u, "GaropaScript" },
+    { 0x0507C6u, "GaropaFrame" },
+    { 0x0509B0u, "GaropaAimPlayer" },
+    { 0x0509D2u, "GaropaTurnCannon" },
+    { 0x050A14u, "GaropaFire" },
     { 0x050AF0u, "GaropaRock" },
-    { 0x050BECu, "sub_50BEC" },
-    { 0x050C5Cu, "sub_50C5C" },
-    { 0x050C88u, "sub_50C88" },
-    { 0x050CD4u, "sub_50CD4" },
+    { 0x050B7Eu, "GaropaBeamSparks" },
+    { 0x050BECu, "GaropaSmoke" },
+    { 0x050C5Cu, "GaropaMuzzle" },
+    { 0x050C88u, "GaropaSpark" },
+    { 0x050CD4u, "GaropaDoorSpawn" },
     { 0x050D50u, "GaropaDoor" },
     { 0x050E0Cu, "GaropaPiece" },
-    { 0x050E5Eu, "sub_50E5E" },
-    { 0x050F3Eu, "sub_50F3E" },
-    { 0x050F54u, "sub_50F54" },
-    { 0x050F82u, "sub_50F82" },
+    { 0x050E3Cu, "GaropaDeathStart" },
+    { 0x050E5Eu, "GaropaDying" },
+    { 0x050F3Eu, "GaropaState10" },
+    { 0x050F54u, "GaropaState12" },
+    { 0x050F82u, "GaropaTintLine1" },
     { 0x050FA6u, "sub_50FA6" },
     { 0x0515AEu, "sub_515AE" },
     { 0x051842u, "sub_51842" },

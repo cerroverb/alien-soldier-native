@@ -1422,7 +1422,55 @@
 04EE9A ViperShieldGone        # an rts
 04F26C ViperBladeRest         # an rts
 
-# ---- objects of Wolf Garopa's stage, 22 (types $408, $418, $420)
+# ---- Wolf Garopa, stage 22's boss (type $3E8), and the objects of its stage (types $408, $418, $420)
+04F8F0 Garopa                # type $3E8 (the states' words at $4F930 from $4F956)
+04F956 GaropaState00
+04FAD8 GaropaState02         # in the bytes after the chunk list at $4FA96
+04FB1C GaropaState04
+04FB3A GaropaState06
+04FBA2 GaropaState08
+04FDC6 GaropaState0A
+04FE08 GaropaState0C
+04FE50 GaropaState0E
+050F3E GaropaState10
+050F54 GaropaState12
+04FC9A GaropaState14
+04FCBA GaropaState16
+04FCD0 GaropaState18
+04FD0E GaropaState1A
+04FD2C GaropaState1C
+04FD50 GaropaState1E
+04FD76 GaropaJawOpen
+04FE62 GaropaPhase           # the words at $4FE72 from $4FE82
+04FE82 GaropaPhaseInit
+04FE94 GaropaPhase02
+04FFB0 GaropaPhase04
+050004 GaropaPhase06
+050060 GaropaPhase08
+050120 GaropaPhase0A
+050160 GaropaPhase0C
+0501A6 GaropaPhase0E
+050220 GaropaBody
+0503AC GaropaFacePlayer
+0503D2 GaropaDoorLeft
+050430 GaropaDoorRight
+0504A0 GaropaCannon
+0505D2 GaropaScript
+0507C6 GaropaFrame
+0509B0 GaropaAimPlayer
+0509D2 GaropaTurnCannon
+050A14 GaropaFire
+050B7E GaropaBeamSparks
+050BEC GaropaSmoke
+050C5C GaropaMuzzle
+050C88 GaropaSpark
+050CD4 GaropaDoorSpawn
+050E3C GaropaDeathStart
+050E5E GaropaDying
+050F82 GaropaTintLine1
+04FA94 GaropaPhaseNone       # an rts
+04FD72 GaropaStateIdle       # an rts (state $20)
+04FD74 GaropaStateIdle2      # an rts (states $22, $24)
 050AF0 GaropaRock         # type $408
 050D50 GaropaDoor         # type $418
 050E0C GaropaPiece        # type $420
