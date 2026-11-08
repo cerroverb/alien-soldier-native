@@ -2044,41 +2044,41 @@
 #define SYM_BipedPose 0x03811Au
 #define SYM_BipedTween 0x0382BCu
 #define SYM_BipedSwapLegs 0x0382F8u
-#define SYM_sub_38518 0x038518u
-#define SYM_sub_385A4 0x0385A4u
-#define SYM_sub_385CA 0x0385CAu
-#define SYM_sub_386EE 0x0386EEu
-#define SYM_sub_3878A 0x03878Au
-#define SYM_sub_38844 0x038844u
-#define SYM_sub_38932 0x038932u
-#define SYM_sub_389CA 0x0389CAu
-#define SYM_sub_389DC 0x0389DCu
-#define SYM_sub_389F4 0x0389F4u
-#define SYM_sub_38A1E 0x038A1Eu
-#define SYM_sub_38A8C 0x038A8Cu
-#define SYM_sub_38AB0 0x038AB0u
-#define SYM_sub_38B5C 0x038B5Cu
-#define SYM_sub_38BA6 0x038BA6u
-#define SYM_sub_38BC0 0x038BC0u
-#define SYM_sub_38C66 0x038C66u
-#define SYM_sub_38CBE 0x038CBEu
-#define SYM_sub_38CD2 0x038CD2u
-#define SYM_sub_38CEA 0x038CEAu
-#define SYM_sub_38CF4 0x038CF4u
-#define SYM_sub_38D1C 0x038D1Cu
-#define SYM_sub_38D4C 0x038D4Cu
-#define SYM_sub_38E08 0x038E08u
-#define SYM_sub_38E1C 0x038E1Cu
-#define SYM_sub_38EA2 0x038EA2u
-#define SYM_sub_3902C 0x03902Cu
-#define SYM_sub_3909A 0x03909Au
-#define SYM_sub_390F0 0x0390F0u
-#define SYM_sub_391CC 0x0391CCu
-#define SYM_sub_3923E 0x03923Eu
-#define SYM_sub_392B0 0x0392B0u
-#define SYM_sub_392C6 0x0392C6u
-#define SYM_sub_393A6 0x0393A6u
-#define SYM_sub_393BE 0x0393BEu
+#define SYM_Stomper 0x038518u
+#define SYM_StomperClear 0x0385A4u
+#define SYM_StomperBuild 0x0385CAu
+#define SYM_StomperWalk 0x0386EEu
+#define SYM_StomperStep 0x03878Au
+#define SYM_StomperStep2 0x038844u
+#define SYM_StomperFire 0x038932u
+#define SYM_StomperRiseStart 0x0389CAu
+#define SYM_StomperRise 0x0389DCu
+#define SYM_StomperDrop 0x0389F4u
+#define SYM_StomperRoar 0x038A1Eu
+#define SYM_StomperRoarWait 0x038A8Cu
+#define SYM_StomperIntro 0x038AB0u
+#define SYM_StomperDie 0x038B5Cu
+#define SYM_StomperCamB 0x038BA6u
+#define SYM_StomperDeathDebris 0x038BC0u
+#define SYM_StomperDeathFade 0x038C66u
+#define SYM_StomperFadeOut 0x038CBEu
+#define SYM_StomperGone 0x038CD2u
+#define SYM_StomperTint 0x038CEAu
+#define SYM_StomperGlow 0x038CF4u
+#define SYM_StomperLanded 0x038D1Cu
+#define SYM_StomperSprites 0x038D4Cu
+#define SYM_StomperUpdate 0x038E08u
+#define SYM_StomperShot 0x038E1Cu
+#define SYM_StomperShell 0x038EA2u
+#define SYM_StomperBurst 0x03902Cu
+#define SYM_StomperSmoke 0x03909Au
+#define SYM_StomperPiece 0x0390F0u
+#define SYM_StomperPose 0x0391CCu
+#define SYM_StomperAngles 0x03923Eu
+#define SYM_StomperTween 0x0392B0u
+#define SYM_StomperAnglesSet 0x0392C6u
+#define SYM_StomperLayoutRow 0x0393A6u
+#define SYM_StomperChunks 0x0393BEu
 #define SYM_sub_394D8 0x0394D8u
 #define SYM_sub_3954C 0x03954Cu
 #define SYM_sub_39572 0x039572u
@@ -6008,41 +6008,41 @@ static const struct sym rom_syms[] = {
     { 0x03811Au, "BipedPose" },
     { 0x0382BCu, "BipedTween" },
     { 0x0382F8u, "BipedSwapLegs" },
-    { 0x038518u, "sub_38518" },
-    { 0x0385A4u, "sub_385A4" },
-    { 0x0385CAu, "sub_385CA" },
-    { 0x0386EEu, "sub_386EE" },
-    { 0x03878Au, "sub_3878A" },
-    { 0x038844u, "sub_38844" },
-    { 0x038932u, "sub_38932" },
-    { 0x0389CAu, "sub_389CA" },
-    { 0x0389DCu, "sub_389DC" },
-    { 0x0389F4u, "sub_389F4" },
-    { 0x038A1Eu, "sub_38A1E" },
-    { 0x038A8Cu, "sub_38A8C" },
-    { 0x038AB0u, "sub_38AB0" },
-    { 0x038B5Cu, "sub_38B5C" },
-    { 0x038BA6u, "sub_38BA6" },
-    { 0x038BC0u, "sub_38BC0" },
-    { 0x038C66u, "sub_38C66" },
-    { 0x038CBEu, "sub_38CBE" },
-    { 0x038CD2u, "sub_38CD2" },
-    { 0x038CEAu, "sub_38CEA" },
-    { 0x038CF4u, "sub_38CF4" },
-    { 0x038D1Cu, "sub_38D1C" },
-    { 0x038D4Cu, "sub_38D4C" },
-    { 0x038E08u, "sub_38E08" },
-    { 0x038E1Cu, "sub_38E1C" },
-    { 0x038EA2u, "sub_38EA2" },
-    { 0x03902Cu, "sub_3902C" },
-    { 0x03909Au, "sub_3909A" },
-    { 0x0390F0u, "sub_390F0" },
-    { 0x0391CCu, "sub_391CC" },
-    { 0x03923Eu, "sub_3923E" },
-    { 0x0392B0u, "sub_392B0" },
-    { 0x0392C6u, "sub_392C6" },
-    { 0x0393A6u, "sub_393A6" },
-    { 0x0393BEu, "sub_393BE" },
+    { 0x038518u, "Stomper" },
+    { 0x0385A4u, "StomperClear" },
+    { 0x0385CAu, "StomperBuild" },
+    { 0x0386EEu, "StomperWalk" },
+    { 0x03878Au, "StomperStep" },
+    { 0x038844u, "StomperStep2" },
+    { 0x038932u, "StomperFire" },
+    { 0x0389CAu, "StomperRiseStart" },
+    { 0x0389DCu, "StomperRise" },
+    { 0x0389F4u, "StomperDrop" },
+    { 0x038A1Eu, "StomperRoar" },
+    { 0x038A8Cu, "StomperRoarWait" },
+    { 0x038AB0u, "StomperIntro" },
+    { 0x038B5Cu, "StomperDie" },
+    { 0x038BA6u, "StomperCamB" },
+    { 0x038BC0u, "StomperDeathDebris" },
+    { 0x038C66u, "StomperDeathFade" },
+    { 0x038CBEu, "StomperFadeOut" },
+    { 0x038CD2u, "StomperGone" },
+    { 0x038CEAu, "StomperTint" },
+    { 0x038CF4u, "StomperGlow" },
+    { 0x038D1Cu, "StomperLanded" },
+    { 0x038D4Cu, "StomperSprites" },
+    { 0x038E08u, "StomperUpdate" },
+    { 0x038E1Cu, "StomperShot" },
+    { 0x038EA2u, "StomperShell" },
+    { 0x03902Cu, "StomperBurst" },
+    { 0x03909Au, "StomperSmoke" },
+    { 0x0390F0u, "StomperPiece" },
+    { 0x0391CCu, "StomperPose" },
+    { 0x03923Eu, "StomperAngles" },
+    { 0x0392B0u, "StomperTween" },
+    { 0x0392C6u, "StomperAnglesSet" },
+    { 0x0393A6u, "StomperLayoutRow" },
+    { 0x0393BEu, "StomperChunks" },
     { 0x0394D8u, "sub_394D8" },
     { 0x03954Cu, "sub_3954C" },
     { 0x039572u, "sub_39572" },

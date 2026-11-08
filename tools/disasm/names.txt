@@ -2870,6 +2870,43 @@
 0382BC BipedTween
 0382F8 BipedSwapLegs
 
+# ---- stage 6's stomping boss, its shells and pieces
+038518 Stomper               # type $B4, the table at $38576 from $3859C, its poses tween the six angles at $9400
+0385A4 StomperClear
+0385CA StomperBuild
+0386EE StomperWalk           # states 4 and $20
+03878A StomperStep           # state 6
+038844 StomperStep2          # states 8 and $1C
+038932 StomperFire           # state $1E, never ran
+0389CA StomperRiseStart
+0389DC StomperRise
+0389F4 StomperDrop
+038A1E StomperRoar
+038A8C StomperRoarWait
+038AB0 StomperIntro
+038B5C StomperDie
+038BA6 StomperCamB
+038BC0 StomperDeathDebris
+038C66 StomperDeathFade
+038CBE StomperFadeOut
+038CD2 StomperGone
+038CEA StomperTint
+038CF4 StomperGlow
+038D1C StomperLanded
+038D4C StomperSprites
+038E08 StomperUpdate
+038E1C StomperShot
+038EA2 StomperShell          # type $138
+03902C StomperBurst          # never ran
+03909A StomperSmoke          # never ran
+0390F0 StomperPiece          # type $B8
+0391CC StomperPose           # a1, a sequence of (hold.b, frames.b, pose offset.w), $FFFF a loop, $FFFE the end
+03923E StomperAngles
+0392B0 StomperTween
+0392C6 StomperAnglesSet
+0393A6 StomperLayoutRow
+0393BE StomperChunks
+
 # ---- work RAM
 FFF700 v_dmaCommand          # a DMA's command, written out from here as two words
 FFF704 v_frameReady          # set at the reset's end
