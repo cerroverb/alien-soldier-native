@@ -1523,46 +1523,46 @@
 #define SYM_RiderClimb 0x02E65Cu
 #define SYM_RiderOnCarrier 0x02E672u
 #define SYM_RiderRide 0x02E690u
-#define SYM_sub_2E6C2 0x02E6C2u
-#define SYM_sub_2E6E2 0x02E6E2u
-#define SYM_sub_2E6EE 0x02E6EEu
-#define SYM_sub_2E73C 0x02E73Cu
-#define SYM_sub_2E752 0x02E752u
-#define SYM_sub_2E770 0x02E770u
-#define SYM_sub_2E7CC 0x02E7CCu
-#define SYM_sub_2E806 0x02E806u
-#define SYM_sub_2E81C 0x02E81Cu
-#define SYM_sub_2E842 0x02E842u
-#define SYM_sub_2E85C 0x02E85Cu
-#define SYM_sub_2E8AA 0x02E8AAu
-#define SYM_sub_2E8E6 0x02E8E6u
-#define SYM_sub_2E92C 0x02E92Cu
-#define SYM_sub_2E99E 0x02E99Eu
-#define SYM_sub_2E9FC 0x02E9FCu
-#define SYM_sub_2EA0E 0x02EA0Eu
-#define SYM_sub_2EA28 0x02EA28u
-#define SYM_sub_2EA58 0x02EA58u
-#define SYM_sub_2EA9A 0x02EA9Au
-#define SYM_sub_2EABE 0x02EABEu
-#define SYM_sub_2EB00 0x02EB00u
-#define SYM_sub_2EB94 0x02EB94u
-#define SYM_sub_2EBD2 0x02EBD2u
-#define SYM_sub_2EBE0 0x02EBE0u
-#define SYM_sub_2EBF4 0x02EBF4u
-#define SYM_sub_2EC14 0x02EC14u
-#define SYM_sub_2EC34 0x02EC34u
-#define SYM_sub_2EC84 0x02EC84u
-#define SYM_sub_2EC9E 0x02EC9Eu
-#define SYM_sub_2ED22 0x02ED22u
-#define SYM_sub_2ED62 0x02ED62u
-#define SYM_sub_2ED9C 0x02ED9Cu
-#define SYM_sub_2EDD8 0x02EDD8u
-#define SYM_sub_2EE0C 0x02EE0Cu
-#define SYM_sub_2EE44 0x02EE44u
-#define SYM_sub_2EE80 0x02EE80u
-#define SYM_sub_2EEC0 0x02EEC0u
-#define SYM_sub_2EECC 0x02EECCu
-#define SYM_sub_2EED6 0x02EED6u
+#define SYM_SkaterSpawner 0x02E6C2u
+#define SYM_SkaterSpawnerStart 0x02E6E2u
+#define SYM_SkaterSpawnerSend 0x02E6EEu
+#define SYM_SkaterSpawnerWatch 0x02E73Cu
+#define SYM_SkaterSpawnerWait 0x02E752u
+#define SYM_SkaterInit 0x02E770u
+#define SYM_Skater 0x02E7CCu
+#define SYM_SkaterState 0x02E806u
+#define SYM_SkaterStart 0x02E81Cu
+#define SYM_SkaterIn 0x02E842u
+#define SYM_SkaterSkate 0x02E85Cu
+#define SYM_SkaterNextTime 0x02E8AAu
+#define SYM_SkaterBounce 0x02E8E6u
+#define SYM_SkaterFall 0x02E92Cu
+#define SYM_SkaterEnd 0x02E99Eu
+#define SYM_GunshipSpawner 0x02E9FCu
+#define SYM_GunshipSpawnerStart 0x02EA0Eu
+#define SYM_GunshipSpawnerFill 0x02EA28u
+#define SYM_GunshipPlace 0x02EA58u
+#define SYM_GunshipSpawnerKeep 0x02EA9Au
+#define SYM_GunshipInit 0x02EABEu
+#define SYM_Gunship 0x02EB00u
+#define SYM_GunshipStart 0x02EB94u
+#define SYM_GunshipRise 0x02EBD2u
+#define SYM_GunshipRiseToPlayer 0x02EBE0u
+#define SYM_GunshipStop 0x02EBF4u
+#define SYM_GunshipFollow 0x02EC14u
+#define SYM_GunshipChoose 0x02EC34u
+#define SYM_GunshipFireStart 0x02EC84u
+#define SYM_GunshipFire 0x02EC9Eu
+#define SYM_GunRecoil 0x02ED22u
+#define SYM_GunshipDashStop 0x02ED62u
+#define SYM_GunshipDash 0x02ED9Cu
+#define SYM_GunshipDashOn 0x02EDD8u
+#define SYM_GunshipBrake 0x02EE0Cu
+#define SYM_GunshipBack 0x02EE44u
+#define SYM_GunshipBackOn 0x02EE80u
+#define SYM_GunshipLeave 0x02EEC0u
+#define SYM_GunshipAway 0x02EECCu
+#define SYM_GunshipTrack 0x02EED6u
 #define SYM_sub_2EF32 0x02EF32u
 #define SYM_sub_2EF4E 0x02EF4Eu
 #define SYM_sub_2EF7E 0x02EF7Eu
@@ -5338,46 +5338,46 @@ static const struct sym rom_syms[] = {
     { 0x02E65Cu, "RiderClimb" },
     { 0x02E672u, "RiderOnCarrier" },
     { 0x02E690u, "RiderRide" },
-    { 0x02E6C2u, "sub_2E6C2" },
-    { 0x02E6E2u, "sub_2E6E2" },
-    { 0x02E6EEu, "sub_2E6EE" },
-    { 0x02E73Cu, "sub_2E73C" },
-    { 0x02E752u, "sub_2E752" },
-    { 0x02E770u, "sub_2E770" },
-    { 0x02E7CCu, "sub_2E7CC" },
-    { 0x02E806u, "sub_2E806" },
-    { 0x02E81Cu, "sub_2E81C" },
-    { 0x02E842u, "sub_2E842" },
-    { 0x02E85Cu, "sub_2E85C" },
-    { 0x02E8AAu, "sub_2E8AA" },
-    { 0x02E8E6u, "sub_2E8E6" },
-    { 0x02E92Cu, "sub_2E92C" },
-    { 0x02E99Eu, "sub_2E99E" },
-    { 0x02E9FCu, "sub_2E9FC" },
-    { 0x02EA0Eu, "sub_2EA0E" },
-    { 0x02EA28u, "sub_2EA28" },
-    { 0x02EA58u, "sub_2EA58" },
-    { 0x02EA9Au, "sub_2EA9A" },
-    { 0x02EABEu, "sub_2EABE" },
-    { 0x02EB00u, "sub_2EB00" },
-    { 0x02EB94u, "sub_2EB94" },
-    { 0x02EBD2u, "sub_2EBD2" },
-    { 0x02EBE0u, "sub_2EBE0" },
-    { 0x02EBF4u, "sub_2EBF4" },
-    { 0x02EC14u, "sub_2EC14" },
-    { 0x02EC34u, "sub_2EC34" },
-    { 0x02EC84u, "sub_2EC84" },
-    { 0x02EC9Eu, "sub_2EC9E" },
-    { 0x02ED22u, "sub_2ED22" },
-    { 0x02ED62u, "sub_2ED62" },
-    { 0x02ED9Cu, "sub_2ED9C" },
-    { 0x02EDD8u, "sub_2EDD8" },
-    { 0x02EE0Cu, "sub_2EE0C" },
-    { 0x02EE44u, "sub_2EE44" },
-    { 0x02EE80u, "sub_2EE80" },
-    { 0x02EEC0u, "sub_2EEC0" },
-    { 0x02EECCu, "sub_2EECC" },
-    { 0x02EED6u, "sub_2EED6" },
+    { 0x02E6C2u, "SkaterSpawner" },
+    { 0x02E6E2u, "SkaterSpawnerStart" },
+    { 0x02E6EEu, "SkaterSpawnerSend" },
+    { 0x02E73Cu, "SkaterSpawnerWatch" },
+    { 0x02E752u, "SkaterSpawnerWait" },
+    { 0x02E770u, "SkaterInit" },
+    { 0x02E7CCu, "Skater" },
+    { 0x02E806u, "SkaterState" },
+    { 0x02E81Cu, "SkaterStart" },
+    { 0x02E842u, "SkaterIn" },
+    { 0x02E85Cu, "SkaterSkate" },
+    { 0x02E8AAu, "SkaterNextTime" },
+    { 0x02E8E6u, "SkaterBounce" },
+    { 0x02E92Cu, "SkaterFall" },
+    { 0x02E99Eu, "SkaterEnd" },
+    { 0x02E9FCu, "GunshipSpawner" },
+    { 0x02EA0Eu, "GunshipSpawnerStart" },
+    { 0x02EA28u, "GunshipSpawnerFill" },
+    { 0x02EA58u, "GunshipPlace" },
+    { 0x02EA9Au, "GunshipSpawnerKeep" },
+    { 0x02EABEu, "GunshipInit" },
+    { 0x02EB00u, "Gunship" },
+    { 0x02EB94u, "GunshipStart" },
+    { 0x02EBD2u, "GunshipRise" },
+    { 0x02EBE0u, "GunshipRiseToPlayer" },
+    { 0x02EBF4u, "GunshipStop" },
+    { 0x02EC14u, "GunshipFollow" },
+    { 0x02EC34u, "GunshipChoose" },
+    { 0x02EC84u, "GunshipFireStart" },
+    { 0x02EC9Eu, "GunshipFire" },
+    { 0x02ED22u, "GunRecoil" },
+    { 0x02ED62u, "GunshipDashStop" },
+    { 0x02ED9Cu, "GunshipDash" },
+    { 0x02EDD8u, "GunshipDashOn" },
+    { 0x02EE0Cu, "GunshipBrake" },
+    { 0x02EE44u, "GunshipBack" },
+    { 0x02EE80u, "GunshipBackOn" },
+    { 0x02EEC0u, "GunshipLeave" },
+    { 0x02EECCu, "GunshipAway" },
+    { 0x02EED6u, "GunshipTrack" },
     { 0x02EF32u, "sub_2EF32" },
     { 0x02EF4Eu, "sub_2EF4E" },
     { 0x02EF7Eu, "sub_2EF7E" },

@@ -238,6 +238,46 @@ void RiderStart(uint16_t obj);                                       /* $02E634 
 void RiderClimb(uint16_t obj);                                       /* $02E65C a5 */
 void RiderOnCarrier(uint16_t obj);                                   /* $02E672 a5 */
 void RiderRide(uint16_t obj);                                        /* $02E690 a5 */
+void SkaterSpawner(uint16_t obj);                                    /* $02E6C2 a5 */
+void SkaterSpawnerStart(uint16_t obj);                               /* $02E6E2 a5 */
+void SkaterSpawnerSend(uint16_t obj);                                /* $02E6EE a5 */
+void SkaterSpawnerWatch(uint16_t obj);                               /* $02E73C a5 */
+void SkaterSpawnerWait(uint16_t obj);                                /* $02E752 a5 */
+void SkaterInit(uint16_t obj, uint16_t kind);                        /* $02E770 a5, d0.w */
+void Skater(uint16_t obj);                                           /* $02E7CC a5 */
+void SkaterState(uint16_t obj);                                      /* $02E806 a5 */
+void SkaterStart(uint16_t obj);                                      /* $02E81C a5 */
+void SkaterIn(uint16_t obj);                                         /* $02E842 a5 */
+void SkaterSkate(uint16_t obj);                                      /* $02E85C a5 */
+void SkaterNextTime(uint16_t obj);                                   /* $02E8AA a5 */
+void SkaterBounce(uint16_t obj);                                     /* $02E8E6 a5 */
+void SkaterFall(uint16_t obj);                                       /* $02E92C a5 */
+void SkaterEnd(uint16_t obj);                                        /* $02E99E a5 */
+void GunshipSpawner(uint16_t obj);                                   /* $02E9FC a5 */
+void GunshipSpawnerStart(uint16_t obj);                              /* $02EA0E a5 */
+void GunshipSpawnerFill(uint16_t obj);                               /* $02EA28 a5 */
+void GunshipPlace(uint16_t obj, uint16_t slot);                      /* $02EA58 a5, a0 */
+void GunshipSpawnerKeep(uint16_t obj);                               /* $02EA9A a5 */
+void GunshipInit(uint16_t slot);                                     /* $02EABE a0 */
+void Gunship(uint16_t obj);                                          /* $02EB00 a5 */
+void GunshipStart(uint16_t obj);                                     /* $02EB94 a5 */
+void GunshipRise(uint16_t obj);                                      /* $02EBD2 a5 */
+void GunshipRiseToPlayer(uint16_t obj);                              /* $02EBE0 a5 */
+void GunshipStop(uint16_t obj);                                      /* $02EBF4 a5 */
+void GunshipFollow(uint16_t obj);                                    /* $02EC14 a5 */
+void GunshipChoose(uint16_t obj);                                    /* $02EC34 a5 */
+void GunshipFireStart(uint16_t obj);                                 /* $02EC84 a5 */
+void GunshipFire(uint16_t obj);                                      /* $02EC9E a5 */
+void GunRecoil(uint16_t obj, uint16_t frame, uint16_t gun);          /* $02ED22 a5, d0.w, a0 */
+void GunshipDashStop(uint16_t obj);                                  /* $02ED62 a5 */
+void GunshipDash(uint16_t obj);                                      /* $02ED9C a5 */
+void GunshipDashOn(uint16_t obj);                                    /* $02EDD8 a5 */
+void GunshipBrake(uint16_t obj);                                     /* $02EE0C a5 */
+void GunshipBack(uint16_t obj);                                      /* $02EE44 a5 */
+void GunshipBackOn(uint16_t obj);                                    /* $02EE80 a5 */
+void GunshipLeave(uint16_t obj);                                     /* $02EEC0 a5 */
+void GunshipAway(uint16_t obj);                                      /* $02EECC a5 */
+void GunshipTrack(uint16_t obj, uint16_t y);                         /* $02EED6 a5, d0.w */
 
 /* ---- called, not ported yet (test/stubs_enemies.c has their recorded stand-ins) ---- */
 void sub_2A2A2(uint16_t obj);
