@@ -65,6 +65,7 @@ static int run_record(Record *r, const Port *p)
 {
     if (d2_check < 0) d2_check = getenv("REG_D2_CHECK") != NULL;
     reg_d2 = r->regs_in[R_D2];
+    reg_a3 = r->regs_in[R_A3];
     memcpy(ram, r->ram_in, RAM_SIZE);
     hal_replay_sr((uint16_t)r->regs_in[R_SR]);
     replay_begin(r);

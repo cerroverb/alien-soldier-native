@@ -5,13 +5,15 @@
 #include "native.h"
 
 #define MISSING(name) void name(void) { call68k_missing(SYM_##name); }
+uint16_t sub_269E6(uint16_t obj) { call_object_missing(SYM_sub_269E6, obj); return 0; }
+void sub_0E288(uint16_t x, uint16_t y) { (void)x; (void)y; call68k_missing(SYM_sub_0E288); }
+int sub_2A0D6(uint16_t *a0) { (void)a0; call68k_missing(SYM_sub_2A0D6); return 0; }
+void sub_0E2F6(uint16_t angle, uint16_t x, uint16_t y) { (void)angle; (void)x; (void)y; call68k_missing(SYM_sub_0E2F6); }
+void sub_2A85E(uint16_t slot) { (void)slot; call68k_missing(SYM_sub_2A85E); }
 #define MISSING_OBJ(name) void name(uint16_t obj) { call_object_missing(SYM_##name, obj); }
 
 MISSING(sub_0F752)
 MISSING(sub_1FBEC)
-MISSING(sub_2F504)
 MISSING(sub_125EE)
 MISSING(sub_3C110)
-MISSING_OBJ(sub_3FF46)
-MISSING_OBJ(sub_269E6)
 MISSING_OBJ(sub_2A418)

@@ -114,6 +114,7 @@ void BuildSprites(void)
     }
     wr8(S_COUNT, (uint8_t)count);
     wr16(S_NEXT, at);
+    reg_a3 = 0xFFFF0000u | at;   /* a3, the sprite pointer, as the objects' routines then see it */
     sprites_finish();
 }
 

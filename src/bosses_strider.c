@@ -49,8 +49,7 @@ void StriderParts(uint16_t obj)
     wr16(obj + 0x416, d2);
     wr16(obj + 0x476, d2);
     reg_d2 = (reg_d2 & 0xFFFF0000u) | d2;
-    uint16_t first = sub_34698(12, obj);
-    sub_3483E((uint16_t)(rd16(v_scratch) + 1), first, obj);   /* (loc_34838, d7 from v_scratch) */
+    MetaUpdate4(obj, 12);
 }
 
 /* $03ED9C. The landing's dust, four sparks (sub_0E288) at +$D0's x, y $150. */
@@ -218,7 +217,7 @@ void StriderStart(uint16_t obj)
 {
     wr16(obj + 8, rd16(obj + 8) + 1);
     wr16(v_scratch, 0x300);
-    sub_343EE(13, 0x3F000, 0x3F038, 0x3F046, obj);
+    MetaBuildRoot(obj, 13, 0x3F000, 0x3F038, 0x3F046, obj);   /* (a4, the object itself) */
     wr16(obj, 0x19C);
     set8(obj + 0x2A2, 0);
     wr16(obj + 0x4E2, 0xD00);
