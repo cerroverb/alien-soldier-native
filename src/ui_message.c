@@ -17,6 +17,7 @@ void MessageRow(uint16_t dy, uint16_t dx, uint32_t *list)
 {
     uint16_t tile = bus_rd16(*list), y = bus_rd16(*list + 2);
     uint16_t x = (uint16_t)(bus_rd8(*list + 4) + 0x80 + dx);
+    reg_d2 = x;
     uint16_t step = (uint16_t)(bus_rd8(*list + 5) + dy);
     uint16_t n = bus_rd16(*list + 6);
     *list += 8;
@@ -150,11 +151,13 @@ void ResultRays(uint32_t *a0, uint32_t *a1)
     for (int i = 0; i < 5; i++) {
         int16_t s = (int16_t)rom16(0x01B514 - 0x80 + (uint32_t)(int32_t)(int16_t)angle);
         int16_t c = (int16_t)rom16(0x01B514 + (uint32_t)(int32_t)(int16_t)angle);
-        uint16_t x = (uint16_t)(((uint32_t)((int32_t)s * (int16_t)dist) << 2) >> 16);
+        uint32_t sx = (uint32_t)((int32_t)s * (int16_t)dist) << 2;
+        uint16_t x = (uint16_t)(sx >> 16);
         uint16_t y = (uint16_t)(((uint32_t)((int32_t)c * (int16_t)dist) << 2) >> 16);
         wr16(p0, (uint16_t)(x + cx));
         wr16(p1, (uint16_t)(y + 0x120));
         wr16(p2, (uint16_t)(-x + cx));
+        reg_d2 = sx << 16 | (uint16_t)(-x + cx);  /* swapped, its low word then -x + cx */
         wr16(p3, (uint16_t)(-y + 0x120));
         p0 -= 8;
         p1 -= 8;
@@ -443,6 +446,7 @@ void MessageNumber(void)
     SpriteLetters(0x00B37A);
     uint8_t b = rd8(0x8232);
     uint16_t lo = (uint16_t)((b & 0xF) * 2 + 0xC6A0), hi = (uint16_t)(((b >> 4) & 0xF) * 2 + 0xC6A0);
+    reg_d2 = (reg_d2 & 0xFFFF0000u) | lo;
     uint16_t y = rd16(0x80C6), at = READY;
     for (int i = 0; i < 5; i++, at += 8) {
         wr16(at, 0xEC);
