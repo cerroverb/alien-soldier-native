@@ -71,6 +71,7 @@ static void expand_letter(uint32_t src, uint16_t to)
         uint8_t hi = b & 0xF0, lo = b & 0x0F;
         wr8(to++, (uint8_t)(hi >> 4 | hi));
         wr8(to++, (uint8_t)(lo << 4 | lo));
+        reg_d2 = (reg_d2 & 0xFFFFFF00u) | lo;
     }
 }
 
@@ -223,6 +224,7 @@ void ZoomIn(void)
     for (int row = 0; row < 16; row++) {
         for (int x = 0; x < 4; x++) {
             uint8_t c = rd8(a0++);
+            reg_d2 = (reg_d2 & 0xFFFFFF00u) | c;
             n = rep;
             do {
                 wr8(a1++, c);
@@ -280,6 +282,7 @@ void ZoomOut(void)
     for (int row = 0; row < 16; row++) {
         for (int x = 0; x < 0x34; x++) {
             uint8_t c = rd8(a0++);
+            reg_d2 = (reg_d2 & 0xFFFFFF00u) | c;
             n = rep;
             do {
                 wr8(a1++, c);
