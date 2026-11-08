@@ -262,10 +262,10 @@
 #define SYM_PasswordInput 0x00A550u
 #define SYM_PasswordLine1 0x00A7FCu
 #define SYM_PasswordLine2 0x00A802u
-#define SYM_sub_0A970 0x00A970u
-#define SYM_sub_0AA02 0x00AA02u
-#define SYM_sub_0AA08 0x00AA08u
-#define SYM_sub_0AA0E 0x00AA0Eu
+#define SYM_MessageDispatch 0x00A970u
+#define SYM_MessageNext 0x00AA02u
+#define SYM_MessageEnd 0x00AA08u
+#define SYM_MessageNext2 0x00AA0Eu
 #define SYM_sub_0AA14 0x00AA14u
 #define SYM_sub_0AA18 0x00AA18u
 #define SYM_sub_0AA26 0x00AA26u
@@ -951,9 +951,9 @@
 #define SYM_sub_1C288 0x01C288u
 #define SYM_sub_1C304 0x01C304u
 #define SYM_sub_1C398 0x01C398u
-#define SYM_sub_1C3FA 0x01C3FAu
-#define SYM_sub_1C546 0x01C546u
-#define SYM_sub_1C65C 0x01C65Cu
+#define SYM_StageEnter 0x01C3FAu
+#define SYM_StageEnterLit 0x01C546u
+#define SYM_StageMode 0x01C65Cu
 #define SYM_StageBcd 0x01C8B2u
 #define SYM_DrawListStart 0x01C8F2u
 #define SYM_DrawListEnd 0x01C902u
@@ -3935,10 +3935,10 @@ static const struct sym rom_syms[] = {
     { 0x00A550u, "PasswordInput" },
     { 0x00A7FCu, "PasswordLine1" },
     { 0x00A802u, "PasswordLine2" },
-    { 0x00A970u, "sub_0A970" },
-    { 0x00AA02u, "sub_0AA02" },
-    { 0x00AA08u, "sub_0AA08" },
-    { 0x00AA0Eu, "sub_0AA0E" },
+    { 0x00A970u, "MessageDispatch" },
+    { 0x00AA02u, "MessageNext" },
+    { 0x00AA08u, "MessageEnd" },
+    { 0x00AA0Eu, "MessageNext2" },
     { 0x00AA14u, "sub_0AA14" },
     { 0x00AA18u, "sub_0AA18" },
     { 0x00AA26u, "sub_0AA26" },
@@ -4624,9 +4624,9 @@ static const struct sym rom_syms[] = {
     { 0x01C288u, "sub_1C288" },
     { 0x01C304u, "sub_1C304" },
     { 0x01C398u, "sub_1C398" },
-    { 0x01C3FAu, "sub_1C3FA" },
-    { 0x01C546u, "sub_1C546" },
-    { 0x01C65Cu, "sub_1C65C" },
+    { 0x01C3FAu, "StageEnter" },
+    { 0x01C546u, "StageEnterLit" },
+    { 0x01C65Cu, "StageMode" },
     { 0x01C8B2u, "StageBcd" },
     { 0x01C8F2u, "DrawListStart" },
     { 0x01C902u, "DrawListEnd" },

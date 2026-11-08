@@ -5,7 +5,7 @@
 
 STUB void sub_103FA(void) { TAKE(sub_103FA); replay_apply(c); }
 STUB void sub_1A29C(void) { TAKE(sub_1A29C); replay_apply(c); }
-STUB void sub_10C18(void) { TAKE(sub_10C18); replay_apply(c); }
+STUB int sub_10C18(void) { TAKE_RET(sub_10C18, 0); replay_apply(c); return CCR_N(c); }
 STUB void sub_10E14(void) { TAKE(sub_10E14); replay_apply(c); }
 STUB void sub_1B746(void) { TAKE(sub_1B746); replay_apply(c); }
 STUB void sub_1127E(void) { TAKE(sub_1127E); replay_apply(c); }
