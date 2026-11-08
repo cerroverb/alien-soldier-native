@@ -1015,8 +1015,8 @@
 #define SYM_DrawCount42 0x01DF0Eu
 #define SYM_DrawCount44 0x01DF24u
 #define SYM_sub_1DF3A 0x01DF3Au
-#define SYM_sub_1DFB6 0x01DFB6u
-#define SYM_sub_1E024 0x01E024u
+#define SYM_ReadyInit 0x01DFB6u
+#define SYM_Ready 0x01E024u
 #define SYM_sub_1E06E 0x01E06Eu
 #define SYM_sub_1E124 0x01E124u
 #define SYM_sub_1E16C 0x01E16Cu
@@ -4690,8 +4690,8 @@ static const struct sym rom_syms[] = {
     { 0x01DF0Eu, "DrawCount42" },
     { 0x01DF24u, "DrawCount44" },
     { 0x01DF3Au, "sub_1DF3A" },
-    { 0x01DFB6u, "sub_1DFB6" },
-    { 0x01E024u, "sub_1E024" },
+    { 0x01DFB6u, "ReadyInit" },
+    { 0x01E024u, "Ready" },
     { 0x01E06Eu, "sub_1E06E" },
     { 0x01E124u, "sub_1E124" },
     { 0x01E16Cu, "sub_1E16C" },

@@ -40,3 +40,6 @@ STUB void sub_106FE(uint16_t d0, uint16_t d1)
 }
 STUB void sub_10F4E(uint32_t a0) { TAKE(sub_10F4E); ARGADDR(R_A0, a0, sub_10F4E); replay_apply(c); }
 VOID_STUB(sub_1FBEC)
+VOID_STUB(sub_11292)
+VOID_STUB(sub_11722)
+VOID_STUB(sub_1B8CA)

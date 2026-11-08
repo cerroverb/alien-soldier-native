@@ -219,3 +219,72 @@ void CountVisit(void)
     uint16_t a = (uint16_t)(VISITS + rd16(v_stage));
     if ((int16_t)(rd16(a) - 0x3E7) < 0) wr16(a, (uint16_t)(rd16(a) + 1));
 }
+
+/* (the code at $01CD3A, in NewGame's routine) A stage started again, the health full, the
+ * weapons' ammunition (all $3E8 unless the difficulty is 0), the score and the counts cleared,
+ * the stage's time, the palette black, the message $50 with the stage's delay. */
+void StageReset(void)
+{
+    wr16(v_health, rd16(v_healthMax));
+    if (rd16(v_difficulty)) {
+        uint16_t full = 0x3E8;
+        wr16(0xA268, full);
+        wr16(0xA26A, full);
+        wr16(0xA26C, full);
+        wr16(0xA26E, full);
+    }
+    wr16(0xA260, rd16(0xA268));
+    wr16(0xA262, rd16(0xA26A));
+    wr16(0xA264, rd16(0xA26C));
+    wr16(0xA266, rd16(0xA26E));
+    wr32(v_score, 0);
+    wr16(0x822A, 0);
+    wr16(0xFF42, 0);
+    wr16(0xFF44, 0);
+    wr16(v_slowdown, 0);
+    wr16(0xA21C, 0);
+    wr16(v_scrollLayout, 0);
+    wr8(0xFF31, 0);
+    StageTimeReset();
+    wr16(0x80C2, 0x50);
+    uint16_t s = rd16(v_stage);
+    uint16_t i = (uint16_t)((s & 0xFF00) | (uint8_t)((int8_t)s >> 1));
+    wr8(0x80C8, rom8(0x01CDCE + (uint32_t)(int16_t)i));
+}
+
+/* $01DFB6. Mode $3C, the stage's ready screen, the display off, the font, the plane's tiles,
+ * the palette, the display on, mode $40 for $40 frames. */
+void ReadyInit(void)
+{
+    clr8((uint16_t)(v_vdpRegs + 3), 6);
+    wr8(v_displayOn, 0);
+    ScreenReset();
+    sub_11292();
+    sub_11722();
+    RunCommands(0x01E012);
+    wr16(v_mode, (uint16_t)(rd16(v_mode) + 4));
+    wr16(v_modeState, 0x40);
+    sub_11292();
+    uint32_t copy;
+    LoadColours(0x00BAD2, &copy);
+    wr8((uint16_t)(v_vdpRegs + 0x25), 0);
+    set8((uint16_t)(v_vdpRegs + 3), 6);
+    wr8(v_displayOn, 0x80);
+    sub_1B8CA();
+}
+
+/* $01E024. Mode $40, the text blinking (8 frames each way) while the state counts down, then
+ * the stage's entry (mode $0C), the stage started again. */
+void Ready(void)
+{
+    uint16_t n = (uint16_t)(rd16(v_modeState) - 1);
+    if ((int16_t)n < 0) {
+        wr16(v_mode, 0xC);
+        wr16(v_modeState, 0);
+        StageReset();
+        return;
+    }
+    wr16(v_modeState, n);
+    if (n & 8) DrawText(0xC6A0, 0x46A0, 0x004671);
+    else DrawText(0xC6A0, 0x46A0, 0x004660);
+}
