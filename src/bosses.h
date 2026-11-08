@@ -30,6 +30,9 @@ void ShipDefeat(uint16_t obj);                                       /* $03D6DA 
 void ShipBreakUp(uint16_t obj);                                      /* $03D726 a5 */
 void ShipSteer(uint16_t obj);                                        /* $03D78C a5 */
 
+/* ---- the metasprite code reached by jmp (bosses_tiger.c) ---- */
+void JointSteps(uint16_t frames, uint32_t pose, uint32_t rest, uint16_t joints, uint16_t count);   /* (loc_348AA, d3, a0, a1, a2, d7) */
+
 /* ---- Xi-Tiger (bosses_tiger.c) ---- */
 void XiTiger(uint16_t obj);                                          /* $03D814 a5 */
 void TigerClear(uint16_t obj);                                       /* $03D8B2 a5 */
@@ -201,6 +204,115 @@ void SnakePiece(uint16_t obj, uint16_t slot);                        /* $040BAA 
 void SnakeSteer(uint16_t obj);                                       /* $040BFC a5 */
 void SnakeMapping(uint16_t obj);                                     /* $040C82 a5 */
 
+/* ---- Epsilon 1's main (bosses_epsilon_main.c) ---- */
+void EpsilonTintE(void);                                             /* $046016 */
+void EpsilonTint(uint16_t obj);                                      /* $046ABC a5 */
+void EpsilonChunks7E(void);                                          /* $04607E */
+void EpsilonChunksBody(void);                                        /* $046062 */
+void EpsilonChunksRest(void);                                        /* $046074 */
+void EpsilonColumn(uint16_t n);                                      /* $047B08 d0.w */
+void EpsilonDraw(uint16_t obj);                                      /* $047A0E a5 */
+void EpsilonArmsScroll(void);                                        /* $047906 */
+void EpsilonPaletteCycle(uint16_t obj);                              /* $0478C2 a5 */
+void EpsilonFaceIdle(uint16_t obj);                                  /* $046B8A a5 */
+void EpsilonFaceBack(uint16_t obj);                                  /* $046BF2 a5 */
+void EpsilonFaceRight(uint16_t obj);                                 /* $046C08 a5 */
+void EpsilonFaceLeft(uint16_t obj);                                  /* $046C1A a5 */
+void EpsilonFaceCentre(uint16_t obj);                                /* $046C2C a5 */
+void EpsilonFace(uint16_t obj);                                      /* $046B64 a5 */
+void EpsilonEyeOpen(uint16_t eye, uint16_t obj);                     /* $046C8E a1, a5 */
+void EpsilonEyeOut(uint16_t eye, uint16_t obj);                      /* $046CA6 a1, a5 */
+void EpsilonEyeIn(uint16_t eye, uint16_t obj);                       /* $046CB8 a1, a5 */
+void EpsilonEyeStill(uint16_t eye, uint16_t obj);                    /* $046CCA a1, a5 */
+void EpsilonEyeBurst(uint16_t eye, uint16_t obj);                    /* $046CCC a1, a5 */
+void EpsilonEyeShow(uint16_t eye, uint16_t obj);                     /* $046CF0 a1, a5 */
+void EpsilonEyeSpark(uint16_t eye, uint16_t obj);                    /* $046D04 a1, a5 */
+void EpsilonEyeSparkWait(uint16_t eye, uint16_t obj);                /* $046D5C a1, a5 */
+void EpsilonEye(uint16_t eye, uint16_t obj);                         /* $046C5C a1, a5 */
+uint16_t EpsilonAnglesEven(void);                                    /* $046674  -> d0.w */
+void EpsilonFall(void);                                              /* $046692 */
+void EpsilonLift(uint16_t obj);                                      /* $0477F8 a5 */
+void EpsilonDrift(uint16_t obj);                                     /* $047832 a5 */
+void EpsilonSpread11(uint16_t x, uint16_t y, uint16_t angle, uint16_t slot); /* $0463DC d0.w, d1.w, d2.w, a0 */
+void EpsilonSpread5(uint16_t x, uint16_t y, uint16_t angle, uint16_t slot); /* $0463D2 d0.w, d1.w, d2.w, a0 */
+void EpsilonWaitJobs(uint16_t obj);                                  /* $045D70 a5 */
+void EpsilonWait(uint16_t obj);                                      /* $045D8E a5 */
+void EpsilonStart(uint16_t obj);                                     /* $045D9A a5 */
+void EpsilonChunksIn(uint16_t obj);                                  /* $046032 a5 */
+void EpsilonScrollStart(uint16_t obj);                               /* $0461A6 a5 */
+void EpsilonScrollWait(uint16_t obj);                                /* $0461BC a5 */
+void EpsilonTintDown(uint16_t obj);                                  /* $046218 a5 */
+void EpsilonMessage(uint16_t obj);                                   /* $04624A a5 */
+void EpsilonWaitTimer(uint16_t obj);                                 /* $046264 a5 */
+void EpsilonChoose(uint16_t obj);                                    /* $04627A a5 */
+void EpsilonSpinStart(uint16_t obj);                                 /* $0462AC a5 */
+void EpsilonSpinTo60(uint16_t obj);                                  /* $0462BC a5 */
+void EpsilonSpinTo80(uint16_t obj);                                  /* $0462D4 a5 */
+void EpsilonSettle(uint16_t obj);                                    /* $0462FC a5 */
+void EpsilonRingCall(uint16_t obj);                                  /* $046320 a5 */
+void EpsilonRingWait(uint16_t obj);                                  /* $046338 a5 */
+void EpsilonShotSlot1(uint16_t obj);                                 /* $04634E a5 */
+void EpsilonShotSlot2(uint16_t obj);                                 /* $046368 a5 */
+void EpsilonSpreadFire(uint16_t obj);                                /* $046382 a5 */
+void EpsilonSettle2(uint16_t obj);                                   /* $04645A a5 */
+void EpsilonRingCall2(uint16_t obj);                                 /* $04647E a5 */
+void EpsilonRingWait2(uint16_t obj);                                 /* $046496 a5 */
+void EpsilonSettle3(uint16_t obj);                                   /* $0464FE a5 */
+void EpsilonRise(uint16_t obj);                                      /* $04652E a5 */
+void EpsilonSlots(uint16_t obj);                                     /* $046560 a5 */
+void EpsilonPillarShots(uint16_t obj);                               /* $046590 a5 */
+void EpsilonPillarsWait(uint16_t obj);                               /* $0465E0 a5 */
+void EpsilonDropStart(uint16_t obj);                                 /* $04662E a5 */
+void EpsilonDrop(uint16_t obj);                                      /* $04669C a5 */
+void EpsilonLiftOff(uint16_t obj);                                   /* $046710 a5 */
+void EpsilonPillarsDown(uint16_t obj);                               /* $04673E a5 */
+void EpsilonLand(uint16_t obj);                                      /* $04676C a5 */
+void EpsilonLandSettle(uint16_t obj);                                /* $04679C a5 */
+void EpsilonHitStart(uint16_t obj);                                  /* $0467D8 a5 */
+void EpsilonHitSpin(uint16_t obj);                                   /* $046806 a5 */
+void EpsilonHitBounce(uint16_t obj);                                 /* $046818 a5 */
+void EpsilonHitFall(uint16_t obj);                                   /* $046842 a5 */
+void EpsilonHitWait(uint16_t obj);                                   /* $046866 a5 */
+void EpsilonHitRise(uint16_t obj);                                   /* $046878 a5 */
+void EpsilonHitEnd(uint16_t obj);                                    /* $04688C a5 */
+void EpsilonDefeat(uint16_t obj);                                    /* $0468A0 a5 */
+void EpsilonDefeatEyes(uint16_t obj);                                /* $0468BE a5 */
+void EpsilonDefeatFall(uint16_t obj);                                /* $046912 a5 */
+void EpsilonDefeatBurst(uint16_t obj);                               /* $046986 a5 */
+void EpsilonDefeatShow(uint16_t obj);                                /* $0469B0 a5 */
+void EpsilonPillarsBlow(uint16_t obj);                               /* $0469D6 a5 */
+void EpsilonPillarPair(uint16_t obj);                                /* $0469E0 a5 */
+void EpsilonPillarPairWait(uint16_t obj);                            /* $046A36 a5 */
+void EpsilonPillarsGone(uint16_t obj);                               /* $046A54 a5 */
+void EpsilonDefeatSparks(uint16_t obj);                              /* $046A80 a5 */
+void EpsilonDefeatTint(uint16_t obj);                                /* $046A92 a5 */
+void EpsilonDefeatClear(uint16_t obj);                               /* $046AD8 a5 */
+void EpsilonDefeatFade(uint16_t obj);                                /* $046AF2 a5 */
+void EpsilonWaitJobs2(uint16_t obj);                                 /* $046B12 a5 */
+void EpsilonEndStart(uint16_t obj);                                  /* $046B2A a5 */
+void EpsilonEndTimer(uint16_t obj);                                  /* $046B3C a5 */
+void EpsilonEndGone(uint16_t obj);                                   /* $046B5A a5 */
+void EpsilonState(uint16_t obj);                                     /* $045CE4 a5 */
+void EpsilonChunks7E(void);                                          /* $04607E */
+void EpsilonChunks94(void);                                          /* $046094 */
+void EpsilonChunksAA(void);                                          /* $0460AA */
+void EpsilonChunksC0(void);                                          /* $0460C0 */
+void EpsilonChunksD6(void);                                          /* $0460D6 */
+void EpsilonChunksEC(void);                                          /* $0460EC */
+void EpsilonChunks102(void);                                         /* $046102 */
+void EpsilonChunks118(void);                                         /* $046118 */
+void EpsilonChunks12E(void);                                         /* $04612E */
+void EpsilonChunks16A(void);                                         /* $04616A */
+
+void Epsilon(uint16_t obj);                                          /* $045AD0 a5 */
+void EpsilonSpin2Start(uint16_t obj);                                /* $04640A a5 */
+void EpsilonSpin2To60(uint16_t obj);                                 /* $04641A a5 */
+void EpsilonSpin2To80(uint16_t obj);                                 /* $046432 a5 */
+void EpsilonSpin3Start(uint16_t obj);                                /* $0464AE a5 */
+void EpsilonSpin3To60(uint16_t obj);                                 /* $0464BE a5 */
+void EpsilonSpin3To80(uint16_t obj);                                 /* $0464D6 a5 */
+void EpsilonWaitJobs3(uint16_t obj);                                 /* $046B1E a5 */
+
 /* ---- Epsilon 1 (bosses_epsilon.c) ---- */
 void EpsilonShotCheck(uint16_t obj);                                 /* $0477D8 a5 */
 void SpreadShot(uint16_t obj);                                       /* $047146 a5 */
@@ -251,6 +363,76 @@ void PillarSink(uint16_t obj);                                       /* $047754 
 void PillarBlast(uint16_t obj);                                      /* $04779E a5 */
 void PillarGone(uint16_t obj);                                       /* $0477CE a5 */
 
+/* ---- Sharpsteel (bosses_sharpsteel.c) ---- */
+void Sharpsteel(uint16_t obj);                                       /* $047C1C a5 */
+void SharpsteelWaitTimer(uint16_t obj);                              /* $047C96 a5 */
+void SharpsteelStart(uint16_t obj);                                  /* $047CA6 a5 */
+void SharpsteelTest(uint16_t obj);                                   /* $047D3C a5 */
+void SharpsteelDefeatWait(uint16_t obj);                             /* $047D80 a5 */
+void SharpsteelRide(uint16_t obj);                                   /* $047DE8 a5 */
+void SharpsteelRoar(uint16_t obj);                                   /* $047E02 a5 */
+void SharpsteelLift(uint16_t obj);                                   /* $047E14 a5 */
+void SharpsteelJump(uint16_t obj);                                   /* $047E36 a5 */
+void SharpsteelLandWait(uint16_t obj);                               /* $047E64 a5 */
+void SharpsteelGrab(uint16_t obj);                                   /* $047E98 a5 */
+void SharpsteelGrabHold(uint16_t obj);                               /* $047EBC a5 */
+void SharpsteelGrabEnd(uint16_t obj);                                /* $047EE2 a5 */
+void SharpsteelSettle(uint16_t obj);                                 /* $047F02 a5 */
+void SharpsteelCarriedPlace(uint16_t obj);                           /* $047F24 a5 */
+void SharpsteelJumpSet(uint16_t obj);                                /* $047F3E a5 */
+void SharpsteelFootOld(uint16_t obj);                                /* $047F9C a5 */
+void SharpsteelFootY(uint16_t obj);                                  /* $047FA2 a5 */
+void SharpsteelTrackFill(void);                                      /* $047FB4 */
+void SharpsteelTrack(void);                                          /* $047FCA */
+uint32_t SharpsteelWander(uint16_t obj);                             /* $047FE4 a5 -> a1 */
+void SharpsteelHopSparks(uint16_t x, uint16_t count);                /* $04809A d5.w, d7.w */
+void SharpsteelIdle(uint16_t obj);                                   /* $0480CC a5 */
+void SharpsteelSlash(uint16_t obj);                                  /* $04814E a5 */
+void SharpsteelBite(uint16_t obj);                                   /* $0481AC a5 */
+void SharpsteelLeap(uint16_t obj);                                   /* $048246 a5 */
+void SharpsteelOff(uint16_t obj);                                    /* $0482C2 a5 */
+void SharpsteelDropRise(uint16_t obj);                               /* $048346 a5 */
+void SharpsteelDropFall(uint16_t obj);                               /* $04837A a5 */
+void SharpsteelBounce(uint16_t obj);                                 /* $0483EA a5 */
+void SharpsteelHop(uint16_t obj);                                    /* $04843A a5 */
+void SharpsteelHopLand(uint16_t obj);                                /* $04846E a5 */
+void SharpsteelNothing(void);                                        /* $048484 */
+void SharpsteelCarryWait(uint16_t obj);                              /* $0484E4 a5 */
+void SharpsteelCarry(uint16_t obj);                                  /* $048534 a5 */
+void SharpsteelCarryFly(uint16_t obj);                               /* $048582 a5 */
+void SharpsteelCarryDrop(uint16_t obj);                              /* $0485AE a5 */
+void SharpsteelCarryFall(uint16_t obj);                              /* $0485E8 a5 */
+void SharpsteelBob(uint16_t obj);                                    /* $048604 a5 */
+void SharpsteelSteerX(uint16_t obj);                                 /* $048652 a5 */
+void SharpsteelPartsLow(uint16_t obj);                               /* $0486A4 a5 */
+void SharpsteelPartsHigh(uint16_t obj);                              /* $0486B8 a5 */
+void SharpsteelLegsAShow(uint16_t obj);                              /* $0486CC a5 */
+void SharpsteelLegsAHide(uint16_t obj);                              /* $0486E6 a5 */
+void SharpsteelLegsBShow(uint16_t obj);                              /* $048700 a5 */
+void SharpsteelLegsBHide(uint16_t obj);                              /* $04871A a5 */
+void SharpsteelClawsHarm(uint16_t damage, uint16_t obj);             /* $04874E d1.w, a5 */
+void SharpsteelClawsSafe(uint16_t obj);                              /* $04879C a5 */
+void SharpsteelHeadsHarm(uint16_t obj);                              /* $0487E4 a5 */
+void SharpsteelHeadsSafe(uint16_t obj);                              /* $048802 a5 */
+void SharpsteelClawMaps(uint16_t obj);                               /* $048820 a5 */
+void SharpsteelClawsOpen(uint16_t obj);                              /* $048856 a5 */
+void SharpsteelClawsClosed(uint16_t obj);                            /* $0488A0 a5 */
+void SharpsteelBuckets24(void);                                      /* $04893A */
+void SharpsteelBucketA(uint16_t bucket);                             /* $048940 d0.b */
+void SharpsteelBucketB(uint16_t bucket);                             /* $048946 d0.b */
+void SharpsteelTint(uint16_t obj);                                   /* $048988 a5 */
+void SharpsteelAnimate(uint32_t script, uint16_t obj);               /* $0489F0 a1, a5 */
+void SharpsteelAngles(uint16_t obj);                                 /* $048A78 a5 */
+void SharpsteelPoseSet(uint16_t frames, uint32_t pose, uint16_t obj); /* $048B84 d3.w, a0, a5 */
+void SharpsteelShards(void);                                         /* $048DA0 */
+uint16_t SharpsteelShardRing(uint16_t speed, uint16_t count, uint16_t index, uint16_t *place);   /* $048DB4 d4.w, d7.w, d5.w -> d5.w, d6.w */
+void SharpsteelShard(uint16_t obj);                                  /* $048E48 a5 */
+void SharpsteelDefeatStart(uint16_t obj);                            /* (loc_48F62, in Sharpsteel) */
+void SharpsteelPiece(uint16_t obj);                                  /* $049000 a5 */
+void SharpsteelShells(uint16_t obj);                                 /* $049090 a5 */
+void SharpsteelShell(uint32_t vy, uint16_t count, uint16_t obj);     /* $0490A6 d6, d7.w, a5 */
+void SharpsteelShellPiece(uint16_t obj);                             /* $049100 a5 */
+
 /* ---- Viblack's chain (bosses_viblack.c) ---- */
 void ChainHead(uint16_t obj);                                        /* $0444C2 a5 */
 void ChainLink(uint16_t obj);                                        /* $044628 a5 */
@@ -290,6 +472,8 @@ void ViblackChainPart(uint16_t slot, uint16_t obj);                  /* $044484 
 
 /* ---- Back Stringer (bosses_backstringer.c) ---- */
 void StringerDrop(uint16_t obj);                                     /* $045696 a5 */
+void StringerShell(uint16_t obj);                                    /* $045946 a5 */
+void StringerShellPiece(uint16_t obj);                               /* $045A5A a5 */
 
 /* ---- objects of the range that belong to no boss (bosses_misc.c) ---- */
 void Bouncer(uint16_t obj);                                          /* $03F114 a5 */
@@ -299,3 +483,4 @@ void BouncerLand(uint16_t obj);                                      /* $03F182 
 void sub_2A418(uint16_t obj);
 void sub_0E288(uint16_t x, uint16_t y);                                      /* d5.w, d6.w */
 void sub_2A85E(uint16_t slot);                                               /* a0 */
+void sub_0E28A(uint8_t bucket, uint16_t x, uint16_t y);                     /* d3.b, d5.w, d6.w */

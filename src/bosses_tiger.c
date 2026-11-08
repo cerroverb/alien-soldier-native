@@ -17,12 +17,12 @@
 
 /* ---- the metasprite's shared code (the enemies' range) ---- */
 
-/* (loc_348AA, reached by jmp) The sixteen joints' steps toward the pose at `pose` from the
- * rest pose, (the pose's byte - the rest's) - (the angle's high byte - the rest's), each as a
- * byte, times $100 over `frames`. */
-static void JointSteps(uint16_t frames, uint32_t pose, uint32_t rest, uint16_t joints)
+/* (loc_348AA, reached by jmp, d3, a0, a1, a2, d7 + 1 joints) The joints' steps toward the pose at
+ * `pose` from the rest pose, (the pose's byte - the rest's) - (the angle's high byte - the
+ * rest's), each as a byte, times $100 over `frames`. */
+void JointSteps(uint16_t frames, uint32_t pose, uint32_t rest, uint16_t joints, uint16_t count)
 {
-    for (int k = 0; k < 16; k++) {
+    for (int k = 0; k <= count; k++) {
         uint16_t d0 = (uint16_t)((rom8(pose + k) - rom8(rest + k)) & 0xFF);
         uint16_t d1 = (uint16_t)((((int16_t)rd16(joints) >> 8) - rom8(rest + k)) & 0xFF);
         int32_t diff = (int32_t)(int16_t)(d0 - d1);
@@ -177,7 +177,7 @@ static void TigerDefeatPuff(uint16_t obj)
 void TigerPoseSet(uint16_t frames, uint32_t pose, uint16_t obj)
 {
     wr16(obj + 0xC, frames);
-    JointSteps(frames, pose, TIGER_REST, JOINTS);
+    JointSteps(frames, pose, TIGER_REST, JOINTS, 15);
 }
 
 /* $03E3C6. The joints set from the layout at a0. */
