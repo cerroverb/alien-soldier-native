@@ -51,6 +51,7 @@ void RunCommands(uint32_t list)
 uint32_t CmdCopyToRam(uint32_t list)
 {
     uint32_t src = bus_rd32(list), dst = 0xFFFF0000u | bus_rd16(list + 4);
+    reg_d2 = dst;
     uint16_t n = (uint16_t)((bus_rd16(src) >> 2) - 1);
     src += 2;
     do {
@@ -91,6 +92,7 @@ static uint32_t tiles_start(uint32_t src, uint16_t *count)
 {
     *count = bus_rd8(src);
     uint16_t first = bus_rd16(src);
+    reg_d2 = 8;
     wr16(v_bitsLeft, 8);
     wr16(v_bitBuffer, (uint16_t)(first << 8 | first >> 8));
     ClearTilePixels();
@@ -150,7 +152,8 @@ uint32_t CmdRleToVram(uint32_t list)
             sr = cpu_get_sr();
             cpu_set_sr(0x2700);
             vdp_ctrl16(0x8F02);
-            vdp_ctrl(vram_write(vram));
+            reg_d2 = vram_write(vram);
+            vdp_ctrl(reg_d2);
             do {
                 vdp_data(rd16(at));
                 at += 2;
@@ -216,6 +219,7 @@ uint16_t NextJob(uint32_t *list)
         wr32(v_bitsLeft, src + 2 + length);
     } else {
         wr16(v_jobLength, (uint16_t)(bus_rd8(src) + 1));
+        reg_d2 = (reg_d2 & 0xFFFF0000u) | 8;
         wr16(v_bitsLeft, 8);
         uint16_t first = bus_rd16(src);
         wr16(v_bitBuffer, (uint16_t)(first << 8 | first >> 8));
@@ -280,6 +284,7 @@ void JobDecodeToVram(void)
             src = DecodeTile(src);
             buf = PackTile(buf);
         } while (n-- != 0);
+        reg_d2 |= 0xFFFF;                    /* the dbf counter's end */
         buf = RAM_BASE | v_jobBuffer;
         QueueTileDma(bytes, &buf, &vram);
         wait_buffer();
