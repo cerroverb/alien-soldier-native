@@ -1474,6 +1474,73 @@
 050AF0 GaropaRock         # type $408
 050D50 GaropaDoor         # type $418
 050E0C GaropaPiece        # type $420
+# ---- Z-Leo, stage 24's boss (type $3F8) and its objects (types $40C, $468-$478, $498)
+051AD6 ZLeo
+051B72 ZLeoState
+051BBE ZLeoState00
+051C32 ZLeoState02
+051E0E ZLeoState04
+052046 ZLeoDeathStart
+052096 ZLeoState06
+0520C8 ZLeoState08
+052138 ZLeoState0A
+05218C ZLeoState0C
+051EB6 ZLeoState10
+051EFE ZLeoState12
+051F76 ZLeoState14
+051FAA ZLeoState16
+051FE8 ZLeoState18
+05200C ZLeoState1A
+052028 ZLeoState1C
+0521D6 ZLeoState1E
+05222A ZLeoState38
+05228A ZLeoState20
+05229E ZLeoState22
+0522C4 ZLeoState24
+0522F6 ZLeoRiseStart
+05231A ZLeoState26
+052368 ZLeoState28
+0523AA ZLeoState2A
+052400 ZLeoState2C
+052450 ZLeoState2E
+05248E ZLeoState30
+0524EE ZLeoState32
+05257E ZLeoState34
+05260A ZLeoState36
+052624 ZLeoFloorBody
+05262E ZLeoBody
+052682 ZLeoRows
+052766 ZLeoFlamesShow
+05279E ZLeoFloorSpawn
+0527DE ZLeoMouthChunks
+0527F2 ZLeoRoarChunks
+052806 ZLeoHintTable
+05287A ZLeoChunks
+0528B2 ZLeoClawPicture
+0528D8 ZLeoFlames
+0528FE ZLeoFlameColumn
+05293C ZLeoClaws
+05294E ZLeoClaw
+052990 ZLeoDeathTint
+0529CE ZLeoDebris
+052A54 ZLeoFloorFall
+052A80 ZLeoScript
+052C34 ZLeoFrame
+052EE4 ZLeoPlaneB
+052F32 ZLeoFire
+05305A ZLeoShot
+0530EE ZLeoSpawnOrbiter
+053182 ZLeoOrbiter
+053282 ZLeoShard
+053318 ZLeoClawThrow
+0533BE ZLeoThrownClaw
+0533D6 ZLeoSpawnPickup
+0534AC ZLeoCarrier
+052512 ZLeoPaletteCycle
+051BBC ZLeoStateNone          # an rts (phase 0 of the state table at $51B82)
+0521C0 ZLeoState0E            # an rts
+052EE2 ZLeoFloor              # type $40C, an rts
+
 # ---- the Caterpillar
 03D0AE Caterpillar           # type $128, the wave's controller (the table at $3D0BE)
 03D0C2 CaterpillarStart
