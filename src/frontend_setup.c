@@ -417,3 +417,167 @@ void SetupFloor(void)
     } while ((int32_t)(d0 - 0xA00000) < 0);
     QueueVramDma(0x7000, 0xFFFF9400, 0x8F02, 0x94019340);
 }
+
+/* $01F496. The weapons' choice, A, C or Start the next slot (after the fourth, the next
+ * state), B the slot before (its weapon back), the pad's directions move the slot's weapon in
+ * the 3x2 grid. The six weapons' names drawn, the chosen one lit in state 0. */
+void SetupChoose(void)
+{
+    if (rd8(v_padPressed) & 0xE0) {
+        wr16(0x8134, 0xE);
+        QueueSoundUnless2(0xDF);
+        wr16(0xA24E, (uint16_t)(rd16(0xA24E) + 2));
+        if ((int16_t)(rd16(0xA24E) - 8) >= 0) {
+            wr16(0xA24E, 6);
+            wr16(0xA29C, (uint16_t)(rd16(0xA29C) + 2));
+            wr16(0x812A, 0xFFE0);
+            wr16(0xA02A, 0x14);
+        }
+    }
+    if (rd16(0xA24E) && (rd8(v_padPressed) & 0x10)) {
+        wr16(0x8134, 0xE);
+        QueueSoundUnless2(0xDE);
+        wr16(0xA24E, (uint16_t)(rd16(0xA24E) - 2));
+        if ((int16_t)rd16(0xA24E) < 0) wr16(0xA24E, 0);
+        wr16(0x8128, rd16((uint16_t)(0xA250 + rd16(0xA24E))));
+        wr16(0x803C, rd16(0xA24E));
+        wr16(0x8238, 0);
+        sub_17BFC();
+    } else {
+        wr16(0x803C, rd16(0xA24E));
+        uint16_t row = rd16(0x8128) & 0xC, col = rd16(0x8128) & 2, moved = 0;
+        uint8_t p = rd8(v_padPressed);
+        if (row && (p & 1)) { row = (uint16_t)(row - 4); moved++; }
+        if (row != 8 && (p & 2)) { row = (uint16_t)(row + 4); moved++; }
+        if (!col && (p & 8)) { col = (uint16_t)(col + 2); moved++; }
+        if (col && (p & 4)) { col = (uint16_t)(col - 2); moved++; }
+        wr16(0x8128, (uint16_t)(col + row));
+        wr16((uint16_t)(0xA250 + rd16(0xA24E)), rd16(0x8128));
+        wr16(0x8040, moved);
+        sub_1319E();
+        if (rd16(0x8040)) {
+            QueueSoundUnless2(0xDB);
+            wr16(0x8238, 0);
+            sub_17BFC();
+        }
+    }
+    wr16(0x8040, 0);
+    do {
+        uint16_t i = rd16(0x8040);
+        uint16_t tile = 0x8100;
+        if (!rd16(0xA29C) && i == rd16(0x8128)) tile = 0xE100;
+        uint16_t vram = rom16(0x01F5EE + i);
+        DrawText(tile, vram, rom32(0x01F5EE + 0xC + (uint16_t)(i << 1)));
+        wr16(0x8040, (uint16_t)(rd16(0x8040) + 2));
+    } while (rd16(0x8040) != 0xC);
+}
+
+/* $01F14E. State 0, the weapons, once the plane is in place, the choice, the cursor's sprite
+ * (its place from the tables at $1F1A6 and $1F19A) on odd frames. */
+void SetupWeapons(void)
+{
+    SetupArrows3();
+    SetupFlash();
+    if (ScrollToward()) return;
+    wr16(0xA02A, 0x12);
+    FillAmmo();
+    SetupChoose();
+    if (!bit8(0xA281, 0)) return;
+    uint16_t i = rd16(0x8128);
+    wr16(0xA100, rom16(0x01F1A6 + i));
+    wr16(0xA102, 0xB00);
+    wr16(0xA104, 0xC6F0);
+    wr16(0xA106, rom16(0x01F19A + i));
+    wr16(0xA108, 0xFFFF);
+    DrawSpriteList(0xFFFFA100);
+}
+
+/* $01F238. State 2, the controls, left and right the layout (0-$19), down, A, C or Start the
+ * next state, up or B the one before, the line drawn. */
+void SetupControls(void)
+{
+    SetupArrows3();
+    SetupFlash();
+    if (ScrollToward()) return;
+    FillAmmo();
+    uint16_t i = rd16(0x812C);
+    if (i && (rd8(v_padPressed) & 4)) i--;
+    if ((int16_t)(i - 0x19) < 0 && (rd8(v_padPressed) & 8)) i++;
+    if (i != rd16(0x812C)) {
+        wr16(0x812C, i);
+        QueueSoundUnless2(0xDB);
+    }
+    uint8_t p = rd8(v_padPressed);
+    if ((p & 2) || (p & 0xE0)) {
+        wr16(0x8134, 0xE);
+        wr16(0xA29C, (uint16_t)(rd16(0xA29C) + 2));
+        wr16(0x812A, (uint16_t)(rd16(0x812A) - 0x10));
+        QueueSoundUnless2(0xAD);
+    } else if ((rd8(v_padPressed) & 1) || (rd8(v_padPressed) & 0x10)) {
+        wr16(0x8134, 0xE);
+        wr16(0xA29C, (uint16_t)(rd16(0xA29C) - 2));
+        wr16(0x812A, 0);
+    }
+    DrawControlsLineLit();
+}
+
+/* $01F356. State 4, the third line, A, C or Start the next state (plane B's strips from the
+ * start), up or B the one before, the line drawn. */
+void SetupMore(void)
+{
+    SetupArrows3();
+    SetupFlash();
+    if (ScrollToward()) return;
+    FillAmmo();
+    if (rd8(v_padPressed) & 0xE0) {
+        wr16(0x8134, 0xE);
+        wr16(0xA29C, (uint16_t)(rd16(0xA29C) + 2));
+        wr16(0xA940, 0x6000);
+        wr16(0xA944, 0x1F);
+        wr16(0xA946, 0);
+    } else if ((rd8(v_padPressed) & 1) || (rd8(v_padPressed) & 0x10)) {
+        wr16(0x8134, 0xE);
+        wr16(0xA29C, (uint16_t)(rd16(0xA29C) - 2));
+        wr16(0x812A, (uint16_t)(rd16(0x812A) + 0x10));
+    }
+    DrawSetupLine3Lit();
+}
+
+/* $01F3B8. State 6, plane B redrawn, four strips a frame, then the next state, the plane's y 0. */
+void SetupClear(void)
+{
+    sub_10DB2();
+    sub_10DB2();
+    sub_10DB2();
+    sub_10DB2();
+    if ((int16_t)rd16(0xA944) >= 0) return;
+    wr16(0xA29C, (uint16_t)(rd16(0xA29C) + 2));
+    wr16(0xA02A, 0);
+    wr16(0xA90C, 0);
+}
+
+/* $01F3E6. State 8, the confirmation's eight texts (the table at $1F424), its palette. */
+void SetupConfirm(void)
+{
+    wr16(0xA29C, (uint16_t)(rd16(0xA29C) + 2));
+    wr16(0x8040, 0);
+    do {
+        uint16_t i = rd16(0x8040);
+        DrawText(rom16(0x01F424 + i), rom16(0x01F426 + i), rom32(0x01F428 + i));
+        wr16(0x8040, (uint16_t)(rd16(0x8040) + 8));
+    } while (rd16(0x8040) != 0x40);
+    PaletteFromList(0x00B954);
+}
+
+/* $01F464. State $A, Start begins the game (a fade to white, a sound). */
+void SetupStart(void)
+{
+    SetupArrows2();
+    if (!(rd8(v_padPressed) & 0x80)) return;
+    wr16(0xA29C, (uint16_t)(rd16(0xA29C) + 2));
+    wr16(v_fadeMode, 2);
+    wr16(v_fadeLevel, 0);
+    wr16(v_fadeComponents, 0xE000);
+    QueueSound(1);
+    FillAmmo();
+}

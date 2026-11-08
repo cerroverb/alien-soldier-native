@@ -1057,14 +1057,14 @@
 #define SYM_FillAmmo 0x01F072u
 #define SYM_WeaponSetup 0x01F084u
 #define SYM_WeaponSetupState 0x01F12Cu
-#define SYM_sub_1F14E 0x01F14Eu
-#define SYM_sub_1F238 0x01F238u
-#define SYM_sub_1F356 0x01F356u
-#define SYM_sub_1F3B8 0x01F3B8u
-#define SYM_sub_1F3E6 0x01F3E6u
-#define SYM_sub_1F464 0x01F464u
+#define SYM_SetupWeapons 0x01F14Eu
+#define SYM_SetupControls 0x01F238u
+#define SYM_SetupMore 0x01F356u
+#define SYM_SetupClear 0x01F3B8u
+#define SYM_SetupConfirm 0x01F3E6u
+#define SYM_SetupStart 0x01F464u
 #define SYM_sub_1F494 0x01F494u
-#define SYM_sub_1F496 0x01F496u
+#define SYM_SetupChoose 0x01F496u
 #define SYM_DrawSetupTitle 0x01F612u
 #define SYM_DrawControlsLine 0x01F696u
 #define SYM_FindControls 0x01F6ACu
@@ -4732,14 +4732,14 @@ static const struct sym rom_syms[] = {
     { 0x01F072u, "FillAmmo" },
     { 0x01F084u, "WeaponSetup" },
     { 0x01F12Cu, "WeaponSetupState" },
-    { 0x01F14Eu, "sub_1F14E" },
-    { 0x01F238u, "sub_1F238" },
-    { 0x01F356u, "sub_1F356" },
-    { 0x01F3B8u, "sub_1F3B8" },
-    { 0x01F3E6u, "sub_1F3E6" },
-    { 0x01F464u, "sub_1F464" },
+    { 0x01F14Eu, "SetupWeapons" },
+    { 0x01F238u, "SetupControls" },
+    { 0x01F356u, "SetupMore" },
+    { 0x01F3B8u, "SetupClear" },
+    { 0x01F3E6u, "SetupConfirm" },
+    { 0x01F464u, "SetupStart" },
     { 0x01F494u, "sub_1F494" },
-    { 0x01F496u, "sub_1F496" },
+    { 0x01F496u, "SetupChoose" },
     { 0x01F612u, "DrawSetupTitle" },
     { 0x01F696u, "DrawControlsLine" },
     { 0x01F6ACu, "FindControls" },

@@ -465,7 +465,14 @@
 01F05E ResetAmmo
 01F072 FillAmmo
 01F084 WeaponSetup
-01F12C WeaponSetupState
+01F12C WeaponSetupState      # the states, the words at $1F140, from $1F14E
+01F496 SetupChoose
+01F14E SetupWeapons
+01F238 SetupControls
+01F356 SetupMore
+01F3B8 SetupClear
+01F3E6 SetupConfirm
+01F464 SetupStart
 01F612 DrawSetupTitle
 01F696 DrawControlsLine
 01F6AC FindControls
