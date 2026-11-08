@@ -981,6 +981,111 @@
 026BBA RasterNone            # an rts
 026B8C RasterEffect          # the stage's raster effect (the words at $26B9C, from $26BA6)
 
+# ---- Jampan, stage 18's boss (types $218-$23C)
+04912E Jampan                # type $218, JampanStep, then plane B by the head
+049138 JampanStep            # the counter, the death, the bob, the state (the words at $491D6, each from itself)
+049240 JampanWait
+049258 JampanInit
+0492F4 JampanParts
+049440 JampanChunks
+04953E JampanState04
+049570 JampanState06
+0495C6 JampanState08
+049610 JampanState0A
+04964A JampanState0C
+049666 JampanState0E
+0496AA JampanState10
+0496CE JampanState12
+0496EE JampanState14
+0497AA JampanState16
+0497FE JampanState18
+049862 JampanState1A
+049898 JampanState1C
+0498C0 JampanState1E
+0498F2 JampanState20
+049930 JampanState22
+049950 JampanState24
+049992 JampanState26
+049A14 JampanState28
+049A7E JampanState2E
+049AAE JampanState30
+049ACE JampanState32
+049AF6 JampanState34
+049B2A JampanState36
+049B64 JampanState38
+049BBC JampanState3A
+049BE6 JampanState3C
+049C04 JampanState3E
+049C72 JampanState40
+049C90 JampanState42
+049CC8 JampanState44
+049CE2 JampanState46
+049D12 JampanState48
+049D56 JampanState4A
+049D70 JampanState4C
+049D92 JampanState4E
+049DB2 JampanState52
+049E26 JampanState54
+049E64 JampanState56
+049E9A JampanState58
+049ED2 JampanTint
+049EB2 JampanState5A
+049EEC JampanState5C
+049F0E JampanState5E
+049F22 JampanState60
+049F40 JampanState62
+049F88 JampanState64
+049FEE JampanState66
+04A018 JampanEndTimer
+04A026 JampanEndCount
+04A07E JampanFollowX
+04A08A StepTowardPlayerX
+04A0A8 JampanFollowY
+04A0C6 JampanAimTilt
+04A0F8 JampanTiltY
+04A118 JampanTailOn
+04A144 JampanTailOff
+04A160 JampanTail            # the tail from the first segment (a2 the sine table)
+04A6E0 JampanCamera
+04A6FA JampanTurn            # the 16 segments placed from the head by $9400-$942A (a2, the sine table)
+04A78A PlaceTurned           # a0 from a1 at radius d4, turned by d5-d7 (a2 the sine table)
+04A034 JampanRemains         # type $23C (the words at $4A040)
+04A044 JampanRemainsInit
+04A078 JampanRemainsTurn
+04A1E4 JampanShot            # type $238 (the words at $4A218)
+04A222 JampanShotInit
+04A236 JampanShotBounce
+04A270 JampanShotWait
+04A2B2 JampanShotBurst
+04A300 JampanSwing           # type $234 (the words at $4A322)
+04A316 JampanSwingState
+04A328 JampanSwingWait
+04A340 JampanSwingMove
+04A368 JampanArm             # type $220 (the words at $4A3C4)
+04A3B8 JampanArmState
+04A3CA JampanArmWait
+04A3D8 JampanArmReach
+04A40C JampanArmBack
+04A432 JampanHand            # type $224 (the words at $4A470)
+04A464 JampanHandState
+04A478 JampanHandWait
+04A48A JampanHandShow
+04A4A2 JampanHandOpen
+04A50C JampanHandClose
+04A53A JampanJaw             # type $228 (the words at $4A546)
+04A54E JampanJawInit
+04A56C JampanJawWait
+04A57E JampanJawOpen
+04A5F0 JampanJawClose
+04A65E JampanDebugPad        # pad 1 turns the body (a test left in)
+049DB0 JampanState50         # an rts
+04A016 JampanState68         # an rts
+04A116 JampanNothing         # an rts
+04A2FE JampanShotState8      # an rts
+04A366 JampanSwingState4     # an rts
+049A7A JampanState2A         # an rts
+049A7C JampanState2C         # an rts
+
 # ---- work RAM
 FFF700 v_dmaCommand          # a DMA's command, written out from here as two words
 FFF704 v_frameReady          # set at the reset's end
