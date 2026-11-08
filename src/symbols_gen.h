@@ -3140,71 +3140,71 @@
 #define SYM_BugmaxBob 0x04DBB0u
 #define SYM_BugmaxChaseX 0x04DBDEu
 #define SYM_BugmaxChaseY 0x04DCDCu
-#define SYM_sub_4DDD2 0x04DDD2u
-#define SYM_sub_4E060 0x04E060u
-#define SYM_sub_4E2A0 0x04E2A0u
-#define SYM_sub_4E2BC 0x04E2BCu
-#define SYM_sub_4E2CE 0x04E2CEu
-#define SYM_sub_4E2F0 0x04E2F0u
-#define SYM_sub_4E306 0x04E306u
-#define SYM_sub_4E308 0x04E308u
-#define SYM_sub_4E30A 0x04E30Au
-#define SYM_sub_4E354 0x04E354u
-#define SYM_sub_4E36C 0x04E36Cu
-#define SYM_sub_4E38A 0x04E38Au
-#define SYM_sub_4E3C2 0x04E3C2u
-#define SYM_sub_4E3E4 0x04E3E4u
-#define SYM_sub_4E3FE 0x04E3FEu
-#define SYM_sub_4E41E 0x04E41Eu
-#define SYM_sub_4E454 0x04E454u
-#define SYM_sub_4E47A 0x04E47Au
-#define SYM_sub_4E49C 0x04E49Cu
-#define SYM_sub_4E4B6 0x04E4B6u
-#define SYM_sub_4E4CC 0x04E4CCu
-#define SYM_sub_4E4E8 0x04E4E8u
-#define SYM_sub_4E52A 0x04E52Au
-#define SYM_sub_4E532 0x04E532u
-#define SYM_sub_4E5C0 0x04E5C0u
-#define SYM_sub_4E602 0x04E602u
-#define SYM_sub_4E63A 0x04E63Au
-#define SYM_sub_4E644 0x04E644u
-#define SYM_sub_4E64A 0x04E64Au
-#define SYM_sub_4E658 0x04E658u
-#define SYM_sub_4E668 0x04E668u
-#define SYM_sub_4E6D4 0x04E6D4u
-#define SYM_sub_4E708 0x04E708u
-#define SYM_sub_4E720 0x04E720u
-#define SYM_sub_4E74C 0x04E74Cu
-#define SYM_sub_4E784 0x04E784u
-#define SYM_sub_4E7A2 0x04E7A2u
-#define SYM_sub_4E7CA 0x04E7CAu
-#define SYM_sub_4E7E4 0x04E7E4u
-#define SYM_sub_4E7FE 0x04E7FEu
-#define SYM_sub_4E81A 0x04E81Au
-#define SYM_sub_4E832 0x04E832u
-#define SYM_sub_4E846 0x04E846u
-#define SYM_sub_4E858 0x04E858u
-#define SYM_sub_4E86E 0x04E86Eu
-#define SYM_sub_4E882 0x04E882u
-#define SYM_sub_4E8BE 0x04E8BEu
-#define SYM_sub_4E8D2 0x04E8D2u
-#define SYM_sub_4EAC4 0x04EAC4u
-#define SYM_sub_4EB3E 0x04EB3Eu
-#define SYM_sub_4EB4E 0x04EB4Eu
-#define SYM_sub_4EB58 0x04EB58u
-#define SYM_sub_4EB7C 0x04EB7Cu
-#define SYM_sub_4EB84 0x04EB84u
-#define SYM_sub_4EB8E 0x04EB8Eu
-#define SYM_sub_4EB98 0x04EB98u
-#define SYM_sub_4EBAC 0x04EBACu
-#define SYM_sub_4EBD4 0x04EBD4u
-#define SYM_sub_4EC1C 0x04EC1Cu
-#define SYM_sub_4EC42 0x04EC42u
-#define SYM_sub_4EC5E 0x04EC5Eu
-#define SYM_sub_4ED02 0x04ED02u
-#define SYM_sub_4ED14 0x04ED14u
-#define SYM_sub_4ED2A 0x04ED2Au
-#define SYM_sub_4ED72 0x04ED72u
+#define SYM_Viper 0x04DDD2u
+#define SYM_ViperState00 0x04E060u
+#define SYM_ViperState02 0x04E2A0u
+#define SYM_ViperState04 0x04E2BCu
+#define SYM_ViperState06 0x04E2CEu
+#define SYM_ViperState08 0x04E2F0u
+#define SYM_ViperStateIdle 0x04E306u
+#define SYM_ViperStateIdle2 0x04E308u
+#define SYM_ViperState12 0x04E30Au
+#define SYM_ViperState14 0x04E354u
+#define SYM_ViperState16 0x04E36Cu
+#define SYM_ViperState18 0x04E38Au
+#define SYM_ViperState1A 0x04E3C2u
+#define SYM_ViperState1C 0x04E3E4u
+#define SYM_ViperState1E 0x04E3FEu
+#define SYM_ViperState20 0x04E41Eu
+#define SYM_ViperState22 0x04E454u
+#define SYM_ViperState24 0x04E47Au
+#define SYM_ViperState26 0x04E49Cu
+#define SYM_ViperState28 0x04E4B6u
+#define SYM_ViperState2A 0x04E4CCu
+#define SYM_ViperCorePlace 0x04E4E8u
+#define SYM_ViperCoreShow 0x04E52Au
+#define SYM_ViperState2C 0x04E532u
+#define SYM_ViperBlink 0x04E5C0u
+#define SYM_ViperFront 0x04E602u
+#define SYM_ViperState2E 0x04E63Au
+#define SYM_ViperState30 0x04E644u
+#define SYM_ViperState32 0x04E64Au
+#define SYM_ViperState34 0x04E658u
+#define SYM_ViperState36 0x04E668u
+#define SYM_ViperState38 0x04E6D4u
+#define SYM_ViperState3A 0x04E708u
+#define SYM_ViperState3C 0x04E720u
+#define SYM_ViperState3E 0x04E74Cu
+#define SYM_ViperState40 0x04E784u
+#define SYM_ViperState42 0x04E7A2u
+#define SYM_ViperState44 0x04E7CAu
+#define SYM_ViperState46 0x04E7E4u
+#define SYM_ViperState48 0x04E7FEu
+#define SYM_ViperState4A 0x04E81Au
+#define SYM_ViperState4C 0x04E832u
+#define SYM_ViperState4E 0x04E846u
+#define SYM_ViperState50 0x04E858u
+#define SYM_ViperState52 0x04E86Eu
+#define SYM_ViperState54 0x04E882u
+#define SYM_ViperState56 0x04E8BEu
+#define SYM_ViperState58 0x04E8D2u
+#define SYM_ViperShuffle 0x04EAC4u
+#define SYM_ViperState5A 0x04EB3Eu
+#define SYM_ViperState5C 0x04EB4Eu
+#define SYM_ViperState5E 0x04EB58u
+#define SYM_ViperState60 0x04EB7Cu
+#define SYM_ViperState62 0x04EB84u
+#define SYM_ViperState64 0x04EB8Eu
+#define SYM_ViperState66 0x04EB98u
+#define SYM_ViperState68 0x04EBACu
+#define SYM_ViperState6A 0x04EBD4u
+#define SYM_ViperState6C 0x04EC1Cu
+#define SYM_ViperState6E 0x04EC42u
+#define SYM_ViperState70 0x04EC5Eu
+#define SYM_ViperState72 0x04ED02u
+#define SYM_ViperState74 0x04ED14u
+#define SYM_ViperState76 0x04ED2Au
+#define SYM_ViperState78 0x04ED72u
 #define SYM_ViperShield 0x04ED96u
 #define SYM_ViperShieldIdle 0x04EDB8u
 #define SYM_ViperShieldThrow 0x04EDBAu
@@ -3229,29 +3229,29 @@
 #define SYM_ViperBladeFly 0x04F1FCu
 #define SYM_ViperSpark 0x04F22Cu
 #define SYM_ViperBladeRest 0x04F26Cu
-#define SYM_sub_4F26E 0x04F26Eu
-#define SYM_sub_4F2CC 0x04F2CCu
-#define SYM_sub_4F32C 0x04F32Cu
-#define SYM_sub_4F37C 0x04F37Cu
-#define SYM_sub_4F38A 0x04F38Au
-#define SYM_sub_4F3D2 0x04F3D2u
-#define SYM_sub_4F47A 0x04F47Au
-#define SYM_sub_4F4CC 0x04F4CCu
-#define SYM_sub_4F4F8 0x04F4F8u
+#define SYM_ViperSpeedWobble 0x04F26Eu
+#define SYM_ViperTrailReset 0x04F2CCu
+#define SYM_ViperSpreadStart 0x04F32Cu
+#define SYM_ViperSpinMove 0x04F37Cu
+#define SYM_ViperAimSpin 0x04F38Au
+#define SYM_ViperAimCentre 0x04F3D2u
+#define SYM_ViperSpread 0x04F47Au
+#define SYM_ViperMove 0x04F4CCu
+#define SYM_ViperPictures 0x04F4F8u
 #define SYM_ViperPicture 0x04F530u
-#define SYM_sub_4F5F0 0x04F5F0u
-#define SYM_sub_4F64E 0x04F64Eu
-#define SYM_sub_4F70C 0x04F70Cu
-#define SYM_sub_4F74A 0x04F74Au
-#define SYM_sub_4F75E 0x04F75Eu
-#define SYM_sub_4F768 0x04F768u
-#define SYM_sub_4F77A 0x04F77Au
-#define SYM_sub_4F78A 0x04F78Au
-#define SYM_sub_4F794 0x04F794u
-#define SYM_sub_4F7C0 0x04F7C0u
-#define SYM_sub_4F7FE 0x04F7FEu
-#define SYM_sub_4F83C 0x04F83Cu
-#define SYM_sub_4F886 0x04F886u
+#define SYM_ViperCoreBurst 0x04F5F0u
+#define SYM_ViperCoreDone 0x04F64Eu
+#define SYM_ViperAura 0x04F70Cu
+#define SYM_ViperAuraState 0x04F74Au
+#define SYM_ViperAuraState0 0x04F75Eu
+#define SYM_ViperAuraState2 0x04F768u
+#define SYM_ViperAuraState4 0x04F77Au
+#define SYM_ViperAuraState6 0x04F78Au
+#define SYM_ViperRing1 0x04F794u
+#define SYM_ViperRing2 0x04F7C0u
+#define SYM_ViperRing3 0x04F7FEu
+#define SYM_ViperAuraClear 0x04F83Cu
+#define SYM_ViperAuraDma 0x04F886u
 #define SYM_sub_4F8F0 0x04F8F0u
 #define SYM_sub_4F956 0x04F956u
 #define SYM_sub_4FB1C 0x04FB1Cu
@@ -7046,71 +7046,71 @@ static const struct sym rom_syms[] = {
     { 0x04DBB0u, "BugmaxBob" },
     { 0x04DBDEu, "BugmaxChaseX" },
     { 0x04DCDCu, "BugmaxChaseY" },
-    { 0x04DDD2u, "sub_4DDD2" },
-    { 0x04E060u, "sub_4E060" },
-    { 0x04E2A0u, "sub_4E2A0" },
-    { 0x04E2BCu, "sub_4E2BC" },
-    { 0x04E2CEu, "sub_4E2CE" },
-    { 0x04E2F0u, "sub_4E2F0" },
-    { 0x04E306u, "sub_4E306" },
-    { 0x04E308u, "sub_4E308" },
-    { 0x04E30Au, "sub_4E30A" },
-    { 0x04E354u, "sub_4E354" },
-    { 0x04E36Cu, "sub_4E36C" },
-    { 0x04E38Au, "sub_4E38A" },
-    { 0x04E3C2u, "sub_4E3C2" },
-    { 0x04E3E4u, "sub_4E3E4" },
-    { 0x04E3FEu, "sub_4E3FE" },
-    { 0x04E41Eu, "sub_4E41E" },
-    { 0x04E454u, "sub_4E454" },
-    { 0x04E47Au, "sub_4E47A" },
-    { 0x04E49Cu, "sub_4E49C" },
-    { 0x04E4B6u, "sub_4E4B6" },
-    { 0x04E4CCu, "sub_4E4CC" },
-    { 0x04E4E8u, "sub_4E4E8" },
-    { 0x04E52Au, "sub_4E52A" },
-    { 0x04E532u, "sub_4E532" },
-    { 0x04E5C0u, "sub_4E5C0" },
-    { 0x04E602u, "sub_4E602" },
-    { 0x04E63Au, "sub_4E63A" },
-    { 0x04E644u, "sub_4E644" },
-    { 0x04E64Au, "sub_4E64A" },
-    { 0x04E658u, "sub_4E658" },
-    { 0x04E668u, "sub_4E668" },
-    { 0x04E6D4u, "sub_4E6D4" },
-    { 0x04E708u, "sub_4E708" },
-    { 0x04E720u, "sub_4E720" },
-    { 0x04E74Cu, "sub_4E74C" },
-    { 0x04E784u, "sub_4E784" },
-    { 0x04E7A2u, "sub_4E7A2" },
-    { 0x04E7CAu, "sub_4E7CA" },
-    { 0x04E7E4u, "sub_4E7E4" },
-    { 0x04E7FEu, "sub_4E7FE" },
-    { 0x04E81Au, "sub_4E81A" },
-    { 0x04E832u, "sub_4E832" },
-    { 0x04E846u, "sub_4E846" },
-    { 0x04E858u, "sub_4E858" },
-    { 0x04E86Eu, "sub_4E86E" },
-    { 0x04E882u, "sub_4E882" },
-    { 0x04E8BEu, "sub_4E8BE" },
-    { 0x04E8D2u, "sub_4E8D2" },
-    { 0x04EAC4u, "sub_4EAC4" },
-    { 0x04EB3Eu, "sub_4EB3E" },
-    { 0x04EB4Eu, "sub_4EB4E" },
-    { 0x04EB58u, "sub_4EB58" },
-    { 0x04EB7Cu, "sub_4EB7C" },
-    { 0x04EB84u, "sub_4EB84" },
-    { 0x04EB8Eu, "sub_4EB8E" },
-    { 0x04EB98u, "sub_4EB98" },
-    { 0x04EBACu, "sub_4EBAC" },
-    { 0x04EBD4u, "sub_4EBD4" },
-    { 0x04EC1Cu, "sub_4EC1C" },
-    { 0x04EC42u, "sub_4EC42" },
-    { 0x04EC5Eu, "sub_4EC5E" },
-    { 0x04ED02u, "sub_4ED02" },
-    { 0x04ED14u, "sub_4ED14" },
-    { 0x04ED2Au, "sub_4ED2A" },
-    { 0x04ED72u, "sub_4ED72" },
+    { 0x04DDD2u, "Viper" },
+    { 0x04E060u, "ViperState00" },
+    { 0x04E2A0u, "ViperState02" },
+    { 0x04E2BCu, "ViperState04" },
+    { 0x04E2CEu, "ViperState06" },
+    { 0x04E2F0u, "ViperState08" },
+    { 0x04E306u, "ViperStateIdle" },
+    { 0x04E308u, "ViperStateIdle2" },
+    { 0x04E30Au, "ViperState12" },
+    { 0x04E354u, "ViperState14" },
+    { 0x04E36Cu, "ViperState16" },
+    { 0x04E38Au, "ViperState18" },
+    { 0x04E3C2u, "ViperState1A" },
+    { 0x04E3E4u, "ViperState1C" },
+    { 0x04E3FEu, "ViperState1E" },
+    { 0x04E41Eu, "ViperState20" },
+    { 0x04E454u, "ViperState22" },
+    { 0x04E47Au, "ViperState24" },
+    { 0x04E49Cu, "ViperState26" },
+    { 0x04E4B6u, "ViperState28" },
+    { 0x04E4CCu, "ViperState2A" },
+    { 0x04E4E8u, "ViperCorePlace" },
+    { 0x04E52Au, "ViperCoreShow" },
+    { 0x04E532u, "ViperState2C" },
+    { 0x04E5C0u, "ViperBlink" },
+    { 0x04E602u, "ViperFront" },
+    { 0x04E63Au, "ViperState2E" },
+    { 0x04E644u, "ViperState30" },
+    { 0x04E64Au, "ViperState32" },
+    { 0x04E658u, "ViperState34" },
+    { 0x04E668u, "ViperState36" },
+    { 0x04E6D4u, "ViperState38" },
+    { 0x04E708u, "ViperState3A" },
+    { 0x04E720u, "ViperState3C" },
+    { 0x04E74Cu, "ViperState3E" },
+    { 0x04E784u, "ViperState40" },
+    { 0x04E7A2u, "ViperState42" },
+    { 0x04E7CAu, "ViperState44" },
+    { 0x04E7E4u, "ViperState46" },
+    { 0x04E7FEu, "ViperState48" },
+    { 0x04E81Au, "ViperState4A" },
+    { 0x04E832u, "ViperState4C" },
+    { 0x04E846u, "ViperState4E" },
+    { 0x04E858u, "ViperState50" },
+    { 0x04E86Eu, "ViperState52" },
+    { 0x04E882u, "ViperState54" },
+    { 0x04E8BEu, "ViperState56" },
+    { 0x04E8D2u, "ViperState58" },
+    { 0x04EAC4u, "ViperShuffle" },
+    { 0x04EB3Eu, "ViperState5A" },
+    { 0x04EB4Eu, "ViperState5C" },
+    { 0x04EB58u, "ViperState5E" },
+    { 0x04EB7Cu, "ViperState60" },
+    { 0x04EB84u, "ViperState62" },
+    { 0x04EB8Eu, "ViperState64" },
+    { 0x04EB98u, "ViperState66" },
+    { 0x04EBACu, "ViperState68" },
+    { 0x04EBD4u, "ViperState6A" },
+    { 0x04EC1Cu, "ViperState6C" },
+    { 0x04EC42u, "ViperState6E" },
+    { 0x04EC5Eu, "ViperState70" },
+    { 0x04ED02u, "ViperState72" },
+    { 0x04ED14u, "ViperState74" },
+    { 0x04ED2Au, "ViperState76" },
+    { 0x04ED72u, "ViperState78" },
     { 0x04ED96u, "ViperShield" },
     { 0x04EDB8u, "ViperShieldIdle" },
     { 0x04EDBAu, "ViperShieldThrow" },
@@ -7135,29 +7135,29 @@ static const struct sym rom_syms[] = {
     { 0x04F1FCu, "ViperBladeFly" },
     { 0x04F22Cu, "ViperSpark" },
     { 0x04F26Cu, "ViperBladeRest" },
-    { 0x04F26Eu, "sub_4F26E" },
-    { 0x04F2CCu, "sub_4F2CC" },
-    { 0x04F32Cu, "sub_4F32C" },
-    { 0x04F37Cu, "sub_4F37C" },
-    { 0x04F38Au, "sub_4F38A" },
-    { 0x04F3D2u, "sub_4F3D2" },
-    { 0x04F47Au, "sub_4F47A" },
-    { 0x04F4CCu, "sub_4F4CC" },
-    { 0x04F4F8u, "sub_4F4F8" },
+    { 0x04F26Eu, "ViperSpeedWobble" },
+    { 0x04F2CCu, "ViperTrailReset" },
+    { 0x04F32Cu, "ViperSpreadStart" },
+    { 0x04F37Cu, "ViperSpinMove" },
+    { 0x04F38Au, "ViperAimSpin" },
+    { 0x04F3D2u, "ViperAimCentre" },
+    { 0x04F47Au, "ViperSpread" },
+    { 0x04F4CCu, "ViperMove" },
+    { 0x04F4F8u, "ViperPictures" },
     { 0x04F530u, "ViperPicture" },
-    { 0x04F5F0u, "sub_4F5F0" },
-    { 0x04F64Eu, "sub_4F64E" },
-    { 0x04F70Cu, "sub_4F70C" },
-    { 0x04F74Au, "sub_4F74A" },
-    { 0x04F75Eu, "sub_4F75E" },
-    { 0x04F768u, "sub_4F768" },
-    { 0x04F77Au, "sub_4F77A" },
-    { 0x04F78Au, "sub_4F78A" },
-    { 0x04F794u, "sub_4F794" },
-    { 0x04F7C0u, "sub_4F7C0" },
-    { 0x04F7FEu, "sub_4F7FE" },
-    { 0x04F83Cu, "sub_4F83C" },
-    { 0x04F886u, "sub_4F886" },
+    { 0x04F5F0u, "ViperCoreBurst" },
+    { 0x04F64Eu, "ViperCoreDone" },
+    { 0x04F70Cu, "ViperAura" },
+    { 0x04F74Au, "ViperAuraState" },
+    { 0x04F75Eu, "ViperAuraState0" },
+    { 0x04F768u, "ViperAuraState2" },
+    { 0x04F77Au, "ViperAuraState4" },
+    { 0x04F78Au, "ViperAuraState6" },
+    { 0x04F794u, "ViperRing1" },
+    { 0x04F7C0u, "ViperRing2" },
+    { 0x04F7FEu, "ViperRing3" },
+    { 0x04F83Cu, "ViperAuraClear" },
+    { 0x04F886u, "ViperAuraDma" },
     { 0x04F8F0u, "sub_4F8F0" },
     { 0x04F956u, "sub_4F956" },
     { 0x04FB1Cu, "sub_4FB1C" },

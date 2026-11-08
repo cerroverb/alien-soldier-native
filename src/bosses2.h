@@ -320,7 +320,92 @@ void BugmaxBomb(uint16_t obj);                                        /* $04D79C
 void BugmaxBombInit(uint16_t obj);                                    /* $04D7DA a5 */
 void BugmaxBombBounce(uint16_t obj);                                  /* $04D7E4 a5 */
 
-/* ---- Shield Viper's shields and pieces, stages 20-21 (bosses2_viper.c) ---- */
+/* ---- Shield Viper, stages 20-21's boss, its aura, shields and pieces (bosses2_viper.c) ---- */
+void Viper(uint16_t obj);                                             /* $04DDD2 a5 */
+void ViperState00(uint16_t obj);                                      /* $04E060 a5 */
+void ViperState02(uint16_t obj);                                      /* $04E2A0 a5 */
+void ViperState04(uint16_t obj);                                      /* $04E2BC a5 */
+void ViperState06(uint16_t obj);                                      /* $04E2CE a5 */
+void ViperState08(uint16_t obj);                                      /* $04E2F0 a5 */
+void ViperState12(uint16_t obj);                                      /* $04E30A a5 */
+void ViperState14(uint16_t obj);                                      /* $04E354 a5 */
+void ViperState16(uint16_t obj);                                      /* $04E36C a5 */
+void ViperState18(uint16_t obj);                                      /* $04E38A a5 */
+void ViperState1A(uint16_t obj);                                      /* $04E3C2 a5 */
+void ViperState1C(uint16_t obj);                                      /* $04E3E4 a5 */
+void ViperState1E(uint16_t obj);                                      /* $04E3FE a5 */
+void ViperState20(uint16_t obj);                                      /* $04E41E a5 */
+void ViperState22(uint16_t obj);                                      /* $04E454 a5 */
+void ViperState24(uint16_t obj);                                      /* $04E47A a5 */
+void ViperState26(uint16_t obj);                                      /* $04E49C a5 */
+void ViperState28(uint16_t obj);                                      /* $04E4B6 a5 */
+void ViperState2A(uint16_t obj);                                      /* $04E4CC a5 */
+void ViperState2C(uint16_t obj);                                      /* $04E532 a5 */
+void ViperState2E(uint16_t obj);                                      /* $04E63A a5 */
+void ViperState30(uint16_t obj);                                      /* $04E644 a5 */
+void ViperState32(uint16_t obj);                                      /* $04E64A a5 */
+void ViperState34(uint16_t obj);                                      /* $04E658 a5 */
+void ViperState36(uint16_t obj);                                      /* $04E668 a5 */
+void ViperState38(uint16_t obj);                                      /* $04E6D4 a5 */
+void ViperState3A(uint16_t obj);                                      /* $04E708 a5 */
+void ViperState3C(uint16_t obj);                                      /* $04E720 a5 */
+void ViperState3E(uint16_t obj);                                      /* $04E74C a5 */
+void ViperState40(uint16_t obj);                                      /* $04E784 a5 */
+void ViperState42(uint16_t obj);                                      /* $04E7A2 a5 */
+void ViperState44(uint16_t obj);                                      /* $04E7CA a5 */
+void ViperState46(uint16_t obj);                                      /* $04E7E4 a5 */
+void ViperState48(uint16_t obj);                                      /* $04E7FE a5 */
+void ViperState4A(uint16_t obj);                                      /* $04E81A a5 */
+void ViperState4C(uint16_t obj);                                      /* $04E832 a5 */
+void ViperState4E(uint16_t obj);                                      /* $04E846 a5 */
+void ViperState50(uint16_t obj);                                      /* $04E858 a5 */
+void ViperState52(uint16_t obj);                                      /* $04E86E a5 */
+void ViperState54(uint16_t obj);                                      /* $04E882 a5 */
+void ViperState56(uint16_t obj);                                      /* $04E8BE a5 */
+void ViperState58(uint16_t obj);                                      /* $04E8D2 a5 */
+void ViperState5A(uint16_t obj);                                      /* $04EB3E a5 */
+void ViperState5C(uint16_t obj);                                      /* $04EB4E a5 */
+void ViperState5E(uint16_t obj);                                      /* $04EB58 a5 */
+void ViperState60(uint16_t obj);                                      /* $04EB7C a5 */
+void ViperState62(uint16_t obj);                                      /* $04EB84 a5 */
+void ViperState64(uint16_t obj);                                      /* $04EB8E a5 */
+void ViperState66(uint16_t obj);                                      /* $04EB98 a5 */
+void ViperState68(uint16_t obj);                                      /* $04EBAC a5 */
+void ViperState6A(uint16_t obj);                                      /* $04EBD4 a5 */
+void ViperState6C(uint16_t obj);                                      /* $04EC1C a5 */
+void ViperState6E(uint16_t obj);                                      /* $04EC42 a5 */
+void ViperState70(uint16_t obj);                                      /* $04EC5E a5 */
+void ViperState72(uint16_t obj);                                      /* $04ED02 a5 */
+void ViperState74(uint16_t obj);                                      /* $04ED14 a5 */
+void ViperState76(uint16_t obj);                                      /* $04ED2A a5 */
+void ViperState78(uint16_t obj);                                      /* $04ED72 a5 */
+void ViperCorePlace(uint16_t obj);                                    /* $04E4E8 a5 */
+void ViperCoreShow(uint16_t obj);                                     /* $04E52A a5 */
+void ViperBlink(uint16_t obj);                                        /* $04E5C0 a5 */
+void ViperFront(uint16_t obj);                                        /* $04E602 a5 */
+void ViperShuffle(void);                                              /* $04EAC4 */
+void ViperSpeedWobble(void);                                          /* $04F26E */
+void ViperTrailReset(uint16_t obj);                                   /* $04F2CC a5 */
+void ViperSpreadStart(uint16_t obj);                                  /* $04F32C a5 */
+void ViperSpinMove(uint16_t obj);                                     /* $04F37C a5 */
+void ViperAimSpin(uint16_t x, uint16_t y, uint16_t obj);              /* $04F38A d0.w, d1.w, a5 */
+void ViperAimCentre(uint16_t obj);                                    /* $04F3D2 a5 */
+void ViperSpread(uint16_t obj);                                       /* $04F47A a5 */
+void ViperMove(uint16_t obj);                                         /* $04F4CC a5 */
+void ViperPictures(uint16_t obj);                                     /* $04F4F8 a5 */
+void ViperCoreBurst(uint16_t obj);                                    /* $04F5F0 a5 */
+void ViperCoreDone(uint16_t obj);                                     /* $04F64E a5 */
+void ViperAura(uint16_t obj);                                         /* $04F70C a5 */
+void ViperAuraState(uint16_t obj);                                    /* $04F74A a5 */
+void ViperAuraState0(uint16_t obj);                                   /* $04F75E a5 */
+void ViperAuraState2(uint16_t obj);                                   /* $04F768 a5 */
+void ViperAuraState4(uint16_t obj);                                   /* $04F77A a5 */
+void ViperAuraState6(uint16_t obj);                                   /* $04F78A a5 */
+void ViperRing1(void);                                                /* $04F794 */
+void ViperRing2(void);                                                /* $04F7C0 */
+void ViperRing3(void);                                                /* $04F7FE */
+void ViperAuraClear(void);                                            /* $04F83C */
+void ViperAuraDma(void);                                              /* $04F886 */
 void ViperShield(uint16_t obj);                                       /* $04ED96 a5 */
 void ViperShieldThrow(uint16_t obj);                                  /* $04EDBA a5 */
 void ViperShieldAim(uint16_t obj);                                    /* $04EDFE a5 */
