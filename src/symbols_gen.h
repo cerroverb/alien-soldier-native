@@ -40,28 +40,28 @@
 #define SYM_sub_0241A 0x00241Au
 #define SYM_sub_02428 0x002428u
 #define SYM_sub_0258C 0x00258Cu
-#define SYM_sub_0263E 0x00263Eu
-#define SYM_sub_02670 0x002670u
-#define SYM_sub_02686 0x002686u
-#define SYM_sub_026D4 0x0026D4u
-#define SYM_sub_02700 0x002700u
-#define SYM_sub_0272C 0x00272Cu
-#define SYM_sub_02746 0x002746u
-#define SYM_sub_027D8 0x0027D8u
-#define SYM_sub_02866 0x002866u
-#define SYM_sub_028AC 0x0028ACu
-#define SYM_sub_028C2 0x0028C2u
-#define SYM_sub_028EA 0x0028EAu
-#define SYM_sub_02906 0x002906u
-#define SYM_sub_0295C 0x00295Cu
-#define SYM_sub_02972 0x002972u
-#define SYM_sub_029B6 0x0029B6u
-#define SYM_sub_029D4 0x0029D4u
-#define SYM_sub_02A58 0x002A58u
-#define SYM_sub_02A68 0x002A68u
-#define SYM_sub_02BDC 0x002BDCu
-#define SYM_sub_02C08 0x002C08u
-#define SYM_sub_02C62 0x002C62u
+#define SYM_RunCommands 0x00263Eu
+#define SYM_CmdCopyToRam 0x002670u
+#define SYM_CmdCopyToVram 0x002686u
+#define SYM_CmdDecodeToRam 0x0026D4u
+#define SYM_CmdDecodeToVram 0x002700u
+#define SYM_CmdRleToRam 0x00272Cu
+#define SYM_CmdRleToVram 0x002746u
+#define SYM_NextJob 0x0027D8u
+#define SYM_RunJobs 0x002866u
+#define SYM_JobCopyToRam 0x0028ACu
+#define SYM_JobCopyToVram 0x0028C2u
+#define SYM_JobDecodeToRam 0x0028EAu
+#define SYM_JobDecodeToVram 0x002906u
+#define SYM_JobRleToRam 0x00295Cu
+#define SYM_JobRleToVram 0x002972u
+#define SYM_RleChunk 0x0029B6u
+#define SYM_RleRun 0x0029D4u
+#define SYM_ClearTilePixels 0x002A58u
+#define SYM_DecodeTile 0x002A68u
+#define SYM_PackTile 0x002BDCu
+#define SYM_WriteTileVram 0x002C08u
+#define SYM_QueueTileDma 0x002C62u
 #define SYM_sub_02D40 0x002D40u
 #define SYM_sub_02D6C 0x002D6Cu
 #define SYM_sub_02D94 0x002D94u
@@ -1329,6 +1329,8 @@ enum {
     v_vblankCount = 0xA280,
     v_modeTimer = 0xA282,
     v_mode = 0xA284,
+    v_tilePixels = 0xB400,
+    v_jobBuffer = 0xB600,
     v_sprites = 0xE000,
     v_palette = 0xE300,
     v_dmaCommand = 0xF700,
@@ -1340,6 +1342,13 @@ enum {
     v_dmaQueue = 0xF70C,
     v_hscrollSrc = 0xF710,
     v_vscrollSrc = 0xF714,
+    v_jobKind = 0xF720,
+    v_jobLength = 0xF722,
+    v_jobList = 0xF724,
+    v_jobSrc = 0xF728,
+    v_jobDst = 0xF72C,
+    v_bitsLeft = 0xF730,
+    v_bitBuffer = 0xF732,
     v_soundBusy = 0xF745,
     v_jobBufferFull = 0xF754,
     v_displayOn = 0xF755,
@@ -1395,28 +1404,28 @@ static const struct sym rom_syms[] = {
     { 0x00241Au, "sub_0241A" },
     { 0x002428u, "sub_02428" },
     { 0x00258Cu, "sub_0258C" },
-    { 0x00263Eu, "sub_0263E" },
-    { 0x002670u, "sub_02670" },
-    { 0x002686u, "sub_02686" },
-    { 0x0026D4u, "sub_026D4" },
-    { 0x002700u, "sub_02700" },
-    { 0x00272Cu, "sub_0272C" },
-    { 0x002746u, "sub_02746" },
-    { 0x0027D8u, "sub_027D8" },
-    { 0x002866u, "sub_02866" },
-    { 0x0028ACu, "sub_028AC" },
-    { 0x0028C2u, "sub_028C2" },
-    { 0x0028EAu, "sub_028EA" },
-    { 0x002906u, "sub_02906" },
-    { 0x00295Cu, "sub_0295C" },
-    { 0x002972u, "sub_02972" },
-    { 0x0029B6u, "sub_029B6" },
-    { 0x0029D4u, "sub_029D4" },
-    { 0x002A58u, "sub_02A58" },
-    { 0x002A68u, "sub_02A68" },
-    { 0x002BDCu, "sub_02BDC" },
-    { 0x002C08u, "sub_02C08" },
-    { 0x002C62u, "sub_02C62" },
+    { 0x00263Eu, "RunCommands" },
+    { 0x002670u, "CmdCopyToRam" },
+    { 0x002686u, "CmdCopyToVram" },
+    { 0x0026D4u, "CmdDecodeToRam" },
+    { 0x002700u, "CmdDecodeToVram" },
+    { 0x00272Cu, "CmdRleToRam" },
+    { 0x002746u, "CmdRleToVram" },
+    { 0x0027D8u, "NextJob" },
+    { 0x002866u, "RunJobs" },
+    { 0x0028ACu, "JobCopyToRam" },
+    { 0x0028C2u, "JobCopyToVram" },
+    { 0x0028EAu, "JobDecodeToRam" },
+    { 0x002906u, "JobDecodeToVram" },
+    { 0x00295Cu, "JobRleToRam" },
+    { 0x002972u, "JobRleToVram" },
+    { 0x0029B6u, "RleChunk" },
+    { 0x0029D4u, "RleRun" },
+    { 0x002A58u, "ClearTilePixels" },
+    { 0x002A68u, "DecodeTile" },
+    { 0x002BDCu, "PackTile" },
+    { 0x002C08u, "WriteTileVram" },
+    { 0x002C62u, "QueueTileDma" },
     { 0x002D40u, "sub_02D40" },
     { 0x002D6Cu, "sub_02D6C" },
     { 0x002D94u, "sub_02D94" },
@@ -2683,6 +2692,8 @@ static const struct sym ram_syms[] = {
     { 0xA280u, "v_vblankCount" },
     { 0xA282u, "v_modeTimer" },
     { 0xA284u, "v_mode" },
+    { 0xB400u, "v_tilePixels" },
+    { 0xB600u, "v_jobBuffer" },
     { 0xE000u, "v_sprites" },
     { 0xE300u, "v_palette" },
     { 0xF700u, "v_dmaCommand" },
@@ -2694,6 +2705,13 @@ static const struct sym ram_syms[] = {
     { 0xF70Cu, "v_dmaQueue" },
     { 0xF710u, "v_hscrollSrc" },
     { 0xF714u, "v_vscrollSrc" },
+    { 0xF720u, "v_jobKind" },
+    { 0xF722u, "v_jobLength" },
+    { 0xF724u, "v_jobList" },
+    { 0xF728u, "v_jobSrc" },
+    { 0xF72Cu, "v_jobDst" },
+    { 0xF730u, "v_bitsLeft" },
+    { 0xF732u, "v_bitBuffer" },
     { 0xF745u, "v_soundBusy" },
     { 0xF754u, "v_jobBufferFull" },
     { 0xF755u, "v_displayOn" },
