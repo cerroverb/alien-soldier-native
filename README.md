@@ -233,14 +233,19 @@ European release (slower).
     messages over a stage, the results). Left, the message dispatcher `$A970` (its states, now
     found through `WORD_TABLES`), the mode pair `$9DD0`/`$9E88`/`$9EF6`, the barely run group
     `$86F0`-`$911A` and `$9274`-`$9320`.
+  - The Z80 program (`$83E70`-`$84A6F`, `src/z80.c`), every instruction, timed as the oracle
+    runs it, the bank window waiting on a DMA from the 68k's bus. `make z80test`, 11 traces
+    (`tools/oracle/sndtrace.py ... --dma`, recorded into `out/snd`), every write of the player's
+    to the YM2612 at the oracle's master clock (about 21 million). Never run, the single sample's
+    wait on an empty ring (`$0156`-`$015C`), a request during mixing (`$0356`, `$0383`, `$05BE`).
+    The traces' version 4 (DMA events, tag 8) is not read by pulseman's reader yet.
   - In separate local copies, each on a branch pushed to origin as a backup (`area/NAME`) and
-    merged here when it passes, `area/stages` (`$C83E`-`$13ADD`), `area/z80` (the Z80 program
-    `$83E70`-`$84A6F`, against `make z80test`), `area/player` (`$13ADE`-`$1C3F9`). Each part keeps
+    merged here when it passes, `area/stages` (`$C83E`-`$13ADD`), `area/player` (`$13ADE`-`$1C3F9`). Each part keeps
     its prototypes in its own header in `src/` and its stubs in `test/stubs_PART.c`.
 - **Not done yet.** Step 2 (every capture session), step 3 (the port), step 4 (the native game
   `native/` still calls Gunstar's routines and Z80 player and does not build, `tools/golden.py`,
-  `tools/native_sweep.sh`, `tools/netplay_check.py` and `test/z80test.c` still describe
-  Gunstar's runs and sample player), step 5 (lag frames from a cycle cost model), step 6 (run-ahead,
+  and `tools/native_sweep.sh`, `tools/netplay_check.py` still describe Gunstar's runs,
+  `native/hal_native.c` must give the Z80 player the DMAs (`z80_player_dma`)), step 5 (lag frames from a cycle cost model), step 6 (run-ahead,
   later).
 - **The byte-exact check.** `tools/disasm/build.py` checks its source with vasm when `VASM=path`
   is given (or `vasmm68k_mot` is on the PATH). vasm is built outside the repository from the
