@@ -419,6 +419,16 @@
 01C042 FindSlotFrom          # a free one of d7 + 1 slots from a0, Z
 01C03C FindPieceSlot         # a free one of the 7 from $C320, Z
 
+# ---- collision
+013ADE CollideFrame          # the lists, then the shots, the player, the special attack, the strikers
+013B2A CollideLists          # the objects into the hostile, target, part, platform and striker lists
+013C50 ShotsHitTerrain
+013CCA ShotsHitTargets
+013E9A PlayerHitHostiles
+01400C SpecialHitsTargets    # the special attack's object ($C5C0)
+014190 StrikersHitTargets
+0144A6 CountKill             # v_kills up one (BCD)
+
 # ---- work RAM
 FFF700 v_dmaCommand          # a DMA's command, written out from here as two words
 FFF704 v_frameReady          # set at the reset's end
@@ -539,3 +549,31 @@ FF8024 v_driftY              # long, added to some shots' y speed
 FF8028 v_driftX              # long, and to their x speed
 FF8040 v_scratch             # long, kept in passing (a DMA's source, a palette list)
 FF813C v_hitTimer            # word, 4 when PlayerAura is hit
+FF8D76 v_hostileCount        # word, the objects in v_hostileList less one (-1, none)
+FF8D78 v_targetCount         # word, in v_targetList
+FF8D7A v_partCount           # word, in v_partList
+FF8D7C v_platformCount       # word, in v_platformList
+FF8D7E v_strikerCount        # word, in v_strikerList
+FF8D80 v_hostileList         # the objects that hurt or grab the player (+$21 bit 6 or 1)
+FF8E00 v_targetList          # the objects shots hit (+$21 bit 7 or 4)
+FF8E80 v_partList            # the boss's parts among them (+$21 bit 4)
+FF8F00 v_platformList        # the platforms (+$21 bit 5)
+FF8F80 v_strikerList         # the objects that strike the targets (+$21 bit 0)
+FF8126 v_solidHostiles       # word, the hostile ones with bit 5 of +$23, less one
+FF8200 v_bossHealth          # word
+FF8202 v_bossHealthMax       # word
+FF8210 v_bossPartHit         # word, the +$24 of the part hit last
+FF809A v_bossBarTimer        # word, $20 at a hit on the boss
+FF8234 v_bossTimer           # word
+FF8236 v_bossTimerReload     # word
+FF8260 v_bossTimerOn         # bit 0
+FF829E v_bossPieces          # word, the pieces (+$23 bit 6) left, down one at each destroyed
+FF8308 v_specialHits         # the special attack's and strikers' hits on the boss (bits)
+FF822A v_cheatHealth         # word, set, the health is kept full
+FF825D v_grabTimer           # counts down a frame at a time, negative, a grab may hold
+FF8300 v_knockSpeed          # long, the speed of what hurt the player
+FF8048 v_bcdOne              # word, 1, the operand of the BCD counters
+FFFF44 v_damage              # word, the player's hurts (BCD, the results)
+FFFF42 v_kills               # word, the enemies destroyed (BCD, the results)
+FF8262 v_healthChange        # word, the last hurt | $8000
+FF8268 v_healthBarTimer      # word, $30 at a hurt

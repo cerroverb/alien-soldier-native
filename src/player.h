@@ -17,6 +17,16 @@ int FindSpareSlot(uint32_t end, uint16_t *slot);                     /* $01A39C 
 void DeleteObject(uint16_t obj);                                     /* $01A3B0 a5 */
 uint16_t ClearSlot(uint16_t slot);                                   /* $01A3B2 a0 -> a0 */
 
+/* ---- collision (player_collide.c) ---- */
+void CollideFrame(void);                                             /* $013ADE */
+void CollideLists(void);                                             /* $013B2A */
+void ShotsHitTerrain(uint16_t shots);                                /* $013C50 a5 */
+void ShotsHitTargets(uint16_t shots);                                /* $013CCA a5 */
+void PlayerHitHostiles(void);                                        /* $013E9A */
+void SpecialHitsTargets(void);                                       /* $01400C */
+void StrikersHitTargets(void);                                       /* $014190 */
+void CountKill(void);                                                /* $0144A6 */
+
 /* ---- the shots and their pieces (player_shots.c) ---- */
 void DashTrail(uint16_t obj);                                        /* $017884 a5 */
 void ShotFlipAnim(uint16_t obj);                                     /* $0178BC a5 */
