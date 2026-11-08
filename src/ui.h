@@ -159,7 +159,7 @@ void MessageBlinkWord(void);                                         /* $00AFB8 
 /* ---- called, not ported yet (test/stubs_ui.c has their recorded stand-ins) ---- */
 void sub_103FA(void);
 void sub_1A29C(void);
-void sub_10C18(void);
+int sub_10C18(void);
 void sub_10E14(void);
 void sub_1B746(void);
 void sub_1127E(void);

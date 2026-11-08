@@ -1,0 +1,24 @@
+/* Recorded stand-ins for the routines src/frontend*.c calls that are not ported yet (the pattern
+ * of test/stubs.h). */
+#include "game.h"
+#include "stubs.h"
+
+#define VOID_STUB(name) STUB void name(void) { TAKE(name); replay_apply(c); }
+/* a routine whose caller tests its N flag */
+#define N_STUB(name) STUB int name(void) { TAKE_RET(name, 0); replay_apply(c); return CCR_N(c); }
+
+N_STUB(sub_10DB2)
+N_STUB(sub_10D16)
+VOID_STUB(sub_11DD2)
+VOID_STUB(sub_1221C)
+VOID_STUB(sub_1219E)
+VOID_STUB(sub_0FF16)
+VOID_STUB(sub_13ADE)
+VOID_STUB(sub_13278)
+VOID_STUB(sub_14F98)
+VOID_STUB(sub_178FE)
+VOID_STUB(sub_1A280)
+VOID_STUB(sub_19992)
+VOID_STUB(sub_2C33A)
+VOID_STUB(sub_26B8C)
+VOID_STUB(sub_12B6A)

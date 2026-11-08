@@ -39,3 +39,31 @@ void NewGame(void);                                                  /* $01CCF4 
 void SaveSplitTime(void);                                            /* $01CDF4 */
 void SaveClearTime(void);                                            /* $01CE04 */
 void CountVisit(void);                                               /* $01CE14 */
+
+/* ---- the messages' dispatcher (frontend_message.c) ---- */
+void MessageDispatch(void);                                          /* $00A970 */
+void MessageNext(void);                                              /* $00AA02 */
+void MessageEnd(void);                                               /* $00AA08 */
+void MessageNext2(void);                                             /* $00AA0E */
+
+/* ---- a stage's modes (frontend_stage.c) ---- */
+void StageEnter(void);                                               /* $01C3FA */
+void StageEnterLit(void);                                            /* $01C546 */
+void StageMode(void);                                                /* $01C65C */
+
+/* ---- called, not ported yet (test/stubs_frontend.c has their recorded stand-ins) ---- */
+int sub_10DB2(void);
+int sub_10D16(void);
+void sub_11DD2(void);
+void sub_1221C(void);
+void sub_1219E(void);
+void sub_0FF16(void);
+void sub_13ADE(void);
+void sub_13278(void);
+void sub_14F98(void);
+void sub_178FE(void);
+void sub_1A280(void);
+void sub_19992(void);
+void sub_2C33A(void);
+void sub_26B8C(void);
+void sub_12B6A(void);

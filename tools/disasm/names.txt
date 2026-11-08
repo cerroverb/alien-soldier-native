@@ -378,6 +378,17 @@
 00AEE4 MessageNumber
 00AFB8 MessageBlinkWord
 
+# ---- the messages' dispatcher
+00A970 MessageDispatch       # the message's state (the words at $A9A2, from $AA02)
+00AA02 MessageNext
+00AA08 MessageEnd
+00AA0E MessageNext2
+
+# ---- a stage's modes
+01C3FA StageEnter            # mode $0C, the planes drawn, a fade from white
+01C546 StageEnterLit         # mode $80
+01C65C StageMode             # mode $10, the stage's frame
+
 # ---- a stage's frame, a new game
 01C8B2 StageBcd              # the stage's number in BCD
 01C8F2 DrawListStart
