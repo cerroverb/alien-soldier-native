@@ -11,6 +11,7 @@ STUB_A(sub_2A418, R_A5)
 STUB_A(sub_2A79E, R_A0)
 STUB_A(sub_2BEF0, R_A5)
 STUB_A(sub_2BCFE, R_A5)
+STUB_A(sub_2BEBC, R_A5)
 
 STUB void sub_2B206(uint16_t slot, uint16_t obj, uint16_t dx, uint16_t dy, uint16_t flags, uint16_t angle)
 {

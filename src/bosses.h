@@ -88,6 +88,34 @@ void OpeningStart(uint16_t obj);                                     /* $047BA2 
 void OpeningGo(uint16_t obj);                                        /* $047BD4 a5 */
 void OpeningRound(uint16_t obj);                                     /* $047BEA a5 */
 void OpeningEnd(uint16_t obj);                                       /* $047C0E a5 */
+void EpsilonRing(uint16_t obj);                                      /* $046D68 a5 */
+void RingStart(uint16_t obj);                                        /* $046DBC a5 */
+void RingChase(uint16_t obj);                                        /* $046DE6 a5 */
+void RingTurn(uint16_t obj);                                         /* $046E30 a5 */
+void RingBeam(uint16_t obj);                                         /* $046EA2 a5 */
+void RingFollow(uint16_t obj);                                       /* $046F1E a5 */
+void RingRound(uint16_t obj);                                        /* $046F3A a5 */
+void RingDealStart(uint16_t obj);                                    /* $046F80 a5 */
+void RingShuffle(uint16_t obj);                                      /* $046FA2 a5 */
+void RingTake(uint16_t obj);                                         /* $046FE0 a5 */
+void RingDrop(uint16_t obj);                                         /* $04700A a5 */
+void RingEmit(uint16_t obj);                                         /* $047068 a5 */
+void RingReset(uint16_t obj);                                        /* $0470BC a5 */
+void SpreadSet5(uint16_t obj);                                       /* $0470C2 a5 */
+void SpreadSet11(uint16_t obj);                                      /* $0470CC a5 */
+void EpsilonPillar(uint16_t obj);                                    /* $047486 a5 */
+void PillarWait(uint16_t obj);                                       /* $047508 a5 */
+void PillarRise(uint16_t obj);                                       /* $047532 a5 */
+void PillarPlace(uint16_t obj);                                      /* $0475C4 a5 */
+void PillarShow(uint16_t obj);                                       /* $0475FA a5 */
+void PillarPhaseClear(uint16_t obj);                                 /* $04765A a5 */
+void PillarPhase(uint16_t obj, uint16_t phase);                      /* $04765C a5, d0.w */
+void PillarUp(uint16_t obj);                                         /* $04766C a5 */
+void PillarEnd(uint16_t obj);                                        /* $0476F4 a5 */
+void PillarFall(uint16_t obj);                                       /* $047700 a5 */
+void PillarSink(uint16_t obj);                                       /* $047754 a5 */
+void PillarBlast(uint16_t obj);                                      /* $04779E a5 */
+void PillarGone(uint16_t obj);                                       /* $0477CE a5 */
 
 /* ---- Viblack's chain (bosses_viblack.c) ---- */
 void ChainHead(uint16_t obj);                                        /* $0444C2 a5 */
@@ -109,3 +137,4 @@ void sub_2B206(uint16_t slot, uint16_t obj, uint16_t dx, uint16_t dy, uint16_t f
 void sub_2BEF0(uint16_t obj);
 void sub_2BD20(uint16_t slot, uint16_t mask);
 void sub_2BCFE(uint16_t obj);
+void sub_2BEBC(uint16_t obj);
