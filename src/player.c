@@ -29,9 +29,9 @@ void PlayerFrame(uint16_t obj)
     wr16((uint16_t)(p + 6), 0);
     if ((int16_t)rd16(v_playerDeath) > 0) { PlayerSparksOut(p); return; }
     if (!rd16(v_timer) || !rd16(v_health)) { PlayerFallStart(p); return; }
-    if (bit8(v_playerMode, 0)) { sub_19DAE(p); return; }
+    if (bit8(v_playerMode, 0)) { SevenForceFrame(p); return; }
     if (bit8(v_playerMode, 2)) {
-        sub_19DAE(p);
+        SevenForceFrame(p);
         set8((uint16_t)(p + 2), 0);
         return;
     }
@@ -39,10 +39,10 @@ void PlayerFrame(uint16_t obj)
     PlayerAim(p);
     if (bit8((uint16_t)(p + 0x22), 6)) {
         clr8((uint16_t)(p + 0x22), 6);
-        sub_162A8(p);
+        PlayerKnockback(p);
     } else if (bit8((uint16_t)(p + 0x22), 1)) {
         clr8((uint16_t)(p + 0x22), 1);
-        sub_16210(p);
+        PlayerGrabbed(p);
     } else {
         if (rd16((uint16_t)(p + 4)) != 0x36 && (int16_t)rd16((uint16_t)(p + 0x1C)) >= 0
             && !bit8(v_playerAction + 1, 0) && (int16_t)(rd16((uint16_t)(p + 0x14)) - 0x171) >= 0) {
@@ -92,7 +92,7 @@ void PlayerFellOff(uint16_t obj)
     wr16((uint16_t)(obj + 0x14), 0x120);
     wr16((uint16_t)(obj + 0x48), 3);
     wr16((uint16_t)(obj + 0x4A), 0xA0);
-    sub_15134(obj);
+    PlayerFellOffScreen(obj);
 }
 
 /* loc_16AA8. The score's time or the health out, v_playerDeath 2, hidden, no collision,

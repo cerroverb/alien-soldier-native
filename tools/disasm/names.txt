@@ -1345,7 +1345,7 @@
 
 # ---- Epsilon 1
 0477D8 EpsilonShotCheck      # the shot a piece when the boss ($C620) is hit or beaten
-047146 SpreadShot            # type $27C (the table at $47198)
+047146 LancerShot            # type $27C (the table at $47198)
 04719E SpreadWait
 0471AA SpreadTrail
 047220 SpreadBlink
@@ -1697,6 +1697,113 @@
 02F49A HatchClose
 02F4C8 HatchShut
 
+# ---- the player's states
+014F06 PlayerInit            # the player's object set up at a stage's start
+015134 PlayerFellOffScreen   # state $36, off the bottom of the screen, the health draining
+0151D0 PlayerFallingBack     # state $38, falling back in from above
+01521E PlayerStanding        # state 0
+0152CA PlayerDashStart       # state $3A, the dash's start on the floor
+015342 PlayerDashStartAir    # state $3C, the dash's start in the air
+01539C PlayerDashHeld        # fire pressed with down held, Z clear (never ran)
+0153BC PlayerDashShield      # the dash's shield object at $C5C0 (loc_17386, its place and speed)
+0153D4 PlayerCrouch          # crouching (state $E) with +$48 2
+015408 PlayerCrouching       # state $E
+01548C PlayerStill           # state $A, standing still
+015532 PlayerLanding         # state $16
+0155B0 PlayerWeaponChoice    # A pressed, the fire mode, or the weapon choice (state $C), Z clear
+015610 PlayerChoosing        # state $C
+015632 PlayerFireModeToggle  # v_shotMode's bit 1 flipped, sound $A3
+0156B8 PlayerWalking         # state 2
+015758 PlayerWalkingFire     # state 4, walking backwards and firing
+01583A PlayerDashHold        # state $56 (never ran)
+0159E0 PlayerDash            # states $10, $24
+015A9C PlayerDashStep        # one step of the dash, Z clear against a wall
+015AF4 PlayerDashStop        # the stop after a dash (state $40)
+015B20 PlayerDashStopping    # states $40, $42
+015B8C PlayerDashFalling     # state $44 (never ran)
+015BB8 PlayerJumpCheck       # jump pressed, the jump (state 8), the dash or the drop, Z clear
+015C20 PlayerJumpCheckCeiling # the same upside down
+015C34 PlayerFallOff         # off the floor, falling (state 6)
+015C72 PlayerFallOffCeiling  # off the ceiling, falling (state $28)
+015CAC PlayerDropStart       # the drop through a ledge (state $14)
+015CE4 PlayerAirborne        # states 6, 8, $14, $28, the jump and the fall
+015E40 PlayerJumpBody        # the jump's body list by the speed y
+015E5E PlayerJumpLegs        # the jump's legs list by the speed y
+015EB6 PlayerLedge           # state $12, hanging from a ledge
+015F04 PlayerAirSteer        # the speed x by the pad in the air
+015FC4 PlayerSpin            # state $4E
+01609A PlayerFlying          # state $46
+01615C PlayerWeaponChoiceFlying # A pressed while flying, Z clear with the choice (state $54)
+0161A6 PlayerChoosingFlying  # state $54
+016210 PlayerGrabbed         # state $32 entered
+01624A PlayerHeld            # states $32, $34
+0162A8 PlayerKnockback       # state $2A entered, the hit
+01635A PlayerKnockedBack     # state $2A
+0163BE PlayerRecover         # back from a hit
+016402 PlayerStandingCeiling # state $18
+0164B0 PlayerDashStartCeiling # state $3E
+0164FC PlayerCrouchCeiling   # crouching on a ceiling (state $22) with +$48 2
+01652C PlayerCrouchingCeiling # state $22
+0165C2 PlayerStillCeiling    # state $1E
+016670 PlayerLandingCeiling  # state $26
+0166EA PlayerWeaponChoiceCeiling # A pressed on a ceiling, Z clear with the choice (state $20)
+01674A PlayerChoosingCeiling # state $20
+0167EE PlayerWalkingCeiling  # state $1A
+016890 PlayerWalkingFireCeiling # state $1C
+016902 PlayerFaceUpsideDown  # state $48
+016928 PlayerToCeiling       # state $4A
+01692C PlayerTurningOver     # state $4C
+016942 PlayerFlyInLeft       # state $50 (never ran)
+0169E0 PlayerFlyingIn        # state $52
+016A3E PlayerAnimForward     # state $58
+016A44 PlayerAnimBackward    # state $5A
+016A4A PlayerStandInStart    # state $5C (never ran)
+016A86 PlayerStandIn         # state $5E (never ran)
+0173FA PlayerDashHurt        # the dash's hurt object at $C5C0, the health down
+
+# ---- the player's looks
+016FCC LookFireBackwardsCeiling # walking backwards and firing on a ceiling, the step, the aimed look
+016FDC LookFireBackwards     # the same the right way up
+016FEC WalkFireStep          # the firing walk's step, a2 the legs, d6 their dy
+01717A WalkFireStepFast      # the same with the walk's 8 legs
+017514 PlayerDust            # the dust of the feet, 1 random in 8
+0176A0 SpinSpark             # one spark of the spin in slot a0
+
+# ---- the shots fired
+017F42 FireBuster            # weapon state 2 (d1 x, d2 y, d6 the aim, a4 the slot)
+018026 BusterShotHit         # the Buster's shot hit (its +$48), ShotKnock, a piece scattered
+0181BE FireLancer            # weapon state 4, the Lancer's four
+01823C LancerBolt            # one of them from the slots listed at a3
+01830E LancerBoltHit         # the Lancer's shot hit, ShotShrink
+018328 FireFlame             # weapon state 6
+0183FE FireRanger            # weapon state 8
+018530 FireForce             # weapon state $C, the eight
+0186E2 FireSword             # weapon state $A
+
+# ---- the weapons' own states
+017C56 WeaponBuster          # weapon state 2 (a1 the slot in use)
+017C7C WeaponLancer          # weapon state 4
+017CB4 WeaponFlame           # weapon state 6
+017D46 WeaponRanger          # weapon state 8
+017DFA WeaponSword           # weapon state $A
+017E46 WeaponForce           # weapon state $C
+
+# ---- the scripted player of stage 19
+019DAE SevenForceFrame       # the frame with v_playerMode's bit 0
+019E06 SevenState            # the state's routine (the table at $19E16)
+019E56 SevenStanding         # state 0
+019E9A SevenWeaponChoice     # A pressed, Z clear with the choice (state 4)
+019EE4 SevenChoosing         # state 4
+019F36 SevenWalking          # state 2
+019F70 SevenDashCheck        # jump pressed, the dash (state 6), Z clear
+01A01C SevenDash             # state 6
+01A06A SevenDashStep         # x on by the dash's speed
+01A0BA SevenDashStart        # state 8
+01A0C8 SevenHit              # the hit, state $A
+01A122 SevenKnocked          # state $A
+01A152 SevenSteer            # the speeds by the pad
+01A1F2 SevenHalfSpeeds       # both speeds halved
+
 # ---- work RAM
 FFF700 v_dmaCommand          # a DMA's command, written out from here as two words
 FFF704 v_frameReady          # set at the reset's end
@@ -1926,3 +2033,14 @@ FFFF66 v_savedControls       # v_controls, kept
 FF8090 v_scrollLayout        # word, the scroll buffers' layout, an index times 2 (ScrollLayout)
 FFFF2C v_hiScore             # long, the high score (BCD)
 FFA228 v_credits             # word, the credits left (BCD)
+FF809C v_dashFlag            # word, 1 each frame of a dash (never read)
+FF8642 v_markTimer           # word, frames before the homing weapons look for a part to mark
+FF825C v_grabFlags           # bit 0, the holder holds on (it sets it each frame), bit 1, the player is held, bit 2, no escape this frame
+FF824E v_grabEscape          # word, the button presses that escape a grab
+FF8250 v_grabX               # word, where the holder keeps the player, x
+FF8252 v_grabY               # word, and y
+FFA92C v_camLastY            # word, the camera's y last frame
+FFA938 v_speedLimit          # long, the most an object's speed x reaches a frame ($74000)
+FFA93C v_speedLimitY         # long, the same for y (never read)
+FF8020 v_homingArtList       # long, the Force's art list (its frames' sources, their tile words $20 on), 0 none
+FF801E v_homingArtTile       # word, the frame's tile word

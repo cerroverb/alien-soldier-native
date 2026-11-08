@@ -424,7 +424,7 @@ void StageSetup22(void) { setup_scroll_flags(0x12AB4); }   /* $01259A */
 
 /* the start of a stage, $FF807A, the weapons' timers, the frame divider, the weapon state
  * (v_weaponState, 1-15 kept, else 2) and its art asked for (v_weaponArtDma, twice it), the
- * set-up, the weapon icons, then sub_14F06. (Each calls $012B68, a bare rts, after $FF807A.) */
+ * set-up, the weapon icons, then PlayerInit. (Each calls $012B68, a bare rts, after $FF807A.) */
 static void stage_start(void (*setup)(void))
 {
     wr16(0x807A, 0);
@@ -439,7 +439,7 @@ static void stage_start(void (*setup)(void))
     }
     setup();
     DrawWeaponIcons();
-    sub_14F06();
+    PlayerInit();
 }
 
 /* $01221C. A stage starts. */

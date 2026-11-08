@@ -242,10 +242,12 @@ European release (slower).
   - `$C83E`-`$13ADD` (`src/stages_*.c`, `src/stages.h`), 220 of 362 routines (the camera, the
     planes and scroll tables, fills and chunks, stage loading, the HUD, stage flows A and B).
     Left, flows B's rest, C (`$E42C`), D (`$F0F0`), stage 3's tile resampling, a few of A's.
-  - `$13ADE`-`$1C3F9` (`src/player_*.c`, `src/player.h`), 140 of 231 routines (the object loops,
-    collisions, terrain and slopes, the player's frame, input scripts, movement, weapons' state,
-    shots, shared object helpers). Left, the player's states (`$15134`-`$16A3E`), the firing
-    routines, the weapons' own states, the scripted player (`$19DAE`-`$1A1F2`).
+  - `$13ADE`-`$1C3F9` (`src/player_*.c`, `src/player.h`), every routine (the object loops,
+    collisions, terrain and slopes, the player's frame, input scripts, movement, its states and
+    looks, the shots fired, the weapons' state and their own states, shots, the scripted player
+    of stage 19, shared object helpers). Never ran, ported from the disassembly alone, the states
+    `$56`, `$44`, `$50`, `$5C`, `$5E` (PlayerDashHold, PlayerDashFalling, PlayerFlyInLeft,
+    PlayerStandInStart, PlayerStandIn) and PlayerDashHeld.
   - `$1C3FA`-`$2B6D3` (`src/frontend_*.c`, `src/frontend.h`), 158 routines (the stage modes, a new
     game and the stage times, the logos, game over, scores, continue, the ready screen, the weapon
     setup, the demos, the scroll layouts, the combat helpers, shots), and the messages'
