@@ -587,6 +587,7 @@ void RainColumns(void)
     wr16(0x8A10, (uint16_t)(rd16(0x8A10) - 0x13));
     uint16_t i = (uint16_t)(rd16(0xA000) << 2), w[4];
     for (int k = 0; k < 4; k++, i = (uint16_t)(i + 4)) w[k] = rd16((uint16_t)(0x8A04 + (i & 0xC)));
+    reg_d2 = (reg_d2 & 0xFFFF0000u) | w[1];
     for (uint16_t at = v_hscrollLines, n = 0; n < 48; n++)
         for (int k = 0; k < 4; k++, at = (uint16_t)(at + 2)) wr16(at, w[k]);
 }

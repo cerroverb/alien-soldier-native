@@ -16,6 +16,7 @@ static void game_tiles_dma(uint16_t lo, uint16_t hi, uint32_t length_regs)
     uint32_t src = GAME_TILES >> 1;
     wr32(v_scratch, src);
     uint8_t mid = rd8(v_scratch + 2), top = rd8(v_scratch + 1) & 0x7F;
+    reg_d2 = (reg_d2 & ~0xFFu) | mid;
     q -= 2; wr16(q, (uint16_t)(0x9500 | (uint8_t)src));
     q -= 2; wr16(q, (uint16_t)(0x9600 | mid));
     q -= 2; wr16(q, (uint16_t)(0x9700 | top));
@@ -164,7 +165,8 @@ void QueueStageArt(uint32_t list)
         wr16((uint16_t)(to + 6), vram);
         to = (uint16_t)(to + 8);
         uint16_t at = (uint16_t)(v_artTiles + n);
-        wr16(at, (uint16_t)(vram >> 5));
+        reg_d2 = (reg_d2 & 0xFFFF0000u) | (uint16_t)(vram >> 5);
+        wr16(at, (uint16_t)reg_d2);
         wr16(at, rd16(at) | 0x800);
     }
     wr16(to, 0xFFFF);

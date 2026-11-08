@@ -49,6 +49,7 @@ static void read_pad(int pad, uint32_t port)
     buttons |= io_read8(port) & 0x3F;                            /* C, B and the d-pad */
     buttons = RemapButtons((uint8_t)~buttons, (uint16_t)(v_buttonMap + pad));
     uint8_t old = rd8(v_padHeld + pad), changed = old ^ buttons;
+    reg_d2 = (reg_d2 & ~0xFFu) | changed;
     wr8(v_padHeld + pad, buttons);
     wr8(v_padReleased + pad, old & changed);
     wr8(v_padPressed + pad, buttons & changed);
@@ -68,6 +69,7 @@ uint8_t RemapButtons(uint8_t buttons, uint16_t map)
     uint8_t raw = buttons;
     buttons = CopyBit(buttons, raw, BUT_A, rd8(map));
     buttons = CopyBit(buttons, raw, BUT_B, rd8((uint16_t)(map + 2)));
+    reg_d2 = (reg_d2 & ~0xFFu) | BUT_C;
     return CopyBit(buttons, raw, BUT_C, rd8((uint16_t)(map + 4)));
 }
 
@@ -89,5 +91,6 @@ uint8_t PadId(uint32_t port)
     io_write8(port, 0);
     uint8_t low = io_read8(port);
     low |= low >> 1;
+    reg_d2 = (reg_d2 & ~0xFFu) | ((low >> 1) & 2);
     return id | ((low >> 1) & 2) | (low & 1);
 }

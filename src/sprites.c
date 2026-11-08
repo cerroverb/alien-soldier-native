@@ -45,6 +45,7 @@ void SpritesStart(void)
     wr8(S_COUNT, (uint8_t)reserved);
     wr16(S_NEXT, (uint16_t)(v_sprites + 8 * reserved));
     wr8(v_spritesStarted, 1);
+    reg_d2 = 0xFFFF;                     /* moveq #63 and dbf */
 }
 
 /* the buckets chained in order after the reserved sprites, the last link 0 */
@@ -62,6 +63,7 @@ static void sprites_finish(void)
     }
     wr8((uint16_t)(last - 5), 0);
     wr8(v_spritesStarted, 0);
+    reg_d2 = 0xFFFF;                     /* moveq #63 and dbf */
 }
 
 /* One sprite, size (+8), tile word (+$E), at the object's place plus its offsets, none when off
@@ -153,6 +155,7 @@ uint32_t ObjectScript(uint16_t obj) { return rd32((uint16_t)(obj + 8)); }
 void DrawMapping(uint16_t obj, uint32_t map, uint16_t *count, uint16_t *at)
 {
     uint16_t attr = rd16((uint16_t)(obj + 0xE)), flags = attr & 0xF800, base = attr & 0x7FF;
+    reg_d2 = (reg_d2 & 0xFFFF0000u) | base;
     uint16_t x0 = rd16((uint16_t)(obj + 0x10)), y0 = (uint16_t)(rd16((uint16_t)(obj + 0x14)) - camera(obj));
     if (y0 >= 0x200 || x0 >= 0x220) return;
     uint16_t bucket = bucket_of(obj);
@@ -184,6 +187,7 @@ void DrawMapping(uint16_t obj, uint32_t map, uint16_t *count, uint16_t *at)
 void DrawMappingDma(uint16_t obj, uint32_t map, uint16_t *count, uint16_t *at, uint16_t *dma)
 {
     uint16_t attr = rd16((uint16_t)(obj + 0xE)), flags = attr & 0xF800, base = attr & 0x7FF;
+    reg_d2 = (reg_d2 & 0xFFFF0000u) | base;
     uint16_t x0 = rd16((uint16_t)(obj + 0x10)), y0 = (uint16_t)(rd16((uint16_t)(obj + 0x14)) - camera(obj));
     if (y0 >= 0x200 || x0 >= 0x220) return;
     uint16_t bucket = bucket_of(obj);
