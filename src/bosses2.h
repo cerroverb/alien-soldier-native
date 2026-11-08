@@ -479,7 +479,73 @@ void GaropaRock(uint16_t obj);                                      /* $050AF0 a
 void GaropaDoor(uint16_t obj);                                      /* $050D50 a5 */
 void GaropaPiece(uint16_t obj);                                     /* $050E0C a5 */
 
+/* ---- Z-Leo, stage 24's boss (bosses2_zleo.c) ---- */
+void ZLeo(uint16_t obj);                                              /* $051AD6 a5 */
+void ZLeoState(uint16_t obj);                                         /* $051B72 a5 */
+void ZLeoState00(uint16_t obj);                                       /* $051BBE a5 */
+void ZLeoState02(uint16_t obj);                                       /* $051C32 a5 */
+void ZLeoState04(uint16_t obj);                                       /* $051E0E a5 */
+void ZLeoDeathStart(uint16_t obj);                                    /* $052046 a5 */
+void ZLeoState06(uint16_t obj);                                       /* $052096 a5 */
+void ZLeoState08(uint16_t obj);                                       /* $0520C8 a5 */
+void ZLeoState0A(uint16_t obj);                                       /* $052138 a5 */
+void ZLeoState0C(uint16_t obj);                                       /* $05218C a5 */
+void ZLeoState10(uint16_t obj);                                       /* $051EB6 a5 */
+void ZLeoState12(uint16_t obj);                                       /* $051EFE a5 */
+void ZLeoState14(uint16_t obj);                                       /* $051F76 a5 */
+void ZLeoState16(uint16_t obj);                                       /* $051FAA a5 */
+void ZLeoState18(uint16_t obj);                                       /* $051FE8 a5 */
+void ZLeoState1A(uint16_t obj);                                       /* $05200C a5 */
+void ZLeoState1C(uint16_t obj);                                       /* $052028 a5 */
+void ZLeoState1E(uint16_t obj);                                       /* $0521D6 a5 */
+void ZLeoState38(uint16_t obj);                                       /* $05222A a5 */
+void ZLeoState20(uint16_t obj);                                       /* $05228A a5 */
+void ZLeoState22(uint16_t obj);                                       /* $05229E a5 */
+void ZLeoState24(uint16_t obj);                                       /* $0522C4 a5 */
+void ZLeoRiseStart(uint16_t obj);                                     /* $0522F6 a5 */
+void ZLeoState26(uint16_t obj);                                       /* $05231A a5 */
+void ZLeoState28(uint16_t obj);                                       /* $052368 a5 */
+void ZLeoState2A(uint16_t obj);                                       /* $0523AA a5 */
+void ZLeoState2C(uint16_t obj);                                       /* $052400 a5 */
+void ZLeoState2E(uint16_t obj);                                       /* $052450 a5 */
+void ZLeoState30(uint16_t obj);                                       /* $05248E a5 */
+void ZLeoState32(uint16_t obj);                                       /* $0524EE a5 */
+void ZLeoState34(uint16_t obj);                                       /* $05257E a5 */
+void ZLeoState36(uint16_t obj);                                       /* $05260A a5 */
+void ZLeoFloorBody(uint32_t script, uint16_t obj);                    /* $052624 a1, a5 */
+void ZLeoBody(uint32_t script, uint16_t obj);                         /* $05262E a1, a5 */
+void ZLeoRows(void);                                                  /* $052682 */
+void ZLeoFlamesShow(uint16_t obj);                                    /* $052766 a5 */
+void ZLeoFloorSpawn(void);                                            /* $05279E */
+void ZLeoMouthChunks(void);                                           /* $0527DE */
+void ZLeoRoarChunks(void);                                            /* $0527F2 */
+void ZLeoHintTable(void);                                             /* $052806 */
+void ZLeoChunks(void);                                                /* $05287A */
+void ZLeoClawPicture(uint16_t obj);                                   /* $0528B2 a5 */
+void ZLeoFlames(uint16_t obj);                                        /* $0528D8 a5 */
+void ZLeoFlameColumn(uint16_t a0, uint16_t lean, uint16_t dx, uint16_t v, uint16_t obj);/* $0528FE a0, d0.w, d1.w, d2.w, a5 */
+void ZLeoClaws(uint16_t obj);                                         /* $05293C a5 */
+void ZLeoClaw(uint16_t a0, uint16_t dx, uint16_t obj);                /* $05294E a0, d0.w, a5 */
+void ZLeoDeathTint(uint16_t obj);                                     /* $052990 a5 */
+void ZLeoDebris(uint16_t obj);                                        /* $0529CE a5 */
+void ZLeoFloorFall(uint16_t obj);                                     /* $052A54 a5 */
+void ZLeoScript(uint32_t a1, uint16_t obj);                           /* $052A80 a1, a5 */
+void ZLeoFrame(uint32_t a0, uint16_t length, uint16_t obj);           /* $052C34 a0, d3.w, a5 */
+void ZLeoPlaneB(uint16_t obj);                                        /* $052EE4 a5 */
+void ZLeoFire(uint16_t obj);                                          /* $052F32 a5 */
+void ZLeoShot(uint16_t obj);                                          /* $05305A a5 */
+void ZLeoSpawnOrbiter(uint16_t obj);                                  /* $0530EE a5 */
+void ZLeoOrbiter(uint16_t obj);                                       /* $053182 a5 */
+void ZLeoShard(uint16_t obj);                                         /* $053282 a5 */
+void ZLeoClawThrow(uint16_t a4, uint16_t obj);                        /* $053318 a4, a5 */
+void ZLeoThrownClaw(uint16_t obj);                                    /* $0533BE a5 */
+void ZLeoSpawnPickup(uint16_t obj);                                   /* $0533D6 a5 */
+void ZLeoCarrier(uint16_t obj);                                       /* $0534AC a5 */
+void ZLeoPaletteCycle(void);                                          /* $052512 */
+
 /* ---- called, not ported yet (test/stubs_bosses2.c has their recorded stand-ins) ---- */
 uint16_t sub_269E6(uint16_t obj);          /* a5 -> a0 */
 void sub_0F752(void);
 int sub_2A0D6(uint16_t *a0);
+void sub_2A85E(uint16_t a0);
+void sub_2A0BE(uint16_t a0);
