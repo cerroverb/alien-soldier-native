@@ -27,3 +27,16 @@ STUB void sub_10AE4(uint16_t d0, uint16_t d1)
     TAKE(sub_10AE4); ARG16(R_D0, d0, sub_10AE4); ARG16(R_D1, d1, sub_10AE4);
     replay_apply(c);
 }
+STUB uint16_t sub_1B404(uint16_t d0)
+{
+    TAKE_RET(sub_1B404, 0); ARG16(R_D0, d0, sub_1B404);
+    replay_apply(c);
+    return (uint16_t)c->regs_out[R_D0];
+}
+STUB void sub_106FE(uint16_t d0, uint16_t d1)
+{
+    TAKE(sub_106FE); ARG16(R_D0, d0, sub_106FE); ARG16(R_D1, d1, sub_106FE);
+    replay_apply(c);
+}
+STUB void sub_10F4E(uint32_t a0) { TAKE(sub_10F4E); ARGADDR(R_A0, a0, sub_10F4E); replay_apply(c); }
+VOID_STUB(sub_1FBEC)

@@ -190,7 +190,7 @@ void NewGame(void)
     wr16(v_healthMax, 0x200);
     wr32(v_score, 0);
     wr16(0x822A, 0);
-    wr16(0xA228, 3);
+    wr16(v_credits, 3);
     wr16(0xFF40, 0);
     wr16(0xFF42, 0);
     wr16(0xFF44, 0);

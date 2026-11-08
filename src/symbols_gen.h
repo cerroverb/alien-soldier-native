@@ -988,32 +988,32 @@
 #define SYM_ThirdLogoHold 0x01D36Eu
 #define SYM_ThirdLogoOut 0x01D37Eu
 #define SYM_LogosEnd 0x01D3C8u
-#define SYM_sub_1D628 0x01D628u
+#define SYM_GameOverInit 0x01D628u
 #define SYM_sub_1D734 0x01D734u
-#define SYM_sub_1D7BE 0x01D7BEu
-#define SYM_sub_1D7E2 0x01D7E2u
-#define SYM_sub_1D81E 0x01D81Eu
-#define SYM_sub_1D8AC 0x01D8ACu
-#define SYM_sub_1D8EA 0x01D8EAu
-#define SYM_sub_1D930 0x01D930u
-#define SYM_sub_1D95A 0x01D95Au
-#define SYM_sub_1D9A0 0x01D9A0u
-#define SYM_sub_1D9B4 0x01D9B4u
-#define SYM_sub_1D9CA 0x01D9CAu
-#define SYM_sub_1DA90 0x01DA90u
-#define SYM_sub_1DB28 0x01DB28u
-#define SYM_sub_1DB5C 0x01DB5Cu
-#define SYM_sub_1DC34 0x01DC34u
-#define SYM_sub_1DC4C 0x01DC4Cu
-#define SYM_sub_1DC52 0x01DC52u
-#define SYM_sub_1DCDA 0x01DCDAu
-#define SYM_sub_1DD16 0x01DD16u
+#define SYM_GameOver 0x01D7BEu
+#define SYM_GameOverAway 0x01D7E2u
+#define SYM_GameOverWhite 0x01D81Eu
+#define SYM_GameOverScroll 0x01D8ACu
+#define SYM_GameOverTint 0x01D8EAu
+#define SYM_TintRow 0x01D930u
+#define SYM_DrawCredits 0x01D95Au
+#define SYM_DrawContinue 0x01D9A0u
+#define SYM_DrawCountdown 0x01D9B4u
+#define SYM_DrawStageReached 0x01D9CAu
+#define SYM_ContinueInit 0x01DA90u
+#define SYM_ContinueFadeIn 0x01DB28u
+#define SYM_ContinueCount 0x01DB5Cu
+#define SYM_ContinueLeave 0x01DC34u
+#define SYM_DrawScoresAll 0x01DC4Cu
+#define SYM_ScoresIn 0x01DC52u
+#define SYM_Scores 0x01DCDAu
+#define SYM_ScoresLeave 0x01DD16u
 #define SYM_sub_1DD2E 0x01DD2Eu
-#define SYM_sub_1DDCC 0x01DDCCu
-#define SYM_sub_1DEA4 0x01DEA4u
-#define SYM_sub_1DECC 0x01DECCu
-#define SYM_sub_1DF0E 0x01DF0Eu
-#define SYM_sub_1DF24 0x01DF24u
+#define SYM_DrawScores 0x01DDCCu
+#define SYM_DrawHiScore 0x01DEA4u
+#define SYM_DrawScore 0x01DECCu
+#define SYM_DrawCount42 0x01DF0Eu
+#define SYM_DrawCount44 0x01DF24u
 #define SYM_sub_1DF3A 0x01DF3Au
 #define SYM_sub_1DFB6 0x01DFB6u
 #define SYM_sub_1E024 0x01E024u
@@ -3587,6 +3587,7 @@ enum {
     v_score = 0xA212,
     v_health = 0xA216,
     v_healthMax = 0xA218,
+    v_credits = 0xA228,
     v_scoreOn = 0xA270,
     v_vblankCount = 0xA280,
     v_modeTimer = 0xA282,
@@ -3655,6 +3656,7 @@ enum {
     v_buttonMap = 0xFF20,
     v_consoleVersion = 0xFF26,
     v_fadeColor = 0xFF28,
+    v_hiScore = 0xFF2C,
     v_controls = 0xFF30,
     v_soundOff = 0xFF38,
     v_slowdown = 0xFF3E,
@@ -4661,32 +4663,32 @@ static const struct sym rom_syms[] = {
     { 0x01D36Eu, "ThirdLogoHold" },
     { 0x01D37Eu, "ThirdLogoOut" },
     { 0x01D3C8u, "LogosEnd" },
-    { 0x01D628u, "sub_1D628" },
+    { 0x01D628u, "GameOverInit" },
     { 0x01D734u, "sub_1D734" },
-    { 0x01D7BEu, "sub_1D7BE" },
-    { 0x01D7E2u, "sub_1D7E2" },
-    { 0x01D81Eu, "sub_1D81E" },
-    { 0x01D8ACu, "sub_1D8AC" },
-    { 0x01D8EAu, "sub_1D8EA" },
-    { 0x01D930u, "sub_1D930" },
-    { 0x01D95Au, "sub_1D95A" },
-    { 0x01D9A0u, "sub_1D9A0" },
-    { 0x01D9B4u, "sub_1D9B4" },
-    { 0x01D9CAu, "sub_1D9CA" },
-    { 0x01DA90u, "sub_1DA90" },
-    { 0x01DB28u, "sub_1DB28" },
-    { 0x01DB5Cu, "sub_1DB5C" },
-    { 0x01DC34u, "sub_1DC34" },
-    { 0x01DC4Cu, "sub_1DC4C" },
-    { 0x01DC52u, "sub_1DC52" },
-    { 0x01DCDAu, "sub_1DCDA" },
-    { 0x01DD16u, "sub_1DD16" },
+    { 0x01D7BEu, "GameOver" },
+    { 0x01D7E2u, "GameOverAway" },
+    { 0x01D81Eu, "GameOverWhite" },
+    { 0x01D8ACu, "GameOverScroll" },
+    { 0x01D8EAu, "GameOverTint" },
+    { 0x01D930u, "TintRow" },
+    { 0x01D95Au, "DrawCredits" },
+    { 0x01D9A0u, "DrawContinue" },
+    { 0x01D9B4u, "DrawCountdown" },
+    { 0x01D9CAu, "DrawStageReached" },
+    { 0x01DA90u, "ContinueInit" },
+    { 0x01DB28u, "ContinueFadeIn" },
+    { 0x01DB5Cu, "ContinueCount" },
+    { 0x01DC34u, "ContinueLeave" },
+    { 0x01DC4Cu, "DrawScoresAll" },
+    { 0x01DC52u, "ScoresIn" },
+    { 0x01DCDAu, "Scores" },
+    { 0x01DD16u, "ScoresLeave" },
     { 0x01DD2Eu, "sub_1DD2E" },
-    { 0x01DDCCu, "sub_1DDCC" },
-    { 0x01DEA4u, "sub_1DEA4" },
-    { 0x01DECCu, "sub_1DECC" },
-    { 0x01DF0Eu, "sub_1DF0E" },
-    { 0x01DF24u, "sub_1DF24" },
+    { 0x01DDCCu, "DrawScores" },
+    { 0x01DEA4u, "DrawHiScore" },
+    { 0x01DECCu, "DrawScore" },
+    { 0x01DF0Eu, "DrawCount42" },
+    { 0x01DF24u, "DrawCount44" },
     { 0x01DF3Au, "sub_1DF3A" },
     { 0x01DFB6u, "sub_1DFB6" },
     { 0x01E024u, "sub_1E024" },
@@ -7259,6 +7261,7 @@ static const struct sym ram_syms[] = {
     { 0xA212u, "v_score" },
     { 0xA216u, "v_health" },
     { 0xA218u, "v_healthMax" },
+    { 0xA228u, "v_credits" },
     { 0xA270u, "v_scoreOn" },
     { 0xA280u, "v_vblankCount" },
     { 0xA282u, "v_modeTimer" },
@@ -7327,6 +7330,7 @@ static const struct sym ram_syms[] = {
     { 0xFF20u, "v_buttonMap" },
     { 0xFF26u, "v_consoleVersion" },
     { 0xFF28u, "v_fadeColor" },
+    { 0xFF2Cu, "v_hiScore" },
     { 0xFF30u, "v_controls" },
     { 0xFF38u, "v_soundOff" },
     { 0xFF3Eu, "v_slowdown" },
