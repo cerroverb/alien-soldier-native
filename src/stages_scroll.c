@@ -137,6 +137,7 @@ static uint16_t column_chunk(uint32_t desc, uint16_t y)
 static void column_map(uint32_t tiles, uint16_t y, int rows)
 {
     uint16_t at = (uint16_t)(rd32(DRAW_MAP) + ((y << 4) & 0x1E00));
+    reg_d2 = 0xFFFF0000u | at;
     for (int r = 0; r < rows; r++)
         wr16((uint16_t)(at + 0x80 * r), bus_rd16(tiles + 8 * r));
 }
@@ -178,6 +179,7 @@ static uint16_t queue_staged(uint16_t q, uint16_t vram, uint32_t inc_src, uint32
     uint8_t hi = (uint8_t)(stage >> 8), lo = (uint8_t)stage;
     uint8_t src_lo = (uint8_t)((lo >> 1) | (hi & 1) << 7);    /* the word halved, asr.b, roxr.b */
     uint8_t src_hi = (uint8_t)((int8_t)hi >> 1);
+    reg_d2 = (reg_d2 & ~0xFFu) | src_lo;
     q -= 2; wr16(q, 0x83);
     q -= 2; wr16(q, vram);
     q -= 2; wr16(q, (uint16_t)(0x9500 | src_lo));
@@ -199,7 +201,9 @@ static void queue_stage(uint16_t vram, uint32_t inc_src, uint32_t length_regs, u
 void DrawColumn(uint16_t x, uint16_t y, uint32_t desc)
 {
     column(x, y, desc, 1);
-    queue_stage((uint16_t)(((x >> 2) & 0x7E) + vram_of(desc)), 0x8F80977Fu, 0x94009320u, 0x40);
+    uint16_t cmd = (uint16_t)(((x >> 2) & 0x7E) + vram_of(desc));
+    reg_d2 = 0xFFFF0000u | cmd;          /* its low byte the source's (queue_staged) */
+    queue_stage(cmd, 0x8F80977Fu, 0x94009320u, 0x40);
 }
 
 /* $0106FE. Plane A's column at (x, y). */
@@ -306,7 +310,9 @@ void DrawRow(uint16_t x, uint16_t y, uint32_t desc)
         }
         x = (uint16_t)(x + 0x20);
     }
-    queue_stage((uint16_t)(((y << 4) & 0xF80) + vram_of(desc)), 0x8F02977Fu, 0x94009340u, 0x80);
+    uint16_t cmd = (uint16_t)(((y << 4) & 0xF80) + vram_of(desc));
+    reg_d2 = 0xFFFF0000u | cmd;          /* its low byte the source's (queue_staged) */
+    queue_stage(cmd, 0x8F02977Fu, 0x94009340u, 0x80);
 }
 
 /* $0109CE. Plane A's row at the camera's y, from $60 left of it. */
@@ -364,7 +370,9 @@ int DrawNextRow(void)
     uint32_t desc = rd32(v_rowPlane);
     uint16_t y = (uint16_t)-rd16(v_rowY);
     screen_row(rd16(v_rowX), y, desc, rd16(v_tileStage));
-    queue_stage((uint16_t)(((y << 4) & 0xF80) + vram_of(desc)), 0x8F02977Fu, 0x94009340u, 0x80);
+    uint16_t cmd = (uint16_t)(((y << 4) & 0xF80) + vram_of(desc));
+    reg_d2 = (reg_d2 & 0xFFFF0000u) | cmd;    /* its low byte the source's (queue_staged) */
+    queue_stage(cmd, 0x8F02977Fu, 0x94009340u, 0x80);
     wr16(v_rowY, (uint16_t)(rd16(v_rowY) - 8));
     wr16(v_rowCount, (uint16_t)(rd16(v_rowCount) - 1));
     return (int16_t)rd16(v_rowCount) < 0;
@@ -414,7 +422,8 @@ void FillPlane(void)
     uint16_t sr = cpu_get_sr();
     cpu_set_sr(0x2700);
     while (z80_busreq_bset()) {}
-    vdp_ctrl16(rd16(REG(1)) | 0x10);
+    reg_d2 = (reg_d2 & 0xFFFF0000u) | (uint16_t)(rd16(REG(1)) | 0x10);
+    vdp_ctrl16((uint16_t)reg_d2);
     for (uint16_t k = 0; k < 0x800; k++) wr16((uint16_t)(0x2000 + 2 * k), rd16(v_rowX));
     vdp_ctrl16(0x8F02);
     vdp_ctrl(0x93009408);
@@ -444,6 +453,7 @@ void QueueCells4(uint32_t src_vram)
         q -= 2; wr16(q, (uint16_t)(0x9600 | (r >> 8)));
         q -= 4; wr32(q, 0x8F02977Fu);
         q -= 4; wr32(q, 0x94009304u);
+        reg_d2 = (reg_d2 & 0xFFFF0000u) | (uint16_t)((int16_t)r >> 8);   /* asr.w */
         src = (uint16_t)(src + 8);
         vram = (uint16_t)(vram + 0x80);
     }
@@ -481,7 +491,9 @@ void DrawChunks(uint32_t desc)
                 wr32((uint16_t)(to + 4), rd32((uint16_t)(t + 4 + line)));
                 to = (uint16_t)(to + 8);
             }
-            q = queue_staged(q, (uint16_t)((bus_rd16(desc) & 0xEFFE) + vram), 0x8F02977Fu, rd32(BLOCK_LENGTH));
+            uint16_t cmd = (uint16_t)((bus_rd16(desc) & 0xEFFE) + vram);
+            q = queue_staged(q, cmd, 0x8F02977Fu, rd32(BLOCK_LENGTH));
+            reg_d2 = (cmd & 0xFF00u) | (uint8_t)((int8_t)rd8(v_tileStage) >> 1);  /* here d2 has the source's top */
             wr16(v_tileStage, to);
             vram = (uint16_t)(vram + 0x80);
         }
@@ -525,7 +537,9 @@ void DrawChunksByColumn(uint32_t desc)
                 }
                 k = (uint16_t)(k + w + 1);
             }
-            q = queue_staged(q, (uint16_t)((bus_rd16(desc) & 0xEFFE) + vram), 0x8F80977Fu, rd32(BLOCK_LENGTH));
+            uint16_t cmd = (uint16_t)((bus_rd16(desc) & 0xEFFE) + vram);
+            q = queue_staged(q, cmd, 0x8F80977Fu, rd32(BLOCK_LENGTH));
+            reg_d2 = (cmd & 0xFF00u) | (uint8_t)((int8_t)rd8(v_tileStage) >> 1);  /* here d2 has the source's top */
             wr16(v_tileStage, to);
             vram = (uint16_t)(vram + 2);
         }
@@ -570,8 +584,10 @@ void RebaseChunks(uint32_t list, uint16_t base)
         uint16_t c = bus_rd8(list++);
         if (c == 0xFF) return;
         uint16_t at = (uint16_t)(chunks + (uint16_t)(c << 5));
-        for (int k = 0; k < 16; k++, at = (uint16_t)(at + 2))
-            wr16(at, (uint16_t)((rd16(at) & 0x1FFF) + base));
+        for (int k = 0; k < 16; k++, at = (uint16_t)(at + 2)) {
+            reg_d2 = (reg_d2 & 0xFFFF0000u) | (uint16_t)((rd16(at) & 0x1FFF) + base);
+            wr16(at, (uint16_t)reg_d2);
+        }
     }
 }
 
@@ -579,8 +595,10 @@ void RebaseChunks(uint32_t list, uint16_t base)
 void RebaseTiles(uint16_t at, uint16_t base, uint16_t n)
 {
     do {
-        for (int k = 0; k < 16; k++, at = (uint16_t)(at + 2))
-            wr16(at, (uint16_t)((rd16(at) & 0x1FFF) + base));
+        for (int k = 0; k < 16; k++, at = (uint16_t)(at + 2)) {
+            reg_d2 = (reg_d2 & 0xFFFF0000u) | (uint16_t)((rd16(at) & 0x1FFF) + base);
+            wr16(at, (uint16_t)reg_d2);
+        }
     } while (n-- != 0);
 }
 
@@ -593,7 +611,8 @@ void OffsetTiles(uint16_t at, uint16_t base, uint16_t add, uint16_t n)
             uint16_t v = rd16(at);
             uint16_t flips = v & 0x1800, tile = v & 0x7FF;
             if (tile) tile = (uint16_t)((tile + add) & 0x7FF);
-            wr16(at, (uint16_t)((tile | flips) + base));
+            reg_d2 = (reg_d2 & 0xFFFF0000u) | (uint16_t)((tile | flips) + base);
+            wr16(at, (uint16_t)reg_d2);
         }
     } while (n-- != 0);
 }
@@ -620,6 +639,7 @@ void DrawScreen(uint16_t x, uint16_t y, uint32_t desc)
         vdp_ctrl16(rd16(v_dmaCommand));
         y = (uint16_t)(y + 8);
     }
+    reg_d2 = (reg_d2 & 0xFFFF0000u) | rd16(v_dmaCommand + 2);
     vdp_ctrl16(rd16(REG(1)) & (uint16_t)~0x10);
     while (!z80_busreq_bclr()) {}
     cpu_set_sr(sr);

@@ -10,7 +10,9 @@ uint16_t QueueIconColumn(uint16_t q, uint16_t vram)
     uint8_t hi = (uint8_t)(stage >> 8), lo = (uint8_t)stage;
     q -= 2; wr16(q, 0x83);
     q -= 2; wr16(q, vram);
-    q -= 2; wr16(q, (uint16_t)(0x9500 | (uint8_t)((lo >> 1) | (hi & 1) << 7)));
+    uint8_t mid = (uint8_t)((lo >> 1) | (hi & 1) << 7);
+    reg_d2 = (reg_d2 & ~0xFFu) | mid;
+    q -= 2; wr16(q, (uint16_t)(0x9500 | mid));
     q -= 2; wr16(q, (uint16_t)(0x9600 | (uint8_t)((int8_t)hi >> 1)));
     q -= 4; wr32(q, 0x8F80977Fu);
     q -= 4; wr32(q, 0x94009302u);
@@ -176,7 +178,8 @@ void DrawWeaponLine(uint32_t bcd)
             uint8_t pct = rom8(0x12FA6 + (uint32_t)(int16_t)i);
             wr16(to, (uint16_t)(((pct >> 4) & 0xF) + DIGIT0));
             to = (uint16_t)(to + 2);
-            wr16(to, (uint16_t)((pct & 0xF) + DIGIT0));
+            reg_d2 = (reg_d2 & 0xFFFF0000u) | (uint16_t)((pct & 0xF) + DIGIT0);
+            wr16(to, (uint16_t)reg_d2);
             to = (uint16_t)(to + 2);
             wr16(to, 0xC7C0);
             to = (uint16_t)(to + 2);
@@ -251,7 +254,10 @@ static void boss_line(uint32_t bcd)
                 left = (uint16_t)(left - full);
                 uint16_t part = (uint16_t)((((int16_t)h >> 7) & 7) + 0xC7E4);
                 full = (uint16_t)(full - 1);
-                if ((int16_t)full >= 0) to = fill(to, full, 0xC7EB);
+                if ((int16_t)full >= 0) {
+                    reg_d2 = (reg_d2 & 0xFFFF0000u) | 0xC7EB;
+                    to = fill(to, full, 0xC7EB);
+                }
                 wr16(to, part);
                 to = (uint16_t)(to + 2);
                 left = (uint16_t)(left - 1);
@@ -321,7 +327,10 @@ static void health_line(uint32_t bcd)
             left = (uint16_t)(left - full);
             uint16_t part = (uint16_t)((((int16_t)h >> 3) & 7) + 0xC7C4);
             full = (uint16_t)(full - 1);
-            if ((int16_t)full >= 0) to = fill(to, full, 0xC7CB);
+            if ((int16_t)full >= 0) {
+                reg_d2 = (reg_d2 & 0xFFFF0000u) | 0xC7CB;
+                to = fill(to, full, 0xC7CB);
+            }
             wr16(to, part);
             to = (uint16_t)(to + 2);
             left = (uint16_t)(left - 1);
@@ -337,6 +346,7 @@ static void health_line(uint32_t bcd)
         delta &= 0x7FFF;
         wr16(to, sign);
         to = (uint16_t)(to + 2);
+        reg_d2 = (reg_d2 & 0xFFFF0000u) | DIGIT0;    /* the digits' base, in d2 */
         delta = (uint16_t)(delta << 1);
         uint32_t at = bcd + (uint32_t)(int16_t)delta;
         uint16_t hundreds = bus_rd8(at) & 0xF;
@@ -378,12 +388,14 @@ static void timer_tick(void)
     if (s == 0x99) {
         uint8_t m = bcd_dec(rd8(v_timer));
         if (m == 0x99) {
+            reg_d2 = (reg_d2 & ~0xFFu) | m;
             wr16(v_timer, 0);
             return;
         }
         wr8(v_timer, m);
         s = 0x59;
     }
+    reg_d2 = (reg_d2 & ~0xFFu) | s;
     wr8(v_timer + 1, s);
 }
 
@@ -400,6 +412,7 @@ void QueueWeaponArt(void)
     uint32_t src = rom32(0x1342A + (uint32_t)(int16_t)(uint16_t)(n - 4)) >> 1;
     wr32(v_scratch, src);
     uint8_t mid = rd8(v_scratch + 2), top = rd8(v_scratch + 1);
+    reg_d2 = (reg_d2 & ~0xFFu) | top;
     at -= 2; wr16(at, (uint16_t)(0x9500 | (uint8_t)src));
     at -= 2; wr16(at, (uint16_t)(0x9600 | mid));
     at -= 2; wr16(at, (uint16_t)(0x9700 | top));
@@ -492,6 +505,7 @@ void HudSprites(uint16_t tile)
     wr16((uint16_t)(to + 6), 0);
     to = (uint16_t)(to + 8);
     uint16_t strip = rd16(v_hudStrip);
+    reg_d2 = (reg_d2 & 0xFFFF0000u) | strip;
     if (strip) {
         if ((int16_t)rd16(v_hudStripX) < 0) {
             wr16(v_hudStrip, 0);
