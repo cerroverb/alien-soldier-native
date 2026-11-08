@@ -237,6 +237,13 @@ void FlowB10(uint16_t obj);                                          /* $00DA94 
 void FlowB14(uint16_t obj);                                          /* $00DAF4 a5 */
 void FlowB16(uint16_t obj);                                          /* $00DB04 a5 */
 
+void CountDown806E(void);                                            /* $00DCFC */
+void FlowB18(uint16_t obj);                                          /* $00DB2E a5 */
+void FlowB1A(uint16_t obj);                                          /* $00DB64 a5 */
+void FlowB1C(uint16_t obj);                                          /* $00DB7E a5 */
+void FlowB20(uint16_t obj);                                          /* $00DBA0 a5 */
+void FlowB22(uint16_t obj);                                          /* $00DBBC a5 */
+
 /* ---- called, not ported yet (test/stubs_stages.c has their recorded stand-ins) ---- */
 void sub_0B9EA(uint32_t list);
 void sub_03C08(void);

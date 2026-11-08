@@ -1072,3 +1072,63 @@ void FlowB14(uint16_t obj)
     wr16(v_hintState, 0);
     FlowB16(obj);
 }
+
+/* $00DCFC. $FF806E counted down (while not negative). */
+void CountDown806E(void)
+{
+    if ((int16_t)rd16(0x806E) < 0) return;
+    wr16(0x806E, (uint16_t)(rd16(0x806E) - 1));
+}
+
+/* $00DB2E. The camera after the player to x $15E0, $FF7800 cleared, a job list. */
+void FlowB18(uint16_t obj)
+{
+    ScrollRight(obj);
+    ParallaxDelta();
+    CountDown806E();
+    if (cam_before(0x15E0)) return;
+    next_step();
+    ClearRam7800();
+    uint32_t list = 0xDB5A;
+    NextJob(&list);
+}
+
+/* $00DB64. Then to x $1760. */
+void FlowB1A(uint16_t obj)
+{
+    ScrollRight(obj);
+    ParallaxDelta();
+    CountDown806E();
+    if (!cam_before(0x1760)) next_step();
+}
+
+/* $00DB7E. A pixel a frame until past x $17A0, held there. */
+void FlowB1C(uint16_t obj)
+{
+    (void)obj;
+    ScrollStep();
+    ParallaxDelta();
+    if ((int16_t)(0x17A0 - rd16(v_camX)) >= 0) return;
+    next_step();
+    wr32(v_camDX, 0);
+    wr16(v_camX, 0x17A0);
+}
+
+/* $00DBA0. No targets left, $FF808C 9, the boss, a transition. */
+void FlowB20(uint16_t obj)
+{
+    (void)obj;
+    if (rd16(v_targets)) return;
+    wr16(0x808C, 9);
+    BossApproach();
+    BeginTransition(0x11468);
+}
+
+/* $00DBBC. Once the transition is over, $FFDB44 -1, the next stage's art. */
+void FlowB22(uint16_t obj)
+{
+    (void)obj;
+    if (rd16(TRANSITION)) return;
+    wr16(0xDB44, 0xFFFF);
+    PreloadNextStage();
+}

@@ -387,13 +387,13 @@
 #define SYM_CameraDrift 0x00DAEAu
 #define SYM_FlowB14 0x00DAF4u
 #define SYM_FlowB16 0x00DB04u
-#define SYM_sub_0DB2E 0x00DB2Eu
-#define SYM_sub_0DB64 0x00DB64u
-#define SYM_sub_0DB7E 0x00DB7Eu
+#define SYM_FlowB18 0x00DB2Eu
+#define SYM_FlowB1A 0x00DB64u
+#define SYM_FlowB1C 0x00DB7Eu
 #define SYM_sub_0DB9E 0x00DB9Eu
-#define SYM_sub_0DBA0 0x00DBA0u
-#define SYM_sub_0DBBC 0x00DBBCu
-#define SYM_sub_0DCFC 0x00DCFCu
+#define SYM_FlowB20 0x00DBA0u
+#define SYM_FlowB22 0x00DBBCu
+#define SYM_CountDown806E 0x00DCFCu
 #define SYM_sub_0DD0E 0x00DD0Eu
 #define SYM_sub_0DD2E 0x00DD2Eu
 #define SYM_sub_0DD5E 0x00DD5Eu
@@ -4035,13 +4035,13 @@ static const struct sym rom_syms[] = {
     { 0x00DAEAu, "CameraDrift" },
     { 0x00DAF4u, "FlowB14" },
     { 0x00DB04u, "FlowB16" },
-    { 0x00DB2Eu, "sub_0DB2E" },
-    { 0x00DB64u, "sub_0DB64" },
-    { 0x00DB7Eu, "sub_0DB7E" },
+    { 0x00DB2Eu, "FlowB18" },
+    { 0x00DB64u, "FlowB1A" },
+    { 0x00DB7Eu, "FlowB1C" },
     { 0x00DB9Eu, "sub_0DB9E" },
-    { 0x00DBA0u, "sub_0DBA0" },
-    { 0x00DBBCu, "sub_0DBBC" },
-    { 0x00DCFCu, "sub_0DCFC" },
+    { 0x00DBA0u, "FlowB20" },
+    { 0x00DBBCu, "FlowB22" },
+    { 0x00DCFCu, "CountDown806E" },
     { 0x00DD0Eu, "sub_0DD0E" },
     { 0x00DD2Eu, "sub_0DD2E" },
     { 0x00DD5Eu, "sub_0DD5E" },
