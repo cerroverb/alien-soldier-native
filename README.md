@@ -278,6 +278,20 @@ European release (slower).
   picture the host does not decode). MAME and BlastEm reach Start two frames before Genesis Plus
   GX, over 3,000 frames of the game script the three count the same game frames and vertical
   blanks (`$FFA000`, `$FFA280`) within that offset. The native game is checked against these counts.
+- **Step 5, the lag frames (measured, not built yet).** Every record of the oracle now carries the
+  68k's master clocks at its entry and return (`tools/hybrid/oracle_shim.c`, flags bit 5), and
+  `tools/hybrid/cycles.py` gives each routine's own cost from them. On the cartridge a frame's
+  vertical-blank code (the game's logic) costs about 720,000 of the frame's 896,040 master clocks
+  in stage 0, when it runs past the frame (1,044,153 at rush0's frame 5208) the next vertical
+  blank enters with `v_frameReady` 0 and takes its short path (HintEffect, VdpWriteReg0,
+  UpdateSound, about 89,000), and the interrupted frame's UpdateSound grows (the driver ran twice)
+  that is a lag frame. rush0 shows 14 of them in frames 4700-6200. The native VBlank already
+  follows `v_frameReady`, what is missing is the charging, each routine's 68k cycles through
+  `mdrt_charge` as it runs, so a frame that would overrun does. Most routines cost nearly the
+  same every call (CollideLists ~74,900, BuildSprites ~62,400, VBlankDma ~47,000, the Jetsripper
+  ~57,400), the ones that vary with their data (ShotHoming 1,036 to 93,828, DrawMapping,
+  SoundFmTrack) need their loops' counts in the model. Checked, then, against the lag frames the
+  oracle shows in the same runs, and against BlastEm's.
 - **Step 5's references.** BlastEm (github.com/libretro/blastem, the libretro core
   `libblastem.so`, built outside the repository with `make -f Makefile.libretro`) checks the cycle
   cost model and the lag frames against Genesis Plus GX. Nuked-MD (github.com/nukeykt/Nuked-MD,
