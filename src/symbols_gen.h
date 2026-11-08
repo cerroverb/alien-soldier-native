@@ -240,23 +240,23 @@
 #define SYM_TitleItem1 0x00959Au
 #define SYM_TitleItem2 0x0095AAu
 #define SYM_TitleItem3 0x0095BAu
-#define SYM_sub_095CA 0x0095CAu
-#define SYM_sub_09774 0x009774u
-#define SYM_sub_097EE 0x0097EEu
-#define SYM_sub_098E0 0x0098E0u
-#define SYM_sub_098F8 0x0098F8u
-#define SYM_sub_09C4C 0x009C4Cu
-#define SYM_sub_09CFC 0x009CFCu
-#define SYM_sub_09DA0 0x009DA0u
-#define SYM_sub_09DB8 0x009DB8u
+#define SYM_OptionsInit 0x0095CAu
+#define SYM_Options 0x009774u
+#define SYM_OptionsInput 0x0097EEu
+#define SYM_OptionsLine0 0x0098E0u
+#define SYM_OptionsLine1 0x0098F8u
+#define SYM_OptionsMusic 0x009C4Cu
+#define SYM_OptionsEffect 0x009CFCu
+#define SYM_OptionsLine2 0x009DA0u
+#define SYM_OptionsLine3 0x009DB8u
 #define SYM_sub_09DD0 0x009DD0u
 #define SYM_sub_09E88 0x009E88u
 #define SYM_sub_09EF6 0x009EF6u
-#define SYM_sub_0A00E 0x00A00Eu
-#define SYM_sub_0A168 0x00A168u
+#define SYM_QueueRowDmaTo 0x00A00Eu
+#define SYM_OptionsFlash 0x00A168u
 #define SYM_TitleBlink 0x00A190u
-#define SYM_sub_0A346 0x00A346u
-#define SYM_sub_0A368 0x00A368u
+#define SYM_OptionsCursor 0x00A346u
+#define SYM_OptionsNone 0x00A368u
 #define SYM_sub_0A3A0 0x00A3A0u
 #define SYM_sub_0A4B6 0x00A4B6u
 #define SYM_sub_0A550 0x00A550u
@@ -3853,23 +3853,23 @@ static const struct sym rom_syms[] = {
     { 0x00959Au, "TitleItem1" },
     { 0x0095AAu, "TitleItem2" },
     { 0x0095BAu, "TitleItem3" },
-    { 0x0095CAu, "sub_095CA" },
-    { 0x009774u, "sub_09774" },
-    { 0x0097EEu, "sub_097EE" },
-    { 0x0098E0u, "sub_098E0" },
-    { 0x0098F8u, "sub_098F8" },
-    { 0x009C4Cu, "sub_09C4C" },
-    { 0x009CFCu, "sub_09CFC" },
-    { 0x009DA0u, "sub_09DA0" },
-    { 0x009DB8u, "sub_09DB8" },
+    { 0x0095CAu, "OptionsInit" },
+    { 0x009774u, "Options" },
+    { 0x0097EEu, "OptionsInput" },
+    { 0x0098E0u, "OptionsLine0" },
+    { 0x0098F8u, "OptionsLine1" },
+    { 0x009C4Cu, "OptionsMusic" },
+    { 0x009CFCu, "OptionsEffect" },
+    { 0x009DA0u, "OptionsLine2" },
+    { 0x009DB8u, "OptionsLine3" },
     { 0x009DD0u, "sub_09DD0" },
     { 0x009E88u, "sub_09E88" },
     { 0x009EF6u, "sub_09EF6" },
-    { 0x00A00Eu, "sub_0A00E" },
-    { 0x00A168u, "sub_0A168" },
+    { 0x00A00Eu, "QueueRowDmaTo" },
+    { 0x00A168u, "OptionsFlash" },
     { 0x00A190u, "TitleBlink" },
-    { 0x00A346u, "sub_0A346" },
-    { 0x00A368u, "sub_0A368" },
+    { 0x00A346u, "OptionsCursor" },
+    { 0x00A368u, "OptionsNone" },
     { 0x00A3A0u, "sub_0A3A0" },
     { 0x00A4B6u, "sub_0A4B6" },
     { 0x00A550u, "sub_0A550" },

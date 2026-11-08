@@ -98,6 +98,21 @@ void TitleItem2(uint16_t tile);                                      /* $0095AA 
 void TitleItem3(uint16_t tile);                                      /* $0095BA d0.w */
 void TitleBlink(void);                                               /* $00A190 */
 
+/* ---- the options (ui_options.c) ---- */
+void OptionsInit(void);                                              /* $0095CA */
+void Options(void);                                                  /* $009774 */
+void OptionsInput(void);                                             /* $0097EE */
+void OptionsLine0(void);                                             /* $0098E0 */
+void OptionsLine1(uint8_t press);                                    /* $0098F8 d5.b */
+void OptionsMusic(uint8_t press);                                    /* $009C4C d5.b */
+void OptionsEffect(uint8_t press);                                   /* $009CFC d5.b */
+void OptionsLine2(void);                                             /* $009DA0 */
+void OptionsLine3(void);                                             /* $009DB8 */
+void QueueRowDmaTo(uint16_t count, uint16_t vram);                   /* $00A00E d3.w, d0.w */
+void OptionsFlash(void);                                             /* $00A168 */
+void OptionsCursor(uint16_t x, uint16_t y, uint32_t script);         /* $00A346 d0.w, d1.w, d2 */
+void OptionsNone(void);                                              /* $00A368 */
+
 /* ---- called, not ported yet (test/stubs_ui.c has their recorded stand-ins) ---- */
 void sub_103FA(void);
 void sub_1C97A(void);
