@@ -3,6 +3,9 @@
  * format is game.h's. */
 #pragma once
 
+#define PLAYER_OBJ 0xA400u          /* the player's object */
+#define SHOTS  0xBFC0u              /* the shots' slots, $60 bytes each, up to $C620 */
+
 /* ---- the objects' loops, their spawns from the stage's list (player_objects.c) ---- */
 void RunShots(void);                                                 /* $019992 */
 void ObjectsFrame(void);                                             /* $01A280 */
@@ -13,3 +16,41 @@ int FindFreeSlot(uint32_t end, uint16_t *slot);                      /* $01A38A 
 int FindSpareSlot(uint32_t end, uint16_t *slot);                     /* $01A39C a0 -> !Z, a5 */
 void DeleteObject(uint16_t obj);                                     /* $01A3B0 a5 */
 uint16_t ClearSlot(uint16_t slot);                                   /* $01A3B2 a0 -> a0 */
+
+/* ---- the shots and their pieces (player_shots.c) ---- */
+void DashTrail(uint16_t obj);                                        /* $017884 a5 */
+void ShotFlipAnim(uint16_t obj);                                     /* $0178BC a5 */
+void ShotUntilHit(uint16_t obj);                                     /* $0188EE a5 */
+void ShotOrbit(uint16_t obj);                                        /* $018906 a5 */
+void ShotKnock(uint16_t obj);                                        /* $01898E a5 */
+void Spark(uint16_t obj);                                            /* $018A66 a5 */
+void ShotTimed(uint16_t obj);                                        /* $018ACA a5 */
+void ShotShrink(uint16_t obj);                                       /* $018B2A a5 */
+void ShotGone(uint16_t obj);                                         /* $018C1E a5 */
+void ShotRing(uint16_t obj);                                         /* $018C26 a5 */
+void ShotBurst(uint16_t obj);                                        /* $018C52 a5 */
+void ShotHoming(uint16_t obj);                                       /* $018D5E a5 */
+void ShotShadow(uint16_t obj);                                       /* $018E92 a5 */
+void ShotBack(uint16_t obj);                                         /* $018EE8 a5 */
+void ShotScatter(uint16_t obj);                                      /* $018F06 a5 */
+void ScatterPiece(uint16_t piece);                                   /* $018F58 a0 */
+void ShotCarried(uint16_t obj);                                      /* $018FA6 a5 */
+void ScatterPieceSlow(uint16_t piece);                               /* $019084 a0 */
+void ThrowSpark(uint16_t obj);                                       /* $0190D2 a5 */
+void SparkSlowing(uint16_t obj);                                     /* $019154 a5 */
+void ShotCountdown(uint16_t obj);                                    /* $01917A a5 */
+void PlayerAura(uint16_t obj);                                       /* $019188 a5 */
+void ShotRise(uint16_t obj);                                         /* $019232 a5 */
+void ClearShots(void);                                               /* $019244 */
+void ClearShots16(void);                                             /* $01924C */
+void ClearSlots(uint16_t slot, uint16_t count);                      /* $01925A a0, d7.w */
+int FindSlotFrom(uint16_t count, uint16_t *slot);                    /* $01C042 d7.w -> Z, a0 */
+int FindPieceSlot(uint16_t *slot);                                   /* $01C03C -> Z, a0 */
+
+/* ---- called, not ported yet (test/stubs_player.c has their recorded stand-ins) ---- */
+void sub_2A614(uint16_t obj, uint32_t data);
+void sub_2A616(uint16_t piece, uint32_t data);
+void sub_2A67E(uint16_t obj, uint32_t data);
+void sub_2A688(uint16_t piece, uint32_t data);
+void sub_2A7A6(uint16_t piece);
+void sub_2A7BE(uint16_t piece);
