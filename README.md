@@ -224,8 +224,14 @@ European release (slower).
   builder, the palette loader, Random, the 68k's sound queue. `make test` passes every record.
   Effects no recorded run reached yet, HintBands0, HintBands3, HintBands7, HintLines1,
   HintLine3, HintLine3b, HintLines1c, HintScroll, HintRows1, HintHalf. Not ported in that range
-  the mode 0 routine `$4BA` (the region screen). The 68k sound driver (`$82324`-`$84A6F`) is being
-  ported on the branch `area/sound` of a separate copy, to be merged.
+  the mode 0 routine `$4BA` (the region screen). Ranges being ported in separate local copies,
+  each on its own branch, merged here when they pass, the 68k sound driver and the Z80 program
+  (`$82324`-`$84A6F`, `area/sound`), `$354A`-`$C83D` (`area/ui`, text, palettes, the title,
+  options, password, story and credits), `$C83E`-`$13ADD` (`area/stages`, scrolling, tilemaps,
+  stage loading, the HUD, the stage flows). These copies live in the container only, if it is
+  wiped before a merge, that work is lost and must be redone. Each part keeps its prototypes in
+  its own header (`src/sound.h`, `src/ui.h`, `src/stages.h`) and its stubs in
+  `test/stubs_PART.c`, `tools/gen_ports.py` reads every header in `src/`.
 - **Not done yet.** Step 2 (every capture session), step 3 (the port), step 4 (the native game
   `native/` still calls Gunstar's routines and Z80 player and does not build, `tools/golden.py`,
   `tools/native_sweep.sh`, `tools/netplay_check.py` and `test/z80test.c` still describe
