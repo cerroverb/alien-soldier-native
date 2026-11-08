@@ -1303,52 +1303,52 @@
 #define SYM_sub_2B542 0x02B542u
 #define SYM_sub_2B60C 0x02B60Cu
 #define SYM_sub_2B652 0x02B652u
-#define SYM_sub_2B6D4 0x02B6D4u
-#define SYM_sub_2B77C 0x02B77Cu
-#define SYM_sub_2B80C 0x02B80Cu
-#define SYM_sub_2B88A 0x02B88Au
-#define SYM_sub_2B8E0 0x02B8E0u
-#define SYM_sub_2B93E 0x02B93Eu
-#define SYM_sub_2B9C4 0x02B9C4u
-#define SYM_sub_2BA5E 0x02BA5Eu
-#define SYM_sub_2BAB4 0x02BAB4u
-#define SYM_sub_2BB4C 0x02BB4Cu
-#define SYM_sub_2BB5A 0x02BB5Au
-#define SYM_sub_2BB70 0x02BB70u
-#define SYM_sub_2BB86 0x02BB86u
-#define SYM_sub_2BCEE 0x02BCEEu
+#define SYM_MineBob 0x02B6D4u
+#define SYM_MineHover 0x02B77Cu
+#define SYM_SpawnMineThrown 0x02B80Cu
+#define SYM_MineThrown 0x02B88Au
+#define SYM_SpawnBombFalling 0x02B8E0u
+#define SYM_BombFalling 0x02B93Eu
+#define SYM_MineDropper 0x02B9C4u
+#define SYM_MineDropped 0x02BA5Eu
+#define SYM_HealthUpInit 0x02BAB4u
+#define SYM_HealthUp 0x02BB4Cu
+#define SYM_FreezeSound1B 0x02BB5Au
+#define SYM_FreezeSound1C 0x02BB70u
+#define SYM_WeaponItemInit 0x02BB86u
+#define SYM_WeaponItem 0x02BCEEu
 #define SYM_sub_2BCFC 0x02BCFCu
-#define SYM_sub_2BCFE 0x02BCFEu
-#define SYM_sub_2BD00 0x02BD00u
-#define SYM_sub_2BD10 0x02BD10u
-#define SYM_sub_2BD18 0x02BD18u
-#define SYM_sub_2BD1E 0x02BD1Eu
-#define SYM_sub_2BD20 0x02BD20u
-#define SYM_sub_2BDB0 0x02BDB0u
-#define SYM_sub_2BE56 0x02BE56u
-#define SYM_sub_2BE60 0x02BE60u
-#define SYM_sub_2BEBC 0x02BEBCu
-#define SYM_sub_2BEF0 0x02BEF0u
-#define SYM_sub_2BF58 0x02BF58u
-#define SYM_sub_2BFA6 0x02BFA6u
-#define SYM_sub_2BFC0 0x02BFC0u
-#define SYM_sub_2BFD0 0x02BFD0u
-#define SYM_sub_2BFFE 0x02BFFEu
-#define SYM_sub_2C008 0x02C008u
-#define SYM_sub_2C01A 0x02C01Au
-#define SYM_sub_2C024 0x02C024u
-#define SYM_sub_2C058 0x02C058u
-#define SYM_sub_2C07A 0x02C07Au
-#define SYM_sub_2C08C 0x02C08Cu
-#define SYM_sub_2C0BC 0x02C0BCu
-#define SYM_sub_2C0D6 0x02C0D6u
-#define SYM_sub_2C0DE 0x02C0DEu
-#define SYM_sub_2C100 0x02C100u
-#define SYM_sub_2C112 0x02C112u
-#define SYM_sub_2C15E 0x02C15Eu
-#define SYM_sub_2C17A 0x02C17Au
-#define SYM_sub_2C1D6 0x02C1D6u
-#define SYM_sub_2C224 0x02C224u
+#define SYM_DropHealthHere 0x02BCFEu
+#define SYM_DropHealthSmall 0x02BD00u
+#define SYM_DropHealthBig 0x02BD10u
+#define SYM_DropHealthBigAt 0x02BD18u
+#define SYM_DropHealthMaybeHere 0x02BD1Eu
+#define SYM_DropHealthMaybe 0x02BD20u
+#define SYM_HealthPickup 0x02BDB0u
+#define SYM_ExplosionRing8 0x02BE56u
+#define SYM_ExplosionRing 0x02BE60u
+#define SYM_SpawnExplosionUp 0x02BEBCu
+#define SYM_SpawnExplosionBurst 0x02BEF0u
+#define SYM_ExplosionUp 0x02BF58u
+#define SYM_ExplosionUpRise 0x02BFA6u
+#define SYM_ExplosionUpToPlayer 0x02BFC0u
+#define SYM_ExplosionUpAim 0x02BFD0u
+#define SYM_ExplosionUpFall 0x02BFFEu
+#define SYM_ExplosionUpZigzag 0x02C008u
+#define SYM_ExplosionUpZigzagStart 0x02C01Au
+#define SYM_ExplosionUpZigzagTurn 0x02C024u
+#define SYM_ExplosionUpZigzagWait 0x02C058u
+#define SYM_ExplosionUpTrail 0x02C07Au
+#define SYM_ExplosionUpPuff 0x02C08Cu
+#define SYM_ExplosionUpPuffWait 0x02C0BCu
+#define SYM_ObjectDone 0x02C0D6u
+#define SYM_ExplosionBurst 0x02C0DEu
+#define SYM_ExplosionBurstScatter 0x02C100u
+#define SYM_ExplosionBurstPuff 0x02C112u
+#define SYM_ExplosionBurstPuffWait 0x02C15Eu
+#define SYM_ExplosionBurstRings3 0x02C17Au
+#define SYM_ExplosionBurstRings2 0x02C1D6u
+#define SYM_ExplosionBurstRing 0x02C224u
 #define SYM_sub_2C256 0x02C256u
 #define SYM_sub_2C280 0x02C280u
 #define SYM_sub_2C2A0 0x02C2A0u
@@ -1659,7 +1659,7 @@
 #define SYM_sub_30A4E 0x030A4Eu
 #define SYM_sub_30A60 0x030A60u
 #define SYM_sub_30A76 0x030A76u
-#define SYM_sub_30B0E 0x030B0Eu
+#define SYM_DamageByDifficulty 0x030B0Eu
 #define SYM_sub_30B24 0x030B24u
 #define SYM_sub_30B3A 0x030B3Au
 #define SYM_sub_30B4A 0x030B4Au
@@ -5118,52 +5118,52 @@ static const struct sym rom_syms[] = {
     { 0x02B542u, "sub_2B542" },
     { 0x02B60Cu, "sub_2B60C" },
     { 0x02B652u, "sub_2B652" },
-    { 0x02B6D4u, "sub_2B6D4" },
-    { 0x02B77Cu, "sub_2B77C" },
-    { 0x02B80Cu, "sub_2B80C" },
-    { 0x02B88Au, "sub_2B88A" },
-    { 0x02B8E0u, "sub_2B8E0" },
-    { 0x02B93Eu, "sub_2B93E" },
-    { 0x02B9C4u, "sub_2B9C4" },
-    { 0x02BA5Eu, "sub_2BA5E" },
-    { 0x02BAB4u, "sub_2BAB4" },
-    { 0x02BB4Cu, "sub_2BB4C" },
-    { 0x02BB5Au, "sub_2BB5A" },
-    { 0x02BB70u, "sub_2BB70" },
-    { 0x02BB86u, "sub_2BB86" },
-    { 0x02BCEEu, "sub_2BCEE" },
+    { 0x02B6D4u, "MineBob" },
+    { 0x02B77Cu, "MineHover" },
+    { 0x02B80Cu, "SpawnMineThrown" },
+    { 0x02B88Au, "MineThrown" },
+    { 0x02B8E0u, "SpawnBombFalling" },
+    { 0x02B93Eu, "BombFalling" },
+    { 0x02B9C4u, "MineDropper" },
+    { 0x02BA5Eu, "MineDropped" },
+    { 0x02BAB4u, "HealthUpInit" },
+    { 0x02BB4Cu, "HealthUp" },
+    { 0x02BB5Au, "FreezeSound1B" },
+    { 0x02BB70u, "FreezeSound1C" },
+    { 0x02BB86u, "WeaponItemInit" },
+    { 0x02BCEEu, "WeaponItem" },
     { 0x02BCFCu, "sub_2BCFC" },
-    { 0x02BCFEu, "sub_2BCFE" },
-    { 0x02BD00u, "sub_2BD00" },
-    { 0x02BD10u, "sub_2BD10" },
-    { 0x02BD18u, "sub_2BD18" },
-    { 0x02BD1Eu, "sub_2BD1E" },
-    { 0x02BD20u, "sub_2BD20" },
-    { 0x02BDB0u, "sub_2BDB0" },
-    { 0x02BE56u, "sub_2BE56" },
-    { 0x02BE60u, "sub_2BE60" },
-    { 0x02BEBCu, "sub_2BEBC" },
-    { 0x02BEF0u, "sub_2BEF0" },
-    { 0x02BF58u, "sub_2BF58" },
-    { 0x02BFA6u, "sub_2BFA6" },
-    { 0x02BFC0u, "sub_2BFC0" },
-    { 0x02BFD0u, "sub_2BFD0" },
-    { 0x02BFFEu, "sub_2BFFE" },
-    { 0x02C008u, "sub_2C008" },
-    { 0x02C01Au, "sub_2C01A" },
-    { 0x02C024u, "sub_2C024" },
-    { 0x02C058u, "sub_2C058" },
-    { 0x02C07Au, "sub_2C07A" },
-    { 0x02C08Cu, "sub_2C08C" },
-    { 0x02C0BCu, "sub_2C0BC" },
-    { 0x02C0D6u, "sub_2C0D6" },
-    { 0x02C0DEu, "sub_2C0DE" },
-    { 0x02C100u, "sub_2C100" },
-    { 0x02C112u, "sub_2C112" },
-    { 0x02C15Eu, "sub_2C15E" },
-    { 0x02C17Au, "sub_2C17A" },
-    { 0x02C1D6u, "sub_2C1D6" },
-    { 0x02C224u, "sub_2C224" },
+    { 0x02BCFEu, "DropHealthHere" },
+    { 0x02BD00u, "DropHealthSmall" },
+    { 0x02BD10u, "DropHealthBig" },
+    { 0x02BD18u, "DropHealthBigAt" },
+    { 0x02BD1Eu, "DropHealthMaybeHere" },
+    { 0x02BD20u, "DropHealthMaybe" },
+    { 0x02BDB0u, "HealthPickup" },
+    { 0x02BE56u, "ExplosionRing8" },
+    { 0x02BE60u, "ExplosionRing" },
+    { 0x02BEBCu, "SpawnExplosionUp" },
+    { 0x02BEF0u, "SpawnExplosionBurst" },
+    { 0x02BF58u, "ExplosionUp" },
+    { 0x02BFA6u, "ExplosionUpRise" },
+    { 0x02BFC0u, "ExplosionUpToPlayer" },
+    { 0x02BFD0u, "ExplosionUpAim" },
+    { 0x02BFFEu, "ExplosionUpFall" },
+    { 0x02C008u, "ExplosionUpZigzag" },
+    { 0x02C01Au, "ExplosionUpZigzagStart" },
+    { 0x02C024u, "ExplosionUpZigzagTurn" },
+    { 0x02C058u, "ExplosionUpZigzagWait" },
+    { 0x02C07Au, "ExplosionUpTrail" },
+    { 0x02C08Cu, "ExplosionUpPuff" },
+    { 0x02C0BCu, "ExplosionUpPuffWait" },
+    { 0x02C0D6u, "ObjectDone" },
+    { 0x02C0DEu, "ExplosionBurst" },
+    { 0x02C100u, "ExplosionBurstScatter" },
+    { 0x02C112u, "ExplosionBurstPuff" },
+    { 0x02C15Eu, "ExplosionBurstPuffWait" },
+    { 0x02C17Au, "ExplosionBurstRings3" },
+    { 0x02C1D6u, "ExplosionBurstRings2" },
+    { 0x02C224u, "ExplosionBurstRing" },
     { 0x02C256u, "sub_2C256" },
     { 0x02C280u, "sub_2C280" },
     { 0x02C2A0u, "sub_2C2A0" },
@@ -5474,7 +5474,7 @@ static const struct sym rom_syms[] = {
     { 0x030A4Eu, "sub_30A4E" },
     { 0x030A60u, "sub_30A60" },
     { 0x030A76u, "sub_30A76" },
-    { 0x030B0Eu, "sub_30B0E" },
+    { 0x030B0Eu, "DamageByDifficulty" },
     { 0x030B24u, "sub_30B24" },
     { 0x030B3Au, "sub_30B3A" },
     { 0x030B4Au, "sub_30B4A" },
