@@ -1395,6 +1395,303 @@
 # ---- objects of the bosses' range that belong to no boss
 03F114 Bouncer               # type $350, falls, bounces from y $14C, thrown off when hit
 03F182 BouncerLand
+# ---- mines, pickups and explosions
+02B6D4 MineBob               # type $48, a mine (bobbing with +$5F bit 0) the player sets off
+02B77C MineHover             # type $2B4
+02B80C SpawnMineThrown       # a type $84 at the object's place plus (d5, d6)
+02B88A MineThrown            # type $84
+02B8E0 SpawnBombFalling      # a type $1D0 at the object's place plus (d5, d6), speed d7
+02B93E BombFalling           # type $1D0
+02B9C4 MineDropper           # type $104, drops type $108 while v_spawnDelay is negative
+02BA5E MineDropped           # type $108
+030B0E DamageByDifficulty    # +$26, $64, or $C8 on the easiest setting
+02BAB4 HealthUpInit
+02BB4C HealthUp              # type $20, the most health $20 more
+02BB5A FreezeSound1B         # type $32C
+02BB70 FreezeSound1C         # type $330
+02BB86 WeaponItemInit
+02BCEE WeaponItem            # type $24C, a weapon for the slot in use, or its ammunition
+02BCFE DropHealthHere
+02BD00 DropHealthSmall       # a health pickup (type $194) in a0, $1E
+02BD10 DropHealthBig         # $64
+02BD18 DropHealthBigAt
+02BD1E DropHealthMaybeHere
+02BD20 DropHealthMaybe       # big when v_random & d0 is 0
+02BDB0 HealthPickup          # type $194
+02BE56 ExplosionRing8
+02BE60 ExplosionRing         # 2^d0 puffs flying out at speeds << d1 from angle d2, art a1
+02BEBC SpawnExplosionUp      # a type $1A0, sound $BB
+02BEF0 SpawnExplosionBurst   # a type $1A4, sound $BC
+02BF58 ExplosionUp           # type $1A0, one of four ways by +$4C (the table at $2BF9E)
+02BFA6 ExplosionUpRise
+02BFC0 ExplosionUpToPlayer
+02BFD0 ExplosionUpAim
+02BFFE ExplosionUpFall
+02C008 ExplosionUpZigzag
+02C01A ExplosionUpZigzagStart
+02C024 ExplosionUpZigzagTurn
+02C058 ExplosionUpZigzagWait
+02C07A ExplosionUpTrail
+02C08C ExplosionUpPuff
+02C0BC ExplosionUpPuffWait
+02C0D6 ObjectDone            # bit 4 of +2, the object freed after its routine
+02C0DE ExplosionBurst        # type $1A4, one of four ways by +$4C (the table at $2C0F8)
+02C100 ExplosionBurstScatter
+02C112 ExplosionBurstPuff
+02C15E ExplosionBurstPuffWait
+02C17A ExplosionBurstRings3
+02C1D6 ExplosionBurstRings2
+02C224 ExplosionBurstRing
+
+# ---- the walking soldiers, the mine thrower, the debris
+02C256 DebrisSpawn           # type $348 in a0, d0 frames of puffs over a d1 by d2 box
+02C280 Debris                # type $348
+02C2A0 DebrisWait
+02C2AC DebrisPuff
+02C32C DebrisPuffWait
+02C33A WalkerSpawner         # each frame, soldiers dropped on the ground ahead (the table at $2C354 by $8114)
+02C360 WalkerSpawnerStart
+02C36A WalkerSpawnerWait
+02C3BC WalkerSpawnDelay
+02C3CE WalkerSpawnX
+02C3F8 WalkerSlot            # a free one of the 4 slots from $CE00, Z
+02C41C GroundSpot            # up from (d0, d1), a place a soldier can stand (d5), Z
+02C4A2 MapIndex              # the map word's index for (d2 - d7, d1 - d7) on the screen
+02C4DC WalkerInit
+02C564 WalkerAccelerate
+02C5B4 WalkerSlow
+02C622 WalkerHit
+02C666 WalkerFall            # type $1D4
+02C6A8 Walker                # type $1C, the soldier
+02C6FE WalkerState           # the table at $2C712 from $2C71E by +4
+02C71E WalkerStart
+02C74A WalkerWalk
+02C7C6 WalkerRun
+02C850 WalkerAir
+02C886 WalkerLand
+02C8B2 WalkerFire
+02C8E4 WalkerArrive          # type $2B0
+02C8EA WalkerArriveState
+02C902 WalkerArriveStart
+02C928 WalkerArriveWait
+02C93A ThrowerInit
+02C990 Thrower               # type $44, the mine thrower
+02C9B4 ThrowerState          # the table at $2C9C8 from $2C9D0 by +4
+02C9D0 ThrowerStart
+02C9EA ThrowerWait
+02CA02 ThrowerRise
+02CA1A ThrowerThrow
+02CA40 TrooperInit
+02CAB8 TrooperRun
+02CAD4 TrooperSlow
+02CB0A TrooperAim            # the pose toward the player, the gun's place (d3, d4)
+02CF18 FacePlayer            # +$E bit 3 set when the player is to the left
+02CF32 SpeedFacing
+02CF40 FallGravity           # +$6000 a frame up to $7C000, N while rising
+02CF64 TerrainSidesDown
+
+# ---- the troopers
+02CBC6 TrooperFall           # type $1D8
+02CBF8 Bomber                # type $8C, the bomb thrower
+02CC12 BomberState           # the table at $2CC26 from $2CC34 by +4
+02CC34 BomberStart
+02CC54 BomberStand
+02CC9C BomberRun
+02CCEE BomberAir
+02CD54 BomberThrow
+02CDA8 BomberHit
+02CDE2 BomberFall
+02CE1C Gunner                # type $1E0
+02CE34 GunnerState           # the table at $2CE48 from $2CE4E by +4
+02CE4E GunnerStart
+02CE72 GunnerWait
+02CE96 GunnerFire
+02CECA Sentry                # type $36C
+02CEDE SentryState
+02CEF6 SentryStart
+02CF04 SentryWait
+02CF70 BlinkEveryOther
+02CF8A FlipperInit
+02D020 Flipper               # type $28C, flips to the ceiling when the player jumps
+02D046 FlipperState          # the table at $2D056 by +4
+02D064 FlipperStart
+02D07A FlipperStand
+02D0B2 FlipperFly
+02D120 FlipperTurn
+02D138 FlipperTurned
+02D156 FlipperWalk
+02D172 FlipperStop
+02D1AC FlipperFall           # type $290
+02D258 PuffArt               # one of four puffs' arts into a0
+
+# ---- the flies
+02D27C FlyInit
+02D2F0 FlyHeading            # the art and flips of the heading +$4C
+02D386 FlyMove               # the speed along the heading times (d2, d3), a shot every $80 frames
+02D3E8 FlyCircler            # type $2A0
+02D418 FlyCirclerState       # the table at $2D428 by +4
+02D432 FlyCirclerStart
+02D446 FlyCirclerWait
+02D474 FlyHome
+02D55E FlyCirclerCircle
+02D5F0 FlyCirclerLeave
+02D640 FlyEnd                # type $2A4
+02D66C FlyLooper             # type $2A8
+02D69C FlyLooperState        # the table at $2D6AC by +4
+02D6B2 FlyLooperStart
+02D6E8 FlyLooperLoop
+02D77E FlyDiver              # type $2F4
+02D7AE FlyDiverState         # the table at $2D7BE by +4
+02D7C8 FlyDiverStart
+02D802 FlyDiverFall
+02D834 FlyDiverStop
+02D844 FlyDiverTurn
+02D874 FlyDiverAway
+02D886 FlyDiverFollow
+02D8E8 FlyLauncher           # type $2AC, sends 16 type $2A8 (the table at $2D8F4)
+02D8FC FlyLauncherStart
+02D91A FlyLauncherWait
+02D92A FlyLauncherKeep
+02D954 FlyLauncherSend
+02D9BA SpawnFlyDiver
+02D9D0 FlyChain              # type $2FC (never reached in the evidence)
+02D9E0 FlyChainSend
+02DA1A FlyChainWait
+
+# ---- the birds
+02DA3A BirdInit
+02DA8C BirdArt
+02DAB0 BirdFace
+02DACE Bird                  # type $90
+02DB2E BirdState             # the table at $2DB3E by +4
+02DB5C BirdStart
+02DBAE BirdFlyIn
+02DBDA BirdFlyAcross
+02DBE0 BirdHopIn
+02DC04 BirdHop
+02DC62 BirdLanded
+02DC8C BirdHopToPlayer
+02DCEC BirdRest
+02DCFE BirdRise
+02DD16 BirdTakeOff
+02DD2E BirdClimb
+02DD52 BirdHover
+02DD6C BirdDip
+02DD84 BirdLeave
+02DDB0 BirdFollow            # toward $60 over the player
+02DE70 BirdDrop              # a type $2BC every $20 frames
+02DEFE BirdFall              # type $1DC
+
+# ---- stage 10's and 12's small enemies
+02DF7E Dropping              # type $2BC (the table at $2DF8A)
+02DF8E DroppingStart
+02DFD4 DroppingFall
+02E048 HopperInit
+02E09A HopperArt
+02E0BE Hopper                # type $2C0
+02E11E HopperState           # the table at $2E12E by +4
+02E13A HopperStart
+02E16E HopperAir
+02E1B0 HopperLanded
+02E1DA HopperCrouch
+02E1EC HopperHop
+02E22C HopperRest
+02E282 HopperFall            # type $2C4
+02E2BE JumperInit
+02E328 Jumper                # type $2CC
+02E358 JumperState           # the table at $2E368 by +4
+02E376 JumperStart
+02E386 JumperWait
+02E3A2 JumperRise
+02E3B0 JumperSpring
+02E3F4 JumperFall
+02E490 JumperEnd             # type $2D0
+02E4DC RiderSpawner          # type $2E0, riders on the object at $DB20
+02E4FE RiderSpawnerState     # the table at $2E50A by +4
+02E518 RiderSpawnerStart
+02E524 RiderSpawnerWait
+02E540 RiderSpawnerDelay
+02E54C RiderSpawnerKeep
+02E562 RiderSpawnerSend
+02E58E RiderSpawnerPause
+02E59A RiderSpawnerNext
+02E5EA Rider                 # type $2E4
+02E61A RiderState            # the table at $2E62A by +4
+02E634 RiderStart
+02E65C RiderClimb
+02E672 RiderOnCarrier
+02E690 RiderRide
+
+# ---- the skaters and the gunships
+02E6C2 SkaterSpawner         # type $2DC (the table at $2E6DA)
+02E6E2 SkaterSpawnerStart
+02E6EE SkaterSpawnerSend
+02E73C SkaterSpawnerWatch
+02E752 SkaterSpawnerWait
+02E770 SkaterInit
+02E7CC Skater                # type $2D4
+02E806 SkaterState           # the table at $2E812 by +4
+02E81C SkaterStart
+02E842 SkaterIn
+02E85C SkaterSkate
+02E8AA SkaterNextTime
+02E8E6 SkaterBounce
+02E92C SkaterFall
+02E99E SkaterEnd             # type $2D8
+02E9FC GunshipSpawner        # type $454 (the table at $2EA08)
+02EA0E GunshipSpawnerStart
+02EA28 GunshipSpawnerFill
+02EA58 GunshipPlace
+02EA9A GunshipSpawnerKeep
+02EABE GunshipInit
+02EB00 Gunship               # type $44C (the table at $2EB74)
+02EB94 GunshipStart
+02EBD2 GunshipRise
+02EBE0 GunshipRiseToPlayer
+02EBF4 GunshipStop
+02EC14 GunshipFollow
+02EC34 GunshipChoose
+02EC84 GunshipFireStart
+02EC9E GunshipFire
+02ED22 GunRecoil
+02ED62 GunshipDashStop
+02ED9C GunshipDash
+02EDD8 GunshipDashOn
+02EE0C GunshipBrake
+02EE44 GunshipBack
+02EE80 GunshipBackOn
+02EEC0 GunshipLeave
+02EECC GunshipAway
+02EED6 GunshipTrack          # speed toward y (d0)
+
+# ---- Xi-Tiger's entrance
+02EF32 TigerFigure           # type $45C (the table at $2EF42)
+02EF4E TigerFigureStart
+02EF7E TigerFigureInit
+02EFBA TigerFigureFloor
+02EFC8 TigerFigureStand
+02EFEA TigerFigureCrouch
+02F01A TigerFigureLeap
+02F032 TigerFigureAir
+02F06E TigerFigureEnd
+02F08C TigerFigure2          # type $460 (the table at $2F09C)
+02F0A8 TigerFigure2Start
+02F0BC TigerFigure2Floor
+02F0CA TigerFigure2Wait
+02F0F6 TigerFigure2Air
+02F132 TigerFigure2Crouch
+02F162 TigerFigure2Pose
+02F19C TigerFigure2Stay
+
+# ---- the hatches
+02F396 HatchEven             # types $78, $AC, ..., the table at $2F3DA from $2F3E6
+02F39A HatchOdd              # type $100
+02F3E6 HatchStart
+02F42A HatchWait
+02F46C HatchOpen
+02F48E HatchOpenWait
+02F49A HatchClose
+02F4C8 HatchShut
 
 # ---- work RAM
 FFF700 v_dmaCommand          # a DMA's command, written out from here as two words

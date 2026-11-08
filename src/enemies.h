@@ -1,0 +1,311 @@
+/* The routines in $02B6D4-$03D0AD, the enemies' objects, the pickups and the explosions, the
+ * first bosses' parts. Included from game.h, the comments' format is game.h's. */
+#pragma once
+
+/* an object's field, the object's RAM offset plus the field's */
+#define O(obj, off) ((uint16_t)((obj) + (off)))
+
+/* ---- mines, pickups and explosions (enemies_pickups.c) ---- */
+void MineBob(uint16_t obj);                                          /* $02B6D4 a5 */
+void MineHover(uint16_t obj);                                        /* $02B77C a5 */
+void SpawnMineThrown(uint16_t obj, uint16_t dx, uint16_t dy);        /* $02B80C a5, d5.w, d6.w */
+void MineThrown(uint16_t obj);                                       /* $02B88A a5 */
+void SpawnBombFalling(uint16_t obj, uint16_t dx, uint16_t dy, uint32_t speed);   /* $02B8E0 a5, d5.w, d6.w, d7 */
+void BombFalling(uint16_t obj);                                      /* $02B93E a5 */
+void MineDropper(uint16_t obj);                                      /* $02B9C4 a5 */
+void MineDropped(uint16_t obj);                                      /* $02BA5E a5 */
+void MineKnocked(uint16_t obj);                                      /* (loc_30ABA, reached by jmp) */
+void DamageByDifficulty(uint16_t obj);                               /* $030B0E a5 */
+void HealthUpInit(uint16_t obj);                                     /* $02BAB4 a5 */
+void HealthUp(uint16_t obj);                                         /* $02BB4C a5 */
+void FreezeSound1B(uint16_t obj);                                    /* $02BB5A a5 */
+void FreezeSound1C(uint16_t obj);                                    /* $02BB70 a5 */
+void WeaponItemInit(uint16_t obj);                                   /* $02BB86 a5 */
+void WeaponItem(uint16_t obj);                                       /* $02BCEE a5 */
+void DropHealthHere(uint16_t obj);                                   /* $02BCFE a5 */
+void DropHealthSmall(uint16_t slot);                                 /* $02BD00 a0 */
+void DropHealthBig(uint16_t slot);                                   /* $02BD10 a0 */
+void DropHealthBigAt(uint16_t slot);                                 /* $02BD18 a0 */
+void DropHealthMaybeHere(uint16_t obj, uint16_t mask);               /* $02BD1E a5, d0.w */
+void DropHealthMaybe(uint16_t slot, uint16_t mask);                  /* $02BD20 a0, d0.w */
+void HealthPickup(uint16_t obj);                                     /* $02BDB0 a5 */
+void ExplosionRing8(uint16_t obj, uint16_t speed, uint16_t angle);   /* $02BE56 a5, d1.w, d2.w */
+void ExplosionRing(uint16_t obj, uint16_t shift, uint16_t speed, uint16_t angle, uint32_t art);   /* $02BE60 a5, d0.w, d1.w, d2.w, a1 */
+void SpawnExplosionUp(uint16_t obj);                                 /* $02BEBC a5 */
+void SpawnExplosionBurst(uint16_t obj);                              /* $02BEF0 a5 */
+void ExplosionUp(uint16_t obj);                                      /* $02BF58 a5 */
+void ExplosionUpRise(uint16_t obj);                                  /* $02BFA6 a5 */
+void ExplosionUpToPlayer(uint16_t obj);                              /* $02BFC0 a5 */
+void ExplosionUpAim(uint16_t obj);                                   /* $02BFD0 a5 */
+void ExplosionUpFall(uint16_t obj);                                  /* $02BFFE a5 */
+void ExplosionUpZigzag(uint16_t obj);                                /* $02C008 a5 */
+void ExplosionUpZigzagStart(uint16_t obj);                           /* $02C01A a5 */
+void ExplosionUpZigzagTurn(uint16_t obj);                            /* $02C024 a5 */
+void ExplosionUpZigzagWait(uint16_t obj);                            /* $02C058 a5 */
+void ExplosionUpTrail(uint16_t obj);                                 /* $02C07A a5 */
+void ExplosionUpPuff(uint16_t obj);                                  /* $02C08C a5 */
+void ExplosionUpPuffWait(uint16_t obj);                              /* $02C0BC a5 */
+void ObjectDone(uint16_t obj);                                       /* $02C0D6 a5 */
+void ExplosionBurst(uint16_t obj);                                   /* $02C0DE a5 */
+void ExplosionBurstScatter(uint16_t obj);                            /* $02C100 a5 */
+void ExplosionBurstPuff(uint16_t obj);                               /* $02C112 a5 */
+void ExplosionBurstPuffWait(uint16_t obj);                           /* $02C15E a5 */
+void ExplosionBurstRings3(uint16_t obj);                             /* $02C17A a5 */
+void ExplosionBurstRings2(uint16_t obj);                             /* $02C1D6 a5 */
+void ExplosionBurstRing(uint16_t obj);                               /* $02C224 a5 */
+
+/* ---- the walking soldiers, the mine thrower, the debris (enemies_walkers.c) ---- */
+void DebrisSpawn(uint16_t slot, uint16_t time, uint16_t w, uint16_t h);   /* $02C256 a0, d0.w, d1.w, d2.w */
+void Debris(uint16_t obj);                                           /* $02C280 a5 */
+void DebrisWait(uint16_t obj);                                       /* $02C2A0 a5 */
+void DebrisPuff(uint16_t obj);                                       /* $02C2AC a5 */
+void DebrisPuffWait(uint16_t obj);                                   /* $02C32C a5 */
+void WalkerSpawner(void);                                            /* $02C33A */
+void WalkerSpawnerStart(void);                                       /* $02C360 */
+void WalkerSpawnerWait(void);                                        /* $02C36A */
+void WalkerSpawnDelay(void);                                         /* $02C3BC */
+uint16_t WalkerSpawnX(void);                                         /* $02C3CE -> d0.w */
+int WalkerSlot(uint16_t *slot);                                      /* $02C3F8 -> Z, a0 */
+int GroundSpot(uint16_t x, uint16_t y, uint16_t *y_found);           /* $02C41C d0.w, d1.w -> Z, d5.w */
+uint16_t MapIndex(uint16_t x, uint16_t y, uint16_t off, uint16_t *row);   /* $02C4A2 d2.w, d1.w, d7.w -> d2.w, d4.w */
+void WalkerInit(uint16_t obj, uint16_t kind);                        /* $02C4DC a5, d0.w */
+void WalkerAccelerate(uint16_t obj);                                 /* $02C564 a5 */
+void WalkerSlow(uint16_t obj);                                       /* $02C5B4 a5 */
+void WalkerHit(uint16_t obj);                                        /* $02C622 a5 */
+void WalkerFall(uint16_t obj);                                       /* $02C666 a5 */
+void Walker(uint16_t obj);                                           /* $02C6A8 a5 */
+void WalkerArt(uint16_t obj);                                        /* (loc_2C53C) */
+void WalkerState(uint16_t obj);                                      /* $02C6FE a5 */
+void WalkerStart(uint16_t obj);                                      /* $02C71E a5 */
+void WalkerWalk(uint16_t obj);                                       /* $02C74A a5 */
+void WalkerRun(uint16_t obj);                                        /* $02C7C6 a5 */
+void WalkerAir(uint16_t obj);                                        /* $02C850 a5 */
+void WalkerLand(uint16_t obj);                                       /* $02C886 a5 */
+void WalkerFireStart(uint16_t obj);                                  /* (loc_2C8A0) */
+void WalkerFire(uint16_t obj);                                       /* $02C8B2 a5 */
+void WalkerArrive(uint16_t obj);                                     /* $02C8E4 a5 */
+void WalkerArriveState(uint16_t obj);                                /* $02C8EA a5 */
+void WalkerArriveStart(uint16_t obj);                                /* $02C902 a5 */
+void WalkerArriveWait(uint16_t obj);                                 /* $02C928 a5 */
+void ThrowerInit(uint16_t obj);                                      /* $02C93A a5 */
+void Thrower(uint16_t obj);                                          /* $02C990 a5 */
+void ThrowerState(uint16_t obj);                                     /* $02C9B4 a5 */
+void ThrowerStart(uint16_t obj);                                     /* $02C9D0 a5 */
+void ThrowerWait(uint16_t obj);                                      /* $02C9EA a5 */
+void ThrowerRise(uint16_t obj);                                      /* $02CA02 a5 */
+void ThrowerThrow(uint16_t obj);                                     /* $02CA1A a5 */
+void TrooperInit(uint16_t obj);                                      /* $02CA40 a5 */
+void TrooperArt(uint16_t obj);                                       /* (loc_2CA7C) */
+void TrooperRun(uint16_t obj);                                       /* $02CAB8 a5 */
+void TrooperSlow(uint16_t obj);                                      /* $02CAD4 a5 */
+uint16_t TrooperAim(uint16_t obj, uint16_t *dx, uint16_t *dy);       /* $02CB0A a5 -> d2.w, d3.w, d4.w */
+uint16_t FacePlayer(uint16_t obj);                                   /* $02CF18 a5 -> d0.w */
+void SpeedFacing(uint16_t obj);                                      /* $02CF32 a5 */
+int FallGravity(uint16_t obj);                                       /* $02CF40 a5 -> N */
+void TerrainSidesDown(uint16_t obj);                                 /* $02CF64 a5 */
+
+/* ---- the troopers (enemies_troopers.c) ---- */
+void TrooperHit(uint16_t obj);                                       /* (loc_2CB86) */
+void TrooperFall(uint16_t obj);                                      /* $02CBC6 a5 */
+void Bomber(uint16_t obj);                                           /* $02CBF8 a5 */
+void BomberState(uint16_t obj);                                      /* $02CC12 a5 */
+void BomberStart(uint16_t obj);                                      /* $02CC34 a5 */
+void BomberStand(uint16_t obj);                                      /* $02CC54 a5 */
+void BomberRun(uint16_t obj);                                        /* $02CC9C a5 */
+void BomberAir(uint16_t obj);                                        /* $02CCEE a5 */
+void BomberThrow(uint16_t obj);                                      /* $02CD54 a5 */
+void BomberHit(uint16_t obj);                                        /* $02CDA8 a5 */
+void BomberFall(uint16_t obj);                                       /* $02CDE2 a5 */
+void Gunner(uint16_t obj);                                           /* $02CE1C a5 */
+void GunnerState(uint16_t obj);                                      /* $02CE34 a5 */
+void GunnerStart(uint16_t obj);                                      /* $02CE4E a5 */
+void GunnerWait(uint16_t obj);                                       /* $02CE72 a5 */
+void GunnerFire(uint16_t obj);                                       /* $02CE96 a5 */
+void Sentry(uint16_t obj);                                           /* $02CECA a5 */
+void SentryState(uint16_t obj);                                      /* $02CEDE a5 */
+void SentryStart(uint16_t obj);                                      /* $02CEF6 a5 */
+void SentryWait(uint16_t obj);                                       /* $02CF04 a5 */
+void BlinkEveryOther(uint16_t obj);                                  /* $02CF70 a5 */
+void FlipperInit(uint16_t obj, uint16_t kind);                       /* $02CF8A a5, d0.w */
+void Flipper(uint16_t obj);                                          /* $02D020 a5 */
+void FlipperState(uint16_t obj);                                     /* $02D046 a5 */
+void FlipperStart(uint16_t obj);                                     /* $02D064 a5 */
+void FlipperStand(uint16_t obj);                                     /* $02D07A a5 */
+void FlipperFly(uint16_t obj);                                       /* $02D0B2 a5 */
+void FlipperTurn(uint16_t obj);                                      /* $02D120 a5 */
+void FlipperTurned(uint16_t obj);                                    /* $02D138 a5 */
+void FlipperWalk(uint16_t obj);                                      /* $02D156 a5 */
+void FlipperStop(uint16_t obj);                                      /* $02D172 a5 */
+void FlipperFall(uint16_t obj);                                      /* $02D1AC a5 */
+void PuffArt(uint16_t slot);                                         /* $02D258 a0 */
+
+/* ---- the flies (enemies_flies.c) ---- */
+void PuffBurst(uint16_t obj);                                        /* (loc_2A5B6, reached by jmp) */
+void FlyInit(uint16_t obj, uint16_t kind);                           /* $02D27C a5, d0.w */
+void FlyHeading(uint16_t obj);                                       /* $02D2F0 a5 */
+void FlyMove(uint16_t obj, uint16_t rx, uint16_t ry);                /* $02D386 a5, d2.w, d3.w */
+void FlyCircler(uint16_t obj);                                       /* $02D3E8 a5 */
+void FlyCirclerState(uint16_t obj);                                  /* $02D418 a5 */
+void FlyCirclerStart(uint16_t obj);                                  /* $02D432 a5 */
+void FlyCirclerWait(uint16_t obj);                                   /* $02D446 a5 */
+void FlyHome(uint16_t obj);                                          /* $02D474 a5 */
+void FlyCirclerCircle(uint16_t obj);                                 /* $02D55E a5 */
+void FlyCirclerLeave(uint16_t obj);                                  /* $02D5F0 a5 */
+void FlyEnd(uint16_t obj);                                           /* $02D640 a5 */
+void FlyLooper(uint16_t obj);                                        /* $02D66C a5 */
+void FlyLooperState(uint16_t obj);                                   /* $02D69C a5 */
+void FlyLooperStart(uint16_t obj);                                   /* $02D6B2 a5 */
+void FlyLooperLoop(uint16_t obj);                                    /* $02D6E8 a5 */
+void FlyDiver(uint16_t obj);                                         /* $02D77E a5 */
+void FlyDiverState(uint16_t obj);                                    /* $02D7AE a5 */
+void FlyDiverStart(uint16_t obj);                                    /* $02D7C8 a5 */
+void FlyDiverFall(uint16_t obj);                                     /* $02D802 a5 */
+void FlyDiverStop(uint16_t obj);                                     /* $02D834 a5 */
+void FlyDiverTurn(uint16_t obj);                                     /* $02D844 a5 */
+void FlyDiverAway(uint16_t obj);                                     /* $02D874 a5 */
+void FlyDiverFollow(uint16_t obj);                                   /* $02D886 a5 */
+void FlyLauncher(uint16_t obj);                                      /* $02D8E8 a5 */
+void FlyLauncherStart(uint16_t obj);                                 /* $02D8FC a5 */
+void FlyLauncherWait(uint16_t obj);                                  /* $02D91A a5 */
+void FlyLauncherKeep(uint16_t obj);                                  /* $02D92A a5 */
+void FlyLauncherSend(uint16_t obj);                                  /* $02D954 a5 */
+void SpawnFlyDiver(uint16_t slot, uint16_t x);                       /* $02D9BA a0, d0.w */
+void FlyChain(uint16_t obj);                                         /* $02D9D0 a5 */
+void FlyChainSend(uint16_t obj);                                     /* $02D9E0 a5 */
+void FlyChainWait(uint16_t obj);                                     /* $02DA1A a5 */
+
+/* ---- the birds (enemies_birds.c) ---- */
+extern uint32_t reg_d2;   /* d2 as the routine before left it (BirdFall reads it, the tests set it) */
+void BirdInit(uint16_t obj, uint16_t kind);                          /* $02DA3A a5, d0.w */
+void BirdArt(uint16_t obj);                                          /* $02DA8C a5 */
+void BirdFace(uint16_t obj);                                         /* $02DAB0 a5 */
+void Bird(uint16_t obj);                                             /* $02DACE a5 */
+void BirdState(uint16_t obj);                                        /* $02DB2E a5 */
+void BirdStart(uint16_t obj);                                        /* $02DB5C a5 */
+void BirdFlyIn(uint16_t obj);                                        /* $02DBAE a5 */
+void BirdFlyAcross(uint16_t obj);                                    /* $02DBDA a5 */
+void BirdHopIn(uint16_t obj);                                        /* $02DBE0 a5 */
+void BirdHop(uint16_t obj);                                          /* $02DC04 a5 */
+void BirdLanded(uint16_t obj);                                       /* $02DC62 a5 */
+void BirdHopToPlayer(uint16_t obj);                                  /* $02DC8C a5 */
+void BirdRest(uint16_t obj);                                         /* $02DCEC a5 */
+void BirdRise(uint16_t obj);                                         /* $02DCFE a5 */
+void BirdTakeOff(uint16_t obj);                                      /* $02DD16 a5 */
+void BirdClimb(uint16_t obj);                                        /* $02DD2E a5 */
+void BirdHover(uint16_t obj);                                        /* $02DD52 a5 */
+void BirdDip(uint16_t obj);                                          /* $02DD6C a5 */
+void BirdLeave(uint16_t obj);                                        /* $02DD84 a5 */
+void BirdFollow(uint16_t obj);                                       /* $02DDB0 a5 */
+void BirdDrop(uint16_t obj);                                         /* $02DE70 a5 */
+void BirdFall(uint16_t obj);                                         /* $02DEFE a5, d2=reg_d2 */
+
+/* ---- stage 10's and 12's small enemies (enemies_stage10.c) ---- */
+void Dropping(uint16_t obj);                                         /* $02DF7E a5 */
+void DroppingStart(uint16_t obj);                                    /* $02DF8E a5 */
+void DroppingFall(uint16_t obj);                                     /* $02DFD4 a5 */
+void HopperInit(uint16_t obj, uint16_t kind);                        /* $02E048 a5, d0.w */
+void HopperArt(uint16_t obj);                                        /* $02E09A a5 */
+void Hopper(uint16_t obj);                                           /* $02E0BE a5 */
+void HopperState(uint16_t obj);                                      /* $02E11E a5 */
+void HopperStart(uint16_t obj);                                      /* $02E13A a5 */
+void HopperAir(uint16_t obj);                                        /* $02E16E a5 */
+void HopperLanded(uint16_t obj);                                     /* $02E1B0 a5 */
+void HopperCrouch(uint16_t obj);                                     /* $02E1DA a5 */
+void HopperHop(uint16_t obj);                                        /* $02E1EC a5 */
+void HopperRest(uint16_t obj);                                       /* $02E22C a5 */
+void HopperFall(uint16_t obj);                                       /* $02E282 a5 */
+void JumperInit(uint16_t obj, uint16_t kind);                        /* $02E2BE a5, d0.w */
+void Jumper(uint16_t obj);                                           /* $02E328 a5 */
+void JumperState(uint16_t obj);                                      /* $02E358 a5 */
+void JumperStart(uint16_t obj);                                      /* $02E376 a5 */
+void JumperWait(uint16_t obj);                                       /* $02E386 a5 */
+void JumperRise(uint16_t obj);                                       /* $02E3A2 a5 */
+void JumperSpring(uint16_t obj);                                     /* $02E3B0 a5 */
+void JumperFall(uint16_t obj);                                       /* $02E3F4 a5 */
+void JumperEnd(uint16_t obj);                                        /* $02E490 a5 */
+void RiderSpawner(uint16_t obj);                                     /* $02E4DC a5 */
+void RiderSpawnerState(uint16_t obj);                                /* $02E4FE a5 */
+void RiderSpawnerStart(uint16_t obj);                                /* $02E518 a5 */
+void RiderSpawnerWait(uint16_t obj);                                 /* $02E524 a5 */
+void RiderSpawnerDelay(uint16_t obj);                                /* $02E540 a5 */
+void RiderSpawnerKeep(uint16_t obj);                                 /* $02E54C a5 */
+void RiderSpawnerSend(uint16_t obj);                                 /* $02E562 a5 */
+void RiderSpawnerPause(uint16_t obj);                                /* $02E58E a5 */
+void RiderSpawnerNext(uint16_t obj);                                 /* $02E59A a5 */
+void Rider(uint16_t obj);                                            /* $02E5EA a5 */
+void RiderState(uint16_t obj);                                       /* $02E61A a5 */
+void RiderStart(uint16_t obj);                                       /* $02E634 a5 */
+void RiderClimb(uint16_t obj);                                       /* $02E65C a5 */
+void RiderOnCarrier(uint16_t obj);                                   /* $02E672 a5 */
+void RiderRide(uint16_t obj);                                        /* $02E690 a5 */
+void SkaterSpawner(uint16_t obj);                                    /* $02E6C2 a5 */
+void SkaterSpawnerStart(uint16_t obj);                               /* $02E6E2 a5 */
+void SkaterSpawnerSend(uint16_t obj);                                /* $02E6EE a5 */
+void SkaterSpawnerWatch(uint16_t obj);                               /* $02E73C a5 */
+void SkaterSpawnerWait(uint16_t obj);                                /* $02E752 a5 */
+void SkaterInit(uint16_t obj, uint16_t kind);                        /* $02E770 a5, d0.w */
+void Skater(uint16_t obj);                                           /* $02E7CC a5 */
+void SkaterState(uint16_t obj);                                      /* $02E806 a5 */
+void SkaterStart(uint16_t obj);                                      /* $02E81C a5 */
+void SkaterIn(uint16_t obj);                                         /* $02E842 a5 */
+void SkaterSkate(uint16_t obj);                                      /* $02E85C a5 */
+void SkaterNextTime(uint16_t obj);                                   /* $02E8AA a5 */
+void SkaterBounce(uint16_t obj);                                     /* $02E8E6 a5 */
+void SkaterFall(uint16_t obj);                                       /* $02E92C a5 */
+void SkaterEnd(uint16_t obj);                                        /* $02E99E a5 */
+void GunshipSpawner(uint16_t obj);                                   /* $02E9FC a5 */
+void GunshipSpawnerStart(uint16_t obj);                              /* $02EA0E a5 */
+void GunshipSpawnerFill(uint16_t obj);                               /* $02EA28 a5 */
+void GunshipPlace(uint16_t obj, uint16_t slot);                      /* $02EA58 a5, a0 */
+void GunshipSpawnerKeep(uint16_t obj);                               /* $02EA9A a5 */
+void GunshipInit(uint16_t slot);                                     /* $02EABE a0 */
+void Gunship(uint16_t obj);                                          /* $02EB00 a5 */
+void GunshipStart(uint16_t obj);                                     /* $02EB94 a5 */
+void GunshipRise(uint16_t obj);                                      /* $02EBD2 a5 */
+void GunshipRiseToPlayer(uint16_t obj);                              /* $02EBE0 a5 */
+void GunshipStop(uint16_t obj);                                      /* $02EBF4 a5 */
+void GunshipFollow(uint16_t obj);                                    /* $02EC14 a5 */
+void GunshipChoose(uint16_t obj);                                    /* $02EC34 a5 */
+void GunshipFireStart(uint16_t obj);                                 /* $02EC84 a5 */
+void GunshipFire(uint16_t obj);                                      /* $02EC9E a5 */
+void GunRecoil(uint16_t obj, uint16_t frame, uint16_t gun);          /* $02ED22 a5, d0.w, a0 */
+void GunshipDashStop(uint16_t obj);                                  /* $02ED62 a5 */
+void GunshipDash(uint16_t obj);                                      /* $02ED9C a5 */
+void GunshipDashOn(uint16_t obj);                                    /* $02EDD8 a5 */
+void GunshipBrake(uint16_t obj);                                     /* $02EE0C a5 */
+void GunshipBack(uint16_t obj);                                      /* $02EE44 a5 */
+void GunshipBackOn(uint16_t obj);                                    /* $02EE80 a5 */
+void GunshipLeave(uint16_t obj);                                     /* $02EEC0 a5 */
+void GunshipAway(uint16_t obj);                                      /* $02EECC a5 */
+void GunshipTrack(uint16_t obj, uint16_t y);                         /* $02EED6 a5, d0.w */
+
+/* ---- Xi-Tiger's entrance (enemies_tiger.c) ---- */
+void TigerFigure(uint16_t obj);                                      /* $02EF32 a5 */
+void TigerFigureStart(uint16_t obj);                                 /* $02EF4E a5 */
+void TigerFigureInit(uint16_t obj);                                  /* $02EF7E a5 */
+void TigerFigureFloor(uint16_t obj);                                 /* $02EFBA a5 */
+void TigerFigureStand(uint16_t obj);                                 /* $02EFC8 a5 */
+void TigerFigureCrouch(uint16_t obj);                                /* $02EFEA a5 */
+void TigerFigureLeap(uint16_t obj);                                  /* $02F01A a5 */
+void TigerFigureAir(uint16_t obj);                                   /* $02F032 a5 */
+void TigerFigureEnd(uint16_t obj);                                   /* $02F06E a5 */
+void TigerFigure2(uint16_t obj);                                     /* $02F08C a5 */
+void TigerFigure2Start(uint16_t obj);                                /* $02F0A8 a5 */
+void TigerFigure2Floor(uint16_t obj);                                /* $02F0BC a5 */
+void TigerFigure2Wait(uint16_t obj);                                 /* $02F0CA a5 */
+void TigerFigure2Air(uint16_t obj);                                  /* $02F0F6 a5 */
+void TigerFigure2Crouch(uint16_t obj);                               /* $02F132 a5 */
+void TigerFigure2Pose(uint16_t obj);                                 /* $02F162 a5 */
+void TigerFigure2Stay(uint16_t obj);                                 /* $02F19C a5 */
+
+/* ---- the hatches (enemies_hatch.c) ---- */
+void HatchEven(uint16_t obj);                                        /* $02F396 a5 */
+void HatchOdd(uint16_t obj);                                         /* $02F39A a5 */
+void HatchStart(uint16_t obj);                                       /* $02F3E6 a5 */
+void HatchWait(uint16_t obj);                                        /* $02F42A a5 */
+void HatchOpen(uint16_t obj);                                        /* $02F46C a5 */
+void HatchOpenWait(uint16_t obj);                                    /* $02F48E a5 */
+void HatchClose(uint16_t obj);                                       /* $02F49A a5 */
+void HatchShut(uint16_t obj);                                        /* $02F4C8 a5 */
+
+/* ---- called, not ported yet (test/stubs_enemies.c has their recorded stand-ins) ---- */

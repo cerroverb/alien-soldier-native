@@ -16,7 +16,7 @@ void Bouncer(uint16_t obj)
                 clr8(obj + 0x22, 4);
                 uint16_t slot, type;
                 if (FreeSlot28Down(&slot, &type)) {
-                    sub_2BD00(slot);
+                    DropHealthSmall(slot);
                     wr16(slot + 0x10, rd16(obj + 0x10));
                     wr16(slot + 0x14, rd16(obj + 0x14));
                 }

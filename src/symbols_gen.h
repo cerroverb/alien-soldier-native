@@ -1303,291 +1303,291 @@
 #define SYM_SparkShot 0x02B542u
 #define SYM_sub_2B60C 0x02B60Cu
 #define SYM_sub_2B652 0x02B652u
-#define SYM_sub_2B6D4 0x02B6D4u
-#define SYM_sub_2B77C 0x02B77Cu
-#define SYM_sub_2B80C 0x02B80Cu
-#define SYM_sub_2B88A 0x02B88Au
-#define SYM_sub_2B8E0 0x02B8E0u
-#define SYM_sub_2B93E 0x02B93Eu
-#define SYM_sub_2B9C4 0x02B9C4u
-#define SYM_sub_2BA5E 0x02BA5Eu
-#define SYM_sub_2BAB4 0x02BAB4u
-#define SYM_sub_2BB4C 0x02BB4Cu
-#define SYM_sub_2BB5A 0x02BB5Au
-#define SYM_sub_2BB70 0x02BB70u
-#define SYM_sub_2BB86 0x02BB86u
-#define SYM_sub_2BCEE 0x02BCEEu
+#define SYM_MineBob 0x02B6D4u
+#define SYM_MineHover 0x02B77Cu
+#define SYM_SpawnMineThrown 0x02B80Cu
+#define SYM_MineThrown 0x02B88Au
+#define SYM_SpawnBombFalling 0x02B8E0u
+#define SYM_BombFalling 0x02B93Eu
+#define SYM_MineDropper 0x02B9C4u
+#define SYM_MineDropped 0x02BA5Eu
+#define SYM_HealthUpInit 0x02BAB4u
+#define SYM_HealthUp 0x02BB4Cu
+#define SYM_FreezeSound1B 0x02BB5Au
+#define SYM_FreezeSound1C 0x02BB70u
+#define SYM_WeaponItemInit 0x02BB86u
+#define SYM_WeaponItem 0x02BCEEu
 #define SYM_sub_2BCFC 0x02BCFCu
-#define SYM_sub_2BCFE 0x02BCFEu
-#define SYM_sub_2BD00 0x02BD00u
-#define SYM_sub_2BD10 0x02BD10u
-#define SYM_sub_2BD18 0x02BD18u
-#define SYM_sub_2BD1E 0x02BD1Eu
-#define SYM_sub_2BD20 0x02BD20u
-#define SYM_sub_2BDB0 0x02BDB0u
-#define SYM_sub_2BE56 0x02BE56u
-#define SYM_sub_2BE60 0x02BE60u
-#define SYM_sub_2BEBC 0x02BEBCu
-#define SYM_sub_2BEF0 0x02BEF0u
-#define SYM_sub_2BF58 0x02BF58u
-#define SYM_sub_2BFA6 0x02BFA6u
-#define SYM_sub_2BFC0 0x02BFC0u
-#define SYM_sub_2BFD0 0x02BFD0u
-#define SYM_sub_2BFFE 0x02BFFEu
-#define SYM_sub_2C008 0x02C008u
-#define SYM_sub_2C01A 0x02C01Au
-#define SYM_sub_2C024 0x02C024u
-#define SYM_sub_2C058 0x02C058u
-#define SYM_sub_2C07A 0x02C07Au
-#define SYM_sub_2C08C 0x02C08Cu
-#define SYM_sub_2C0BC 0x02C0BCu
-#define SYM_sub_2C0D6 0x02C0D6u
-#define SYM_sub_2C0DE 0x02C0DEu
-#define SYM_sub_2C100 0x02C100u
-#define SYM_sub_2C112 0x02C112u
-#define SYM_sub_2C15E 0x02C15Eu
-#define SYM_sub_2C17A 0x02C17Au
-#define SYM_sub_2C1D6 0x02C1D6u
-#define SYM_sub_2C224 0x02C224u
-#define SYM_sub_2C256 0x02C256u
-#define SYM_sub_2C280 0x02C280u
-#define SYM_sub_2C2A0 0x02C2A0u
-#define SYM_sub_2C2AC 0x02C2ACu
-#define SYM_sub_2C32C 0x02C32Cu
-#define SYM_sub_2C33A 0x02C33Au
+#define SYM_DropHealthHere 0x02BCFEu
+#define SYM_DropHealthSmall 0x02BD00u
+#define SYM_DropHealthBig 0x02BD10u
+#define SYM_DropHealthBigAt 0x02BD18u
+#define SYM_DropHealthMaybeHere 0x02BD1Eu
+#define SYM_DropHealthMaybe 0x02BD20u
+#define SYM_HealthPickup 0x02BDB0u
+#define SYM_ExplosionRing8 0x02BE56u
+#define SYM_ExplosionRing 0x02BE60u
+#define SYM_SpawnExplosionUp 0x02BEBCu
+#define SYM_SpawnExplosionBurst 0x02BEF0u
+#define SYM_ExplosionUp 0x02BF58u
+#define SYM_ExplosionUpRise 0x02BFA6u
+#define SYM_ExplosionUpToPlayer 0x02BFC0u
+#define SYM_ExplosionUpAim 0x02BFD0u
+#define SYM_ExplosionUpFall 0x02BFFEu
+#define SYM_ExplosionUpZigzag 0x02C008u
+#define SYM_ExplosionUpZigzagStart 0x02C01Au
+#define SYM_ExplosionUpZigzagTurn 0x02C024u
+#define SYM_ExplosionUpZigzagWait 0x02C058u
+#define SYM_ExplosionUpTrail 0x02C07Au
+#define SYM_ExplosionUpPuff 0x02C08Cu
+#define SYM_ExplosionUpPuffWait 0x02C0BCu
+#define SYM_ObjectDone 0x02C0D6u
+#define SYM_ExplosionBurst 0x02C0DEu
+#define SYM_ExplosionBurstScatter 0x02C100u
+#define SYM_ExplosionBurstPuff 0x02C112u
+#define SYM_ExplosionBurstPuffWait 0x02C15Eu
+#define SYM_ExplosionBurstRings3 0x02C17Au
+#define SYM_ExplosionBurstRings2 0x02C1D6u
+#define SYM_ExplosionBurstRing 0x02C224u
+#define SYM_DebrisSpawn 0x02C256u
+#define SYM_Debris 0x02C280u
+#define SYM_DebrisWait 0x02C2A0u
+#define SYM_DebrisPuff 0x02C2ACu
+#define SYM_DebrisPuffWait 0x02C32Cu
+#define SYM_WalkerSpawner 0x02C33Au
 #define SYM_sub_2C35E 0x02C35Eu
-#define SYM_sub_2C360 0x02C360u
-#define SYM_sub_2C36A 0x02C36Au
-#define SYM_sub_2C3BC 0x02C3BCu
-#define SYM_sub_2C3CE 0x02C3CEu
-#define SYM_sub_2C3F8 0x02C3F8u
-#define SYM_sub_2C41C 0x02C41Cu
-#define SYM_sub_2C4A2 0x02C4A2u
-#define SYM_sub_2C4DC 0x02C4DCu
-#define SYM_sub_2C564 0x02C564u
-#define SYM_sub_2C5B4 0x02C5B4u
-#define SYM_sub_2C622 0x02C622u
-#define SYM_sub_2C666 0x02C666u
-#define SYM_sub_2C6A8 0x02C6A8u
-#define SYM_sub_2C6FE 0x02C6FEu
-#define SYM_sub_2C71E 0x02C71Eu
-#define SYM_sub_2C74A 0x02C74Au
-#define SYM_sub_2C7C6 0x02C7C6u
-#define SYM_sub_2C850 0x02C850u
-#define SYM_sub_2C886 0x02C886u
-#define SYM_sub_2C8B2 0x02C8B2u
-#define SYM_sub_2C8E4 0x02C8E4u
-#define SYM_sub_2C8EA 0x02C8EAu
-#define SYM_sub_2C902 0x02C902u
-#define SYM_sub_2C928 0x02C928u
-#define SYM_sub_2C93A 0x02C93Au
-#define SYM_sub_2C990 0x02C990u
-#define SYM_sub_2C9B4 0x02C9B4u
-#define SYM_sub_2C9D0 0x02C9D0u
-#define SYM_sub_2C9EA 0x02C9EAu
-#define SYM_sub_2CA02 0x02CA02u
-#define SYM_sub_2CA1A 0x02CA1Au
-#define SYM_sub_2CA40 0x02CA40u
-#define SYM_sub_2CAB8 0x02CAB8u
-#define SYM_sub_2CAD4 0x02CAD4u
-#define SYM_sub_2CB0A 0x02CB0Au
-#define SYM_sub_2CBC6 0x02CBC6u
-#define SYM_sub_2CBF8 0x02CBF8u
-#define SYM_sub_2CC12 0x02CC12u
-#define SYM_sub_2CC34 0x02CC34u
-#define SYM_sub_2CC54 0x02CC54u
-#define SYM_sub_2CC9C 0x02CC9Cu
-#define SYM_sub_2CCEE 0x02CCEEu
-#define SYM_sub_2CD54 0x02CD54u
-#define SYM_sub_2CDA8 0x02CDA8u
-#define SYM_sub_2CDE2 0x02CDE2u
-#define SYM_sub_2CE1C 0x02CE1Cu
-#define SYM_sub_2CE34 0x02CE34u
-#define SYM_sub_2CE4E 0x02CE4Eu
-#define SYM_sub_2CE72 0x02CE72u
-#define SYM_sub_2CE96 0x02CE96u
-#define SYM_sub_2CECA 0x02CECAu
-#define SYM_sub_2CEDE 0x02CEDEu
-#define SYM_sub_2CEF6 0x02CEF6u
-#define SYM_sub_2CF04 0x02CF04u
-#define SYM_sub_2CF18 0x02CF18u
-#define SYM_sub_2CF32 0x02CF32u
-#define SYM_sub_2CF40 0x02CF40u
-#define SYM_sub_2CF64 0x02CF64u
-#define SYM_sub_2CF70 0x02CF70u
-#define SYM_sub_2CF8A 0x02CF8Au
-#define SYM_sub_2D020 0x02D020u
-#define SYM_sub_2D046 0x02D046u
-#define SYM_sub_2D064 0x02D064u
-#define SYM_sub_2D07A 0x02D07Au
-#define SYM_sub_2D0B2 0x02D0B2u
-#define SYM_sub_2D120 0x02D120u
-#define SYM_sub_2D138 0x02D138u
-#define SYM_sub_2D156 0x02D156u
-#define SYM_sub_2D172 0x02D172u
-#define SYM_sub_2D1AC 0x02D1ACu
-#define SYM_sub_2D258 0x02D258u
-#define SYM_sub_2D27C 0x02D27Cu
-#define SYM_sub_2D2F0 0x02D2F0u
-#define SYM_sub_2D386 0x02D386u
-#define SYM_sub_2D3E8 0x02D3E8u
-#define SYM_sub_2D418 0x02D418u
-#define SYM_sub_2D432 0x02D432u
-#define SYM_sub_2D446 0x02D446u
-#define SYM_sub_2D474 0x02D474u
-#define SYM_sub_2D55E 0x02D55Eu
-#define SYM_sub_2D5F0 0x02D5F0u
+#define SYM_WalkerSpawnerStart 0x02C360u
+#define SYM_WalkerSpawnerWait 0x02C36Au
+#define SYM_WalkerSpawnDelay 0x02C3BCu
+#define SYM_WalkerSpawnX 0x02C3CEu
+#define SYM_WalkerSlot 0x02C3F8u
+#define SYM_GroundSpot 0x02C41Cu
+#define SYM_MapIndex 0x02C4A2u
+#define SYM_WalkerInit 0x02C4DCu
+#define SYM_WalkerAccelerate 0x02C564u
+#define SYM_WalkerSlow 0x02C5B4u
+#define SYM_WalkerHit 0x02C622u
+#define SYM_WalkerFall 0x02C666u
+#define SYM_Walker 0x02C6A8u
+#define SYM_WalkerState 0x02C6FEu
+#define SYM_WalkerStart 0x02C71Eu
+#define SYM_WalkerWalk 0x02C74Au
+#define SYM_WalkerRun 0x02C7C6u
+#define SYM_WalkerAir 0x02C850u
+#define SYM_WalkerLand 0x02C886u
+#define SYM_WalkerFire 0x02C8B2u
+#define SYM_WalkerArrive 0x02C8E4u
+#define SYM_WalkerArriveState 0x02C8EAu
+#define SYM_WalkerArriveStart 0x02C902u
+#define SYM_WalkerArriveWait 0x02C928u
+#define SYM_ThrowerInit 0x02C93Au
+#define SYM_Thrower 0x02C990u
+#define SYM_ThrowerState 0x02C9B4u
+#define SYM_ThrowerStart 0x02C9D0u
+#define SYM_ThrowerWait 0x02C9EAu
+#define SYM_ThrowerRise 0x02CA02u
+#define SYM_ThrowerThrow 0x02CA1Au
+#define SYM_TrooperInit 0x02CA40u
+#define SYM_TrooperRun 0x02CAB8u
+#define SYM_TrooperSlow 0x02CAD4u
+#define SYM_TrooperAim 0x02CB0Au
+#define SYM_TrooperFall 0x02CBC6u
+#define SYM_Bomber 0x02CBF8u
+#define SYM_BomberState 0x02CC12u
+#define SYM_BomberStart 0x02CC34u
+#define SYM_BomberStand 0x02CC54u
+#define SYM_BomberRun 0x02CC9Cu
+#define SYM_BomberAir 0x02CCEEu
+#define SYM_BomberThrow 0x02CD54u
+#define SYM_BomberHit 0x02CDA8u
+#define SYM_BomberFall 0x02CDE2u
+#define SYM_Gunner 0x02CE1Cu
+#define SYM_GunnerState 0x02CE34u
+#define SYM_GunnerStart 0x02CE4Eu
+#define SYM_GunnerWait 0x02CE72u
+#define SYM_GunnerFire 0x02CE96u
+#define SYM_Sentry 0x02CECAu
+#define SYM_SentryState 0x02CEDEu
+#define SYM_SentryStart 0x02CEF6u
+#define SYM_SentryWait 0x02CF04u
+#define SYM_FacePlayer 0x02CF18u
+#define SYM_SpeedFacing 0x02CF32u
+#define SYM_FallGravity 0x02CF40u
+#define SYM_TerrainSidesDown 0x02CF64u
+#define SYM_BlinkEveryOther 0x02CF70u
+#define SYM_FlipperInit 0x02CF8Au
+#define SYM_Flipper 0x02D020u
+#define SYM_FlipperState 0x02D046u
+#define SYM_FlipperStart 0x02D064u
+#define SYM_FlipperStand 0x02D07Au
+#define SYM_FlipperFly 0x02D0B2u
+#define SYM_FlipperTurn 0x02D120u
+#define SYM_FlipperTurned 0x02D138u
+#define SYM_FlipperWalk 0x02D156u
+#define SYM_FlipperStop 0x02D172u
+#define SYM_FlipperFall 0x02D1ACu
+#define SYM_PuffArt 0x02D258u
+#define SYM_FlyInit 0x02D27Cu
+#define SYM_FlyHeading 0x02D2F0u
+#define SYM_FlyMove 0x02D386u
+#define SYM_FlyCircler 0x02D3E8u
+#define SYM_FlyCirclerState 0x02D418u
+#define SYM_FlyCirclerStart 0x02D432u
+#define SYM_FlyCirclerWait 0x02D446u
+#define SYM_FlyHome 0x02D474u
+#define SYM_FlyCirclerCircle 0x02D55Eu
+#define SYM_FlyCirclerLeave 0x02D5F0u
 #define SYM_sub_2D61A 0x02D61Au
-#define SYM_sub_2D640 0x02D640u
-#define SYM_sub_2D66C 0x02D66Cu
-#define SYM_sub_2D69C 0x02D69Cu
-#define SYM_sub_2D6B2 0x02D6B2u
-#define SYM_sub_2D6E8 0x02D6E8u
+#define SYM_FlyEnd 0x02D640u
+#define SYM_FlyLooper 0x02D66Cu
+#define SYM_FlyLooperState 0x02D69Cu
+#define SYM_FlyLooperStart 0x02D6B2u
+#define SYM_FlyLooperLoop 0x02D6E8u
 #define SYM_sub_2D77C 0x02D77Cu
-#define SYM_sub_2D77E 0x02D77Eu
-#define SYM_sub_2D7AE 0x02D7AEu
-#define SYM_sub_2D7C8 0x02D7C8u
-#define SYM_sub_2D802 0x02D802u
-#define SYM_sub_2D834 0x02D834u
-#define SYM_sub_2D844 0x02D844u
-#define SYM_sub_2D874 0x02D874u
-#define SYM_sub_2D886 0x02D886u
-#define SYM_sub_2D8E8 0x02D8E8u
-#define SYM_sub_2D8FC 0x02D8FCu
-#define SYM_sub_2D91A 0x02D91Au
-#define SYM_sub_2D92A 0x02D92Au
-#define SYM_sub_2D954 0x02D954u
-#define SYM_sub_2D9BA 0x02D9BAu
-#define SYM_sub_2D9D0 0x02D9D0u
-#define SYM_sub_2D9E0 0x02D9E0u
-#define SYM_sub_2DA1A 0x02DA1Au
-#define SYM_sub_2DA3A 0x02DA3Au
-#define SYM_sub_2DA8C 0x02DA8Cu
-#define SYM_sub_2DAB0 0x02DAB0u
-#define SYM_sub_2DACE 0x02DACEu
-#define SYM_sub_2DB2E 0x02DB2Eu
-#define SYM_sub_2DB5C 0x02DB5Cu
-#define SYM_sub_2DBAE 0x02DBAEu
-#define SYM_sub_2DBDA 0x02DBDAu
-#define SYM_sub_2DBE0 0x02DBE0u
-#define SYM_sub_2DC04 0x02DC04u
-#define SYM_sub_2DC62 0x02DC62u
-#define SYM_sub_2DC8C 0x02DC8Cu
-#define SYM_sub_2DCEC 0x02DCECu
-#define SYM_sub_2DCFE 0x02DCFEu
-#define SYM_sub_2DD16 0x02DD16u
-#define SYM_sub_2DD2E 0x02DD2Eu
-#define SYM_sub_2DD52 0x02DD52u
-#define SYM_sub_2DD6C 0x02DD6Cu
-#define SYM_sub_2DD84 0x02DD84u
-#define SYM_sub_2DDB0 0x02DDB0u
-#define SYM_sub_2DE70 0x02DE70u
-#define SYM_sub_2DEFE 0x02DEFEu
-#define SYM_sub_2DF7E 0x02DF7Eu
-#define SYM_sub_2DF8E 0x02DF8Eu
-#define SYM_sub_2DFD4 0x02DFD4u
-#define SYM_sub_2E048 0x02E048u
-#define SYM_sub_2E09A 0x02E09Au
-#define SYM_sub_2E0BE 0x02E0BEu
-#define SYM_sub_2E11E 0x02E11Eu
-#define SYM_sub_2E13A 0x02E13Au
-#define SYM_sub_2E16E 0x02E16Eu
-#define SYM_sub_2E1B0 0x02E1B0u
-#define SYM_sub_2E1DA 0x02E1DAu
-#define SYM_sub_2E1EC 0x02E1ECu
-#define SYM_sub_2E22C 0x02E22Cu
-#define SYM_sub_2E282 0x02E282u
-#define SYM_sub_2E2BE 0x02E2BEu
-#define SYM_sub_2E328 0x02E328u
-#define SYM_sub_2E358 0x02E358u
-#define SYM_sub_2E376 0x02E376u
-#define SYM_sub_2E386 0x02E386u
-#define SYM_sub_2E3A2 0x02E3A2u
-#define SYM_sub_2E3B0 0x02E3B0u
-#define SYM_sub_2E3F4 0x02E3F4u
+#define SYM_FlyDiver 0x02D77Eu
+#define SYM_FlyDiverState 0x02D7AEu
+#define SYM_FlyDiverStart 0x02D7C8u
+#define SYM_FlyDiverFall 0x02D802u
+#define SYM_FlyDiverStop 0x02D834u
+#define SYM_FlyDiverTurn 0x02D844u
+#define SYM_FlyDiverAway 0x02D874u
+#define SYM_FlyDiverFollow 0x02D886u
+#define SYM_FlyLauncher 0x02D8E8u
+#define SYM_FlyLauncherStart 0x02D8FCu
+#define SYM_FlyLauncherWait 0x02D91Au
+#define SYM_FlyLauncherKeep 0x02D92Au
+#define SYM_FlyLauncherSend 0x02D954u
+#define SYM_SpawnFlyDiver 0x02D9BAu
+#define SYM_FlyChain 0x02D9D0u
+#define SYM_FlyChainSend 0x02D9E0u
+#define SYM_FlyChainWait 0x02DA1Au
+#define SYM_BirdInit 0x02DA3Au
+#define SYM_BirdArt 0x02DA8Cu
+#define SYM_BirdFace 0x02DAB0u
+#define SYM_Bird 0x02DACEu
+#define SYM_BirdState 0x02DB2Eu
+#define SYM_BirdStart 0x02DB5Cu
+#define SYM_BirdFlyIn 0x02DBAEu
+#define SYM_BirdFlyAcross 0x02DBDAu
+#define SYM_BirdHopIn 0x02DBE0u
+#define SYM_BirdHop 0x02DC04u
+#define SYM_BirdLanded 0x02DC62u
+#define SYM_BirdHopToPlayer 0x02DC8Cu
+#define SYM_BirdRest 0x02DCECu
+#define SYM_BirdRise 0x02DCFEu
+#define SYM_BirdTakeOff 0x02DD16u
+#define SYM_BirdClimb 0x02DD2Eu
+#define SYM_BirdHover 0x02DD52u
+#define SYM_BirdDip 0x02DD6Cu
+#define SYM_BirdLeave 0x02DD84u
+#define SYM_BirdFollow 0x02DDB0u
+#define SYM_BirdDrop 0x02DE70u
+#define SYM_BirdFall 0x02DEFEu
+#define SYM_Dropping 0x02DF7Eu
+#define SYM_DroppingStart 0x02DF8Eu
+#define SYM_DroppingFall 0x02DFD4u
+#define SYM_HopperInit 0x02E048u
+#define SYM_HopperArt 0x02E09Au
+#define SYM_Hopper 0x02E0BEu
+#define SYM_HopperState 0x02E11Eu
+#define SYM_HopperStart 0x02E13Au
+#define SYM_HopperAir 0x02E16Eu
+#define SYM_HopperLanded 0x02E1B0u
+#define SYM_HopperCrouch 0x02E1DAu
+#define SYM_HopperHop 0x02E1ECu
+#define SYM_HopperRest 0x02E22Cu
+#define SYM_HopperFall 0x02E282u
+#define SYM_JumperInit 0x02E2BEu
+#define SYM_Jumper 0x02E328u
+#define SYM_JumperState 0x02E358u
+#define SYM_JumperStart 0x02E376u
+#define SYM_JumperWait 0x02E386u
+#define SYM_JumperRise 0x02E3A2u
+#define SYM_JumperSpring 0x02E3B0u
+#define SYM_JumperFall 0x02E3F4u
 #define SYM_sub_2E436 0x02E436u
 #define SYM_sub_2E438 0x02E438u
-#define SYM_sub_2E490 0x02E490u
-#define SYM_sub_2E4DC 0x02E4DCu
-#define SYM_sub_2E4FE 0x02E4FEu
-#define SYM_sub_2E518 0x02E518u
-#define SYM_sub_2E524 0x02E524u
-#define SYM_sub_2E540 0x02E540u
-#define SYM_sub_2E54C 0x02E54Cu
-#define SYM_sub_2E562 0x02E562u
-#define SYM_sub_2E58E 0x02E58Eu
-#define SYM_sub_2E59A 0x02E59Au
-#define SYM_sub_2E5EA 0x02E5EAu
-#define SYM_sub_2E61A 0x02E61Au
-#define SYM_sub_2E634 0x02E634u
-#define SYM_sub_2E65C 0x02E65Cu
-#define SYM_sub_2E672 0x02E672u
-#define SYM_sub_2E690 0x02E690u
-#define SYM_sub_2E6C2 0x02E6C2u
-#define SYM_sub_2E6E2 0x02E6E2u
-#define SYM_sub_2E6EE 0x02E6EEu
-#define SYM_sub_2E73C 0x02E73Cu
-#define SYM_sub_2E752 0x02E752u
-#define SYM_sub_2E770 0x02E770u
-#define SYM_sub_2E7CC 0x02E7CCu
-#define SYM_sub_2E806 0x02E806u
-#define SYM_sub_2E81C 0x02E81Cu
-#define SYM_sub_2E842 0x02E842u
-#define SYM_sub_2E85C 0x02E85Cu
-#define SYM_sub_2E8AA 0x02E8AAu
-#define SYM_sub_2E8E6 0x02E8E6u
-#define SYM_sub_2E92C 0x02E92Cu
-#define SYM_sub_2E99E 0x02E99Eu
-#define SYM_sub_2E9FC 0x02E9FCu
-#define SYM_sub_2EA0E 0x02EA0Eu
-#define SYM_sub_2EA28 0x02EA28u
-#define SYM_sub_2EA58 0x02EA58u
-#define SYM_sub_2EA9A 0x02EA9Au
-#define SYM_sub_2EABE 0x02EABEu
-#define SYM_sub_2EB00 0x02EB00u
-#define SYM_sub_2EB94 0x02EB94u
-#define SYM_sub_2EBD2 0x02EBD2u
-#define SYM_sub_2EBE0 0x02EBE0u
-#define SYM_sub_2EBF4 0x02EBF4u
-#define SYM_sub_2EC14 0x02EC14u
-#define SYM_sub_2EC34 0x02EC34u
-#define SYM_sub_2EC84 0x02EC84u
-#define SYM_sub_2EC9E 0x02EC9Eu
-#define SYM_sub_2ED22 0x02ED22u
-#define SYM_sub_2ED62 0x02ED62u
-#define SYM_sub_2ED9C 0x02ED9Cu
-#define SYM_sub_2EDD8 0x02EDD8u
-#define SYM_sub_2EE0C 0x02EE0Cu
-#define SYM_sub_2EE44 0x02EE44u
-#define SYM_sub_2EE80 0x02EE80u
-#define SYM_sub_2EEC0 0x02EEC0u
-#define SYM_sub_2EECC 0x02EECCu
-#define SYM_sub_2EED6 0x02EED6u
-#define SYM_sub_2EF32 0x02EF32u
-#define SYM_sub_2EF4E 0x02EF4Eu
-#define SYM_sub_2EF7E 0x02EF7Eu
-#define SYM_sub_2EFBA 0x02EFBAu
-#define SYM_sub_2EFC8 0x02EFC8u
-#define SYM_sub_2EFEA 0x02EFEAu
-#define SYM_sub_2F01A 0x02F01Au
-#define SYM_sub_2F032 0x02F032u
-#define SYM_sub_2F06E 0x02F06Eu
-#define SYM_sub_2F08C 0x02F08Cu
-#define SYM_sub_2F0A8 0x02F0A8u
-#define SYM_sub_2F0BC 0x02F0BCu
-#define SYM_sub_2F0CA 0x02F0CAu
-#define SYM_sub_2F0F6 0x02F0F6u
-#define SYM_sub_2F132 0x02F132u
-#define SYM_sub_2F162 0x02F162u
-#define SYM_sub_2F19C 0x02F19Cu
-#define SYM_sub_2F396 0x02F396u
-#define SYM_sub_2F39A 0x02F39Au
-#define SYM_sub_2F3E6 0x02F3E6u
-#define SYM_sub_2F42A 0x02F42Au
-#define SYM_sub_2F46C 0x02F46Cu
-#define SYM_sub_2F48E 0x02F48Eu
-#define SYM_sub_2F49A 0x02F49Au
-#define SYM_sub_2F4C8 0x02F4C8u
+#define SYM_JumperEnd 0x02E490u
+#define SYM_RiderSpawner 0x02E4DCu
+#define SYM_RiderSpawnerState 0x02E4FEu
+#define SYM_RiderSpawnerStart 0x02E518u
+#define SYM_RiderSpawnerWait 0x02E524u
+#define SYM_RiderSpawnerDelay 0x02E540u
+#define SYM_RiderSpawnerKeep 0x02E54Cu
+#define SYM_RiderSpawnerSend 0x02E562u
+#define SYM_RiderSpawnerPause 0x02E58Eu
+#define SYM_RiderSpawnerNext 0x02E59Au
+#define SYM_Rider 0x02E5EAu
+#define SYM_RiderState 0x02E61Au
+#define SYM_RiderStart 0x02E634u
+#define SYM_RiderClimb 0x02E65Cu
+#define SYM_RiderOnCarrier 0x02E672u
+#define SYM_RiderRide 0x02E690u
+#define SYM_SkaterSpawner 0x02E6C2u
+#define SYM_SkaterSpawnerStart 0x02E6E2u
+#define SYM_SkaterSpawnerSend 0x02E6EEu
+#define SYM_SkaterSpawnerWatch 0x02E73Cu
+#define SYM_SkaterSpawnerWait 0x02E752u
+#define SYM_SkaterInit 0x02E770u
+#define SYM_Skater 0x02E7CCu
+#define SYM_SkaterState 0x02E806u
+#define SYM_SkaterStart 0x02E81Cu
+#define SYM_SkaterIn 0x02E842u
+#define SYM_SkaterSkate 0x02E85Cu
+#define SYM_SkaterNextTime 0x02E8AAu
+#define SYM_SkaterBounce 0x02E8E6u
+#define SYM_SkaterFall 0x02E92Cu
+#define SYM_SkaterEnd 0x02E99Eu
+#define SYM_GunshipSpawner 0x02E9FCu
+#define SYM_GunshipSpawnerStart 0x02EA0Eu
+#define SYM_GunshipSpawnerFill 0x02EA28u
+#define SYM_GunshipPlace 0x02EA58u
+#define SYM_GunshipSpawnerKeep 0x02EA9Au
+#define SYM_GunshipInit 0x02EABEu
+#define SYM_Gunship 0x02EB00u
+#define SYM_GunshipStart 0x02EB94u
+#define SYM_GunshipRise 0x02EBD2u
+#define SYM_GunshipRiseToPlayer 0x02EBE0u
+#define SYM_GunshipStop 0x02EBF4u
+#define SYM_GunshipFollow 0x02EC14u
+#define SYM_GunshipChoose 0x02EC34u
+#define SYM_GunshipFireStart 0x02EC84u
+#define SYM_GunshipFire 0x02EC9Eu
+#define SYM_GunRecoil 0x02ED22u
+#define SYM_GunshipDashStop 0x02ED62u
+#define SYM_GunshipDash 0x02ED9Cu
+#define SYM_GunshipDashOn 0x02EDD8u
+#define SYM_GunshipBrake 0x02EE0Cu
+#define SYM_GunshipBack 0x02EE44u
+#define SYM_GunshipBackOn 0x02EE80u
+#define SYM_GunshipLeave 0x02EEC0u
+#define SYM_GunshipAway 0x02EECCu
+#define SYM_GunshipTrack 0x02EED6u
+#define SYM_TigerFigure 0x02EF32u
+#define SYM_TigerFigureStart 0x02EF4Eu
+#define SYM_TigerFigureInit 0x02EF7Eu
+#define SYM_TigerFigureFloor 0x02EFBAu
+#define SYM_TigerFigureStand 0x02EFC8u
+#define SYM_TigerFigureCrouch 0x02EFEAu
+#define SYM_TigerFigureLeap 0x02F01Au
+#define SYM_TigerFigureAir 0x02F032u
+#define SYM_TigerFigureEnd 0x02F06Eu
+#define SYM_TigerFigure2 0x02F08Cu
+#define SYM_TigerFigure2Start 0x02F0A8u
+#define SYM_TigerFigure2Floor 0x02F0BCu
+#define SYM_TigerFigure2Wait 0x02F0CAu
+#define SYM_TigerFigure2Air 0x02F0F6u
+#define SYM_TigerFigure2Crouch 0x02F132u
+#define SYM_TigerFigure2Pose 0x02F162u
+#define SYM_TigerFigure2Stay 0x02F19Cu
+#define SYM_HatchEven 0x02F396u
+#define SYM_HatchOdd 0x02F39Au
+#define SYM_HatchStart 0x02F3E6u
+#define SYM_HatchWait 0x02F42Au
+#define SYM_HatchOpen 0x02F46Cu
+#define SYM_HatchOpenWait 0x02F48Eu
+#define SYM_HatchClose 0x02F49Au
+#define SYM_HatchShut 0x02F4C8u
 #define SYM_sub_2F504 0x02F504u
 #define SYM_sub_2F516 0x02F516u
 #define SYM_sub_2F580 0x02F580u
@@ -1659,7 +1659,7 @@
 #define SYM_sub_30A4E 0x030A4Eu
 #define SYM_sub_30A60 0x030A60u
 #define SYM_sub_30A76 0x030A76u
-#define SYM_sub_30B0E 0x030B0Eu
+#define SYM_DamageByDifficulty 0x030B0Eu
 #define SYM_sub_30B24 0x030B24u
 #define SYM_sub_30B3A 0x030B3Au
 #define SYM_sub_30B4A 0x030B4Au
@@ -5209,291 +5209,291 @@ static const struct sym rom_syms[] = {
     { 0x02B542u, "SparkShot" },
     { 0x02B60Cu, "sub_2B60C" },
     { 0x02B652u, "sub_2B652" },
-    { 0x02B6D4u, "sub_2B6D4" },
-    { 0x02B77Cu, "sub_2B77C" },
-    { 0x02B80Cu, "sub_2B80C" },
-    { 0x02B88Au, "sub_2B88A" },
-    { 0x02B8E0u, "sub_2B8E0" },
-    { 0x02B93Eu, "sub_2B93E" },
-    { 0x02B9C4u, "sub_2B9C4" },
-    { 0x02BA5Eu, "sub_2BA5E" },
-    { 0x02BAB4u, "sub_2BAB4" },
-    { 0x02BB4Cu, "sub_2BB4C" },
-    { 0x02BB5Au, "sub_2BB5A" },
-    { 0x02BB70u, "sub_2BB70" },
-    { 0x02BB86u, "sub_2BB86" },
-    { 0x02BCEEu, "sub_2BCEE" },
+    { 0x02B6D4u, "MineBob" },
+    { 0x02B77Cu, "MineHover" },
+    { 0x02B80Cu, "SpawnMineThrown" },
+    { 0x02B88Au, "MineThrown" },
+    { 0x02B8E0u, "SpawnBombFalling" },
+    { 0x02B93Eu, "BombFalling" },
+    { 0x02B9C4u, "MineDropper" },
+    { 0x02BA5Eu, "MineDropped" },
+    { 0x02BAB4u, "HealthUpInit" },
+    { 0x02BB4Cu, "HealthUp" },
+    { 0x02BB5Au, "FreezeSound1B" },
+    { 0x02BB70u, "FreezeSound1C" },
+    { 0x02BB86u, "WeaponItemInit" },
+    { 0x02BCEEu, "WeaponItem" },
     { 0x02BCFCu, "sub_2BCFC" },
-    { 0x02BCFEu, "sub_2BCFE" },
-    { 0x02BD00u, "sub_2BD00" },
-    { 0x02BD10u, "sub_2BD10" },
-    { 0x02BD18u, "sub_2BD18" },
-    { 0x02BD1Eu, "sub_2BD1E" },
-    { 0x02BD20u, "sub_2BD20" },
-    { 0x02BDB0u, "sub_2BDB0" },
-    { 0x02BE56u, "sub_2BE56" },
-    { 0x02BE60u, "sub_2BE60" },
-    { 0x02BEBCu, "sub_2BEBC" },
-    { 0x02BEF0u, "sub_2BEF0" },
-    { 0x02BF58u, "sub_2BF58" },
-    { 0x02BFA6u, "sub_2BFA6" },
-    { 0x02BFC0u, "sub_2BFC0" },
-    { 0x02BFD0u, "sub_2BFD0" },
-    { 0x02BFFEu, "sub_2BFFE" },
-    { 0x02C008u, "sub_2C008" },
-    { 0x02C01Au, "sub_2C01A" },
-    { 0x02C024u, "sub_2C024" },
-    { 0x02C058u, "sub_2C058" },
-    { 0x02C07Au, "sub_2C07A" },
-    { 0x02C08Cu, "sub_2C08C" },
-    { 0x02C0BCu, "sub_2C0BC" },
-    { 0x02C0D6u, "sub_2C0D6" },
-    { 0x02C0DEu, "sub_2C0DE" },
-    { 0x02C100u, "sub_2C100" },
-    { 0x02C112u, "sub_2C112" },
-    { 0x02C15Eu, "sub_2C15E" },
-    { 0x02C17Au, "sub_2C17A" },
-    { 0x02C1D6u, "sub_2C1D6" },
-    { 0x02C224u, "sub_2C224" },
-    { 0x02C256u, "sub_2C256" },
-    { 0x02C280u, "sub_2C280" },
-    { 0x02C2A0u, "sub_2C2A0" },
-    { 0x02C2ACu, "sub_2C2AC" },
-    { 0x02C32Cu, "sub_2C32C" },
-    { 0x02C33Au, "sub_2C33A" },
+    { 0x02BCFEu, "DropHealthHere" },
+    { 0x02BD00u, "DropHealthSmall" },
+    { 0x02BD10u, "DropHealthBig" },
+    { 0x02BD18u, "DropHealthBigAt" },
+    { 0x02BD1Eu, "DropHealthMaybeHere" },
+    { 0x02BD20u, "DropHealthMaybe" },
+    { 0x02BDB0u, "HealthPickup" },
+    { 0x02BE56u, "ExplosionRing8" },
+    { 0x02BE60u, "ExplosionRing" },
+    { 0x02BEBCu, "SpawnExplosionUp" },
+    { 0x02BEF0u, "SpawnExplosionBurst" },
+    { 0x02BF58u, "ExplosionUp" },
+    { 0x02BFA6u, "ExplosionUpRise" },
+    { 0x02BFC0u, "ExplosionUpToPlayer" },
+    { 0x02BFD0u, "ExplosionUpAim" },
+    { 0x02BFFEu, "ExplosionUpFall" },
+    { 0x02C008u, "ExplosionUpZigzag" },
+    { 0x02C01Au, "ExplosionUpZigzagStart" },
+    { 0x02C024u, "ExplosionUpZigzagTurn" },
+    { 0x02C058u, "ExplosionUpZigzagWait" },
+    { 0x02C07Au, "ExplosionUpTrail" },
+    { 0x02C08Cu, "ExplosionUpPuff" },
+    { 0x02C0BCu, "ExplosionUpPuffWait" },
+    { 0x02C0D6u, "ObjectDone" },
+    { 0x02C0DEu, "ExplosionBurst" },
+    { 0x02C100u, "ExplosionBurstScatter" },
+    { 0x02C112u, "ExplosionBurstPuff" },
+    { 0x02C15Eu, "ExplosionBurstPuffWait" },
+    { 0x02C17Au, "ExplosionBurstRings3" },
+    { 0x02C1D6u, "ExplosionBurstRings2" },
+    { 0x02C224u, "ExplosionBurstRing" },
+    { 0x02C256u, "DebrisSpawn" },
+    { 0x02C280u, "Debris" },
+    { 0x02C2A0u, "DebrisWait" },
+    { 0x02C2ACu, "DebrisPuff" },
+    { 0x02C32Cu, "DebrisPuffWait" },
+    { 0x02C33Au, "WalkerSpawner" },
     { 0x02C35Eu, "sub_2C35E" },
-    { 0x02C360u, "sub_2C360" },
-    { 0x02C36Au, "sub_2C36A" },
-    { 0x02C3BCu, "sub_2C3BC" },
-    { 0x02C3CEu, "sub_2C3CE" },
-    { 0x02C3F8u, "sub_2C3F8" },
-    { 0x02C41Cu, "sub_2C41C" },
-    { 0x02C4A2u, "sub_2C4A2" },
-    { 0x02C4DCu, "sub_2C4DC" },
-    { 0x02C564u, "sub_2C564" },
-    { 0x02C5B4u, "sub_2C5B4" },
-    { 0x02C622u, "sub_2C622" },
-    { 0x02C666u, "sub_2C666" },
-    { 0x02C6A8u, "sub_2C6A8" },
-    { 0x02C6FEu, "sub_2C6FE" },
-    { 0x02C71Eu, "sub_2C71E" },
-    { 0x02C74Au, "sub_2C74A" },
-    { 0x02C7C6u, "sub_2C7C6" },
-    { 0x02C850u, "sub_2C850" },
-    { 0x02C886u, "sub_2C886" },
-    { 0x02C8B2u, "sub_2C8B2" },
-    { 0x02C8E4u, "sub_2C8E4" },
-    { 0x02C8EAu, "sub_2C8EA" },
-    { 0x02C902u, "sub_2C902" },
-    { 0x02C928u, "sub_2C928" },
-    { 0x02C93Au, "sub_2C93A" },
-    { 0x02C990u, "sub_2C990" },
-    { 0x02C9B4u, "sub_2C9B4" },
-    { 0x02C9D0u, "sub_2C9D0" },
-    { 0x02C9EAu, "sub_2C9EA" },
-    { 0x02CA02u, "sub_2CA02" },
-    { 0x02CA1Au, "sub_2CA1A" },
-    { 0x02CA40u, "sub_2CA40" },
-    { 0x02CAB8u, "sub_2CAB8" },
-    { 0x02CAD4u, "sub_2CAD4" },
-    { 0x02CB0Au, "sub_2CB0A" },
-    { 0x02CBC6u, "sub_2CBC6" },
-    { 0x02CBF8u, "sub_2CBF8" },
-    { 0x02CC12u, "sub_2CC12" },
-    { 0x02CC34u, "sub_2CC34" },
-    { 0x02CC54u, "sub_2CC54" },
-    { 0x02CC9Cu, "sub_2CC9C" },
-    { 0x02CCEEu, "sub_2CCEE" },
-    { 0x02CD54u, "sub_2CD54" },
-    { 0x02CDA8u, "sub_2CDA8" },
-    { 0x02CDE2u, "sub_2CDE2" },
-    { 0x02CE1Cu, "sub_2CE1C" },
-    { 0x02CE34u, "sub_2CE34" },
-    { 0x02CE4Eu, "sub_2CE4E" },
-    { 0x02CE72u, "sub_2CE72" },
-    { 0x02CE96u, "sub_2CE96" },
-    { 0x02CECAu, "sub_2CECA" },
-    { 0x02CEDEu, "sub_2CEDE" },
-    { 0x02CEF6u, "sub_2CEF6" },
-    { 0x02CF04u, "sub_2CF04" },
-    { 0x02CF18u, "sub_2CF18" },
-    { 0x02CF32u, "sub_2CF32" },
-    { 0x02CF40u, "sub_2CF40" },
-    { 0x02CF64u, "sub_2CF64" },
-    { 0x02CF70u, "sub_2CF70" },
-    { 0x02CF8Au, "sub_2CF8A" },
-    { 0x02D020u, "sub_2D020" },
-    { 0x02D046u, "sub_2D046" },
-    { 0x02D064u, "sub_2D064" },
-    { 0x02D07Au, "sub_2D07A" },
-    { 0x02D0B2u, "sub_2D0B2" },
-    { 0x02D120u, "sub_2D120" },
-    { 0x02D138u, "sub_2D138" },
-    { 0x02D156u, "sub_2D156" },
-    { 0x02D172u, "sub_2D172" },
-    { 0x02D1ACu, "sub_2D1AC" },
-    { 0x02D258u, "sub_2D258" },
-    { 0x02D27Cu, "sub_2D27C" },
-    { 0x02D2F0u, "sub_2D2F0" },
-    { 0x02D386u, "sub_2D386" },
-    { 0x02D3E8u, "sub_2D3E8" },
-    { 0x02D418u, "sub_2D418" },
-    { 0x02D432u, "sub_2D432" },
-    { 0x02D446u, "sub_2D446" },
-    { 0x02D474u, "sub_2D474" },
-    { 0x02D55Eu, "sub_2D55E" },
-    { 0x02D5F0u, "sub_2D5F0" },
+    { 0x02C360u, "WalkerSpawnerStart" },
+    { 0x02C36Au, "WalkerSpawnerWait" },
+    { 0x02C3BCu, "WalkerSpawnDelay" },
+    { 0x02C3CEu, "WalkerSpawnX" },
+    { 0x02C3F8u, "WalkerSlot" },
+    { 0x02C41Cu, "GroundSpot" },
+    { 0x02C4A2u, "MapIndex" },
+    { 0x02C4DCu, "WalkerInit" },
+    { 0x02C564u, "WalkerAccelerate" },
+    { 0x02C5B4u, "WalkerSlow" },
+    { 0x02C622u, "WalkerHit" },
+    { 0x02C666u, "WalkerFall" },
+    { 0x02C6A8u, "Walker" },
+    { 0x02C6FEu, "WalkerState" },
+    { 0x02C71Eu, "WalkerStart" },
+    { 0x02C74Au, "WalkerWalk" },
+    { 0x02C7C6u, "WalkerRun" },
+    { 0x02C850u, "WalkerAir" },
+    { 0x02C886u, "WalkerLand" },
+    { 0x02C8B2u, "WalkerFire" },
+    { 0x02C8E4u, "WalkerArrive" },
+    { 0x02C8EAu, "WalkerArriveState" },
+    { 0x02C902u, "WalkerArriveStart" },
+    { 0x02C928u, "WalkerArriveWait" },
+    { 0x02C93Au, "ThrowerInit" },
+    { 0x02C990u, "Thrower" },
+    { 0x02C9B4u, "ThrowerState" },
+    { 0x02C9D0u, "ThrowerStart" },
+    { 0x02C9EAu, "ThrowerWait" },
+    { 0x02CA02u, "ThrowerRise" },
+    { 0x02CA1Au, "ThrowerThrow" },
+    { 0x02CA40u, "TrooperInit" },
+    { 0x02CAB8u, "TrooperRun" },
+    { 0x02CAD4u, "TrooperSlow" },
+    { 0x02CB0Au, "TrooperAim" },
+    { 0x02CBC6u, "TrooperFall" },
+    { 0x02CBF8u, "Bomber" },
+    { 0x02CC12u, "BomberState" },
+    { 0x02CC34u, "BomberStart" },
+    { 0x02CC54u, "BomberStand" },
+    { 0x02CC9Cu, "BomberRun" },
+    { 0x02CCEEu, "BomberAir" },
+    { 0x02CD54u, "BomberThrow" },
+    { 0x02CDA8u, "BomberHit" },
+    { 0x02CDE2u, "BomberFall" },
+    { 0x02CE1Cu, "Gunner" },
+    { 0x02CE34u, "GunnerState" },
+    { 0x02CE4Eu, "GunnerStart" },
+    { 0x02CE72u, "GunnerWait" },
+    { 0x02CE96u, "GunnerFire" },
+    { 0x02CECAu, "Sentry" },
+    { 0x02CEDEu, "SentryState" },
+    { 0x02CEF6u, "SentryStart" },
+    { 0x02CF04u, "SentryWait" },
+    { 0x02CF18u, "FacePlayer" },
+    { 0x02CF32u, "SpeedFacing" },
+    { 0x02CF40u, "FallGravity" },
+    { 0x02CF64u, "TerrainSidesDown" },
+    { 0x02CF70u, "BlinkEveryOther" },
+    { 0x02CF8Au, "FlipperInit" },
+    { 0x02D020u, "Flipper" },
+    { 0x02D046u, "FlipperState" },
+    { 0x02D064u, "FlipperStart" },
+    { 0x02D07Au, "FlipperStand" },
+    { 0x02D0B2u, "FlipperFly" },
+    { 0x02D120u, "FlipperTurn" },
+    { 0x02D138u, "FlipperTurned" },
+    { 0x02D156u, "FlipperWalk" },
+    { 0x02D172u, "FlipperStop" },
+    { 0x02D1ACu, "FlipperFall" },
+    { 0x02D258u, "PuffArt" },
+    { 0x02D27Cu, "FlyInit" },
+    { 0x02D2F0u, "FlyHeading" },
+    { 0x02D386u, "FlyMove" },
+    { 0x02D3E8u, "FlyCircler" },
+    { 0x02D418u, "FlyCirclerState" },
+    { 0x02D432u, "FlyCirclerStart" },
+    { 0x02D446u, "FlyCirclerWait" },
+    { 0x02D474u, "FlyHome" },
+    { 0x02D55Eu, "FlyCirclerCircle" },
+    { 0x02D5F0u, "FlyCirclerLeave" },
     { 0x02D61Au, "sub_2D61A" },
-    { 0x02D640u, "sub_2D640" },
-    { 0x02D66Cu, "sub_2D66C" },
-    { 0x02D69Cu, "sub_2D69C" },
-    { 0x02D6B2u, "sub_2D6B2" },
-    { 0x02D6E8u, "sub_2D6E8" },
+    { 0x02D640u, "FlyEnd" },
+    { 0x02D66Cu, "FlyLooper" },
+    { 0x02D69Cu, "FlyLooperState" },
+    { 0x02D6B2u, "FlyLooperStart" },
+    { 0x02D6E8u, "FlyLooperLoop" },
     { 0x02D77Cu, "sub_2D77C" },
-    { 0x02D77Eu, "sub_2D77E" },
-    { 0x02D7AEu, "sub_2D7AE" },
-    { 0x02D7C8u, "sub_2D7C8" },
-    { 0x02D802u, "sub_2D802" },
-    { 0x02D834u, "sub_2D834" },
-    { 0x02D844u, "sub_2D844" },
-    { 0x02D874u, "sub_2D874" },
-    { 0x02D886u, "sub_2D886" },
-    { 0x02D8E8u, "sub_2D8E8" },
-    { 0x02D8FCu, "sub_2D8FC" },
-    { 0x02D91Au, "sub_2D91A" },
-    { 0x02D92Au, "sub_2D92A" },
-    { 0x02D954u, "sub_2D954" },
-    { 0x02D9BAu, "sub_2D9BA" },
-    { 0x02D9D0u, "sub_2D9D0" },
-    { 0x02D9E0u, "sub_2D9E0" },
-    { 0x02DA1Au, "sub_2DA1A" },
-    { 0x02DA3Au, "sub_2DA3A" },
-    { 0x02DA8Cu, "sub_2DA8C" },
-    { 0x02DAB0u, "sub_2DAB0" },
-    { 0x02DACEu, "sub_2DACE" },
-    { 0x02DB2Eu, "sub_2DB2E" },
-    { 0x02DB5Cu, "sub_2DB5C" },
-    { 0x02DBAEu, "sub_2DBAE" },
-    { 0x02DBDAu, "sub_2DBDA" },
-    { 0x02DBE0u, "sub_2DBE0" },
-    { 0x02DC04u, "sub_2DC04" },
-    { 0x02DC62u, "sub_2DC62" },
-    { 0x02DC8Cu, "sub_2DC8C" },
-    { 0x02DCECu, "sub_2DCEC" },
-    { 0x02DCFEu, "sub_2DCFE" },
-    { 0x02DD16u, "sub_2DD16" },
-    { 0x02DD2Eu, "sub_2DD2E" },
-    { 0x02DD52u, "sub_2DD52" },
-    { 0x02DD6Cu, "sub_2DD6C" },
-    { 0x02DD84u, "sub_2DD84" },
-    { 0x02DDB0u, "sub_2DDB0" },
-    { 0x02DE70u, "sub_2DE70" },
-    { 0x02DEFEu, "sub_2DEFE" },
-    { 0x02DF7Eu, "sub_2DF7E" },
-    { 0x02DF8Eu, "sub_2DF8E" },
-    { 0x02DFD4u, "sub_2DFD4" },
-    { 0x02E048u, "sub_2E048" },
-    { 0x02E09Au, "sub_2E09A" },
-    { 0x02E0BEu, "sub_2E0BE" },
-    { 0x02E11Eu, "sub_2E11E" },
-    { 0x02E13Au, "sub_2E13A" },
-    { 0x02E16Eu, "sub_2E16E" },
-    { 0x02E1B0u, "sub_2E1B0" },
-    { 0x02E1DAu, "sub_2E1DA" },
-    { 0x02E1ECu, "sub_2E1EC" },
-    { 0x02E22Cu, "sub_2E22C" },
-    { 0x02E282u, "sub_2E282" },
-    { 0x02E2BEu, "sub_2E2BE" },
-    { 0x02E328u, "sub_2E328" },
-    { 0x02E358u, "sub_2E358" },
-    { 0x02E376u, "sub_2E376" },
-    { 0x02E386u, "sub_2E386" },
-    { 0x02E3A2u, "sub_2E3A2" },
-    { 0x02E3B0u, "sub_2E3B0" },
-    { 0x02E3F4u, "sub_2E3F4" },
+    { 0x02D77Eu, "FlyDiver" },
+    { 0x02D7AEu, "FlyDiverState" },
+    { 0x02D7C8u, "FlyDiverStart" },
+    { 0x02D802u, "FlyDiverFall" },
+    { 0x02D834u, "FlyDiverStop" },
+    { 0x02D844u, "FlyDiverTurn" },
+    { 0x02D874u, "FlyDiverAway" },
+    { 0x02D886u, "FlyDiverFollow" },
+    { 0x02D8E8u, "FlyLauncher" },
+    { 0x02D8FCu, "FlyLauncherStart" },
+    { 0x02D91Au, "FlyLauncherWait" },
+    { 0x02D92Au, "FlyLauncherKeep" },
+    { 0x02D954u, "FlyLauncherSend" },
+    { 0x02D9BAu, "SpawnFlyDiver" },
+    { 0x02D9D0u, "FlyChain" },
+    { 0x02D9E0u, "FlyChainSend" },
+    { 0x02DA1Au, "FlyChainWait" },
+    { 0x02DA3Au, "BirdInit" },
+    { 0x02DA8Cu, "BirdArt" },
+    { 0x02DAB0u, "BirdFace" },
+    { 0x02DACEu, "Bird" },
+    { 0x02DB2Eu, "BirdState" },
+    { 0x02DB5Cu, "BirdStart" },
+    { 0x02DBAEu, "BirdFlyIn" },
+    { 0x02DBDAu, "BirdFlyAcross" },
+    { 0x02DBE0u, "BirdHopIn" },
+    { 0x02DC04u, "BirdHop" },
+    { 0x02DC62u, "BirdLanded" },
+    { 0x02DC8Cu, "BirdHopToPlayer" },
+    { 0x02DCECu, "BirdRest" },
+    { 0x02DCFEu, "BirdRise" },
+    { 0x02DD16u, "BirdTakeOff" },
+    { 0x02DD2Eu, "BirdClimb" },
+    { 0x02DD52u, "BirdHover" },
+    { 0x02DD6Cu, "BirdDip" },
+    { 0x02DD84u, "BirdLeave" },
+    { 0x02DDB0u, "BirdFollow" },
+    { 0x02DE70u, "BirdDrop" },
+    { 0x02DEFEu, "BirdFall" },
+    { 0x02DF7Eu, "Dropping" },
+    { 0x02DF8Eu, "DroppingStart" },
+    { 0x02DFD4u, "DroppingFall" },
+    { 0x02E048u, "HopperInit" },
+    { 0x02E09Au, "HopperArt" },
+    { 0x02E0BEu, "Hopper" },
+    { 0x02E11Eu, "HopperState" },
+    { 0x02E13Au, "HopperStart" },
+    { 0x02E16Eu, "HopperAir" },
+    { 0x02E1B0u, "HopperLanded" },
+    { 0x02E1DAu, "HopperCrouch" },
+    { 0x02E1ECu, "HopperHop" },
+    { 0x02E22Cu, "HopperRest" },
+    { 0x02E282u, "HopperFall" },
+    { 0x02E2BEu, "JumperInit" },
+    { 0x02E328u, "Jumper" },
+    { 0x02E358u, "JumperState" },
+    { 0x02E376u, "JumperStart" },
+    { 0x02E386u, "JumperWait" },
+    { 0x02E3A2u, "JumperRise" },
+    { 0x02E3B0u, "JumperSpring" },
+    { 0x02E3F4u, "JumperFall" },
     { 0x02E436u, "sub_2E436" },
     { 0x02E438u, "sub_2E438" },
-    { 0x02E490u, "sub_2E490" },
-    { 0x02E4DCu, "sub_2E4DC" },
-    { 0x02E4FEu, "sub_2E4FE" },
-    { 0x02E518u, "sub_2E518" },
-    { 0x02E524u, "sub_2E524" },
-    { 0x02E540u, "sub_2E540" },
-    { 0x02E54Cu, "sub_2E54C" },
-    { 0x02E562u, "sub_2E562" },
-    { 0x02E58Eu, "sub_2E58E" },
-    { 0x02E59Au, "sub_2E59A" },
-    { 0x02E5EAu, "sub_2E5EA" },
-    { 0x02E61Au, "sub_2E61A" },
-    { 0x02E634u, "sub_2E634" },
-    { 0x02E65Cu, "sub_2E65C" },
-    { 0x02E672u, "sub_2E672" },
-    { 0x02E690u, "sub_2E690" },
-    { 0x02E6C2u, "sub_2E6C2" },
-    { 0x02E6E2u, "sub_2E6E2" },
-    { 0x02E6EEu, "sub_2E6EE" },
-    { 0x02E73Cu, "sub_2E73C" },
-    { 0x02E752u, "sub_2E752" },
-    { 0x02E770u, "sub_2E770" },
-    { 0x02E7CCu, "sub_2E7CC" },
-    { 0x02E806u, "sub_2E806" },
-    { 0x02E81Cu, "sub_2E81C" },
-    { 0x02E842u, "sub_2E842" },
-    { 0x02E85Cu, "sub_2E85C" },
-    { 0x02E8AAu, "sub_2E8AA" },
-    { 0x02E8E6u, "sub_2E8E6" },
-    { 0x02E92Cu, "sub_2E92C" },
-    { 0x02E99Eu, "sub_2E99E" },
-    { 0x02E9FCu, "sub_2E9FC" },
-    { 0x02EA0Eu, "sub_2EA0E" },
-    { 0x02EA28u, "sub_2EA28" },
-    { 0x02EA58u, "sub_2EA58" },
-    { 0x02EA9Au, "sub_2EA9A" },
-    { 0x02EABEu, "sub_2EABE" },
-    { 0x02EB00u, "sub_2EB00" },
-    { 0x02EB94u, "sub_2EB94" },
-    { 0x02EBD2u, "sub_2EBD2" },
-    { 0x02EBE0u, "sub_2EBE0" },
-    { 0x02EBF4u, "sub_2EBF4" },
-    { 0x02EC14u, "sub_2EC14" },
-    { 0x02EC34u, "sub_2EC34" },
-    { 0x02EC84u, "sub_2EC84" },
-    { 0x02EC9Eu, "sub_2EC9E" },
-    { 0x02ED22u, "sub_2ED22" },
-    { 0x02ED62u, "sub_2ED62" },
-    { 0x02ED9Cu, "sub_2ED9C" },
-    { 0x02EDD8u, "sub_2EDD8" },
-    { 0x02EE0Cu, "sub_2EE0C" },
-    { 0x02EE44u, "sub_2EE44" },
-    { 0x02EE80u, "sub_2EE80" },
-    { 0x02EEC0u, "sub_2EEC0" },
-    { 0x02EECCu, "sub_2EECC" },
-    { 0x02EED6u, "sub_2EED6" },
-    { 0x02EF32u, "sub_2EF32" },
-    { 0x02EF4Eu, "sub_2EF4E" },
-    { 0x02EF7Eu, "sub_2EF7E" },
-    { 0x02EFBAu, "sub_2EFBA" },
-    { 0x02EFC8u, "sub_2EFC8" },
-    { 0x02EFEAu, "sub_2EFEA" },
-    { 0x02F01Au, "sub_2F01A" },
-    { 0x02F032u, "sub_2F032" },
-    { 0x02F06Eu, "sub_2F06E" },
-    { 0x02F08Cu, "sub_2F08C" },
-    { 0x02F0A8u, "sub_2F0A8" },
-    { 0x02F0BCu, "sub_2F0BC" },
-    { 0x02F0CAu, "sub_2F0CA" },
-    { 0x02F0F6u, "sub_2F0F6" },
-    { 0x02F132u, "sub_2F132" },
-    { 0x02F162u, "sub_2F162" },
-    { 0x02F19Cu, "sub_2F19C" },
-    { 0x02F396u, "sub_2F396" },
-    { 0x02F39Au, "sub_2F39A" },
-    { 0x02F3E6u, "sub_2F3E6" },
-    { 0x02F42Au, "sub_2F42A" },
-    { 0x02F46Cu, "sub_2F46C" },
-    { 0x02F48Eu, "sub_2F48E" },
-    { 0x02F49Au, "sub_2F49A" },
-    { 0x02F4C8u, "sub_2F4C8" },
+    { 0x02E490u, "JumperEnd" },
+    { 0x02E4DCu, "RiderSpawner" },
+    { 0x02E4FEu, "RiderSpawnerState" },
+    { 0x02E518u, "RiderSpawnerStart" },
+    { 0x02E524u, "RiderSpawnerWait" },
+    { 0x02E540u, "RiderSpawnerDelay" },
+    { 0x02E54Cu, "RiderSpawnerKeep" },
+    { 0x02E562u, "RiderSpawnerSend" },
+    { 0x02E58Eu, "RiderSpawnerPause" },
+    { 0x02E59Au, "RiderSpawnerNext" },
+    { 0x02E5EAu, "Rider" },
+    { 0x02E61Au, "RiderState" },
+    { 0x02E634u, "RiderStart" },
+    { 0x02E65Cu, "RiderClimb" },
+    { 0x02E672u, "RiderOnCarrier" },
+    { 0x02E690u, "RiderRide" },
+    { 0x02E6C2u, "SkaterSpawner" },
+    { 0x02E6E2u, "SkaterSpawnerStart" },
+    { 0x02E6EEu, "SkaterSpawnerSend" },
+    { 0x02E73Cu, "SkaterSpawnerWatch" },
+    { 0x02E752u, "SkaterSpawnerWait" },
+    { 0x02E770u, "SkaterInit" },
+    { 0x02E7CCu, "Skater" },
+    { 0x02E806u, "SkaterState" },
+    { 0x02E81Cu, "SkaterStart" },
+    { 0x02E842u, "SkaterIn" },
+    { 0x02E85Cu, "SkaterSkate" },
+    { 0x02E8AAu, "SkaterNextTime" },
+    { 0x02E8E6u, "SkaterBounce" },
+    { 0x02E92Cu, "SkaterFall" },
+    { 0x02E99Eu, "SkaterEnd" },
+    { 0x02E9FCu, "GunshipSpawner" },
+    { 0x02EA0Eu, "GunshipSpawnerStart" },
+    { 0x02EA28u, "GunshipSpawnerFill" },
+    { 0x02EA58u, "GunshipPlace" },
+    { 0x02EA9Au, "GunshipSpawnerKeep" },
+    { 0x02EABEu, "GunshipInit" },
+    { 0x02EB00u, "Gunship" },
+    { 0x02EB94u, "GunshipStart" },
+    { 0x02EBD2u, "GunshipRise" },
+    { 0x02EBE0u, "GunshipRiseToPlayer" },
+    { 0x02EBF4u, "GunshipStop" },
+    { 0x02EC14u, "GunshipFollow" },
+    { 0x02EC34u, "GunshipChoose" },
+    { 0x02EC84u, "GunshipFireStart" },
+    { 0x02EC9Eu, "GunshipFire" },
+    { 0x02ED22u, "GunRecoil" },
+    { 0x02ED62u, "GunshipDashStop" },
+    { 0x02ED9Cu, "GunshipDash" },
+    { 0x02EDD8u, "GunshipDashOn" },
+    { 0x02EE0Cu, "GunshipBrake" },
+    { 0x02EE44u, "GunshipBack" },
+    { 0x02EE80u, "GunshipBackOn" },
+    { 0x02EEC0u, "GunshipLeave" },
+    { 0x02EECCu, "GunshipAway" },
+    { 0x02EED6u, "GunshipTrack" },
+    { 0x02EF32u, "TigerFigure" },
+    { 0x02EF4Eu, "TigerFigureStart" },
+    { 0x02EF7Eu, "TigerFigureInit" },
+    { 0x02EFBAu, "TigerFigureFloor" },
+    { 0x02EFC8u, "TigerFigureStand" },
+    { 0x02EFEAu, "TigerFigureCrouch" },
+    { 0x02F01Au, "TigerFigureLeap" },
+    { 0x02F032u, "TigerFigureAir" },
+    { 0x02F06Eu, "TigerFigureEnd" },
+    { 0x02F08Cu, "TigerFigure2" },
+    { 0x02F0A8u, "TigerFigure2Start" },
+    { 0x02F0BCu, "TigerFigure2Floor" },
+    { 0x02F0CAu, "TigerFigure2Wait" },
+    { 0x02F0F6u, "TigerFigure2Air" },
+    { 0x02F132u, "TigerFigure2Crouch" },
+    { 0x02F162u, "TigerFigure2Pose" },
+    { 0x02F19Cu, "TigerFigure2Stay" },
+    { 0x02F396u, "HatchEven" },
+    { 0x02F39Au, "HatchOdd" },
+    { 0x02F3E6u, "HatchStart" },
+    { 0x02F42Au, "HatchWait" },
+    { 0x02F46Cu, "HatchOpen" },
+    { 0x02F48Eu, "HatchOpenWait" },
+    { 0x02F49Au, "HatchClose" },
+    { 0x02F4C8u, "HatchShut" },
     { 0x02F504u, "sub_2F504" },
     { 0x02F516u, "sub_2F516" },
     { 0x02F580u, "sub_2F580" },
@@ -5565,7 +5565,7 @@ static const struct sym rom_syms[] = {
     { 0x030A4Eu, "sub_30A4E" },
     { 0x030A60u, "sub_30A60" },
     { 0x030A76u, "sub_30A76" },
-    { 0x030B0Eu, "sub_30B0E" },
+    { 0x030B0Eu, "DamageByDifficulty" },
     { 0x030B24u, "sub_30B24" },
     { 0x030B3Au, "sub_30B3A" },
     { 0x030B4Au, "sub_30B4A" },

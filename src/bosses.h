@@ -148,9 +148,4 @@ void Bouncer(uint16_t obj);                                          /* $03F114 
 void BouncerLand(uint16_t obj);                                      /* $03F182 a5 */
 
 /* ---- called, not ported yet (test/stubs_bosses.c has their recorded stand-ins) ---- */
-void sub_2BD00(uint16_t slot);
 void sub_2A418(uint16_t obj);
-void sub_2BEF0(uint16_t obj);
-void sub_2BD20(uint16_t slot, uint16_t mask);
-void sub_2BCFE(uint16_t obj);
-void sub_2BEBC(uint16_t obj);

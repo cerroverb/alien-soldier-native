@@ -249,7 +249,7 @@ void ViperBurst(uint16_t obj)
 {
     if (bit8((uint16_t)(obj + 0x22), 4)) {
         clr8((uint16_t)(obj + 0x22), 4);
-        sub_2BD1E(7, obj);
+        DropHealthMaybeHere(obj, 7);
         return;
     }
     if (w(obj, 4)) {

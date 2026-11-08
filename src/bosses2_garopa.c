@@ -49,7 +49,7 @@ void GaropaRock(uint16_t obj)
         set8((uint16_t)(obj + 2), 4);
         return;
     }
-    sub_2BCFE(obj);
+    DropHealthHere(obj);
     setw(obj, 2, w(obj, 2) | 0xA00);
     wr32((uint16_t)(obj + 0x18), 0xFFFA8000);
 }
@@ -101,5 +101,5 @@ void GaropaPiece(uint16_t obj)
     }
     if (rd16(0xDC40)) setw(obj, 0x10, (uint16_t)(rd16(0xDC50) + 0x30));
     else wr32((uint16_t)(obj + 0x10), rd32((uint16_t)(obj + 0x10)) - 0xA8000);
-    sub_2BDB0(obj);
+    HealthPickup(obj);
 }

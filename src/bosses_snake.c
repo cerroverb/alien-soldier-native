@@ -182,7 +182,7 @@ void SnakeLeave(uint16_t obj)
 void SnakeDefeat(uint16_t obj)
 {
     SnakeSteer(obj);
-    sub_2BEF0(obj);
+    SpawnExplosionBurst(obj);
     QueueSoundUnless2(0xBC);
     wr16(obj + 2, rd16(obj + 2) & 0x7FFF);
     wr16(obj + 0x48, 0x10);
@@ -191,7 +191,7 @@ void SnakeDefeat(uint16_t obj)
     wr16(obj + 4, rd16(obj + 4) + 2);
     uint16_t slot, type;
     if (!FreeSlot28(&slot, &type)) return;
-    sub_2BD20(slot, 3);
+    DropHealthMaybe(slot, 3);
     wr16(slot + 0x10, rd16(obj + 0x10));
     wr16(slot + 0x14, rd16(obj + 0x14));
 }
@@ -224,11 +224,11 @@ void SnakePart(uint16_t obj)
     if (rd8(obj + 0x21) && !rd16(v_bossHealth)) wr8(obj + 0x21, 0);
     if (rd16(obj + 4) < 4 && rd16(obj + 0x5E)) {
         wr16(obj + 4, 4);
-        sub_2BEF0(obj);
+        SpawnExplosionBurst(obj);
         wr16(obj + 2, rd16(obj + 2) & 0x7FFF);
         uint16_t slot, type;
         if (FreeSlot28(&slot, &type)) {
-            sub_2BD20(slot, 3);
+            DropHealthMaybe(slot, 3);
             wr16(slot + 0x10, rd16(obj + 0x10));
             wr16(slot + 0x14, rd16(obj + 0x14));
         }

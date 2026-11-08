@@ -189,7 +189,6 @@ uint8_t TimeDiff(uint8_t *seconds);                                  /* $020208 
 uint32_t PutTimeDiff(uint32_t at);                                   /* $0201F4 a0 -> a0 */
 
 /* ---- called, not ported yet (test/stubs_frontend.c has their recorded stand-ins) ---- */
-void sub_2C33A(void);
 void sub_1FBEC(void);
 void sub_12B68(void);
 void sub_14F06(void);

@@ -16,6 +16,7 @@
 #include "frontend.h"
 #include "bosses2.h"
 #include "bosses.h"
+#include "enemies.h"
 
 /* ---- the reset and the main loop (boot.c) ---- */
 extern int checksum_check;
