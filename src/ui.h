@@ -82,6 +82,14 @@ uint32_t LoadColours(uint32_t list);                                 /* $00BA00 
 void LoadColoursKeep(uint32_t list);                                 /* $00B9EA a0 */
 void PaletteFromList(uint32_t lists);                                /* $00B900 a4 */
 
+/* ---- pieces of the screens between the stages (ui_screens.c) ---- */
+void DrawSpriteGrid(void);                                           /* $00769A */
+void MaskFill(void);                                                 /* $0077BA */
+uint16_t MaskBit(uint16_t i, uint32_t *word, uint32_t *command);     /* $007988 d0.w -> d2.w, a2, d6 */
+void MaskHide(void);                                                 /* $0078C0 */
+void MaskShow(void);                                                 /* $007924 */
+void SetObjectScript(uint16_t obj, uint16_t i);                      /* $0081B4 a5, d1.w */
+
 /* ---- called, not ported yet (test/stubs_ui.c has their recorded stand-ins) ---- */
 void sub_103FA(void);
 void sub_1C97A(void);
