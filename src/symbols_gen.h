@@ -1907,6 +1907,7 @@
 #define SYM_sub_34502 0x034502u
 #define SYM_sub_3450E 0x03450Eu
 #define SYM_sub_34698 0x034698u
+#define SYM_sub_34748 0x034748u
 #define SYM_sub_3483E 0x03483Eu
 #define SYM_sub_34874 0x034874u
 #define SYM_sub_348DC 0x0348DCu
@@ -2215,6 +2216,7 @@
 #define SYM_sub_3D814 0x03D814u
 #define SYM_sub_3D8B2 0x03D8B2u
 #define SYM_sub_3D8CE 0x03D8CEu
+#define SYM_sub_3D9D0 0x03D9D0u
 #define SYM_sub_3DA3E 0x03DA3Eu
 #define SYM_sub_3DA72 0x03DA72u
 #define SYM_sub_3DA94 0x03DA94u
@@ -2264,6 +2266,10 @@
 #define SYM_sub_3EA20 0x03EA20u
 #define SYM_sub_3EAF2 0x03EAF2u
 #define SYM_sub_3EB5A 0x03EB5Au
+#define SYM_sub_3EC2E 0x03EC2Eu
+#define SYM_sub_3EC7A 0x03EC7Au
+#define SYM_sub_3ECB6 0x03ECB6u
+#define SYM_sub_3ED18 0x03ED18u
 #define SYM_sub_3ED26 0x03ED26u
 #define SYM_sub_3ED9C 0x03ED9Cu
 #define SYM_sub_3EDAA 0x03EDAAu
@@ -2512,17 +2518,23 @@
 #define SYM_sub_43C46 0x043C46u
 #define SYM_sub_43C60 0x043C60u
 #define SYM_sub_43C76 0x043C76u
+#define SYM_sub_43D90 0x043D90u
 #define SYM_sub_43DAA 0x043DAAu
 #define SYM_sub_43DC0 0x043DC0u
 #define SYM_sub_43DDE 0x043DDEu
 #define SYM_sub_43E44 0x043E44u
+#define SYM_sub_43EB4 0x043EB4u
 #define SYM_sub_43EF0 0x043EF0u
+#define SYM_sub_43F66 0x043F66u
+#define SYM_sub_43F74 0x043F74u
 #define SYM_sub_43FBC 0x043FBCu
 #define SYM_sub_43FC4 0x043FC4u
 #define SYM_sub_43FD4 0x043FD4u
+#define SYM_sub_43FD8 0x043FD8u
 #define SYM_sub_43FE4 0x043FE4u
 #define SYM_sub_43FEA 0x043FEAu
 #define SYM_sub_4418E 0x04418Eu
+#define SYM_sub_441EC 0x0441ECu
 #define SYM_sub_4427C 0x04427Cu
 #define SYM_sub_442C2 0x0442C2u
 #define SYM_sub_44354 0x044354u
@@ -2532,12 +2544,50 @@
 #define SYM_ChainHead 0x0444C2u
 #define SYM_ChainLink 0x044628u
 #define SYM_sub_446AE 0x0446AEu
+#define SYM_sub_44740 0x044740u
+#define SYM_sub_4475A 0x04475Au
+#define SYM_sub_447FA 0x0447FAu
+#define SYM_sub_44864 0x044864u
+#define SYM_sub_448A2 0x0448A2u
+#define SYM_sub_448E6 0x0448E6u
+#define SYM_sub_44908 0x044908u
+#define SYM_sub_44930 0x044930u
+#define SYM_sub_4493E 0x04493Eu
+#define SYM_sub_44956 0x044956u
+#define SYM_sub_4496A 0x04496Au
+#define SYM_sub_449D0 0x0449D0u
+#define SYM_sub_44A80 0x044A80u
+#define SYM_sub_44B54 0x044B54u
+#define SYM_sub_44BE6 0x044BE6u
+#define SYM_sub_44C3C 0x044C3Cu
+#define SYM_sub_44C84 0x044C84u
+#define SYM_sub_44CBA 0x044CBAu
+#define SYM_sub_44CDA 0x044CDAu
+#define SYM_sub_44CFE 0x044CFEu
+#define SYM_sub_44D0A 0x044D0Au
+#define SYM_sub_44D6A 0x044D6Au
+#define SYM_sub_44D9A 0x044D9Au
 #define SYM_sub_44ECC 0x044ECCu
+#define SYM_sub_44F12 0x044F12u
+#define SYM_sub_44F60 0x044F60u
+#define SYM_sub_44FBE 0x044FBEu
+#define SYM_sub_44FDA 0x044FDAu
+#define SYM_sub_45032 0x045032u
+#define SYM_sub_4506E 0x04506Eu
+#define SYM_sub_450B2 0x0450B2u
+#define SYM_sub_4510E 0x04510Eu
+#define SYM_sub_451AA 0x0451AAu
 #define SYM_sub_451E6 0x0451E6u
+#define SYM_sub_4522C 0x04522Cu
+#define SYM_sub_4526C 0x04526Cu
+#define SYM_sub_45410 0x045410u
 #define SYM_sub_4557E 0x04557Eu
 #define SYM_StringerDrop 0x045696u
+#define SYM_sub_456EC 0x0456ECu
 #define SYM_sub_4577C 0x04577Cu
 #define SYM_sub_458C0 0x0458C0u
+#define SYM_sub_458D8 0x0458D8u
+#define SYM_sub_458F6 0x0458F6u
 #define SYM_sub_45946 0x045946u
 #define SYM_sub_45A5A 0x045A5Au
 #define SYM_sub_45A90 0x045A90u
@@ -2704,6 +2754,8 @@
 #define SYM_sub_47C1C 0x047C1Cu
 #define SYM_sub_47C96 0x047C96u
 #define SYM_sub_47CA6 0x047CA6u
+#define SYM_sub_47D3C 0x047D3Cu
+#define SYM_sub_47D80 0x047D80u
 #define SYM_sub_47DE8 0x047DE8u
 #define SYM_sub_47E02 0x047E02u
 #define SYM_sub_47E14 0x047E14u
@@ -2721,8 +2773,24 @@
 #define SYM_sub_47FCA 0x047FCAu
 #define SYM_sub_47FE4 0x047FE4u
 #define SYM_sub_4809A 0x04809Au
+#define SYM_sub_480CC 0x0480CCu
 #define SYM_sub_4814E 0x04814Eu
+#define SYM_sub_481AC 0x0481ACu
+#define SYM_sub_48246 0x048246u
+#define SYM_sub_482C2 0x0482C2u
+#define SYM_sub_48346 0x048346u
+#define SYM_sub_4837A 0x04837Au
+#define SYM_sub_483EA 0x0483EAu
+#define SYM_sub_4843A 0x04843Au
+#define SYM_sub_4846E 0x04846Eu
 #define SYM_sub_48484 0x048484u
+#define SYM_sub_484E4 0x0484E4u
+#define SYM_sub_48534 0x048534u
+#define SYM_sub_48582 0x048582u
+#define SYM_sub_485AE 0x0485AEu
+#define SYM_sub_485E8 0x0485E8u
+#define SYM_sub_48604 0x048604u
+#define SYM_sub_48652 0x048652u
 #define SYM_sub_486A4 0x0486A4u
 #define SYM_sub_486B8 0x0486B8u
 #define SYM_sub_486CC 0x0486CCu
@@ -2741,11 +2809,14 @@
 #define SYM_sub_48946 0x048946u
 #define SYM_sub_48988 0x048988u
 #define SYM_sub_489F0 0x0489F0u
+#define SYM_sub_48A78 0x048A78u
 #define SYM_sub_48B84 0x048B84u
 #define SYM_sub_48DA0 0x048DA0u
 #define SYM_sub_48DB4 0x048DB4u
 #define SYM_sub_48E48 0x048E48u
 #define SYM_sub_49000 0x049000u
+#define SYM_sub_49090 0x049090u
+#define SYM_sub_490A6 0x0490A6u
 #define SYM_sub_49100 0x049100u
 #define SYM_Jampan 0x04912Eu
 #define SYM_JampanStep 0x049138u
@@ -5742,6 +5813,7 @@ static const struct sym rom_syms[] = {
     { 0x034502u, "sub_34502" },
     { 0x03450Eu, "sub_3450E" },
     { 0x034698u, "sub_34698" },
+    { 0x034748u, "sub_34748" },
     { 0x03483Eu, "sub_3483E" },
     { 0x034874u, "sub_34874" },
     { 0x0348DCu, "sub_348DC" },
@@ -6050,6 +6122,7 @@ static const struct sym rom_syms[] = {
     { 0x03D814u, "sub_3D814" },
     { 0x03D8B2u, "sub_3D8B2" },
     { 0x03D8CEu, "sub_3D8CE" },
+    { 0x03D9D0u, "sub_3D9D0" },
     { 0x03DA3Eu, "sub_3DA3E" },
     { 0x03DA72u, "sub_3DA72" },
     { 0x03DA94u, "sub_3DA94" },
@@ -6099,6 +6172,10 @@ static const struct sym rom_syms[] = {
     { 0x03EA20u, "sub_3EA20" },
     { 0x03EAF2u, "sub_3EAF2" },
     { 0x03EB5Au, "sub_3EB5A" },
+    { 0x03EC2Eu, "sub_3EC2E" },
+    { 0x03EC7Au, "sub_3EC7A" },
+    { 0x03ECB6u, "sub_3ECB6" },
+    { 0x03ED18u, "sub_3ED18" },
     { 0x03ED26u, "sub_3ED26" },
     { 0x03ED9Cu, "sub_3ED9C" },
     { 0x03EDAAu, "sub_3EDAA" },
@@ -6347,17 +6424,23 @@ static const struct sym rom_syms[] = {
     { 0x043C46u, "sub_43C46" },
     { 0x043C60u, "sub_43C60" },
     { 0x043C76u, "sub_43C76" },
+    { 0x043D90u, "sub_43D90" },
     { 0x043DAAu, "sub_43DAA" },
     { 0x043DC0u, "sub_43DC0" },
     { 0x043DDEu, "sub_43DDE" },
     { 0x043E44u, "sub_43E44" },
+    { 0x043EB4u, "sub_43EB4" },
     { 0x043EF0u, "sub_43EF0" },
+    { 0x043F66u, "sub_43F66" },
+    { 0x043F74u, "sub_43F74" },
     { 0x043FBCu, "sub_43FBC" },
     { 0x043FC4u, "sub_43FC4" },
     { 0x043FD4u, "sub_43FD4" },
+    { 0x043FD8u, "sub_43FD8" },
     { 0x043FE4u, "sub_43FE4" },
     { 0x043FEAu, "sub_43FEA" },
     { 0x04418Eu, "sub_4418E" },
+    { 0x0441ECu, "sub_441EC" },
     { 0x04427Cu, "sub_4427C" },
     { 0x0442C2u, "sub_442C2" },
     { 0x044354u, "sub_44354" },
@@ -6367,12 +6450,50 @@ static const struct sym rom_syms[] = {
     { 0x0444C2u, "ChainHead" },
     { 0x044628u, "ChainLink" },
     { 0x0446AEu, "sub_446AE" },
+    { 0x044740u, "sub_44740" },
+    { 0x04475Au, "sub_4475A" },
+    { 0x0447FAu, "sub_447FA" },
+    { 0x044864u, "sub_44864" },
+    { 0x0448A2u, "sub_448A2" },
+    { 0x0448E6u, "sub_448E6" },
+    { 0x044908u, "sub_44908" },
+    { 0x044930u, "sub_44930" },
+    { 0x04493Eu, "sub_4493E" },
+    { 0x044956u, "sub_44956" },
+    { 0x04496Au, "sub_4496A" },
+    { 0x0449D0u, "sub_449D0" },
+    { 0x044A80u, "sub_44A80" },
+    { 0x044B54u, "sub_44B54" },
+    { 0x044BE6u, "sub_44BE6" },
+    { 0x044C3Cu, "sub_44C3C" },
+    { 0x044C84u, "sub_44C84" },
+    { 0x044CBAu, "sub_44CBA" },
+    { 0x044CDAu, "sub_44CDA" },
+    { 0x044CFEu, "sub_44CFE" },
+    { 0x044D0Au, "sub_44D0A" },
+    { 0x044D6Au, "sub_44D6A" },
+    { 0x044D9Au, "sub_44D9A" },
     { 0x044ECCu, "sub_44ECC" },
+    { 0x044F12u, "sub_44F12" },
+    { 0x044F60u, "sub_44F60" },
+    { 0x044FBEu, "sub_44FBE" },
+    { 0x044FDAu, "sub_44FDA" },
+    { 0x045032u, "sub_45032" },
+    { 0x04506Eu, "sub_4506E" },
+    { 0x0450B2u, "sub_450B2" },
+    { 0x04510Eu, "sub_4510E" },
+    { 0x0451AAu, "sub_451AA" },
     { 0x0451E6u, "sub_451E6" },
+    { 0x04522Cu, "sub_4522C" },
+    { 0x04526Cu, "sub_4526C" },
+    { 0x045410u, "sub_45410" },
     { 0x04557Eu, "sub_4557E" },
     { 0x045696u, "StringerDrop" },
+    { 0x0456ECu, "sub_456EC" },
     { 0x04577Cu, "sub_4577C" },
     { 0x0458C0u, "sub_458C0" },
+    { 0x0458D8u, "sub_458D8" },
+    { 0x0458F6u, "sub_458F6" },
     { 0x045946u, "sub_45946" },
     { 0x045A5Au, "sub_45A5A" },
     { 0x045A90u, "sub_45A90" },
@@ -6539,6 +6660,8 @@ static const struct sym rom_syms[] = {
     { 0x047C1Cu, "sub_47C1C" },
     { 0x047C96u, "sub_47C96" },
     { 0x047CA6u, "sub_47CA6" },
+    { 0x047D3Cu, "sub_47D3C" },
+    { 0x047D80u, "sub_47D80" },
     { 0x047DE8u, "sub_47DE8" },
     { 0x047E02u, "sub_47E02" },
     { 0x047E14u, "sub_47E14" },
@@ -6556,8 +6679,24 @@ static const struct sym rom_syms[] = {
     { 0x047FCAu, "sub_47FCA" },
     { 0x047FE4u, "sub_47FE4" },
     { 0x04809Au, "sub_4809A" },
+    { 0x0480CCu, "sub_480CC" },
     { 0x04814Eu, "sub_4814E" },
+    { 0x0481ACu, "sub_481AC" },
+    { 0x048246u, "sub_48246" },
+    { 0x0482C2u, "sub_482C2" },
+    { 0x048346u, "sub_48346" },
+    { 0x04837Au, "sub_4837A" },
+    { 0x0483EAu, "sub_483EA" },
+    { 0x04843Au, "sub_4843A" },
+    { 0x04846Eu, "sub_4846E" },
     { 0x048484u, "sub_48484" },
+    { 0x0484E4u, "sub_484E4" },
+    { 0x048534u, "sub_48534" },
+    { 0x048582u, "sub_48582" },
+    { 0x0485AEu, "sub_485AE" },
+    { 0x0485E8u, "sub_485E8" },
+    { 0x048604u, "sub_48604" },
+    { 0x048652u, "sub_48652" },
     { 0x0486A4u, "sub_486A4" },
     { 0x0486B8u, "sub_486B8" },
     { 0x0486CCu, "sub_486CC" },
@@ -6576,11 +6715,14 @@ static const struct sym rom_syms[] = {
     { 0x048946u, "sub_48946" },
     { 0x048988u, "sub_48988" },
     { 0x0489F0u, "sub_489F0" },
+    { 0x048A78u, "sub_48A78" },
     { 0x048B84u, "sub_48B84" },
     { 0x048DA0u, "sub_48DA0" },
     { 0x048DB4u, "sub_48DB4" },
     { 0x048E48u, "sub_48E48" },
     { 0x049000u, "sub_49000" },
+    { 0x049090u, "sub_49090" },
+    { 0x0490A6u, "sub_490A6" },
     { 0x049100u, "sub_49100" },
     { 0x04912Eu, "Jampan" },
     { 0x049138u, "JampanStep" },
