@@ -526,38 +526,38 @@
 #define SYM_sub_0FF16 0x00FF16u
 #define SYM_sub_0FF4A 0x00FF4Au
 #define SYM_sub_0FF54 0x00FF54u
-#define SYM_sub_10026 0x010026u
-#define SYM_sub_10044 0x010044u
-#define SYM_sub_10060 0x010060u
-#define SYM_sub_10068 0x010068u
-#define SYM_sub_10086 0x010086u
-#define SYM_sub_1019A 0x01019Au
-#define SYM_sub_10286 0x010286u
-#define SYM_sub_102AE 0x0102AEu
-#define SYM_sub_102B8 0x0102B8u
-#define SYM_sub_102E0 0x0102E0u
-#define SYM_sub_102EC 0x0102ECu
-#define SYM_sub_102FC 0x0102FCu
-#define SYM_sub_10352 0x010352u
-#define SYM_sub_1035A 0x01035Au
-#define SYM_sub_10366 0x010366u
+#define SYM_ScrollRightTall 0x010026u
+#define SYM_ScrollStepTall 0x010044u
+#define SYM_ScrollRight 0x010060u
+#define SYM_ScrollStep 0x010068u
+#define SYM_CameraFollowX 0x010086u
+#define SYM_CameraFollowXCentre 0x01019Au
+#define SYM_ScrollRightOnB 0x010286u
+#define SYM_ScrollStepOnB 0x0102AEu
+#define SYM_DrawRowOnB 0x0102B8u
+#define SYM_ParallaxQuarter 0x0102E0u
+#define SYM_ParallaxDelta 0x0102ECu
+#define SYM_CameraFollowRight 0x0102FCu
+#define SYM_ScrollUp 0x010352u
+#define SYM_ScrollStepUp 0x01035Au
+#define SYM_CameraFollowUp 0x010366u
 #define SYM_sub_103B0 0x0103B0u
 #define SYM_sub_103D4 0x0103D4u
 #define SYM_sub_103DC 0x0103DCu
-#define SYM_sub_103FA 0x0103FAu
-#define SYM_sub_10496 0x010496u
-#define SYM_sub_104B0 0x0104B0u
-#define SYM_sub_106F2 0x0106F2u
-#define SYM_sub_106FE 0x0106FEu
-#define SYM_sub_10704 0x010704u
-#define SYM_sub_10894 0x010894u
-#define SYM_sub_108A4 0x0108A4u
-#define SYM_sub_109CE 0x0109CEu
-#define SYM_sub_10AE4 0x010AE4u
-#define SYM_sub_10AEC 0x010AECu
-#define SYM_sub_10AF4 0x010AF4u
-#define SYM_sub_10AFA 0x010AFAu
-#define SYM_sub_10C18 0x010C18u
+#define SYM_ScrollTables 0x0103FAu
+#define SYM_HScrollPlane 0x010496u
+#define SYM_VScrollPlane 0x0104B0u
+#define SYM_DrawColumnRight 0x0106F2u
+#define SYM_DrawColumnA 0x0106FEu
+#define SYM_DrawColumn 0x010704u
+#define SYM_DrawColumnRightLow 0x010894u
+#define SYM_DrawColumnMap 0x0108A4u
+#define SYM_DrawRowA 0x0109CEu
+#define SYM_DrawScreenB 0x010AE4u
+#define SYM_DrawScreenCamera 0x010AECu
+#define SYM_DrawScreenA 0x010AF4u
+#define SYM_DrawScreen 0x010AFAu
+#define SYM_DrawNextRow 0x010C18u
 #define SYM_sub_10D16 0x010D16u
 #define SYM_sub_10DB2 0x010DB2u
 #define SYM_sub_10E14 0x010E14u
@@ -3538,15 +3538,36 @@
 
 /* work RAM, offsets ($FFxxxx & $FFFF) */
 enum {
+    v_drawWork = 0x8058,
     v_cameraY = 0x8086,
     v_frameDivider = 0x8096,
+    v_playerAction = 0x8244,
     v_soundCountdown = 0x830E,
+    v_scrollShift = 0x8640,
+    v_hscrollLines = 0x8800,
+    v_vscrollColumns = 0x8A00,
+    v_shakeA = 0xA012,
+    v_shakeB = 0xA016,
     v_stage = 0xA204,
     v_health = 0xA216,
     v_healthMax = 0xA218,
     v_vblankCount = 0xA280,
     v_modeTimer = 0xA282,
     v_mode = 0xA284,
+    v_camX = 0xA900,
+    v_camY = 0xA904,
+    v_camBX = 0xA908,
+    v_camBY = 0xA90C,
+    v_camDX = 0xA910,
+    v_rowPlane = 0xA940,
+    v_rowCount = 0xA944,
+    v_rowX = 0xA946,
+    v_rowY = 0xA948,
+    v_scrollModeA = 0xA95A,
+    v_scrollModeB = 0xA95B,
+    v_camMinX = 0xA970,
+    v_camMaxX = 0xA974,
+    v_screenRow = 0xA980,
     v_tilePixels = 0xB400,
     v_jobBuffer = 0xB600,
     v_sprites = 0xE000,
@@ -3560,6 +3581,7 @@ enum {
     v_padPressed = 0xF708,
     v_padReleased = 0xF70A,
     v_dmaQueue = 0xF70C,
+    v_tileStage = 0xF70E,
     v_hscrollSrc = 0xF710,
     v_vscrollSrc = 0xF714,
     v_jobKind = 0xF720,
@@ -4115,38 +4137,38 @@ static const struct sym rom_syms[] = {
     { 0x00FF16u, "sub_0FF16" },
     { 0x00FF4Au, "sub_0FF4A" },
     { 0x00FF54u, "sub_0FF54" },
-    { 0x010026u, "sub_10026" },
-    { 0x010044u, "sub_10044" },
-    { 0x010060u, "sub_10060" },
-    { 0x010068u, "sub_10068" },
-    { 0x010086u, "sub_10086" },
-    { 0x01019Au, "sub_1019A" },
-    { 0x010286u, "sub_10286" },
-    { 0x0102AEu, "sub_102AE" },
-    { 0x0102B8u, "sub_102B8" },
-    { 0x0102E0u, "sub_102E0" },
-    { 0x0102ECu, "sub_102EC" },
-    { 0x0102FCu, "sub_102FC" },
-    { 0x010352u, "sub_10352" },
-    { 0x01035Au, "sub_1035A" },
-    { 0x010366u, "sub_10366" },
+    { 0x010026u, "ScrollRightTall" },
+    { 0x010044u, "ScrollStepTall" },
+    { 0x010060u, "ScrollRight" },
+    { 0x010068u, "ScrollStep" },
+    { 0x010086u, "CameraFollowX" },
+    { 0x01019Au, "CameraFollowXCentre" },
+    { 0x010286u, "ScrollRightOnB" },
+    { 0x0102AEu, "ScrollStepOnB" },
+    { 0x0102B8u, "DrawRowOnB" },
+    { 0x0102E0u, "ParallaxQuarter" },
+    { 0x0102ECu, "ParallaxDelta" },
+    { 0x0102FCu, "CameraFollowRight" },
+    { 0x010352u, "ScrollUp" },
+    { 0x01035Au, "ScrollStepUp" },
+    { 0x010366u, "CameraFollowUp" },
     { 0x0103B0u, "sub_103B0" },
     { 0x0103D4u, "sub_103D4" },
     { 0x0103DCu, "sub_103DC" },
-    { 0x0103FAu, "sub_103FA" },
-    { 0x010496u, "sub_10496" },
-    { 0x0104B0u, "sub_104B0" },
-    { 0x0106F2u, "sub_106F2" },
-    { 0x0106FEu, "sub_106FE" },
-    { 0x010704u, "sub_10704" },
-    { 0x010894u, "sub_10894" },
-    { 0x0108A4u, "sub_108A4" },
-    { 0x0109CEu, "sub_109CE" },
-    { 0x010AE4u, "sub_10AE4" },
-    { 0x010AECu, "sub_10AEC" },
-    { 0x010AF4u, "sub_10AF4" },
-    { 0x010AFAu, "sub_10AFA" },
-    { 0x010C18u, "sub_10C18" },
+    { 0x0103FAu, "ScrollTables" },
+    { 0x010496u, "HScrollPlane" },
+    { 0x0104B0u, "VScrollPlane" },
+    { 0x0106F2u, "DrawColumnRight" },
+    { 0x0106FEu, "DrawColumnA" },
+    { 0x010704u, "DrawColumn" },
+    { 0x010894u, "DrawColumnRightLow" },
+    { 0x0108A4u, "DrawColumnMap" },
+    { 0x0109CEu, "DrawRowA" },
+    { 0x010AE4u, "DrawScreenB" },
+    { 0x010AECu, "DrawScreenCamera" },
+    { 0x010AF4u, "DrawScreenA" },
+    { 0x010AFAu, "DrawScreen" },
+    { 0x010C18u, "DrawNextRow" },
     { 0x010D16u, "sub_10D16" },
     { 0x010DB2u, "sub_10DB2" },
     { 0x010E14u, "sub_10E14" },
@@ -7126,15 +7148,36 @@ static const struct sym rom_syms[] = {
     { 0x084BF0u, "sub_84BF0" },
 };
 static const struct sym ram_syms[] = {
+    { 0x8058u, "v_drawWork" },
     { 0x8086u, "v_cameraY" },
     { 0x8096u, "v_frameDivider" },
+    { 0x8244u, "v_playerAction" },
     { 0x830Eu, "v_soundCountdown" },
+    { 0x8640u, "v_scrollShift" },
+    { 0x8800u, "v_hscrollLines" },
+    { 0x8A00u, "v_vscrollColumns" },
+    { 0xA012u, "v_shakeA" },
+    { 0xA016u, "v_shakeB" },
     { 0xA204u, "v_stage" },
     { 0xA216u, "v_health" },
     { 0xA218u, "v_healthMax" },
     { 0xA280u, "v_vblankCount" },
     { 0xA282u, "v_modeTimer" },
     { 0xA284u, "v_mode" },
+    { 0xA900u, "v_camX" },
+    { 0xA904u, "v_camY" },
+    { 0xA908u, "v_camBX" },
+    { 0xA90Cu, "v_camBY" },
+    { 0xA910u, "v_camDX" },
+    { 0xA940u, "v_rowPlane" },
+    { 0xA944u, "v_rowCount" },
+    { 0xA946u, "v_rowX" },
+    { 0xA948u, "v_rowY" },
+    { 0xA95Au, "v_scrollModeA" },
+    { 0xA95Bu, "v_scrollModeB" },
+    { 0xA970u, "v_camMinX" },
+    { 0xA974u, "v_camMaxX" },
+    { 0xA980u, "v_screenRow" },
     { 0xB400u, "v_tilePixels" },
     { 0xB600u, "v_jobBuffer" },
     { 0xE000u, "v_sprites" },
@@ -7148,6 +7191,7 @@ static const struct sym ram_syms[] = {
     { 0xF708u, "v_padPressed" },
     { 0xF70Au, "v_padReleased" },
     { 0xF70Cu, "v_dmaQueue" },
+    { 0xF70Eu, "v_tileStage" },
     { 0xF710u, "v_hscrollSrc" },
     { 0xF714u, "v_vscrollSrc" },
     { 0xF720u, "v_jobKind" },
