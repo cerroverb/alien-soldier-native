@@ -2,23 +2,25 @@
  * ported to C an instruction at a time, after the design of gunstars' src/z80.c. The 68k asks
  * for a sample by writing its header's address and bank to $1FE6-$1FE9 and its wait to $1FFE
  * (bit 7 set, two samples mixed, their headers at $1F80 and $1FA0). The player streams the
- * sample from the bank window into a ring buffer in its RAM, two bytes at a time between its
- * levels, and turns each byte into two levels for the YM2612's DAC (register $2A), each nibble
- * pair looks up a delta in two tables ($0B00 and $0A00, indexed by the byte), added to the level.
- * The waits between levels are DJNZ loops, the stack pointer is a data pointer (POP AF / HL / DE
- * / BC read the mailbox's records). The tables ($0800-$0BFF) came with the program.
+ * sample from the bank window into a ring buffer in its RAM, a few bytes at a time between its
+ * levels, and turns each byte into two levels for the YM2612's DAC (register $2A), the byte
+ * indexes two tables of deltas ($0B00 for the first level, $0A00 for the second), each added to
+ * the level. The waits between levels are DJNZ loops, the stack pointer is a data pointer (POP
+ * AF / HL / DE / BC read the mailbox's records). The tables ($0800-$0BFF) came with the program.
  *
  * $1F2A is $40 (or $80 / 1 while the YM2612 is set up) while the Z80 is between a YM2612
  * address and its data, the 68k waits for it to clear before writing the chip itself. $1FFF is
- * set while the 68k's vertical blank runs its DMAs, the player reads the bank window then only
- * where it must (see below).
+ * set while the 68k's vertical blank runs its DMAs, the player copies from the bank window only
+ * while it is clear (its reads through IY that only take time do not look).
  *
  * Time, as Genesis Plus GX (the oracle) runs a Z80, master clocks, 15 a Z80 cycle, an
  * instruction's cycles (the Zilog manual's) counted at its start, so its memory accesses fall at
- * its end, each access through the bank window ($8000-$FFFF) 3 cycles more, at that access, the
- * YM2612 busy for 32 of its cycles (42 clocks each, on a grid from the frame's start) after a
- * data write. The Z80 runs whole instructions while it is behind the client's time, and not while
- * the 68k holds its bus or its reset. The program never enables interrupts. */
+ * its end, an access to the 68k's bus (the bank window, $8000-$FFFF) first waits for the end of
+ * a VDP DMA from that bus, if one runs (z80_player_dma), then takes 3 cycles more, the YM2612
+ * busy for 32 of its cycles (42 clocks each, on a grid from the frame's start) after a data
+ * write (this program never reads it). The Z80 runs whole instructions while it is behind the
+ * client's time, and not while the 68k holds its bus or its reset. The program never enables
+ * interrupts. */
 #include <string.h>
 #include "mem.h"
 #include "z80.h"
@@ -431,8 +433,8 @@ static void instruction(void)
     case 0x0189: T(10); GO(FLAG(FZ) ? 0x0120 : 0x018C);   /* jp z,$0120 */
     case 0x018C: T(10); GO(0x0064);   /* jp $0064 */
 
-    /* the source spent, E (the write position) less the byte too many, the ring played out
-     * to it */
+    /* the source spent, E (the write position) less the byte copied past its end, if there was
+     * one (C = $FF), the ring played out to it */
     case 0x018F: T(4); GO(0x0190);   /* nop */
     case 0x0190: T(10); zp.iy++; GO(0x0192);   /* inc iy */
     case 0x0192: T(7); zp.a = 0x00; GO(0x0194);   /* ld a,$00 */
