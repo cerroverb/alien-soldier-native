@@ -262,17 +262,22 @@ European release (slower).
   - Paused (8 November 2026, the session's usage limit), the branches `area/bossesr` (the rest of
     `$3D0AE`-`$4912D`) and `area/bosses2r` (the rest of `$4912E`-`$5A43B`) on origin hold work in
     progress, not yet merged or checked here.
-  - Open, before step 4, d2 carried from one object's routine to the next. BirdFall (`$2DEFE`)
-    starts its ring of sparks at the angle in d2, which neither it nor the object loop sets, it is
-    the d2 the previous object's routine left (recorded predecessors, Bird, BirdFall, the skater
-    spawner, Hopper, HopperFall, WalkerFall, HealthPickup, `$310E6`). The C keeps it in the global
-    `reg_d2` (game.h), the tests set it from each record and from each replayed call.
-    `REG_D2_CHECK=1 ./build/captest out/captures/*.cap` lists the ported routines whose exit
-    `reg_d2` differs from the 68k's d2, 540 now. Each must set `reg_d2` where the 68k writes d2
-    (its draft shows the value), part by part, until the check lists none.
+  - d2 carried from one object's routine to the next, BirdFall (`$2DEFE`) starts its ring of sparks
+    at the angle in d2, which it and the object loop never set (the previous object's routine
+    leaves it). The C keeps it in the global `reg_d2` (game.h), the tests set it from each record
+    and each replayed call, every ported routine that writes d2 leaves `reg_d2` as the 68k leaves
+    d2, on every path (`REG_D2_CHECK=1 ./build/captest out/captures/*.cap` lists the ones that do
+    not, none). A routine ported from now on keeps the rule.
 - **Registers a routine leaves for the next.** Where the 68k passes on a register a routine left
   (StageMode hands HudSprites the d0 PaletteCycle left), the C returns it ("-> d0.w") and the
   records check it.
+- **Other emulators as checks.** `tools/mame/run.py` plays the ROM in MAME 0.264 (apt's,
+  `/usr/games/mame`, the Japanese Mega Drive `megadrij`) headless with the same input scripts,
+  pokes and holds, and writes a line a frame with a hash of work RAM, `tools/oracle/run.py --trace`
+  writes the same from the oracle, or from BlastEm's libretro core (`--core libblastem.so`, whose
+  picture the host does not decode). MAME and BlastEm reach Start two frames before Genesis Plus
+  GX, over 3,000 frames of the game script the three count the same game frames and vertical
+  blanks (`$FFA000`, `$FFA280`) within that offset. The native game is checked against these counts.
 - **Step 5's references.** BlastEm (github.com/libretro/blastem, the libretro core
   `libblastem.so`, built outside the repository with `make -f Makefile.libretro`) checks the cycle
   cost model and the lag frames against Genesis Plus GX. Nuked-MD (github.com/nukeykt/Nuked-MD,
