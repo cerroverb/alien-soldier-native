@@ -76,7 +76,7 @@ class Variable(C.Structure):
 
 DEFAULT_OPTIONS = {
     'genesis_plus_gx_system_hw': 'mega drive / genesis',
-    'genesis_plus_gx_region_detect': 'ntsc-u',
+    'genesis_plus_gx_region_detect': 'ntsc-j',
     'genesis_plus_gx_bios': 'disabled',
     'genesis_plus_gx_lock_on': 'disabled',
     'genesis_plus_gx_addr_error': 'enabled',

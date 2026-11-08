@@ -2,7 +2,7 @@
 """Run the oracle over scripted play and add what the CPUs did to the disassembly's evidence in
 out/evidence (oracle_shim.c, "disassembly evidence"), merged with what earlier runs found
 
-  rom_cov.u32    executions of each ROM address as an instruction (u32 a byte of the 1 MB ROM)
+  rom_cov.u32    executions of each ROM address as an instruction (u32 a byte of the 2 MB ROM)
   ram_cov.u32    executions in 68k work RAM ($FF0000-$FFFFFF, u32 each)
   z80_cov.u32    executions in Z80 RAM ($0000-$1FFF, u32 each)
   rom_flags.u8   per ROM byte, 1 read as data by the 68k, 2 read by DMA, at a conditional branch
@@ -27,7 +27,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..', 'oracle'))
 from run import parse_pokes, parse_hold  # noqa, E402
 from script import Player  # noqa, E402
 
-ROM_SIZE = 0x100000
+ROM_SIZE = 0x200000
 
 
 def load_u32(path, n):

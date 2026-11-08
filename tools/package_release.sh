@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
-# The release files, in build/release/ (the version is GUNSTAR_VERSION in native/main.c)
-#   gunstars-VERSION-linux-x64.tar.gz    gunstar for x86-64 Linux, built with Zig's Clang against
+# The release files, in build/release/ (the version is ALIENSOLDIER_VERSION in native/main.c)
+#   aliensoldier-VERSION-linux-x64.tar.gz    aliensoldier for x86-64 Linux, built with Zig's Clang against
 #                                        glibc 2.28 (so it runs on distributions from 2018 on) with
 #                                        the C++ runtime linked in, it needs only the system's SDL2
-#   gunstars-VERSION-windows-x64.zip     gunstar.exe and SDL2.dll (tools/build_windows.sh)
-#   gunstars-VERSION-macos-universal.zip gunstars.app for macOS 11 or later, Apple Silicon and
+#   aliensoldier-VERSION-windows-x64.zip     aliensoldier.exe and SDL2.dll (tools/build_windows.sh)
+#   aliensoldier-VERSION-macos-universal.zip aliensoldier.app for macOS 11 or later, Apple Silicon and
 #                                        Intel in one, SDL2.framework inside (tools/build_macos.sh)
 #   SHA256SUMS
 #   release-notes.md                     this version's section of CHANGELOG.md, unwrapped
@@ -13,8 +13,8 @@
 # 7z and zip.
 set -euo pipefail
 cd "$(dirname "$0")/.."
-VERSION=$(sed -n 's/^#define GUNSTAR_VERSION "\(.*\)"/\1/p' native/main.c)
-[ -n "$VERSION" ] || { echo "no GUNSTAR_VERSION in native/main.c"; exit 1; }
+VERSION=$(sed -n 's/^#define ALIENSOLDIER_VERSION "\(.*\)"/\1/p' native/main.c)
+[ -n "$VERSION" ] || { echo "no ALIENSOLDIER_VERSION in native/main.c"; exit 1; }
 if [ -z "${ZIG:-}" ]; then
   if command -v zig > /dev/null; then ZIG=zig
   elif python3 -c "import ziglang" 2> /dev/null; then ZIG="python3 -m ziglang"
@@ -28,15 +28,15 @@ mkdir -p "$OUT"
 # ---- Linux ---------------------------------------------------------------------------------
 B=build/linux-x64
 tools/build_linux.sh > /dev/null
-P=$B/pkg/gunstars
+P=$B/pkg/aliensoldier
 mkdir -p "$P"
-cp "$B/gunstar" "$P/"
+cp "$B/aliensoldier" "$P/"
 cp LICENSE "$P/LICENSE.txt"
 cat > "$P/README.txt" <<EOF
-gunstars $VERSION: Gunstar Heroes, rebuilt in C (https://github.com/1nputs/gunstars).
+aliensoldier $VERSION: Alien Soldier, rebuilt in C (https://github.com/1nputs/aliensoldier).
 
-Run ./gunstar. The first time it asks for your ROM: Gunstar Heroes (U), the 1 MB retail
-cartridge; pick it in the file browser, or run ./gunstar --rom "/path/to/the.gen".
+Run ./aliensoldier. The first time it asks for your ROM: Alien Soldier (J), the 2 MB retail
+cartridge; pick it in the file browser, or run ./aliensoldier --rom "/path/to/the.gen".
 It needs SDL2 (most desktops have it):
   sudo apt install libsdl2-2.0-0     (Debian, Ubuntu)
   sudo dnf install SDL2              (Fedora)
@@ -55,19 +55,19 @@ router must let UDP port 7000 in, unless you share a LAN or a VPN), join, or bot
 you can save a state; the host's Load state and Reset do it for both games at once.
 
 Settings, saves and screenshots go in the folder you run it from.
-The game's code is MIT (LICENSE.txt); Gunstar Heroes itself belongs to Sega and Treasure.
+The game's code is MIT (LICENSE.txt); Alien Soldier itself belongs to Sega and Treasure.
 EOF
-tar -C "$B/pkg" --owner=0 --group=0 -czf "$OUT/gunstars-$VERSION-linux-x64.tar.gz" gunstars
+tar -C "$B/pkg" --owner=0 --group=0 -czf "$OUT/aliensoldier-$VERSION-linux-x64.tar.gz" aliensoldier
 
 # ---- Windows -------------------------------------------------------------------------------
 tools/build_windows.sh > /dev/null
-cp build/gunstars-windows-x64.zip "$OUT/gunstars-$VERSION-windows-x64.zip"
+cp build/aliensoldier-windows-x64.zip "$OUT/aliensoldier-$VERSION-windows-x64.zip"
 
 # ---- macOS ---------------------------------------------------------------------------------
 tools/build_macos.sh > /dev/null
-cp build/gunstars-macos-universal.zip "$OUT/gunstars-$VERSION-macos-universal.zip"
+cp build/aliensoldier-macos-universal.zip "$OUT/aliensoldier-$VERSION-macos-universal.zip"
 
-(cd "$OUT" && sha256sum gunstars-* > SHA256SUMS)
+(cd "$OUT" && sha256sum aliensoldier-* > SHA256SUMS)
 
 # the release's notes, this version's section of CHANGELOG.md, for the GitHub release
 python3 - "$VERSION" "$OUT/release-notes.md" <<'PYEOF'

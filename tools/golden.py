@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Golden runs, the native game headless from power on with scripted input, a line of hashes a
-frame (gunstar --golden, the frame, work RAM, the VDP's state and the Z80's RAM at the frame's
+frame (aliensoldier --golden, the frame, work RAM, the VDP's state and the Z80's RAM at the frame's
 handshake, the picture, the frame's sound and its samples). `record` keeps a build's runs in
 out/golden, with the input scripts they played (out/golden/inputs, the runs go on playing the
 same input whatever out/scripts becomes), `check` runs the build again and compares them frame
@@ -38,7 +38,7 @@ from concurrent.futures import ThreadPoolExecutor
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SCRIPTS = os.path.join(ROOT, 'out', 'scripts')
-GUNSTAR = os.path.join(ROOT, 'build', 'gunstar')
+GUNSTAR = os.path.join(ROOT, 'build', 'aliensoldier')
 
 INV = ['--hold', 'FFA424=03E7,FFA624=03E7,FFC9A4=0001']
 
@@ -95,7 +95,7 @@ def inputs(golden_dir):
 
 
 def run(name, frames, opts, out, input_dir, extra=()):
-    """gunstar headless into out, returns (name, error or None, the frame a state was saved at)"""
+    """aliensoldier headless into out, returns (name, error or None, the frame a state was saved at)"""
     args = [GUNSTAR, '--frames', str(frames), '--golden', out, *extra]
     for k, o in enumerate(opts):
         args.append(os.path.join(input_dir, o) if k and opts[k - 1] == '--input' else o)
@@ -103,9 +103,9 @@ def run(name, frames, opts, out, input_dir, extra=()):
         r = subprocess.run(args, cwd=ROOT, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True,
                            timeout=frames / 30 + 300)
     except subprocess.TimeoutExpired:
-        return name, 'gunstar did not finish (a hang)', None
+        return name, 'aliensoldier did not finish (a hang)', None
     if r.returncode != 0 or 'not ported' in r.stderr:
-        return name, 'gunstar failed (%d): %s' % (r.returncode, r.stderr.strip()[-300:]), None
+        return name, 'aliensoldier failed (%d): %s' % (r.returncode, r.stderr.strip()[-300:]), None
     m = SAVED.search(r.stdout)
     if '--save-state' in extra and not m:
         return name, 'no state saved', None
@@ -170,15 +170,15 @@ def main():
     ap.add_argument('--dir', default=os.path.join(ROOT, 'out', 'golden'))
     ap.add_argument('--force', action='store_true', help='record over existing golden runs')
     ap.add_argument('--jobs', type=int, default=os.cpu_count() or 4)
-    ap.add_argument('--bin', help='check this build (default build/gunstar)')
+    ap.add_argument('--bin', help='check this build (default build/aliensoldier)')
     a = ap.parse_args()
     global GUNSTAR
     if a.bin:
         if a.action == 'record':
-            sys.exit('golden runs are recorded with build/gunstar')
+            sys.exit('golden runs are recorded with build/aliensoldier')
         GUNSTAR = os.path.abspath(a.bin)
     if not os.path.exists(GUNSTAR):
-        sys.exit('no %s (make gunstar)' % os.path.relpath(GUNSTAR, ROOT))
+        sys.exit('no %s (make aliensoldier)' % os.path.relpath(GUNSTAR, ROOT))
     golden_inputs = os.path.join(a.dir, 'inputs')
     if a.action == 'record':                              # (without --force, only the runs it has none of)
         if a.force and os.path.isdir(a.dir):

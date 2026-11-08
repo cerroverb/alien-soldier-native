@@ -185,77 +185,54 @@ session does), `--load-at FRAME:FILE` loads a state at that frame as a session's
 in a session `--net-load FRAME:FILE` (the host's, a state for everyone) and `--net-save FRAME:FILE`
 (a state every machine played, as the window's Save state).
 
-## Where this stands (20 October 2026)
+## Where this stands (8 November 2026)
 
-- **What it is.** A C reimplementation of Gunstar Heroes (Genesis, US retail, SHA-1
-  `7721e302555f16e3242ad4a47ed87a1de1882122`). No labelled disassembly existed, so this project
-  made its own, `tools/disasm` rebuilds the ROM byte for byte from a listing it writes from the
-  recorded runs' evidence, and `tools/disasm/names.txt` names the routines as they are ported.
-  `src/` holds the port (62 files, about 80,000 lines), the engine, the players and their
-  weapons, every stage, every object type, the modes, the 68k sound driver, and the Z80's sample
-  player (`src/z80.c`, its 176 instructions). It runs on **pulseman**
-  ([1nputs/pulseman](https://github.com/1nputs/pulseman), MIT, the git submodule `ext/pulseman`;
-  its C API keeps the `mdrt_` prefix), the VDP, PSG, YM2612 and pads as C modules, with an SDL2
-  platform. There is no 68k or Z80 emulation.
-- **How it is verified.** Genesis Plus GX with a hook (the oracle, a development tool only)
-  records real play, every call into a routine with the registers, RAM and port accesses around
-  it. `make test` replays 39,405 recorded calls from 86 capture sessions (the attract mode, two
-  players through the stages, held vitality runs through stages 4 to 6, the options screen, each
-  player's weapons held at every pair), each must write the same RAM and touch the hardware in
-  the same order with the same values. `make z80test` replays the oracle's sound traces, the
-  sample player's 1,167,306 writes to the YM2612 must come at the same master clock. `make
-  sweep` plays the native game through every stage headless (15 runs, 1.29 million frames, both
-  players' vitality held), none may stop. `make golden-check` plays 12 golden runs (238,100
-  frames, the attract loop, the options, the TAS's two-player game, every stage, a stage
-  cleared, a continue) and compares every frame's hashes (work RAM, the VDP, the Z80's RAM, the
-  picture, the sound) with those `make golden` recorded from an earlier build, bit for bit, a
-  state saved in four of them and loaded in a new process, and the menu's save, load and rewind,
-  must go on frame for frame as the run did. `make golden-cross` plays them with the Linux
-  release's build (Zig's Clang) and `make golden-ubsan` with a build that stops at any undefined
-  behaviour, both bit for bit as GCC's, which is what lets two players' builds agree. `make
-  netplay-check` plays five netplay sessions, two headless processes each over the loopback
-  through a simulated network (delay, jitter, loss, duplicates), and every frame either finally
-  played must be a solo run's with the same buttons, among them the host resetting the console,
-  and the host loading a state for everyone (the solo run loading it at the same frame), whose
-  guest's state, saved in the session, must play on alone as the session did.
-- **Done.** The harness and the disassembler, every routine of the cartridge, the native game on
-  pulseman (sound, the H-interrupt effects, the samples), save states, the Autosave and rewind,
-  rollback netplay (pulseman's `mdrt/netplay.h` and `mdrt/net_udp.h`, the game's side in
-  `native/net.c`, its resumable point MainLoop's wait, a rollback going on from there as a loaded
-  state does, and so does the host's state loaded for everyone, the host's reset powers every
-  console on again in place, and the game starts again from its power on).
-- **Not done yet.** Lockstep (the native game against the oracle at every vertical blank, as
-  ninety-four's `make lockstep`), the native game has no lag frames, so its runs drift from the
-  oracle's after the first. Records for the parts no recorded run reaches, the
-  bubble under water, a few object types, stage 1's maze after the mine cart, stage 5's
-  corridor, most of stage 6.
-- **Read first.** `ext/pulseman/README.md` and `docs/API.md` there, the comments at the top of
-  `tools/hybrid/oracle_shim.c`, `tools/hybrid/capture_all.sh`, `tools/disasm/build.py` and
-  `test/captest.c`. The working notes (the handoff guide, the plan, the survey, the playbook for
-  the method) are kept outside the repository.
-- **Releases.** `tools/package_release.sh` makes `build/release/`, the Linux tarball (Zig's
-  Clang against glibc 2.28, so it runs on 2018-era distributions, with the C++ runtime linked
-  in), the Windows zip, the macOS zip, and `SHA256SUMS`, the version is `GUNSTAR_VERSION` in `native/main.c`,
-  and `CHANGELOG.md` says what each one holds.
-- **Rules.** The ROM and everything made from it (the disassembly, captures, traces, states,
-  screenshots, GIFs) stay out of git. Commit after each finished job. Before and after a change
-  `make test`, `make z80test` for the sound, `make golden-check` and `make sweep` for the native
-  game (`make golden` first, on the build before the change, `tools/golden.py record --force`
-  records again), `make netplay-check` for netplay or pulseman, `make golden-cross` now and then.
-  A routine is ported against its records, name it
-  in `tools/disasm/names.txt`, give its prototype a `/* $ADDRESS registers */` comment in
-  `src/game.h`, `make disasm && make gen && make`, capture a session that reaches it, test.
-  pulseman is changed only in `ext/pulseman` on its branch `gunstar`, and merged into its `main`
-  from there.
+This repository is being turned into **aliensoldier**, Alien Soldier (Mega Drive, Japanese
+cartridge, 2 MB, SHA-1 `8f6eb584ed9487b8504fbc21d86783f58e6c9cd6`) rebuilt in C on pulseman,
+by the method gunstars used. The text above this section is still gunstars'. Ignore the USA
+Virtual Console dump (SHA-1 `a7c6e7d6b3df26a3ca381a170ad06efab0043c97`, relocated code) and the
+European release (slower).
+
+- **References.** The oracle, Genesis Plus GX 49c5847, patched, `tools/fetch_refs.sh` then `make
+  oracle` (the script no longer fetches vasm or the Gunstar TAS). Its region is set to NTSC-J
+  (`tools/oracle/retro.py`), on an overseas console the cartridge stops at its region screen.
+  github.com/oranguthang/alien_soldier_src (no licence) is read outside the repository for
+  addresses, routine boundaries and formats only, nothing of its labels, comments or code is
+  copied here.
+- **Done (step 1, the harness).** The tools, tests and native sources name aliensoldier and the
+  ROM `Alien Soldier (J) [!].bin`, the ROM is 2 MB in the oracle shim, the disassembler, the
+  evidence and `src/mem.h` (CRC32 `90FA1539`). Gunstar's game code is gone from `src/` (it is in
+  git history), `src/` is the skeleton (`mem.c`, `hal.h`, `dispatch.c`, `game.h`,
+  `symbols_gen.h`). `tools/disasm/names.txt` starts empty but for three RAM words.
+  `tools/hybrid/evidence_all.sh` records the attract mode, a game from the title, and every
+  stage 0-24 twice (StageTableIndex `$FFA204` written while the setup screens run, the health
+  `$FFA216` held at `$200`), `tools/hybrid/capture_all.sh` records groups of routines (the
+  vertical blank's tree, the reset's, the 68k sound driver's range, names.txt's headings) over
+  those scenarios. The menu, Start ten times, a second apart, from frame 900 (the title, the
+  weapon setup's slots and pages, the control test) reaches stage 1 at about frame 1700.
+- **Found so far.** The vectors, reset `$200`, the vertical blank `$A7A`, the H-interrupt in work
+  RAM at `$FFEE00`, as Gunstar's engine. The whole game runs under the vertical-blank interrupt
+  (its tree is 1,301 of the 1,315 routines found from the first runs).
+- **Not done yet.** Step 2 (every capture session), step 3 (the port), step 4 (the native game
+  `native/` still calls Gunstar's routines and Z80 player and does not build, `tools/golden.py`,
+  `tools/native_sweep.sh`, `tools/netplay_check.py` and `test/z80test.c` still describe
+  Gunstar's runs and sample player), step 5 (lag frames from a cycle cost model), step 6 (run-ahead,
+  later).
+- **Open question for the owner.** `tools/disasm/build.py` checked its source with vasm, byte for
+  byte. vasm's site is not GitHub, so the check now runs only when `VASM=path` (or
+  `vasmm68k_mot` on the PATH) is given, building vasm from a GitHub mirror
+  (StarWolf3000/vasm-mirror) was refused in this container. Without it the disassembly is not
+  checked against the ROM. Allow that mirror, or name another assembler.
+- **Rules.** As gunstars', the ROM and everything made from it stay out of git, commit and push
+  after each finished job, `make test` after each routine ported. Commits are authored as
+  cerroverb.
 
 ```
-./tools/fetch_refs.sh                                # references, the oracle core (patched), vasm, the TAS
-cp /path/to/rom "Gunstar Heroes (U) [!].gen"         # your ROM at the repo root
+./tools/fetch_refs.sh                                # the oracle core (patched)
+cp /path/to/rom "Alien Soldier (J) [!].bin"          # your ROM at the repo root
 make oracle && make evidence && make gen             # the oracle, the evidence runs, the disassembly
-tools/hybrid/capture_all.sh                          # every capture session (about two hours)
-make test && make z80test                            # the checks (z80test, tools/oracle/sndtrace.py into out/snd)
-make golden && make golden-check                     # the native game's golden runs, recorded, then checked
-make netplay-check                                   # two players over a simulated network, against solo runs
+tools/hybrid/capture_all.sh                          # every capture session
+make test                                            # the checks
 ```
 
 ## Features

@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """A Z80 decoder (the documented instructions, by the x/y/z/p/q fields of the opcode) and a
-listing of the Z80 program the 68k loads (sound.c, Z80_PROGRAM, $666B4, $1F28 bytes, at Z80 $0000),
+listing of the Z80 program the 68k loads (at Z80 $0000, by default the ROM's $83E70-$84A6F),
 following flow from its entry and the addresses given.
 
-usage, z80.py ROM [--base 0x666B4] [--size 0x1F28] [--entry 0,...]
+usage, z80.py ROM [--base 0x83E70] [--size 0xC00] [--entry 0,...]
 """
 import argparse
 
@@ -188,8 +188,8 @@ def follow(mem, entries):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('rom')
-    ap.add_argument('--base', type=lambda v: int(v, 0), default=0x666B4)
-    ap.add_argument('--size', type=lambda v: int(v, 0), default=0x1F28)
+    ap.add_argument('--base', type=lambda v: int(v, 0), default=0x83E70)
+    ap.add_argument('--size', type=lambda v: int(v, 0), default=0xC00)
     ap.add_argument('--entry', default='0')
     a = ap.parse_args()
     rom = open(a.rom, 'rb').read()

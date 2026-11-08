@@ -118,8 +118,8 @@ static void run_capture(Record *recs, size_t n, const char **only, int nonly, lo
 
 int main(int argc, char **argv)
 {
-    const char *rom = getenv("GUNSTAR_ROM");
-    if (!rom_load(rom ? rom : "Gunstar Heroes (U) [!].gen")) { fprintf(stderr, "cannot load the ROM (or not the retail image; GUNSTAR_ROM names another path)\n"); return 2; }
+    const char *rom = getenv("ALIENSOLDIER_ROM");
+    if (!rom_load(rom ? rom : "Alien Soldier (J) [!].bin")) { fprintf(stderr, "cannot load the ROM (or not the retail image; ALIENSOLDIER_ROM names another path)\n"); return 2; }
     const char *caps[256], *only[64];
     int ncaps = 0, nonly = 0;
     for (int i = 1; i < argc; i++) {

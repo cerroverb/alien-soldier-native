@@ -16,8 +16,8 @@ ORACLE_SO = os.path.join(ROOT, 'build', 'oracle.so')
 NREGS = 18
 REGNAMES = [f'd{i}' for i in range(8)] + [f'a{i}' for i in range(8)] + ['pc', 'sr']
 CAP_MAGIC = 0x43434C48
-# code the game copies into work RAM and calls there (PLAN.md), the logo's cube renderer
-RAM_ROUTINES = [0xFF2000]
+# code the game copies into work RAM and calls there (none found yet)
+RAM_ROUTINES = []
 
 
 def load_symbols():
@@ -83,7 +83,7 @@ class Oracle(Core):
             rt = json.load(open(p)) if os.path.exists(p) else {}
             pcs = [v['addr'] for v in rt.values()]
         else:
-            pcs = [self.symbols[n] for n in names if n in self.symbols and self.symbols[n] < 0x100000]
+            pcs = [self.symbols[n] for n in names if n in self.symbols and self.symbols[n] < 0x200000]
         arr = (C.c_uint32 * len(pcs))(*pcs)
         self.lib.oracle_fn_set_many(arr, len(pcs))
         ram = (C.c_uint32 * len(RAM_ROUTINES))(*RAM_ROUTINES)
@@ -116,7 +116,7 @@ class Oracle(Core):
         self.lib.oracle_coverage_enable(1 if on else 0)
 
     def coverage_get(self):
-        buf = (C.c_uint32 * 0x100000)()
+        buf = (C.c_uint32 * 0x200000)()
         self.lib.oracle_coverage_get(buf)
         return buf
 

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# gunstar for x86-64 Linux as the release has it, build/linux-x64/gunstar, built with Zig's Clang
+# aliensoldier for x86-64 Linux as the release has it, build/linux-x64/aliensoldier, built with Zig's Clang
 # against glibc 2.28 (so it runs on distributions from 2018 on) with the C++ runtime linked in, so
 # it needs only the system's SDL2. tools/package_release.sh packs it, make golden-cross plays the
 # golden runs with it (a Clang build against the GCC one's, netplay's peers may be either).
@@ -31,6 +31,6 @@ make -s -C ext/pulseman MODE=release B=build/linux-x64 CC="$ZIG cc $T" CXX="$ZIG
 make -s build/ports_gen.inc build/build_id.h
 ls src/*.c native/*.c | xargs -P "$(nproc)" -I{} sh -c \
   "$ZIG cc $T $CFLAGS -Isrc -Ibuild -Inative -Iext/pulseman/include $SDLC -c {} -o $B/obj/\$(basename {} .c).o"
-$ZIG c++ $T -s -o "$B/gunstar" "$B"/obj/*.o ext/pulseman/build/linux-x64/libmdrt_sdl2.a \
+$ZIG c++ $T -s -o "$B/aliensoldier" "$B"/obj/*.o ext/pulseman/build/linux-x64/libmdrt_sdl2.a \
   ext/pulseman/build/linux-x64/libmdrt.a "$SDLLIB" -lm
-echo "$B/gunstar"
+echo "$B/aliensoldier"

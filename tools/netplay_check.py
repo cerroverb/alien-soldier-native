@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Netplay checked (make netplay-check), two headless gunstar processes over the loopback, each
+"""Netplay checked (make netplay-check), two headless aliensoldier processes over the loopback, each
 playing its own pad's column of a script (the host pad 1, the guest pad 2) through a simulated
-network (gunstar --net-sim, delay, jitter, so packets overtake each other, loss, duplicates),
+network (aliensoldier --net-sim, delay, jitter, so packets overtake each other, loss, duplicates),
 against a solo run of the same buttons, the script moved later by the input delay (netplay's
 buttons reach the game delay + 1 frames after they are pressed, a solo script's one). Every frame
 each peer finally played (the last golden line it wrote for it, a rollback writes frames again)
@@ -33,7 +33,7 @@ import sys
 from concurrent.futures import ThreadPoolExecutor
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-GUNSTAR = os.path.join(ROOT, 'build', 'gunstar')
+GUNSTAR = os.path.join(ROOT, 'build', 'aliensoldier')
 INPUTS = os.path.join(ROOT, 'out', 'golden', 'inputs')
 OUT = os.path.join(ROOT, 'out', 'netplay')
 INV = ['--hold', 'FFA424=03E7,FFA624=03E7,FFC9A4=0001']
@@ -204,7 +204,7 @@ def scenario(k, s):
 
 def main():
     if not os.path.exists(GUNSTAR):
-        sys.exit('no build/gunstar (make gunstar)')
+        sys.exit('no build/aliensoldier (make aliensoldier)')
     names = sys.argv[1:] or [s[0] for s in SCENARIOS]
     todo = [(k, s) for k, s in enumerate(SCENARIOS) if s[0] in names]
     with ThreadPoolExecutor(len(todo)) as ex:

@@ -173,8 +173,8 @@ static int run(const char *path)
 
 int main(int argc, char **argv)
 {
-    const char *rom = getenv("GUNSTAR_ROM");
-    if (!rom_load(rom ? rom : "Gunstar Heroes (U) [!].gen")) { fprintf(stderr, "no ROM\n"); return 2; }
+    const char *rom = getenv("ALIENSOLDIER_ROM");
+    if (!rom_load(rom ? rom : "Alien Soldier (J) [!].bin")) { fprintf(stderr, "no ROM\n"); return 2; }
     int bad = 0;
     for (int i = 1; i < argc; i++) bad |= run(argv[i]);
     return bad;

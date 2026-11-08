@@ -1,4 +1,4 @@
-/* The native game, Gunstar Heroes on pulseman (ext/pulseman). The game's C runs on the
+/* The native game, Alien Soldier on pulseman (ext/pulseman). The game's C runs on the
  * runtime's thread, the reset (Start), then the job loop (MainLoop), whose waits run the
  * vertical blank (VBlank, the whole frame's logic) at each handshake. */
 #pragma once
@@ -35,7 +35,7 @@ void native_states_init(mdrt *m);
 void native_states_forget(void);
 void native_states_options(long save_frame, const char *save_path, const char *load_path, long load_at, const char *load_at_path);
 void native_states_wait(int at_main);
-/* a state's bytes are gunstar's (its parts' sizes, mdrt_state_fits checks the rest), NULL, or why
+/* a state's bytes are aliensoldier's (its parts' sizes, mdrt_state_fits checks the rest), NULL, or why
  * not (the window's state_check, and --net-load's) */
 const char *native_state_check(const void *state, size_t size, void *user);
 /* a state file's bytes (malloc'd, NULL, unreadable) */

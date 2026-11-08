@@ -12,8 +12,8 @@ import m68k  # noqa, E402
 from m68k import SEQ, BRANCH, COND, CALL, JUMP, RET, STOP  # noqa, E402
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
-ROM = os.path.join(ROOT, 'Gunstar Heroes (U) [!].gen')
-ROM_SIZE = 0x100000
+ROM = os.path.join(ROOT, 'Alien Soldier (J) [!].bin')
+ROM_SIZE = 0x200000
 
 
 class Routine:

@@ -33,8 +33,8 @@ MASK = {'b': 0xFF, 'w': 0xFFFF, 'l': 0xFFFFFFFF}
 CONDS = ('t', 'f', 'hi', 'ls', 'cc', 'cs', 'ne', 'eq', 'vc', 'vs', 'pl', 'mi', 'ge', 'lt', 'gt', 'le')
 NEG = {'t': 'f', 'f': 't', 'hi': 'ls', 'ls': 'hi', 'cc': 'cs', 'cs': 'cc', 'ne': 'eq', 'eq': 'ne',
        'vc': 'vs', 'vs': 'vc', 'pl': 'mi', 'mi': 'pl', 'ge': 'lt', 'lt': 'ge', 'gt': 'le', 'le': 'gt'}
-STRUCTS = {'v_player1': 0x200, 'v_player2': 0x200, 'v_boss': 0x200, 'v_hintCode': 0x200, 'v_vdpRegs': 0x40,
-           'v_jobList': 0x20}
+# work RAM blocks a name covers past its first bytes (name -> size), as they are named
+STRUCTS = {}
 HAL_READ = ('vdp_status', 'vdp_read', 'ym_read8', 'z80_ram_read8', 'z80_busack', 'io_read')
 
 

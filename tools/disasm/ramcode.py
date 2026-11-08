@@ -14,7 +14,6 @@ from program import ROM, ROOT  # noqa, E402
 
 # (RAM address, ROM source, size, what)
 RAM_CODE = [
-    (0xFF2000, 0x062F7A, 0x3F0, "the Treasure logo's polygon fill (TreasureCopyFill)"),
 ]
 
 
