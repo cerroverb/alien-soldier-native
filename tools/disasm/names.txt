@@ -216,6 +216,14 @@
 00B9EA LoadColoursKeep
 00B900 PaletteFromList       # a screen's palette from a list of colour lists
 
+# ---- pieces of the screens between the stages
+00769A DrawSpriteGrid        # a grid of 32x32 sprites centred on ($FF00D4, $FF00D6)
+0077BA MaskFill
+007988 MaskBit
+0078C0 MaskHide              # a bit of the mask at $FF0000 set again, its tile by DMA
+007924 MaskShow              # a bit of it cleared
+0081B4 SetObjectScript       # the object's script, entry d1 of the table at $8630
+
 # ---- work RAM
 FFF700 v_dmaCommand          # a DMA's command, written out from here as two words
 FFF704 v_frameReady          # set at the reset's end

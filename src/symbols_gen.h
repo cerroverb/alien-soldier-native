@@ -183,12 +183,12 @@
 #define SYM_QueueDmaFrom 0x00755Au
 #define SYM_DrawTextTall82 0x00758Cu
 #define SYM_QueueRowDma82 0x0075C4u
-#define SYM_sub_0769A 0x00769Au
-#define SYM_sub_077BA 0x0077BAu
-#define SYM_sub_078C0 0x0078C0u
-#define SYM_sub_07924 0x007924u
-#define SYM_sub_07988 0x007988u
-#define SYM_sub_081B4 0x0081B4u
+#define SYM_DrawSpriteGrid 0x00769Au
+#define SYM_MaskFill 0x0077BAu
+#define SYM_MaskHide 0x0078C0u
+#define SYM_MaskShow 0x007924u
+#define SYM_MaskBit 0x007988u
+#define SYM_SetObjectScript 0x0081B4u
 #define SYM_sub_08618 0x008618u
 #define SYM_sub_086F0 0x0086F0u
 #define SYM_sub_0870C 0x00870Cu
@@ -3795,12 +3795,12 @@ static const struct sym rom_syms[] = {
     { 0x00755Au, "QueueDmaFrom" },
     { 0x00758Cu, "DrawTextTall82" },
     { 0x0075C4u, "QueueRowDma82" },
-    { 0x00769Au, "sub_0769A" },
-    { 0x0077BAu, "sub_077BA" },
-    { 0x0078C0u, "sub_078C0" },
-    { 0x007924u, "sub_07924" },
-    { 0x007988u, "sub_07988" },
-    { 0x0081B4u, "sub_081B4" },
+    { 0x00769Au, "DrawSpriteGrid" },
+    { 0x0077BAu, "MaskFill" },
+    { 0x0078C0u, "MaskHide" },
+    { 0x007924u, "MaskShow" },
+    { 0x007988u, "MaskBit" },
+    { 0x0081B4u, "SetObjectScript" },
     { 0x008618u, "sub_08618" },
     { 0x0086F0u, "sub_086F0" },
     { 0x00870Cu, "sub_0870C" },
