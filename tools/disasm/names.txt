@@ -84,6 +84,23 @@
 000E9C VdpWriteRegs          # registers 1-5, 7, 10-13, 15-18 from v_vdpRegs
 000D12 VBlankDma             # the sprites, the palette, the queue, the scroll tables, fixed DMAs
 
+# ---- sprites
+002016 BuildSprites          # the frame's sprite table, the player, then the draw list
+0021F0 SpritesStart
+002160 Animate               # an object's animation script, the timer, the frame's mapping
+00218C ObjectScript
+0022C4 DrawMapping           # an object's mapping into the sprite table
+002316 .DrawMappingFlipX     # (DrawMapping's piece, mirrored)
+002324 .DrawMappingX         # (DrawMapping's piece's x)
+002384 DrawMappingDma        # a mapping whose pieces carry their tiles' sources
+00241A .DrawMappingDmaFlipX
+002428 .DrawMappingDmaX
+00208E DrawPlayerSprites     # the player at $FFA400, its frame, its tiles by DMA when it changes
+001F6A QueueDmaBlock         # a block (length, data) to VRAM into the DMA queue
+00258C DrawSpriteList        # ready sprites (8 bytes each) into their buckets
+001FC8 LoadPalettes          # four palette lines from a list of pointers
+001FE2 LoadPaletteLine
+
 # ---- background jobs and command lists
 00263E RunCommands           # a command list (a0), copies, decodes, RLE, to RAM or VRAM, until a negative word
 002670 CmdCopyToRam
@@ -148,6 +165,11 @@ FFF730 v_bitsLeft            # the tile decoder's bits left in v_bitBuffer, as a
 FFF732 v_bitBuffer           # the tile decoder's bits, the next at the top
 FFB400 v_tilePixels          # one tile being decoded, a word per pixel ($80 bytes), also the RLE buffer ($400)
 FFB600 v_jobBuffer           # up to 16 decoded tiles waiting for the vertical blank's DMA
+FFF744 v_spritesStarted      # SpritesStart ran for this frame's table
+FFF756 v_reservedSprites     # word, the sprites kept at the table's head (0, 1)
+FFF75A v_drawCount           # word, the objects in v_drawList
+FFED00 v_drawList            # the objects to draw (words)
+FF8086 v_cameraY             # word, the camera's y
 FFF755 v_displayOn           # 0, the display is off (register 0's H-interrupt off, CRAM filled)
 FFF762 v_soundDelay          # word, frames before v_soundNext is queued
 FFF764 v_soundNext           # a sound to queue after v_soundDelay

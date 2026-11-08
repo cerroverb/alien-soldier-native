@@ -34,21 +34,21 @@
 #define SYM_HintLines1c 0x001ADCu
 #define SYM_HintRows0 0x001B24u
 #define SYM_HintHalf 0x001C1Eu
-#define SYM_sub_01F6A 0x001F6Au
-#define SYM_sub_01FC8 0x001FC8u
-#define SYM_sub_01FE2 0x001FE2u
-#define SYM_sub_02016 0x002016u
-#define SYM_sub_0208E 0x00208Eu
-#define SYM_sub_02160 0x002160u
-#define SYM_sub_0218C 0x00218Cu
-#define SYM_sub_021F0 0x0021F0u
-#define SYM_sub_022C4 0x0022C4u
-#define SYM_sub_02316 0x002316u
-#define SYM_sub_02324 0x002324u
-#define SYM_sub_02384 0x002384u
-#define SYM_sub_0241A 0x00241Au
-#define SYM_sub_02428 0x002428u
-#define SYM_sub_0258C 0x00258Cu
+#define SYM_QueueDmaBlock 0x001F6Au
+#define SYM_LoadPalettes 0x001FC8u
+#define SYM_LoadPaletteLine 0x001FE2u
+#define SYM_BuildSprites 0x002016u
+#define SYM_DrawPlayerSprites 0x00208Eu
+#define SYM_Animate 0x002160u
+#define SYM_ObjectScript 0x00218Cu
+#define SYM_SpritesStart 0x0021F0u
+#define SYM_DrawMapping 0x0022C4u
+#define SYM_DrawMappingFlipX 0x002316u
+#define SYM_DrawMappingX 0x002324u
+#define SYM_DrawMappingDma 0x002384u
+#define SYM_DrawMappingDmaFlipX 0x00241Au
+#define SYM_DrawMappingDmaX 0x002428u
+#define SYM_DrawSpriteList 0x00258Cu
 #define SYM_RunCommands 0x00263Eu
 #define SYM_CmdCopyToRam 0x002670u
 #define SYM_CmdCopyToVram 0x002686u
@@ -1330,6 +1330,7 @@
 
 /* work RAM, offsets ($FFxxxx & $FFFF) */
 enum {
+    v_cameraY = 0x8086,
     v_frameDivider = 0x8096,
     v_soundCountdown = 0x830E,
     v_stage = 0xA204,
@@ -1342,6 +1343,7 @@ enum {
     v_jobBuffer = 0xB600,
     v_sprites = 0xE000,
     v_palette = 0xE300,
+    v_drawList = 0xED00,
     v_hintCode = 0xEE00,
     v_dmaCommand = 0xF700,
     v_frameReady = 0xF704,
@@ -1359,11 +1361,14 @@ enum {
     v_jobDst = 0xF72C,
     v_bitsLeft = 0xF730,
     v_bitBuffer = 0xF732,
+    v_spritesStarted = 0xF744,
     v_soundBusy = 0xF745,
     v_hintEffect = 0xF74A,
     v_hintState = 0xF74E,
     v_jobBufferFull = 0xF754,
     v_displayOn = 0xF755,
+    v_reservedSprites = 0xF756,
+    v_drawCount = 0xF75A,
     v_soundDelay = 0xF762,
     v_soundNext = 0xF764,
     v_vdpRegs = 0xF7D0,
@@ -1410,21 +1415,21 @@ static const struct sym rom_syms[] = {
     { 0x001ADCu, "HintLines1c" },
     { 0x001B24u, "HintRows0" },
     { 0x001C1Eu, "HintHalf" },
-    { 0x001F6Au, "sub_01F6A" },
-    { 0x001FC8u, "sub_01FC8" },
-    { 0x001FE2u, "sub_01FE2" },
-    { 0x002016u, "sub_02016" },
-    { 0x00208Eu, "sub_0208E" },
-    { 0x002160u, "sub_02160" },
-    { 0x00218Cu, "sub_0218C" },
-    { 0x0021F0u, "sub_021F0" },
-    { 0x0022C4u, "sub_022C4" },
-    { 0x002316u, "sub_02316" },
-    { 0x002324u, "sub_02324" },
-    { 0x002384u, "sub_02384" },
-    { 0x00241Au, "sub_0241A" },
-    { 0x002428u, "sub_02428" },
-    { 0x00258Cu, "sub_0258C" },
+    { 0x001F6Au, "QueueDmaBlock" },
+    { 0x001FC8u, "LoadPalettes" },
+    { 0x001FE2u, "LoadPaletteLine" },
+    { 0x002016u, "BuildSprites" },
+    { 0x00208Eu, "DrawPlayerSprites" },
+    { 0x002160u, "Animate" },
+    { 0x00218Cu, "ObjectScript" },
+    { 0x0021F0u, "SpritesStart" },
+    { 0x0022C4u, "DrawMapping" },
+    { 0x002316u, "DrawMappingFlipX" },
+    { 0x002324u, "DrawMappingX" },
+    { 0x002384u, "DrawMappingDma" },
+    { 0x00241Au, "DrawMappingDmaFlipX" },
+    { 0x002428u, "DrawMappingDmaX" },
+    { 0x00258Cu, "DrawSpriteList" },
     { 0x00263Eu, "RunCommands" },
     { 0x002670u, "CmdCopyToRam" },
     { 0x002686u, "CmdCopyToVram" },
@@ -2705,6 +2710,7 @@ static const struct sym rom_syms[] = {
     { 0x084BF0u, "sub_84BF0" },
 };
 static const struct sym ram_syms[] = {
+    { 0x8086u, "v_cameraY" },
     { 0x8096u, "v_frameDivider" },
     { 0x830Eu, "v_soundCountdown" },
     { 0xA204u, "v_stage" },
@@ -2717,6 +2723,7 @@ static const struct sym ram_syms[] = {
     { 0xB600u, "v_jobBuffer" },
     { 0xE000u, "v_sprites" },
     { 0xE300u, "v_palette" },
+    { 0xED00u, "v_drawList" },
     { 0xEE00u, "v_hintCode" },
     { 0xF700u, "v_dmaCommand" },
     { 0xF704u, "v_frameReady" },
@@ -2734,11 +2741,14 @@ static const struct sym ram_syms[] = {
     { 0xF72Cu, "v_jobDst" },
     { 0xF730u, "v_bitsLeft" },
     { 0xF732u, "v_bitBuffer" },
+    { 0xF744u, "v_spritesStarted" },
     { 0xF745u, "v_soundBusy" },
     { 0xF74Au, "v_hintEffect" },
     { 0xF74Eu, "v_hintState" },
     { 0xF754u, "v_jobBufferFull" },
     { 0xF755u, "v_displayOn" },
+    { 0xF756u, "v_reservedSprites" },
+    { 0xF75Au, "v_drawCount" },
     { 0xF762u, "v_soundDelay" },
     { 0xF764u, "v_soundNext" },
     { 0xF7D0u, "v_vdpRegs" },

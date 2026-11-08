@@ -118,6 +118,19 @@ uint32_t PackTile(uint32_t dst);                                     /* $002BDC 
 uint32_t WriteTileVram(uint32_t vram);                               /* $002C08 a3 -> a3 */
 void QueueTileDma(uint32_t bytes, uint32_t *src, uint32_t *vram);    /* $002C62 d1 -> a2, a3 */
 
+/* ---- sprites (sprites.c) ---- */
+void BuildSprites(void);                                             /* $002016 */
+void SpritesStart(void);                                             /* $0021F0 */
+uint32_t Animate(uint16_t obj, uint32_t script, uint32_t d3);       /* $002160 a5, a4, d3 -> a4 */
+uint32_t ObjectScript(uint16_t obj);                                 /* $00218C a5 -> a4 */
+void DrawMapping(uint16_t obj, uint32_t map, uint16_t *count, uint16_t *at);   /* $0022C4 a5, a4 -> d4.b, a3 */
+void DrawMappingDma(uint16_t obj, uint32_t map, uint16_t *count, uint16_t *at, uint16_t *dma);   /* $002384 a5, a4 -> d4.w, a3, a2 */
+void DrawPlayerSprites(uint16_t obj, uint16_t *count, uint16_t *at); /* $00208E a5 -> d4.b, a3 */
+void QueueDmaBlock(uint16_t *q, uint32_t src, uint16_t *vram);       /* $001F6A a1 -> a0, d0.w */
+void DrawSpriteList(uint32_t list);                                  /* $00258C a0 */
+void LoadPalettes(uint32_t list);                                    /* $001FC8 a0 */
+uint32_t LoadPaletteLine(uint32_t *list, uint32_t to);               /* $001FE2 a2 -> a2, a0 */
+
 /* ---- the sound, the 68k's side (sound.c) ---- */
 void UpdateSound(void);                                              /* $000BD4 */
 int QueueSound(uint8_t id);                                          /* $0034EE d0.b -> !Z */
