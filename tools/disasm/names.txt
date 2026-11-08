@@ -1206,7 +1206,88 @@
 04B80C DestroyerPieceGone     # an rts
 04BA64 DestroyerCoreIdle      # an rts
 
-# ---- Bugmax's pieces, stage 12 (types $338-$344)
+# ---- Bugmax, stage 12's boss (type $300), and its pieces (types $338-$344)
+04BEBC Bugmax                # type $300 (the phases' words at $4BEE8, the states' at $4C3D8)
+04BEF0 BugmaxWalk
+04C008 BugmaxCurl
+04C09A BugmaxLaunch
+04C0FC BugmaxFly
+04C43C BugmaxState00
+04C602 BugmaxState02
+04C614 BugmaxState04
+04C644 BugmaxState06
+04C65E BugmaxState08
+04C682 BugmaxState0A
+04C734 BugmaxState0C
+04C778 BugmaxState0E
+04C794 BugmaxState10
+04C884 BugmaxState12
+04C8C4 BugmaxState14
+04C8DE BugmaxState16
+04C954 BugmaxState18
+04CB4E BugmaxState1A
+04CB72 BugmaxState1C
+04CBFE BugmaxState1E
+04CC2A BugmaxState20
+04CC54 BugmaxState22
+04CC72 BugmaxState24
+04CD9C BugmaxState26
+04CDAC BugmaxState28
+04CDE2 BugmaxState2A
+04CDFE BugmaxState2C
+04CE1E BugmaxState2E
+04CE4A BugmaxState30
+04CE62 BugmaxState32
+04CE92 BugmaxState34
+04CEB8 BugmaxState36
+04CECE BugmaxState38
+04CF80 BugmaxState3A
+04CFA2 BugmaxState3C
+04CFB6 BugmaxState3E
+04CFD4 BugmaxState40
+04CFE4 BugmaxState42
+04D0AE BugmaxState44
+04D0BE BugmaxState46
+04D0D4 BugmaxState48
+04D14E BugmaxState4A
+04D186 BugmaxState4C
+04D19C BugmaxState4E
+04D1BC BugmaxState50
+04D1DC BugmaxState52
+04D1F2 BugmaxState54
+04D1FE BugmaxState56
+04D228 BugmaxState58
+04D27E BugmaxState5A
+04D304 BugmaxState5C
+04D374 BugmaxState5E
+04D380 BugmaxState60
+04D39E BugmaxState62
+04C5E6 BugmaxChunksWhole
+04C938 BugmaxChunksGone
+04C6BE BugmaxDebris
+04C7DC BugmaxLegsSpread
+04C806 BugmaxLegsAlign
+04C82C BugmaxHeadPicture
+04C90C BugmaxJitterX
+04CCAA BugmaxPattern         # the words at $4CCB6 by $9426, the list at $4CCBC (16 words, into sub_4CCC0's bytes)
+04CD68 BugmaxPatternHover
+04CCDC BugmaxPatternBombs
+04CCFC BugmaxPatternHatch
+04D04C BugmaxTailSpread
+04D85E BugmaxTailArm
+04D876 BugmaxGrab
+04D8C2 BugmaxGrabEnd
+04D8D4 BugmaxHits
+04D8FA BugmaxHit
+04DA8C BugmaxKeepOn
+04DAEE BugmaxTint
+04DB50 BugmaxHeadFlap
+04DB7C BugmaxPolar
+04DB88 BugmaxPolarAt
+04DBA4 BugmaxFlyStep
+04DBB0 BugmaxBob
+04DBDE BugmaxChaseX
+04DCDC BugmaxChaseY
 04D3C4 BugmaxWreck           # type $344
 04D444 BugmaxPod             # type $338 (the words at $4D45C)
 04D462 BugmaxPodInit
