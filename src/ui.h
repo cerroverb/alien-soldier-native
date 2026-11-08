@@ -23,6 +23,7 @@ void FlashColours(uint32_t list);                                    /* $003C26 
 void FlashColoursDefault(void);                                      /* $003C20 */
 uint32_t FlashResetList(void);                                       /* $003C08 -> a2 */
 uint16_t AngleToPlayerFrom(uint16_t obj, uint32_t *d1);              /* $003564 a0 -> d2.w, d1 */
+uint16_t SinCos(uint16_t angle, uint16_t *d1);                       /* $008618 d0.w -> d0.w, d1.w */
 
 /* ---- the palette's cycles and effects in a stage (ui_palette.c) ---- */
 void TintList(uint16_t level, uint32_t *list);                       /* $003E5A d0.w -> a2 */
@@ -135,6 +136,15 @@ void ResultSprites(void);                                            /* $00B22C 
 void ResultDigits(void);                                             /* $00B2EA */
 void ResultText(void);                                               /* $00B1E0 */
 void ResultTextDigits(void);                                         /* $00B1F8 */
+void MessageStart(uint16_t event);                                   /* $00B44E d0.w */
+void MessageStart2(uint16_t event);                                  /* $00B4E4 d0.w */
+void MessageDarkType(void);                                          /* $00AEB8 */
+void MessageDark(void);                                              /* $00AE9A */
+void MessageSoundType(void);                                         /* $00AF94 */
+void MessageSound(void);                                             /* $00AF82 */
+void MessageWait(void);                                              /* $00B018 */
+void MessageWaitStart(void);                                         /* $00B00E */
+void MessageText3(void);                                             /* $00B026 */
 
 /* ---- called, not ported yet (test/stubs_ui.c has their recorded stand-ins) ---- */
 void sub_103FA(void);
@@ -153,3 +163,4 @@ void sub_10AFA(uint16_t d0, uint16_t d1, uint32_t a0);
 void sub_10AF4(uint16_t d0, uint16_t d1);
 void sub_1CE26(void);
 void sub_1CDF4(void);
+void sub_1CE3A(void);

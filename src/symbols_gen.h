@@ -189,7 +189,7 @@
 #define SYM_MaskShow 0x007924u
 #define SYM_MaskBit 0x007988u
 #define SYM_SetObjectScript 0x0081B4u
-#define SYM_sub_08618 0x008618u
+#define SYM_SinCos 0x008618u
 #define SYM_sub_086F0 0x0086F0u
 #define SYM_sub_0870C 0x00870Cu
 #define SYM_sub_0879C 0x00879Cu
@@ -267,15 +267,15 @@
 #define SYM_MessageBlink 0x00AAC6u
 #define SYM_MessageDrop 0x00AADCu
 #define SYM_MessageFall 0x00AB14u
-#define SYM_sub_0AE9A 0x00AE9Au
-#define SYM_sub_0AEB8 0x00AEB8u
+#define SYM_MessageDark 0x00AE9Au
+#define SYM_MessageDarkType 0x00AEB8u
 #define SYM_sub_0AEE4 0x00AEE4u
-#define SYM_sub_0AF82 0x00AF82u
-#define SYM_sub_0AF94 0x00AF94u
+#define SYM_MessageSound 0x00AF82u
+#define SYM_MessageSoundType 0x00AF94u
 #define SYM_sub_0AFB8 0x00AFB8u
-#define SYM_sub_0B00E 0x00B00Eu
-#define SYM_sub_0B018 0x00B018u
-#define SYM_sub_0B026 0x00B026u
+#define SYM_MessageWaitStart 0x00B00Eu
+#define SYM_MessageWait 0x00B018u
+#define SYM_MessageText3 0x00B026u
 #define SYM_sub_0B03A 0x00B03Au
 #define SYM_sub_0B088 0x00B088u
 #define SYM_sub_0B0B6 0x00B0B6u
@@ -294,8 +294,8 @@
 #define SYM_MessageSpritesAt 0x00B3E6u
 #define SYM_MessageSprites 0x00B3F0u
 #define SYM_MessageRow 0x00B40Au
-#define SYM_sub_0B44E 0x00B44Eu
-#define SYM_sub_0B4E4 0x00B4E4u
+#define SYM_MessageStart 0x00B44Eu
+#define SYM_MessageStart2 0x00B4E4u
 #define SYM_sub_0B788 0x00B788u
 #define SYM_PaletteFromList 0x00B900u
 #define SYM_LoadColoursKeep 0x00B9EAu
@@ -3802,7 +3802,7 @@ static const struct sym rom_syms[] = {
     { 0x007924u, "MaskShow" },
     { 0x007988u, "MaskBit" },
     { 0x0081B4u, "SetObjectScript" },
-    { 0x008618u, "sub_08618" },
+    { 0x008618u, "SinCos" },
     { 0x0086F0u, "sub_086F0" },
     { 0x00870Cu, "sub_0870C" },
     { 0x00879Cu, "sub_0879C" },
@@ -3880,15 +3880,15 @@ static const struct sym rom_syms[] = {
     { 0x00AAC6u, "MessageBlink" },
     { 0x00AADCu, "MessageDrop" },
     { 0x00AB14u, "MessageFall" },
-    { 0x00AE9Au, "sub_0AE9A" },
-    { 0x00AEB8u, "sub_0AEB8" },
+    { 0x00AE9Au, "MessageDark" },
+    { 0x00AEB8u, "MessageDarkType" },
     { 0x00AEE4u, "sub_0AEE4" },
-    { 0x00AF82u, "sub_0AF82" },
-    { 0x00AF94u, "sub_0AF94" },
+    { 0x00AF82u, "MessageSound" },
+    { 0x00AF94u, "MessageSoundType" },
     { 0x00AFB8u, "sub_0AFB8" },
-    { 0x00B00Eu, "sub_0B00E" },
-    { 0x00B018u, "sub_0B018" },
-    { 0x00B026u, "sub_0B026" },
+    { 0x00B00Eu, "MessageWaitStart" },
+    { 0x00B018u, "MessageWait" },
+    { 0x00B026u, "MessageText3" },
     { 0x00B03Au, "sub_0B03A" },
     { 0x00B088u, "sub_0B088" },
     { 0x00B0B6u, "sub_0B0B6" },
@@ -3907,8 +3907,8 @@ static const struct sym rom_syms[] = {
     { 0x00B3E6u, "MessageSpritesAt" },
     { 0x00B3F0u, "MessageSprites" },
     { 0x00B40Au, "MessageRow" },
-    { 0x00B44Eu, "sub_0B44E" },
-    { 0x00B4E4u, "sub_0B4E4" },
+    { 0x00B44Eu, "MessageStart" },
+    { 0x00B4E4u, "MessageStart2" },
     { 0x00B788u, "sub_0B788" },
     { 0x00B900u, "PaletteFromList" },
     { 0x00B9EAu, "LoadColoursKeep" },
