@@ -218,7 +218,7 @@ European release (slower).
   object loop at `$19992`), the modes at `$C7C` (37), the H-interrupt effects at `$1360` (23),
   the command lists' at `$2650` and the jobs' at `$288C`. The engine is Treasure's, the same
   family as Gunstar's, where Alien Soldier's code matches, gunstars' C is the template.
-- **Ported (step 3, in progress).** `make test`, 11,685 / 11,685 records pass (74 captures).
+- **Ported (step 3, in progress).** `make test`, 18,052 / 18,052 records pass (256 captures).
   - The engine below `$354A`, Start and the main loop, the vertical blank, the pads, the VDP's
     registers and DMAs, the H-interrupt effects, the jobs and command lists with their decoders,
     the clears and screen resets, the sprite builder, the palette loader, Random, the sound queue.
@@ -239,9 +239,23 @@ European release (slower).
     to the YM2612 at the oracle's master clock (about 21 million). Never run, the single sample's
     wait on an empty ring (`$0156`-`$015C`), a request during mixing (`$0356`, `$0383`, `$05BE`).
     The traces' version 4 (DMA events, tag 8) is not read by pulseman's reader yet.
+  - `$C83E`-`$13ADD` (`src/stages_*.c`, `src/stages.h`), 220 of 362 routines (the camera, the
+    planes and scroll tables, fills and chunks, stage loading, the HUD, stage flows A and B).
+    Left, flows B's rest, C (`$E42C`), D (`$F0F0`), stage 3's tile resampling, a few of A's.
+  - `$13ADE`-`$1C3F9` (`src/player_*.c`, `src/player.h`), 140 of 231 routines (the object loops,
+    collisions, terrain and slopes, the player's frame, input scripts, movement, weapons' state,
+    shots, shared object helpers). Left, the player's states (`$15134`-`$16A3E`), the firing
+    routines, the weapons' own states, the scripted player (`$19DAE`-`$1A1F2`).
+  - Not started, `$3D0AE`-`$5A43B` beyond what is under way, and the leftovers listed above.
   - In separate local copies, each on a branch pushed to origin as a backup (`area/NAME`) and
-    merged here when it passes, `area/stages` (`$C83E`-`$13ADD`), `area/player` (`$13ADE`-`$1C3F9`). Each part keeps
-    its prototypes in its own header in `src/` and its stubs in `test/stubs_PART.c`.
+    merged here when it passes, `area/frontend` (`$1C3FA`-`$2B6D3` and the messages' dispatcher
+    `$A970`), `area/enemies` (`$2B6D4`-`$3D0AD`), `area/bosses` (`$3D0AE`-`$4912D`). Each part
+    keeps its prototypes in its own header in `src/` and its stubs in `test/stubs_PART.c`.
+- **Step 5's reference.** Nuked-MD (github.com/nukeykt/Nuked-MD, GPL-2, built outside the
+  repository, `cmake` with SDL2) emulates the chips from their decapped dies. Measured here at
+  about 310 times slower than a console (192 ms of console time in 60 s), so it checks chosen
+  moments (the lag frames around a boss, from a state), not whole runs, Genesis Plus GX stays the
+  everyday oracle.
 - **Not done yet.** Step 2 (every capture session), step 3 (the port), step 4 (the native game
   `native/` still calls Gunstar's routines and Z80 player and does not build, `tools/golden.py`,
   and `tools/native_sweep.sh`, `tools/netplay_check.py` still describe Gunstar's runs,
