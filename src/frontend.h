@@ -43,6 +43,7 @@ void CountVisit(void);                                               /* $01CE14 
 void StageReset(void);                                               /* ($01CD3A, in NewGame's routine) */
 void ReadyInit(void);                                                /* $01DFB6 */
 void Ready(void);                                                    /* $01E024 */
+void PaletteBlack(void);                                             /* ($01CDB8, in NewGame's routine) */
 
 /* ---- the messages' dispatcher (frontend_message.c) ---- */
 void MessageDispatch(void);                                          /* $00A970 */
@@ -144,6 +145,15 @@ void DescribedShotAt(uint16_t which, uint16_t attr, uint16_t x, uint16_t y, uint
 void BurstingShot(uint16_t obj);                                     /* $02B298 a5 */
 void SparkShot(uint16_t obj);                                        /* $02B542 a5 */
 
+/* ---- the weapon setup screen (frontend_setup.c) ---- */
+void ClearSetupBuffers(void);                                        /* $01F002 */
+void FillAmmo(void);                                                 /* $01F072 */
+void ResetAmmo(void);                                                /* $01F05E */
+void DrawSetupScreen(void);                                          /* $01F02E */
+void WeaponSetupInit(void);                                          /* $01EE9E */
+void WeaponSetupState(void);                                         /* $01F12C */
+void WeaponSetup(void);                                              /* $01F084 */
+
 /* ---- called, not ported yet (test/stubs_frontend.c has their recorded stand-ins) ---- */
 int sub_10DB2(void);
 void sub_10AE4(uint16_t d0, uint16_t d1);
@@ -173,3 +183,12 @@ void sub_2BCFE(void);
 int sub_145F4(void);                     /* returns !Z */
 uint16_t sub_144CC(void);                /* returns d2.w */
 int sub_1C16A(uint32_t *a0);             /* returns Z, a free slot in *a0 */
+void sub_12B68(void);
+void sub_14F06(void);
+void sub_1319E(void);
+void sub_131AE(uint16_t d0, uint16_t d3);
+void sub_1F612(void);
+void sub_1F6AC(void);
+void sub_1F696(void);
+void sub_1F70C(void);
+void sub_1F82E(void);

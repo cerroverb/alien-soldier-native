@@ -61,3 +61,16 @@ STUB int sub_1C16A(uint32_t *a0)
     *a0 = c->regs_out[R_A0];
     return CCR_Z(c);
 }
+VOID_STUB(sub_12B68)
+VOID_STUB(sub_14F06)
+VOID_STUB(sub_1319E)
+STUB void sub_131AE(uint16_t d0, uint16_t d3)
+{
+    TAKE(sub_131AE); ARG16(R_D0, d0, sub_131AE); ARG16(R_D3, d3, sub_131AE);
+    replay_apply(c);
+}
+VOID_STUB(sub_1F612)
+VOID_STUB(sub_1F6AC)
+VOID_STUB(sub_1F696)
+VOID_STUB(sub_1F70C)
+VOID_STUB(sub_1F82E)

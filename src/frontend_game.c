@@ -165,8 +165,9 @@ void StageTime(void)
     wr16(v_scoreOn, rom16(STAGE_TIMES + (uint32_t)(int16_t)rd16(v_stage)));
 }
 
-/* (in $01CCF4 and $01CDB4) The palette black, the message mode 4. */
-static void PaletteBlack(void)
+/* (the code at $01CDB8, in NewGame's and StageTimeReset's routines) The palette black, the
+ * message mode 4. */
+void PaletteBlack(void)
 {
     for (uint16_t a = v_palette; a < v_palette + 0x100; a += 4) wr32(a, 0);
     wr16(0xFF2A, 4);

@@ -1050,13 +1050,13 @@
 #define SYM_sub_1ED3C 0x01ED3Cu
 #define SYM_sub_1ED62 0x01ED62u
 #define SYM_sub_1ED7C 0x01ED7Cu
-#define SYM_sub_1EE9E 0x01EE9Eu
-#define SYM_sub_1F002 0x01F002u
-#define SYM_sub_1F02E 0x01F02Eu
-#define SYM_sub_1F05E 0x01F05Eu
-#define SYM_sub_1F072 0x01F072u
-#define SYM_sub_1F084 0x01F084u
-#define SYM_sub_1F12C 0x01F12Cu
+#define SYM_WeaponSetupInit 0x01EE9Eu
+#define SYM_ClearSetupBuffers 0x01F002u
+#define SYM_DrawSetupScreen 0x01F02Eu
+#define SYM_ResetAmmo 0x01F05Eu
+#define SYM_FillAmmo 0x01F072u
+#define SYM_WeaponSetup 0x01F084u
+#define SYM_WeaponSetupState 0x01F12Cu
 #define SYM_sub_1F14E 0x01F14Eu
 #define SYM_sub_1F238 0x01F238u
 #define SYM_sub_1F356 0x01F356u
@@ -4725,13 +4725,13 @@ static const struct sym rom_syms[] = {
     { 0x01ED3Cu, "sub_1ED3C" },
     { 0x01ED62u, "sub_1ED62" },
     { 0x01ED7Cu, "sub_1ED7C" },
-    { 0x01EE9Eu, "sub_1EE9E" },
-    { 0x01F002u, "sub_1F002" },
-    { 0x01F02Eu, "sub_1F02E" },
-    { 0x01F05Eu, "sub_1F05E" },
-    { 0x01F072u, "sub_1F072" },
-    { 0x01F084u, "sub_1F084" },
-    { 0x01F12Cu, "sub_1F12C" },
+    { 0x01EE9Eu, "WeaponSetupInit" },
+    { 0x01F002u, "ClearSetupBuffers" },
+    { 0x01F02Eu, "DrawSetupScreen" },
+    { 0x01F05Eu, "ResetAmmo" },
+    { 0x01F072u, "FillAmmo" },
+    { 0x01F084u, "WeaponSetup" },
+    { 0x01F12Cu, "WeaponSetupState" },
     { 0x01F14Eu, "sub_1F14E" },
     { 0x01F238u, "sub_1F238" },
     { 0x01F356u, "sub_1F356" },
