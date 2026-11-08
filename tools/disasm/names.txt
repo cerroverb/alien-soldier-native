@@ -358,6 +358,12 @@
 00DA94 FlowB10
 00DAF4 FlowB14
 00DB04 FlowB16
+00DCFC CountDown806E
+00DB2E FlowB18
+00DB64 FlowB1A
+00DB7E FlowB1C
+00DBA0 FlowB20
+00DBBC FlowB22
 
 # ---- work RAM
 FFF700 v_dmaCommand          # a DMA's command, written out from here as two words
