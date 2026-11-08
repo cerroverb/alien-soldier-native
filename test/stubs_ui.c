@@ -37,3 +37,4 @@ STUB void sub_10AF4(uint16_t d0, uint16_t d1)
 STUB void sub_1CE26(void) { TAKE(sub_1CE26); replay_apply(c); }
 STUB void sub_1CDF4(void) { TAKE(sub_1CDF4); replay_apply(c); }
 STUB void sub_1CE3A(void) { TAKE(sub_1CE3A); replay_apply(c); }
+STUB void sub_1CE04(void) { TAKE(sub_1CE04); replay_apply(c); }

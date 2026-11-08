@@ -276,14 +276,14 @@
 #define SYM_MessageWaitStart 0x00B00Eu
 #define SYM_MessageWait 0x00B018u
 #define SYM_MessageText3 0x00B026u
-#define SYM_sub_0B03A 0x00B03Au
-#define SYM_sub_0B088 0x00B088u
-#define SYM_sub_0B0B6 0x00B0B6u
-#define SYM_sub_0B0D8 0x00B0D8u
-#define SYM_sub_0B136 0x00B136u
-#define SYM_sub_0B156 0x00B156u
-#define SYM_sub_0B16C 0x00B16Cu
-#define SYM_sub_0B18C 0x00B18Cu
+#define SYM_ResultType 0x00B03Au
+#define SYM_ResultClose 0x00B088u
+#define SYM_ResultOpen 0x00B0B6u
+#define SYM_ResultBonus 0x00B0D8u
+#define SYM_ResultBonusIn 0x00B136u
+#define SYM_ResultBonusWait 0x00B156u
+#define SYM_ResultBonusApart 0x00B16Cu
+#define SYM_ResultBonusAdd 0x00B18Cu
 #define SYM_ResultText 0x00B1E0u
 #define SYM_ResultTextDigits 0x00B1F8u
 #define SYM_ResultSprites 0x00B22Cu
@@ -3889,14 +3889,14 @@ static const struct sym rom_syms[] = {
     { 0x00B00Eu, "MessageWaitStart" },
     { 0x00B018u, "MessageWait" },
     { 0x00B026u, "MessageText3" },
-    { 0x00B03Au, "sub_0B03A" },
-    { 0x00B088u, "sub_0B088" },
-    { 0x00B0B6u, "sub_0B0B6" },
-    { 0x00B0D8u, "sub_0B0D8" },
-    { 0x00B136u, "sub_0B136" },
-    { 0x00B156u, "sub_0B156" },
-    { 0x00B16Cu, "sub_0B16C" },
-    { 0x00B18Cu, "sub_0B18C" },
+    { 0x00B03Au, "ResultType" },
+    { 0x00B088u, "ResultClose" },
+    { 0x00B0B6u, "ResultOpen" },
+    { 0x00B0D8u, "ResultBonus" },
+    { 0x00B136u, "ResultBonusIn" },
+    { 0x00B156u, "ResultBonusWait" },
+    { 0x00B16Cu, "ResultBonusApart" },
+    { 0x00B18Cu, "ResultBonusAdd" },
     { 0x00B1E0u, "ResultText" },
     { 0x00B1F8u, "ResultTextDigits" },
     { 0x00B22Cu, "ResultSprites" },

@@ -318,3 +318,109 @@ void MessageText3(void)
     wr16(MSG_STATE, (uint16_t)(rd16(MSG_STATE) + 2));
     message_text(0x00B552);
 }
+
+/* $00B03A. A letter of the results' word, after the last (unless the state is then $30) the
+ * darkening, the rays' and sprites' places, a sound. */
+void ResultType(void)
+{
+    MessageLetter();
+    if (rd16(MSG_STATE) == 0x30) return;
+    wr16(v_tintLevel, 0xE0);
+    wr8(v_tintFlags, 0xE0);
+    wr8(v_tintSpeed, 2);
+    wr16(0x80C6, 0x80);
+    wr16(0x80CE, 0x40);
+    wr16(0x80CC, 0xE8);
+    wr16(0x80D4, 0x200);
+    wr16(0x80C4, 0x108);
+    wr16(0x80D6, 0x200);
+    QueueSoundUnless2(0xBE);
+}
+
+/* $00B088. The rays turning (8 a frame) and closing in (4 a frame) until they meet. */
+void ResultClose(void)
+{
+    ResultText();
+    wr16(0x80C6, (uint16_t)(rd16(0x80C6) + 8) & 0x1FE);
+    wr16(0x80CE, (uint16_t)(rd16(0x80CE) - 4));
+    if ((int16_t)rd16(0x80CE) >= 0) return;
+    if ((int16_t)(uint16_t)(rd16(0x80CE) - 4) >= 0) return;
+    wr16(MSG_STATE, (uint16_t)(rd16(MSG_STATE) + 2));
+    wr16(0x80C6, 0);
+    wr16(0x80CE, 0);
+}
+
+/* $00B0B6. The rays out again to -12, then $20 frames. */
+void ResultOpen(void)
+{
+    ResultText();
+    wr16(0x80CE, (uint16_t)(rd16(0x80CE) - 1));
+    if (rd16(0x80CE) != 0xFFF4) return;
+    wr16(MSG_STATE, (uint16_t)(rd16(MSG_STATE) + 2));
+    wr16(0x80CE, 0xFFF4);
+    wr16(0x80C8, 0x20);
+}
+
+/* $00B0D8. After the frames a sound ($FF80FA, which), then the time bonus (v_scoreOn, its
+ * last digit cleared, into $FF822C) shown, or with none state $46. */
+void ResultBonus(void)
+{
+    ResultText();
+    wr16(0x80C8, (uint16_t)(rd16(0x80C8) - 1));
+    if ((int16_t)rd16(0x80C8) >= 0) return;
+    if (rd8(0x80FA)) QueueSoundUnless1(0x83);
+    else QueueSoundUnless2(0xC4);
+    sub_1CE04();
+    if (rd16(v_scoreOn)) {
+        wr16(MSG_STATE, (uint16_t)(rd16(MSG_STATE) + 2));
+        wr16(0x80D4, 0xF0);
+        wr16(0x822C, rd16(v_scoreOn));
+        wr16(0x822C, rd16(0x822C) & 0xFFF0);
+        return;
+    }
+    wr16(MSG_STATE, 0x46);
+    wr16(0x80D4, 0xF0);
+    wr16(0x80C4, 0x11A);
+}
+
+/* $00B136. The bonus's sprites moving in until $FF80CC is $E0, then 4 frames. */
+void ResultBonusIn(void)
+{
+    ResultTextDigits();
+    wr16(0x80CC, (uint16_t)(rd16(0x80CC) - 1));
+    wr16(0x80D4, (uint16_t)(rd16(0x80D4) + 1));
+    if (rd16(0x80CC) != 0xE0) return;
+    wr16(MSG_STATE, (uint16_t)(rd16(MSG_STATE) + 2));
+    wr16(0x80C8, 4);
+}
+
+/* $00B156. The frames, then $FF80D6 at $114. */
+void ResultBonusWait(void)
+{
+    ResultTextDigits();
+    wr16(0x80C8, (uint16_t)(rd16(0x80C8) - 1));
+    if ((int16_t)rd16(0x80C8) >= 0) return;
+    wr16(MSG_STATE, (uint16_t)(rd16(MSG_STATE) + 2));
+    wr16(0x80D6, 0x114);
+}
+
+/* $00B16C. The sprites moving apart until $FF80C4 is $EC, then $40 frames (state 4 on). */
+void ResultBonusApart(void)
+{
+    ResultTextDigits();
+    wr16(0x80C4, (uint16_t)(rd16(0x80C4) - 2));
+    wr16(0x80D6, (uint16_t)(rd16(0x80D6) + 2));
+    if (rd16(0x80C4) != 0xEC) return;
+    wr16(MSG_STATE, (uint16_t)(rd16(MSG_STATE) + 4));
+    wr16(0x80C8, 0x40);
+}
+
+/* $00B18C. The frames, then no message and the time bonus added to the score. */
+void ResultBonusAdd(void)
+{
+    ResultTextDigits();
+    wr16(0x80C8, (uint16_t)(rd16(0x80C8) - 1));
+    if ((int16_t)rd16(0x80C8) >= 0) return;
+    wr16(MSG_STATE, 0);
+    AddScore(rd16(v_scoreOn));
+}
