@@ -471,9 +471,60 @@ void ViblackChainSpawn(uint16_t obj);                                /* $0443A4 
 void ViblackChainPart(uint16_t slot, uint16_t obj);                  /* $044484 a0, a5 */
 
 /* ---- Back Stringer (bosses_backstringer.c) ---- */
+void BackStringer(uint16_t obj);                                     /* $0446AE a5 */
+void StringerWaitMusic(uint16_t obj);                                /* $044740 a5 */
+void StringerBuild(uint16_t obj);                                    /* $04475A a5 */
+void StringerTest(uint16_t obj);                                     /* $0447FA a5 */
+void StringerDescend(uint16_t obj);                                  /* $044864 a5 */
+void StringerLanding(uint16_t obj);                                  /* $0448A2 a5 */
+void StringerSettle(uint16_t obj);                                   /* $0448E6 a5 */
+void StringerTurnRound(uint16_t obj);                                /* $044908 a5 */
+void StringerRise(uint16_t obj);                                     /* $044930 a5 */
+void StringerTurnBack(uint16_t obj);                                 /* $04493E a5 */
+void StringerWaitMessage(uint16_t obj);                              /* $044956 a5 */
+void StringerMessage(uint16_t obj);                                  /* $04496A a5 */
+void StringerIdle(uint16_t obj);                                     /* $0449D0 a5 */
+void StringerWalkStart(uint16_t obj);                                /* (loc_44A0C, in StringerIdle) */
+void StringerWalk(uint16_t obj);                                     /* $044A80 a5 */
+void StringerJumpStart(uint16_t obj);                                /* (loc_44B30, in StringerWalk) */
+void StringerJump(uint16_t obj);                                     /* $044B54 a5 */
+void StringerCrouchStart(uint16_t obj);                              /* (loc_44BC4, in StringerWalk) */
+void StringerCrouch(uint16_t obj);                                   /* $044BE6 a5 */
+void StringerLash(uint16_t obj);                                     /* $044C3C a5 */
+void StringerLashBack(uint16_t obj);                                 /* $044C84 a5 */
+void StringerLashWait(uint16_t obj);                                 /* $044CBA a5 */
+void StringerTurnSet(uint16_t obj);                                  /* $044CDA a5 */
+void StringerTurnLeftStart(uint16_t obj);                            /* (loc_44CC6, in StringerIdle) */
+void StringerTurnRightStart(uint16_t obj);                           /* (loc_44CD0, in StringerIdle) */
+void StringerTurnRight(uint16_t obj);                                /* $044CFE a5 */
+void StringerTurnLeft(uint16_t obj);                                 /* $044D0A a5 */
+void StringerFinalStart(uint16_t obj);                               /* (loc_44D3C, in StringerIdle) */
+void StringerFinalWait(uint16_t obj);                                /* $044D6A a5 */
+void StringerFinalSpin(uint16_t obj);                                /* $044D9A a5 */
+void StringerDefeatStart(uint16_t obj);                              /* (loc_44E6E, in BackStringer) */
+uint16_t StringerPieces(uint16_t slot, uint16_t spin, uint16_t n, uint16_t *turn);   /* $044ECC a0, d0.w, d7.w -> a0, d4.w */
+void StringerDefeatFlash(uint16_t obj);                              /* $044F12 a5 */
+void StringerColours(void);                                          /* $044F60 */
+void StringerHeads(uint16_t obj);                                    /* $044FBE a5 */
+void StringerHeadArt(uint16_t part, uint16_t index, uint16_t obj);   /* $044FDA a0, d1.w, a5 */
+void StringerColoursShift(uint16_t obj);                             /* $045032 a5 */
+void StringerStrandsInit(void);                                      /* $04506E */
+void StringerStrandsReset(uint16_t obj);                             /* $0450B2 a5 */
+void StringerStrandsPlace(uint16_t obj);                             /* $04510E a5 */
+void StringerStrandsFall(uint16_t obj);                              /* $0451AA a5 */
+void StringerStrandPiece(uint16_t obj);                              /* $0451E6 a5 */
+void StringerMove(uint16_t obj);                                     /* $04522C a5 */
+void StringerAnimate(uint32_t script, uint16_t obj);                 /* $04526C a1, a5 */
+void StringerPoseSet(uint16_t frames, uint32_t pose, uint16_t obj);  /* $045410 d3.w, a0, a5 */
 void StringerDrop(uint16_t obj);                                     /* $045696 a5 */
+void StringerWeightsSpawn(uint16_t obj);                             /* $0456EC a5 */
+void StringerWeight(uint16_t obj);                                   /* $04577C a5 */
+void StringerWeightDrift(uint16_t obj);                              /* $0458C0 a5 */
+void StringerShellsThrow(uint16_t obj);                              /* $0458D8 a5 */
+void StringerShellThrow(uint16_t spin, uint16_t angle, uint16_t x, uint16_t y, uint16_t turn);   /* $0458F6 d3.w, d4.w, d5.w, d6.w, d7.w */
 void StringerShell(uint16_t obj);                                    /* $045946 a5 */
 void StringerShellPiece(uint16_t obj);                               /* $045A5A a5 */
+void StringerPiece(uint16_t obj);                                    /* $045A90 a5 */
 
 /* ---- objects of the range that belong to no boss (bosses_misc.c) ---- */
 void Bouncer(uint16_t obj);                                          /* $03F114 a5 */

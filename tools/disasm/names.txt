@@ -2000,10 +2000,54 @@
 04779E PillarBlast
 0477CE PillarGone
 
-# ---- Back Stringer
+# ---- Back Stringer (no recorded run reaches it, all but StringerDrop ported from the listing)
+0446AE BackStringer          # type $314, a metasprite of 21 parts, the root's fields spread over them
+044740 StringerWaitMusic     # state 0
+04475A StringerBuild         # state 2
+0447FA StringerTest          # state 4, a pad-driven test, reached from itself only
+044864 StringerDescend       # state 6
+0448A2 StringerLanding       # state 8
+0448E6 StringerSettle        # state $A
+044908 StringerTurnRound     # state $C
+044930 StringerRise          # state $E
+04493E StringerTurnBack      # state $10
+044956 StringerWaitMessage   # state $12
+04496A StringerMessage       # state $14
+0449D0 StringerIdle          # state $16
+044A80 StringerWalk          # state $18
+044B54 StringerJump          # state $1A, shells thrown
+044BE6 StringerCrouch        # state $1C
+044C3C StringerLash          # state $1E, the strands reach up
+044C84 StringerLashBack      # state $20, the player held
+044CBA StringerLashWait      # state $22
+044CDA StringerTurnSet
+044CFE StringerTurnRight     # state $24
+044D0A StringerTurnLeft      # state $26
+044D6A StringerFinalWait     # state $2A
+044D9A StringerFinalSpin     # state $2C, flies round
+044ECC StringerPieces        # d7 + 1 parts from a0 made pieces (type $358)
+044F12 StringerDefeatFlash   # state $28
+044F60 StringerColours       # three colours cycle
+044FBE StringerHeads         # the two heads' arts
+044FDA StringerHeadArt
+045032 StringerColoursShift  # the jump's colours
+04506E StringerStrandsInit   # the lash's seven type $10 objects at $D9A0
+0450B2 StringerStrandsReset
+04510E StringerStrandsPlace  # and the grab
+0451AA StringerStrandsFall
+0451E6 StringerStrandPiece   # type $324, a falling strand
+04522C StringerMove          # the flight along +$56
+04526C StringerAnimate       # the pose scripts
+045410 StringerPoseSet
 045696 StringerDrop          # type $320, plane B's y follows it, drops when asked (bit 0 of +$5E)
+0456EC StringerWeightsSpawn
+04577C StringerWeight        # type $318, dropped on the plate to lower it
+0458C0 StringerWeightDrift
+0458D8 StringerShellsThrow
+0458F6 StringerShellThrow
 045946 StringerShell         # type $328, reached by no code that runs
 045A5A StringerShellPiece    # type $360, its piece
+045A90 StringerPiece         # type $358, a piece of the boss (PartFrameD3's d3 from the routines before)
 
 # ---- objects of the bosses' range that belong to no boss
 03F114 Bouncer               # type $350, falls, bounces from y $14C, thrown off when hit
