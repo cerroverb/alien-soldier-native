@@ -17,14 +17,19 @@
 #define SYM_sub_013BC 0x0013BCu
 #define SYM_sub_013DE 0x0013DEu
 #define SYM_sub_01436 0x001436u
+#define SYM_sub_0147E 0x00147Eu
 #define SYM_sub_014B6 0x0014B6u
 #define SYM_sub_014EE 0x0014EEu
 #define SYM_sub_01546 0x001546u
 #define SYM_sub_015BC 0x0015BCu
 #define SYM_sub_015F4 0x0015F4u
 #define SYM_sub_0162C 0x00162Cu
+#define SYM_sub_01662 0x001662u
 #define SYM_sub_0169A 0x00169Au
 #define SYM_sub_01782 0x001782u
+#define SYM_sub_0195C 0x00195Cu
+#define SYM_sub_01ADC 0x001ADCu
+#define SYM_sub_01B24 0x001B24u
 #define SYM_sub_01F6A 0x001F6Au
 #define SYM_sub_01FC8 0x001FC8u
 #define SYM_sub_01FE2 0x001FE2u
@@ -107,13 +112,16 @@
 #define SYM_sub_034E4 0x0034E4u
 #define SYM_QueueSound 0x0034EEu
 #define SYM_sub_0354A 0x00354Au
+#define SYM_sub_0355A 0x00355Au
 #define SYM_sub_03564 0x003564u
 #define SYM_sub_03580 0x003580u
 #define SYM_sub_03954 0x003954u
 #define SYM_Random 0x003980u
 #define SYM_sub_039AA 0x0039AAu
 #define SYM_sub_03ABA 0x003ABAu
+#define SYM_sub_03ADE 0x003ADEu
 #define SYM_sub_03AE4 0x003AE4u
+#define SYM_sub_03B28 0x003B28u
 #define SYM_sub_03B32 0x003B32u
 #define SYM_sub_03B66 0x003B66u
 #define SYM_sub_03B9A 0x003B9Au
@@ -122,13 +130,21 @@
 #define SYM_sub_03C26 0x003C26u
 #define SYM_sub_03E5A 0x003E5Au
 #define SYM_sub_03F3E 0x003F3Eu
+#define SYM_sub_04030 0x004030u
 #define SYM_sub_04094 0x004094u
 #define SYM_sub_040C0 0x0040C0u
 #define SYM_sub_040E8 0x0040E8u
 #define SYM_sub_0410A 0x00410Au
+#define SYM_sub_0411C 0x00411Cu
 #define SYM_sub_04132 0x004132u
+#define SYM_sub_0415E 0x00415Eu
+#define SYM_sub_041A8 0x0041A8u
+#define SYM_sub_04258 0x004258u
+#define SYM_sub_042A4 0x0042A4u
 #define SYM_sub_04316 0x004316u
 #define SYM_sub_04336 0x004336u
+#define SYM_sub_04360 0x004360u
+#define SYM_sub_04368 0x004368u
 #define SYM_sub_04386 0x004386u
 #define SYM_sub_04594 0x004594u
 #define SYM_sub_045D2 0x0045D2u
@@ -166,6 +182,7 @@
 #define SYM_sub_078C0 0x0078C0u
 #define SYM_sub_07924 0x007924u
 #define SYM_sub_07988 0x007988u
+#define SYM_sub_081B4 0x0081B4u
 #define SYM_sub_09322 0x009322u
 #define SYM_sub_09478 0x009478u
 #define SYM_sub_0959A 0x00959Au
@@ -204,6 +221,8 @@
 #define SYM_sub_0AF82 0x00AF82u
 #define SYM_sub_0AF94 0x00AF94u
 #define SYM_sub_0AFB8 0x00AFB8u
+#define SYM_sub_0B00E 0x00B00Eu
+#define SYM_sub_0B018 0x00B018u
 #define SYM_sub_0B026 0x00B026u
 #define SYM_sub_0B03A 0x00B03Au
 #define SYM_sub_0B088 0x00B088u
@@ -249,7 +268,25 @@
 #define SYM_sub_0CB26 0x00CB26u
 #define SYM_sub_0CB32 0x00CB32u
 #define SYM_sub_0CB56 0x00CB56u
+#define SYM_sub_0CB78 0x00CB78u
 #define SYM_sub_0CB8C 0x00CB8Cu
+#define SYM_sub_0CB9E 0x00CB9Eu
+#define SYM_sub_0CBBA 0x00CBBAu
+#define SYM_sub_0CBBE 0x00CBBEu
+#define SYM_sub_0CBD0 0x00CBD0u
+#define SYM_sub_0CC06 0x00CC06u
+#define SYM_sub_0CC3C 0x00CC3Cu
+#define SYM_sub_0CC4E 0x00CC4Eu
+#define SYM_sub_0CC84 0x00CC84u
+#define SYM_sub_0CCA2 0x00CCA2u
+#define SYM_sub_0CCC8 0x00CCC8u
+#define SYM_sub_0CD0A 0x00CD0Au
+#define SYM_sub_0CD66 0x00CD66u
+#define SYM_sub_0CD90 0x00CD90u
+#define SYM_sub_0CDBC 0x00CDBCu
+#define SYM_sub_0CDE2 0x00CDE2u
+#define SYM_sub_0CDFA 0x00CDFAu
+#define SYM_sub_0CE0E 0x00CE0Eu
 #define SYM_sub_0CE2E 0x00CE2Eu
 #define SYM_sub_0CE58 0x00CE58u
 #define SYM_sub_0CEA6 0x00CEA6u
@@ -260,7 +297,25 @@
 #define SYM_sub_0CFC2 0x00CFC2u
 #define SYM_sub_0CFDE 0x00CFDEu
 #define SYM_sub_0D01E 0x00D01Eu
+#define SYM_sub_0D08E 0x00D08Eu
 #define SYM_sub_0D0AC 0x00D0ACu
+#define SYM_sub_0D0B4 0x00D0B4u
+#define SYM_sub_0D140 0x00D140u
+#define SYM_sub_0D1FE 0x00D1FEu
+#define SYM_sub_0D286 0x00D286u
+#define SYM_sub_0D2B6 0x00D2B6u
+#define SYM_sub_0D3A6 0x00D3A6u
+#define SYM_sub_0D422 0x00D422u
+#define SYM_sub_0D468 0x00D468u
+#define SYM_sub_0D49E 0x00D49Eu
+#define SYM_sub_0D4BA 0x00D4BAu
+#define SYM_sub_0D4BE 0x00D4BEu
+#define SYM_sub_0D538 0x00D538u
+#define SYM_sub_0D594 0x00D594u
+#define SYM_sub_0D5BC 0x00D5BCu
+#define SYM_sub_0D5C8 0x00D5C8u
+#define SYM_sub_0D624 0x00D624u
+#define SYM_sub_0D654 0x00D654u
 #define SYM_sub_0D6D6 0x00D6D6u
 #define SYM_sub_0D714 0x00D714u
 #define SYM_sub_0D73E 0x00D73Eu
@@ -271,64 +326,250 @@
 #define SYM_sub_0D9DC 0x00D9DCu
 #define SYM_sub_0D9F2 0x00D9F2u
 #define SYM_sub_0DA22 0x00DA22u
+#define SYM_sub_0DA40 0x00DA40u
+#define SYM_sub_0DA44 0x00DA44u
+#define SYM_sub_0DA5A 0x00DA5Au
+#define SYM_sub_0DA94 0x00DA94u
+#define SYM_sub_0DAEA 0x00DAEAu
+#define SYM_sub_0DAF4 0x00DAF4u
+#define SYM_sub_0DB04 0x00DB04u
+#define SYM_sub_0DB2E 0x00DB2Eu
+#define SYM_sub_0DB64 0x00DB64u
+#define SYM_sub_0DB7E 0x00DB7Eu
+#define SYM_sub_0DB9E 0x00DB9Eu
+#define SYM_sub_0DCFC 0x00DCFCu
+#define SYM_sub_0DD0E 0x00DD0Eu
+#define SYM_sub_0DD2E 0x00DD2Eu
+#define SYM_sub_0DD5E 0x00DD5Eu
+#define SYM_sub_0DDA6 0x00DDA6u
+#define SYM_sub_0DDE8 0x00DDE8u
 #define SYM_sub_0DE2E 0x00DE2Eu
+#define SYM_sub_0DE44 0x00DE44u
+#define SYM_sub_0DE4E 0x00DE4Eu
+#define SYM_sub_0DE60 0x00DE60u
+#define SYM_sub_0DE8E 0x00DE8Eu
+#define SYM_sub_0DEA2 0x00DEA2u
+#define SYM_sub_0DEAA 0x00DEAAu
+#define SYM_sub_0DECA 0x00DECAu
+#define SYM_sub_0DEEE 0x00DEEEu
+#define SYM_sub_0DF26 0x00DF26u
+#define SYM_sub_0DF6C 0x00DF6Cu
+#define SYM_sub_0DF8E 0x00DF8Eu
+#define SYM_sub_0DF92 0x00DF92u
+#define SYM_sub_0DFD2 0x00DFD2u
+#define SYM_sub_0DFDE 0x00DFDEu
+#define SYM_sub_0E056 0x00E056u
+#define SYM_sub_0E084 0x00E084u
+#define SYM_sub_0E09A 0x00E09Au
+#define SYM_sub_0E0A2 0x00E0A2u
+#define SYM_sub_0E110 0x00E110u
+#define SYM_sub_0E1C0 0x00E1C0u
+#define SYM_sub_0E1D6 0x00E1D6u
+#define SYM_sub_0E1E8 0x00E1E8u
+#define SYM_sub_0E1F2 0x00E1F2u
+#define SYM_sub_0E2F6 0x00E2F6u
+#define SYM_sub_0E34E 0x00E34Eu
+#define SYM_sub_0E3C0 0x00E3C0u
 #define SYM_sub_0E42C 0x00E42Cu
+#define SYM_sub_0E4DE 0x00E4DEu
+#define SYM_sub_0E4FA 0x00E4FAu
+#define SYM_sub_0E4FC 0x00E4FCu
+#define SYM_sub_0E512 0x00E512u
+#define SYM_sub_0E54E 0x00E54Eu
+#define SYM_sub_0E570 0x00E570u
+#define SYM_sub_0E5B6 0x00E5B6u
+#define SYM_sub_0E5D0 0x00E5D0u
+#define SYM_sub_0E5EA 0x00E5EAu
+#define SYM_sub_0E602 0x00E602u
+#define SYM_sub_0E636 0x00E636u
+#define SYM_sub_0E644 0x00E644u
+#define SYM_sub_0E656 0x00E656u
+#define SYM_sub_0E67A 0x00E67Au
+#define SYM_sub_0E7D8 0x00E7D8u
+#define SYM_sub_0E830 0x00E830u
+#define SYM_sub_0E846 0x00E846u
+#define SYM_sub_0EFE8 0x00EFE8u
 #define SYM_sub_0F0F0 0x00F0F0u
+#define SYM_sub_0F19A 0x00F19Au
+#define SYM_sub_0F1EC 0x00F1ECu
+#define SYM_sub_0F218 0x00F218u
+#define SYM_sub_0F242 0x00F242u
+#define SYM_sub_0F26C 0x00F26Cu
+#define SYM_sub_0F288 0x00F288u
+#define SYM_sub_0F304 0x00F304u
+#define SYM_sub_0F31C 0x00F31Cu
+#define SYM_sub_0F350 0x00F350u
+#define SYM_sub_0F3E0 0x00F3E0u
+#define SYM_sub_0F402 0x00F402u
+#define SYM_sub_0F42C 0x00F42Cu
+#define SYM_sub_0F448 0x00F448u
+#define SYM_sub_0F484 0x00F484u
+#define SYM_sub_0F4C6 0x00F4C6u
+#define SYM_sub_0F528 0x00F528u
+#define SYM_sub_0F560 0x00F560u
+#define SYM_sub_0F58E 0x00F58Eu
+#define SYM_sub_0F5EE 0x00F5EEu
+#define SYM_sub_0F624 0x00F624u
+#define SYM_sub_0F662 0x00F662u
+#define SYM_sub_0F67C 0x00F67Cu
+#define SYM_sub_0F686 0x00F686u
+#define SYM_sub_0F6A6 0x00F6A6u
+#define SYM_sub_0F6C4 0x00F6C4u
+#define SYM_sub_0F6FA 0x00F6FAu
+#define SYM_sub_0F724 0x00F724u
+#define SYM_sub_0F752 0x00F752u
+#define SYM_sub_0F788 0x00F788u
+#define SYM_sub_0F7FA 0x00F7FAu
+#define SYM_sub_0F89C 0x00F89Cu
+#define SYM_sub_0F8B4 0x00F8B4u
+#define SYM_sub_0F8D0 0x00F8D0u
+#define SYM_sub_0F914 0x00F914u
+#define SYM_sub_0F950 0x00F950u
+#define SYM_sub_0FA8A 0x00FA8Au
+#define SYM_sub_0FA94 0x00FA94u
+#define SYM_sub_0FAAA 0x00FAAAu
+#define SYM_sub_0FAE0 0x00FAE0u
+#define SYM_sub_0FAF8 0x00FAF8u
+#define SYM_sub_0FB3A 0x00FB3Au
+#define SYM_sub_0FB72 0x00FB72u
+#define SYM_sub_0FBA8 0x00FBA8u
+#define SYM_sub_0FBD8 0x00FBD8u
+#define SYM_sub_0FC74 0x00FC74u
+#define SYM_sub_0FC8C 0x00FC8Cu
+#define SYM_sub_0FCF4 0x00FCF4u
+#define SYM_sub_0FD08 0x00FD08u
+#define SYM_sub_0FD32 0x00FD32u
+#define SYM_sub_0FE68 0x00FE68u
+#define SYM_sub_0FEA0 0x00FEA0u
+#define SYM_sub_0FEC0 0x00FEC0u
+#define SYM_sub_0FEDE 0x00FEDEu
 #define SYM_sub_0FF16 0x00FF16u
 #define SYM_sub_0FF4A 0x00FF4Au
+#define SYM_sub_0FF54 0x00FF54u
+#define SYM_sub_10026 0x010026u
+#define SYM_sub_10044 0x010044u
 #define SYM_sub_10060 0x010060u
 #define SYM_sub_10068 0x010068u
 #define SYM_sub_10086 0x010086u
+#define SYM_sub_1019A 0x01019Au
 #define SYM_sub_10286 0x010286u
 #define SYM_sub_102AE 0x0102AEu
 #define SYM_sub_102B8 0x0102B8u
 #define SYM_sub_102E0 0x0102E0u
 #define SYM_sub_102EC 0x0102ECu
 #define SYM_sub_102FC 0x0102FCu
+#define SYM_sub_10352 0x010352u
+#define SYM_sub_1035A 0x01035Au
+#define SYM_sub_10366 0x010366u
 #define SYM_sub_103B0 0x0103B0u
 #define SYM_sub_103D4 0x0103D4u
 #define SYM_sub_103DC 0x0103DCu
 #define SYM_sub_103FA 0x0103FAu
 #define SYM_sub_10496 0x010496u
 #define SYM_sub_104B0 0x0104B0u
+#define SYM_sub_106F2 0x0106F2u
 #define SYM_sub_106FE 0x0106FEu
+#define SYM_sub_10704 0x010704u
+#define SYM_sub_10894 0x010894u
+#define SYM_sub_108A4 0x0108A4u
+#define SYM_sub_109CE 0x0109CEu
 #define SYM_sub_10AE4 0x010AE4u
+#define SYM_sub_10AEC 0x010AECu
 #define SYM_sub_10AF4 0x010AF4u
 #define SYM_sub_10AFA 0x010AFAu
 #define SYM_sub_10C18 0x010C18u
 #define SYM_sub_10D16 0x010D16u
 #define SYM_sub_10DB2 0x010DB2u
 #define SYM_sub_10E14 0x010E14u
+#define SYM_sub_10EC6 0x010EC6u
 #define SYM_sub_10F4E 0x010F4Eu
+#define SYM_sub_11046 0x011046u
 #define SYM_sub_11058 0x011058u
+#define SYM_sub_11170 0x011170u
 #define SYM_sub_1119E 0x01119Eu
 #define SYM_sub_111B4 0x0111B4u
 #define SYM_sub_111DA 0x0111DAu
 #define SYM_sub_1127E 0x01127Eu
 #define SYM_sub_11292 0x011292u
 #define SYM_sub_116A8 0x0116A8u
+#define SYM_sub_116AC 0x0116ACu
 #define SYM_sub_11722 0x011722u
 #define SYM_sub_1176A 0x01176Au
 #define SYM_sub_11780 0x011780u
+#define SYM_sub_117E2 0x0117E2u
+#define SYM_sub_11842 0x011842u
 #define SYM_sub_1188C 0x01188Cu
+#define SYM_sub_118D6 0x0118D6u
 #define SYM_sub_11938 0x011938u
+#define SYM_sub_119C8 0x0119C8u
+#define SYM_sub_11A5C 0x011A5Cu
+#define SYM_sub_11AB0 0x011AB0u
+#define SYM_sub_11AF4 0x011AF4u
+#define SYM_sub_11B9C 0x011B9Cu
+#define SYM_sub_11C00 0x011C00u
+#define SYM_sub_11C14 0x011C14u
+#define SYM_sub_11C70 0x011C70u
+#define SYM_sub_11D34 0x011D34u
 #define SYM_sub_11DD2 0x011DD2u
 #define SYM_sub_11E86 0x011E86u
 #define SYM_sub_11EAA 0x011EAAu
 #define SYM_sub_11ECE 0x011ECEu
 #define SYM_sub_11EEE 0x011EEEu
+#define SYM_sub_11F0E 0x011F0Eu
+#define SYM_sub_11F32 0x011F32u
+#define SYM_sub_11F56 0x011F56u
 #define SYM_sub_11F7E 0x011F7Eu
+#define SYM_sub_11FA2 0x011FA2u
 #define SYM_sub_11FBE 0x011FBEu
+#define SYM_sub_11FE2 0x011FE2u
+#define SYM_sub_12006 0x012006u
+#define SYM_sub_1202A 0x01202Au
+#define SYM_sub_12046 0x012046u
+#define SYM_sub_12068 0x012068u
+#define SYM_sub_12090 0x012090u
+#define SYM_sub_120B4 0x0120B4u
+#define SYM_sub_120CC 0x0120CCu
+#define SYM_sub_120F0 0x0120F0u
+#define SYM_sub_12112 0x012112u
+#define SYM_sub_12128 0x012128u
+#define SYM_sub_1213E 0x01213Eu
+#define SYM_sub_12154 0x012154u
+#define SYM_sub_12156 0x012156u
+#define SYM_sub_12184 0x012184u
 #define SYM_sub_1219E 0x01219Eu
 #define SYM_sub_121DE 0x0121DEu
+#define SYM_sub_121F0 0x0121F0u
 #define SYM_sub_1221C 0x01221Cu
 #define SYM_sub_1225C 0x01225Cu
 #define SYM_sub_122A0 0x0122A0u
 #define SYM_sub_122AE 0x0122AEu
 #define SYM_sub_122B8 0x0122B8u
 #define SYM_sub_122C2 0x0122C2u
+#define SYM_sub_122CC 0x0122CCu
+#define SYM_sub_122D6 0x0122D6u
+#define SYM_sub_122E0 0x0122E0u
+#define SYM_sub_122EA 0x0122EAu
 #define SYM_sub_122F4 0x0122F4u
+#define SYM_sub_12330 0x012330u
 #define SYM_sub_12372 0x012372u
+#define SYM_sub_1237C 0x01237Cu
+#define SYM_sub_12386 0x012386u
+#define SYM_sub_12390 0x012390u
+#define SYM_sub_1239A 0x01239Au
+#define SYM_sub_123AC 0x0123ACu
+#define SYM_sub_123B6 0x0123B6u
+#define SYM_sub_123C0 0x0123C0u
+#define SYM_sub_123DE 0x0123DEu
+#define SYM_sub_124AA 0x0124AAu
+#define SYM_sub_124CC 0x0124CCu
+#define SYM_sub_12538 0x012538u
+#define SYM_sub_1256E 0x01256Eu
+#define SYM_sub_12584 0x012584u
+#define SYM_sub_1259A 0x01259Au
+#define SYM_sub_125B0 0x0125B0u
+#define SYM_sub_125DA 0x0125DAu
+#define SYM_sub_125EE 0x0125EEu
+#define SYM_sub_12648 0x012648u
 #define SYM_sub_12734 0x012734u
 #define SYM_sub_12758 0x012758u
 #define SYM_sub_12B68 0x012B68u
@@ -350,6 +591,9 @@
 #define SYM_sub_14190 0x014190u
 #define SYM_sub_142D8 0x0142D8u
 #define SYM_sub_142EC 0x0142ECu
+#define SYM_sub_14304 0x014304u
+#define SYM_sub_14386 0x014386u
+#define SYM_sub_14416 0x014416u
 #define SYM_sub_144A6 0x0144A6u
 #define SYM_sub_144CC 0x0144CCu
 #define SYM_sub_144EA 0x0144EAu
@@ -368,8 +612,10 @@
 #define SYM_sub_14AF8 0x014AF8u
 #define SYM_sub_14B5A 0x014B5Au
 #define SYM_sub_14C72 0x014C72u
+#define SYM_sub_14C86 0x014C86u
 #define SYM_sub_14CAA 0x014CAAu
 #define SYM_sub_14CB2 0x014CB2u
+#define SYM_sub_14CC4 0x014CC4u
 #define SYM_sub_14CCE 0x014CCEu
 #define SYM_sub_14CD6 0x014CD6u
 #define SYM_sub_14CE8 0x014CE8u
@@ -383,6 +629,7 @@
 #define SYM_sub_14D7A 0x014D7Au
 #define SYM_sub_14D8A 0x014D8Au
 #define SYM_sub_14D9C 0x014D9Cu
+#define SYM_sub_14DD6 0x014DD6u
 #define SYM_sub_14DF8 0x014DF8u
 #define SYM_sub_14DFC 0x014DFCu
 #define SYM_sub_14E00 0x014E00u
@@ -390,6 +637,7 @@
 #define SYM_sub_14E20 0x014E20u
 #define SYM_sub_14E34 0x014E34u
 #define SYM_sub_14E44 0x014E44u
+#define SYM_sub_14E88 0x014E88u
 #define SYM_sub_14EAA 0x014EAAu
 #define SYM_sub_14EAE 0x014EAEu
 #define SYM_sub_14EB2 0x014EB2u
@@ -438,6 +686,7 @@
 #define SYM_sub_1635A 0x01635Au
 #define SYM_sub_163BE 0x0163BEu
 #define SYM_sub_16402 0x016402u
+#define SYM_sub_164B0 0x0164B0u
 #define SYM_sub_164FC 0x0164FCu
 #define SYM_sub_1652C 0x01652Cu
 #define SYM_sub_165C2 0x0165C2u
@@ -446,6 +695,9 @@
 #define SYM_sub_1674A 0x01674Au
 #define SYM_sub_167EE 0x0167EEu
 #define SYM_sub_16890 0x016890u
+#define SYM_sub_16902 0x016902u
+#define SYM_sub_16928 0x016928u
+#define SYM_sub_1692C 0x01692Cu
 #define SYM_sub_16B04 0x016B04u
 #define SYM_sub_16B24 0x016B24u
 #define SYM_sub_16B5C 0x016B5Cu
@@ -525,18 +777,41 @@
 #define SYM_sub_19992 0x019992u
 #define SYM_sub_199F4 0x0199F4u
 #define SYM_sub_19A10 0x019A10u
+#define SYM_sub_19A6C 0x019A6Cu
+#define SYM_sub_19A90 0x019A90u
+#define SYM_sub_19AB4 0x019AB4u
+#define SYM_sub_19B14 0x019B14u
 #define SYM_sub_19B32 0x019B32u
+#define SYM_sub_19B34 0x019B34u
+#define SYM_sub_19B40 0x019B40u
+#define SYM_sub_19B80 0x019B80u
+#define SYM_sub_19BB0 0x019BB0u
 #define SYM_sub_19C5E 0x019C5Eu
 #define SYM_sub_19C82 0x019C82u
 #define SYM_sub_19CA6 0x019CA6u
 #define SYM_sub_19CEC 0x019CECu
 #define SYM_sub_19D20 0x019D20u
+#define SYM_sub_19D42 0x019D42u
+#define SYM_sub_19D4E 0x019D4Eu
 #define SYM_sub_19D5C 0x019D5Cu
 #define SYM_sub_19D64 0x019D64u
+#define SYM_sub_19D6C 0x019D6Cu
+#define SYM_sub_19D72 0x019D72u
 #define SYM_sub_19D82 0x019D82u
 #define SYM_sub_19DAE 0x019DAEu
 #define SYM_sub_19E06 0x019E06u
+#define SYM_sub_19E56 0x019E56u
+#define SYM_sub_19E9A 0x019E9Au
+#define SYM_sub_19EE4 0x019EE4u
+#define SYM_sub_19F36 0x019F36u
+#define SYM_sub_19F70 0x019F70u
+#define SYM_sub_1A01C 0x01A01Cu
+#define SYM_sub_1A06A 0x01A06Au
+#define SYM_sub_1A0BA 0x01A0BAu
 #define SYM_sub_1A0C8 0x01A0C8u
+#define SYM_sub_1A122 0x01A122u
+#define SYM_sub_1A152 0x01A152u
+#define SYM_sub_1A1F2 0x01A1F2u
 #define SYM_sub_1A280 0x01A280u
 #define SYM_sub_1A29C 0x01A29Cu
 #define SYM_sub_1A2FA 0x01A2FAu
@@ -549,6 +824,7 @@
 #define SYM_sub_1B410 0x01B410u
 #define SYM_sub_1B44C 0x01B44Cu
 #define SYM_sub_1B746 0x01B746u
+#define SYM_sub_1B784 0x01B784u
 #define SYM_sub_1B8B8 0x01B8B8u
 #define SYM_sub_1B8CA 0x01B8CAu
 #define SYM_sub_1B980 0x01B980u
@@ -558,11 +834,13 @@
 #define SYM_sub_1C03C 0x01C03Cu
 #define SYM_sub_1C042 0x01C042u
 #define SYM_sub_1C050 0x01C050u
+#define SYM_sub_1C0A4 0x01C0A4u
 #define SYM_sub_1C11C 0x01C11Cu
 #define SYM_sub_1C144 0x01C144u
 #define SYM_sub_1C16A 0x01C16Au
 #define SYM_sub_1C288 0x01C288u
 #define SYM_sub_1C304 0x01C304u
+#define SYM_sub_1C398 0x01C398u
 #define SYM_sub_1C3FA 0x01C3FAu
 #define SYM_sub_1C546 0x01C546u
 #define SYM_sub_1C65C 0x01C65Cu
@@ -640,6 +918,28 @@
 #define SYM_sub_1E7DE 0x01E7DEu
 #define SYM_sub_1E83E 0x01E83Eu
 #define SYM_sub_1E854 0x01E854u
+#define SYM_sub_1E86A 0x01E86Au
+#define SYM_sub_1E8F6 0x01E8F6u
+#define SYM_sub_1E924 0x01E924u
+#define SYM_sub_1E996 0x01E996u
+#define SYM_sub_1E9B0 0x01E9B0u
+#define SYM_sub_1E9D8 0x01E9D8u
+#define SYM_sub_1EA22 0x01EA22u
+#define SYM_sub_1EA9A 0x01EA9Au
+#define SYM_sub_1EAAE 0x01EAAEu
+#define SYM_sub_1EAFA 0x01EAFAu
+#define SYM_sub_1EB2C 0x01EB2Cu
+#define SYM_sub_1EB4E 0x01EB4Eu
+#define SYM_sub_1EB66 0x01EB66u
+#define SYM_sub_1EB9E 0x01EB9Eu
+#define SYM_sub_1EBB6 0x01EBB6u
+#define SYM_sub_1EC20 0x01EC20u
+#define SYM_sub_1EC2A 0x01EC2Au
+#define SYM_sub_1EC34 0x01EC34u
+#define SYM_sub_1ED38 0x01ED38u
+#define SYM_sub_1ED3C 0x01ED3Cu
+#define SYM_sub_1ED62 0x01ED62u
+#define SYM_sub_1ED7C 0x01ED7Cu
 #define SYM_sub_1EE9E 0x01EE9Eu
 #define SYM_sub_1F002 0x01F002u
 #define SYM_sub_1F02E 0x01F02Eu
@@ -729,6 +1029,17 @@
 #define SYM_sub_23CBA 0x023CBAu
 #define SYM_sub_23E16 0x023E16u
 #define SYM_sub_23E82 0x023E82u
+#define SYM_sub_26700 0x026700u
+#define SYM_sub_267CA 0x0267CAu
+#define SYM_sub_268D8 0x0268D8u
+#define SYM_sub_268E8 0x0268E8u
+#define SYM_sub_2690E 0x02690Eu
+#define SYM_sub_26928 0x026928u
+#define SYM_sub_26942 0x026942u
+#define SYM_sub_2695C 0x02695Cu
+#define SYM_sub_26980 0x026980u
+#define SYM_sub_269B4 0x0269B4u
+#define SYM_sub_269C4 0x0269C4u
 #define SYM_sub_269E6 0x0269E6u
 #define SYM_sub_26A00 0x026A00u
 #define SYM_sub_26A1A 0x026A1Au
@@ -744,30 +1055,44 @@
 #define SYM_sub_26DE0 0x026DE0u
 #define SYM_sub_26E4C 0x026E4Cu
 #define SYM_sub_272BE 0x0272BEu
+#define SYM_sub_27302 0x027302u
+#define SYM_sub_274CA 0x0274CAu
 #define SYM_sub_275C6 0x0275C6u
 #define SYM_sub_27680 0x027680u
 #define SYM_sub_27692 0x027692u
 #define SYM_sub_27778 0x027778u
 #define SYM_sub_277FA 0x0277FAu
 #define SYM_sub_29E2E 0x029E2Eu
+#define SYM_sub_29E58 0x029E58u
 #define SYM_sub_29E66 0x029E66u
+#define SYM_sub_29E82 0x029E82u
 #define SYM_sub_29E9E 0x029E9Eu
 #define SYM_sub_29EAC 0x029EACu
+#define SYM_sub_29EBA 0x029EBAu
 #define SYM_sub_29EC8 0x029EC8u
 #define SYM_sub_29ED0 0x029ED0u
+#define SYM_sub_29EDE 0x029EDEu
+#define SYM_sub_29F08 0x029F08u
+#define SYM_sub_29F24 0x029F24u
 #define SYM_sub_29F36 0x029F36u
 #define SYM_sub_29F5A 0x029F5Au
+#define SYM_sub_2A092 0x02A092u
+#define SYM_sub_2A0BE 0x02A0BEu
+#define SYM_sub_2A0D6 0x02A0D6u
+#define SYM_sub_2A128 0x02A128u
 #define SYM_sub_2A2A2 0x02A2A2u
 #define SYM_sub_2A30E 0x02A30Eu
 #define SYM_sub_2A32A 0x02A32Au
 #define SYM_sub_2A390 0x02A390u
 #define SYM_sub_2A39C 0x02A39Cu
+#define SYM_sub_2A3E6 0x02A3E6u
 #define SYM_sub_2A614 0x02A614u
 #define SYM_sub_2A616 0x02A616u
 #define SYM_sub_2A64C 0x02A64Cu
 #define SYM_sub_2A67E 0x02A67Eu
 #define SYM_sub_2A688 0x02A688u
 #define SYM_sub_2A6B4 0x02A6B4u
+#define SYM_sub_2A6D0 0x02A6D0u
 #define SYM_sub_2A6D8 0x02A6D8u
 #define SYM_sub_2A70A 0x02A70Au
 #define SYM_sub_2A79C 0x02A79Cu
@@ -782,11 +1107,18 @@
 #define SYM_sub_2A804 0x02A804u
 #define SYM_sub_2A824 0x02A824u
 #define SYM_sub_2A834 0x02A834u
+#define SYM_sub_2A85E 0x02A85Eu
+#define SYM_sub_2A8BA 0x02A8BAu
+#define SYM_sub_2A8EE 0x02A8EEu
 #define SYM_sub_2A94C 0x02A94Cu
+#define SYM_sub_2AFDE 0x02AFDEu
 #define SYM_sub_2B206 0x02B206u
+#define SYM_sub_2B210 0x02B210u
 #define SYM_sub_2B298 0x02B298u
+#define SYM_sub_2B49E 0x02B49Eu
 #define SYM_sub_2B4BE 0x02B4BEu
 #define SYM_sub_2B542 0x02B542u
+#define SYM_sub_2B60C 0x02B60Cu
 #define SYM_sub_2B6D4 0x02B6D4u
 #define SYM_sub_2B77C 0x02B77Cu
 #define SYM_sub_2B80C 0x02B80Cu
@@ -804,6 +1136,8 @@
 #define SYM_sub_2BCFE 0x02BCFEu
 #define SYM_sub_2BD00 0x02BD00u
 #define SYM_sub_2BD10 0x02BD10u
+#define SYM_sub_2BD1E 0x02BD1Eu
+#define SYM_sub_2BD20 0x02BD20u
 #define SYM_sub_2BDB0 0x02BDB0u
 #define SYM_sub_2BE56 0x02BE56u
 #define SYM_sub_2BE60 0x02BE60u
@@ -829,6 +1163,11 @@
 #define SYM_sub_2C17A 0x02C17Au
 #define SYM_sub_2C1D6 0x02C1D6u
 #define SYM_sub_2C224 0x02C224u
+#define SYM_sub_2C256 0x02C256u
+#define SYM_sub_2C280 0x02C280u
+#define SYM_sub_2C2A0 0x02C2A0u
+#define SYM_sub_2C2AC 0x02C2ACu
+#define SYM_sub_2C32C 0x02C32Cu
 #define SYM_sub_2C33A 0x02C33Au
 #define SYM_sub_2C35E 0x02C35Eu
 #define SYM_sub_2C360 0x02C360u
@@ -872,6 +1211,7 @@
 #define SYM_sub_2CC34 0x02CC34u
 #define SYM_sub_2CC54 0x02CC54u
 #define SYM_sub_2CC9C 0x02CC9Cu
+#define SYM_sub_2CCEE 0x02CCEEu
 #define SYM_sub_2CD54 0x02CD54u
 #define SYM_sub_2CDA8 0x02CDA8u
 #define SYM_sub_2CDE2 0x02CDE2u
@@ -880,6 +1220,10 @@
 #define SYM_sub_2CE4E 0x02CE4Eu
 #define SYM_sub_2CE72 0x02CE72u
 #define SYM_sub_2CE96 0x02CE96u
+#define SYM_sub_2CECA 0x02CECAu
+#define SYM_sub_2CEDE 0x02CEDEu
+#define SYM_sub_2CEF6 0x02CEF6u
+#define SYM_sub_2CF04 0x02CF04u
 #define SYM_sub_2CF18 0x02CF18u
 #define SYM_sub_2CF32 0x02CF32u
 #define SYM_sub_2CF40 0x02CF40u
@@ -909,6 +1253,24 @@
 #define SYM_sub_2D5F0 0x02D5F0u
 #define SYM_sub_2D61A 0x02D61Au
 #define SYM_sub_2D640 0x02D640u
+#define SYM_sub_2D66C 0x02D66Cu
+#define SYM_sub_2D69C 0x02D69Cu
+#define SYM_sub_2D6B2 0x02D6B2u
+#define SYM_sub_2D6E8 0x02D6E8u
+#define SYM_sub_2D77C 0x02D77Cu
+#define SYM_sub_2D77E 0x02D77Eu
+#define SYM_sub_2D7AE 0x02D7AEu
+#define SYM_sub_2D7C8 0x02D7C8u
+#define SYM_sub_2D802 0x02D802u
+#define SYM_sub_2D834 0x02D834u
+#define SYM_sub_2D844 0x02D844u
+#define SYM_sub_2D874 0x02D874u
+#define SYM_sub_2D886 0x02D886u
+#define SYM_sub_2D8E8 0x02D8E8u
+#define SYM_sub_2D8FC 0x02D8FCu
+#define SYM_sub_2D91A 0x02D91Au
+#define SYM_sub_2D92A 0x02D92Au
+#define SYM_sub_2D954 0x02D954u
 #define SYM_sub_2DA3A 0x02DA3Au
 #define SYM_sub_2DA8C 0x02DA8Cu
 #define SYM_sub_2DAB0 0x02DAB0u
@@ -945,6 +1307,26 @@
 #define SYM_sub_2E1EC 0x02E1ECu
 #define SYM_sub_2E22C 0x02E22Cu
 #define SYM_sub_2E282 0x02E282u
+#define SYM_sub_2E2BE 0x02E2BEu
+#define SYM_sub_2E328 0x02E328u
+#define SYM_sub_2E358 0x02E358u
+#define SYM_sub_2E376 0x02E376u
+#define SYM_sub_2E386 0x02E386u
+#define SYM_sub_2E3A2 0x02E3A2u
+#define SYM_sub_2E3B0 0x02E3B0u
+#define SYM_sub_2E3F4 0x02E3F4u
+#define SYM_sub_2E436 0x02E436u
+#define SYM_sub_2E438 0x02E438u
+#define SYM_sub_2E490 0x02E490u
+#define SYM_sub_2E4DC 0x02E4DCu
+#define SYM_sub_2E4FE 0x02E4FEu
+#define SYM_sub_2E518 0x02E518u
+#define SYM_sub_2E524 0x02E524u
+#define SYM_sub_2E540 0x02E540u
+#define SYM_sub_2E54C 0x02E54Cu
+#define SYM_sub_2E562 0x02E562u
+#define SYM_sub_2E58E 0x02E58Eu
+#define SYM_sub_2E59A 0x02E59Au
 #define SYM_sub_2E6C2 0x02E6C2u
 #define SYM_sub_2E6E2 0x02E6E2u
 #define SYM_sub_2E6EE 0x02E6EEu
@@ -959,6 +1341,32 @@
 #define SYM_sub_2E8AA 0x02E8AAu
 #define SYM_sub_2E8E6 0x02E8E6u
 #define SYM_sub_2E92C 0x02E92Cu
+#define SYM_sub_2E99E 0x02E99Eu
+#define SYM_sub_2E9FC 0x02E9FCu
+#define SYM_sub_2EA0E 0x02EA0Eu
+#define SYM_sub_2EA28 0x02EA28u
+#define SYM_sub_2EA58 0x02EA58u
+#define SYM_sub_2EA9A 0x02EA9Au
+#define SYM_sub_2EABE 0x02EABEu
+#define SYM_sub_2EB00 0x02EB00u
+#define SYM_sub_2EB94 0x02EB94u
+#define SYM_sub_2EBD2 0x02EBD2u
+#define SYM_sub_2EBE0 0x02EBE0u
+#define SYM_sub_2EBF4 0x02EBF4u
+#define SYM_sub_2EC14 0x02EC14u
+#define SYM_sub_2EC34 0x02EC34u
+#define SYM_sub_2EC84 0x02EC84u
+#define SYM_sub_2EC9E 0x02EC9Eu
+#define SYM_sub_2ED22 0x02ED22u
+#define SYM_sub_2ED62 0x02ED62u
+#define SYM_sub_2ED9C 0x02ED9Cu
+#define SYM_sub_2EDD8 0x02EDD8u
+#define SYM_sub_2EE0C 0x02EE0Cu
+#define SYM_sub_2EE44 0x02EE44u
+#define SYM_sub_2EE80 0x02EE80u
+#define SYM_sub_2EEC0 0x02EEC0u
+#define SYM_sub_2EECC 0x02EECCu
+#define SYM_sub_2EED6 0x02EED6u
 #define SYM_sub_2EF32 0x02EF32u
 #define SYM_sub_2EF4E 0x02EF4Eu
 #define SYM_sub_2EF7E 0x02EF7Eu
@@ -968,6 +1376,14 @@
 #define SYM_sub_2F01A 0x02F01Au
 #define SYM_sub_2F032 0x02F032u
 #define SYM_sub_2F06E 0x02F06Eu
+#define SYM_sub_2F08C 0x02F08Cu
+#define SYM_sub_2F0A8 0x02F0A8u
+#define SYM_sub_2F0BC 0x02F0BCu
+#define SYM_sub_2F0CA 0x02F0CAu
+#define SYM_sub_2F0F6 0x02F0F6u
+#define SYM_sub_2F132 0x02F132u
+#define SYM_sub_2F162 0x02F162u
+#define SYM_sub_2F19C 0x02F19Cu
 #define SYM_sub_2F396 0x02F396u
 #define SYM_sub_2F39A 0x02F39Au
 #define SYM_sub_2F3E6 0x02F3E6u
@@ -979,6 +1395,38 @@
 #define SYM_sub_2F504 0x02F504u
 #define SYM_sub_2F516 0x02F516u
 #define SYM_sub_2F580 0x02F580u
+#define SYM_sub_2F5C0 0x02F5C0u
+#define SYM_sub_2F5E8 0x02F5E8u
+#define SYM_sub_2F62C 0x02F62Cu
+#define SYM_sub_2F90E 0x02F90Eu
+#define SYM_sub_2F93E 0x02F93Eu
+#define SYM_sub_2F97A 0x02F97Au
+#define SYM_sub_2FDAA 0x02FDAAu
+#define SYM_sub_2FED4 0x02FED4u
+#define SYM_sub_2FF1C 0x02FF1Cu
+#define SYM_sub_2FFE0 0x02FFE0u
+#define SYM_sub_2FFE4 0x02FFE4u
+#define SYM_sub_3015C 0x03015Cu
+#define SYM_sub_30230 0x030230u
+#define SYM_sub_30258 0x030258u
+#define SYM_sub_30288 0x030288u
+#define SYM_sub_302CC 0x0302CCu
+#define SYM_sub_3034A 0x03034Au
+#define SYM_sub_30366 0x030366u
+#define SYM_sub_303B8 0x0303B8u
+#define SYM_sub_303F0 0x0303F0u
+#define SYM_sub_30402 0x030402u
+#define SYM_sub_304A4 0x0304A4u
+#define SYM_sub_304A8 0x0304A8u
+#define SYM_sub_304E4 0x0304E4u
+#define SYM_sub_304F4 0x0304F4u
+#define SYM_sub_30516 0x030516u
+#define SYM_sub_3057A 0x03057Au
+#define SYM_sub_3058E 0x03058Eu
+#define SYM_sub_305D6 0x0305D6u
+#define SYM_sub_30612 0x030612u
+#define SYM_sub_30660 0x030660u
+#define SYM_sub_30670 0x030670u
 #define SYM_sub_306EA 0x0306EAu
 #define SYM_sub_30702 0x030702u
 #define SYM_sub_30844 0x030844u
@@ -991,6 +1439,227 @@
 #define SYM_sub_30A76 0x030A76u
 #define SYM_sub_30B0E 0x030B0Eu
 #define SYM_sub_30B24 0x030B24u
+#define SYM_sub_30B3A 0x030B3Au
+#define SYM_sub_30B4A 0x030B4Au
+#define SYM_sub_30B7E 0x030B7Eu
+#define SYM_sub_30CBE 0x030CBEu
+#define SYM_sub_30CCE 0x030CCEu
+#define SYM_sub_30D20 0x030D20u
+#define SYM_sub_30D90 0x030D90u
+#define SYM_sub_30DCA 0x030DCAu
+#define SYM_sub_30E1C 0x030E1Cu
+#define SYM_sub_30E3C 0x030E3Cu
+#define SYM_sub_30E86 0x030E86u
+#define SYM_sub_30EA2 0x030EA2u
+#define SYM_sub_30EC4 0x030EC4u
+#define SYM_sub_30EDA 0x030EDAu
+#define SYM_sub_30EF6 0x030EF6u
+#define SYM_sub_30F12 0x030F12u
+#define SYM_sub_30F2E 0x030F2Eu
+#define SYM_sub_30F56 0x030F56u
+#define SYM_sub_30F68 0x030F68u
+#define SYM_sub_30F7E 0x030F7Eu
+#define SYM_sub_30FA6 0x030FA6u
+#define SYM_sub_30FB6 0x030FB6u
+#define SYM_sub_31048 0x031048u
+#define SYM_sub_3106A 0x03106Au
+#define SYM_sub_31076 0x031076u
+#define SYM_sub_31096 0x031096u
+#define SYM_sub_310E6 0x0310E6u
+#define SYM_sub_310FC 0x0310FCu
+#define SYM_sub_3110E 0x03110Eu
+#define SYM_sub_3116C 0x03116Cu
+#define SYM_sub_3116E 0x03116Eu
+#define SYM_sub_31194 0x031194u
+#define SYM_sub_311AE 0x0311AEu
+#define SYM_sub_311CE 0x0311CEu
+#define SYM_sub_31208 0x031208u
+#define SYM_sub_31232 0x031232u
+#define SYM_sub_31254 0x031254u
+#define SYM_sub_3126C 0x03126Cu
+#define SYM_sub_3129A 0x03129Au
+#define SYM_sub_3129E 0x03129Eu
+#define SYM_sub_312C2 0x0312C2u
+#define SYM_sub_312E2 0x0312E2u
+#define SYM_sub_3130E 0x03130Eu
+#define SYM_sub_3131C 0x03131Cu
+#define SYM_sub_3133A 0x03133Au
+#define SYM_sub_31352 0x031352u
+#define SYM_sub_313C4 0x0313C4u
+#define SYM_sub_31410 0x031410u
+#define SYM_sub_31446 0x031446u
+#define SYM_sub_3146C 0x03146Cu
+#define SYM_sub_314C2 0x0314C2u
+#define SYM_sub_314D8 0x0314D8u
+#define SYM_sub_31540 0x031540u
+#define SYM_sub_31594 0x031594u
+#define SYM_sub_316C4 0x0316C4u
+#define SYM_sub_316F8 0x0316F8u
+#define SYM_sub_3171C 0x03171Cu
+#define SYM_sub_31736 0x031736u
+#define SYM_sub_31768 0x031768u
+#define SYM_sub_31774 0x031774u
+#define SYM_sub_3178A 0x03178Au
+#define SYM_sub_317A8 0x0317A8u
+#define SYM_sub_317D2 0x0317D2u
+#define SYM_sub_317FE 0x0317FEu
+#define SYM_sub_31830 0x031830u
+#define SYM_sub_318AC 0x0318ACu
+#define SYM_sub_318EC 0x0318ECu
+#define SYM_sub_3198C 0x03198Cu
+#define SYM_sub_3199E 0x03199Eu
+#define SYM_sub_319CC 0x0319CCu
+#define SYM_sub_319EC 0x0319ECu
+#define SYM_sub_31A00 0x031A00u
+#define SYM_sub_31A28 0x031A28u
+#define SYM_sub_31A46 0x031A46u
+#define SYM_sub_31A7E 0x031A7Eu
+#define SYM_sub_31AA2 0x031AA2u
+#define SYM_sub_31B02 0x031B02u
+#define SYM_sub_31B72 0x031B72u
+#define SYM_sub_31B9A 0x031B9Au
+#define SYM_sub_31BFE 0x031BFEu
+#define SYM_sub_31C10 0x031C10u
+#define SYM_sub_31C42 0x031C42u
+#define SYM_sub_31C56 0x031C56u
+#define SYM_sub_31C72 0x031C72u
+#define SYM_sub_31CBC 0x031CBCu
+#define SYM_sub_31CF8 0x031CF8u
+#define SYM_sub_31D42 0x031D42u
+#define SYM_sub_31D5E 0x031D5Eu
+#define SYM_sub_31D72 0x031D72u
+#define SYM_sub_31D9A 0x031D9Au
+#define SYM_sub_31DF6 0x031DF6u
+#define SYM_sub_31E9C 0x031E9Cu
+#define SYM_sub_31EDE 0x031EDEu
+#define SYM_sub_31F48 0x031F48u
+#define SYM_sub_31F5E 0x031F5Eu
+#define SYM_sub_31F86 0x031F86u
+#define SYM_sub_31F8E 0x031F8Eu
+#define SYM_sub_31FB4 0x031FB4u
+#define SYM_sub_31FC0 0x031FC0u
+#define SYM_sub_32158 0x032158u
+#define SYM_sub_3216C 0x03216Cu
+#define SYM_sub_32208 0x032208u
+#define SYM_sub_32222 0x032222u
+#define SYM_sub_32308 0x032308u
+#define SYM_sub_32312 0x032312u
+#define SYM_sub_3231A 0x03231Au
+#define SYM_sub_32368 0x032368u
+#define SYM_sub_32382 0x032382u
+#define SYM_sub_323E2 0x0323E2u
+#define SYM_sub_323FA 0x0323FAu
+#define SYM_sub_3244E 0x03244Eu
+#define SYM_sub_32584 0x032584u
+#define SYM_sub_325C0 0x0325C0u
+#define SYM_sub_325DA 0x0325DAu
+#define SYM_sub_32676 0x032676u
+#define SYM_sub_326A0 0x0326A0u
+#define SYM_sub_326C4 0x0326C4u
+#define SYM_sub_326D8 0x0326D8u
+#define SYM_sub_32708 0x032708u
+#define SYM_sub_327A4 0x0327A4u
+#define SYM_sub_32836 0x032836u
+#define SYM_sub_328C0 0x0328C0u
+#define SYM_sub_3297A 0x03297Au
+#define SYM_sub_329A6 0x0329A6u
+#define SYM_sub_329E0 0x0329E0u
+#define SYM_sub_32A06 0x032A06u
+#define SYM_sub_32A60 0x032A60u
+#define SYM_sub_32ACC 0x032ACCu
+#define SYM_sub_32AE6 0x032AE6u
+#define SYM_sub_32AFE 0x032AFEu
+#define SYM_sub_32B12 0x032B12u
+#define SYM_sub_32B32 0x032B32u
+#define SYM_sub_32B92 0x032B92u
+#define SYM_sub_32BE2 0x032BE2u
+#define SYM_sub_32BFA 0x032BFAu
+#define SYM_sub_32C0A 0x032C0Au
+#define SYM_sub_32C6C 0x032C6Cu
+#define SYM_sub_32C86 0x032C86u
+#define SYM_sub_32C98 0x032C98u
+#define SYM_sub_32CD2 0x032CD2u
+#define SYM_sub_32CE4 0x032CE4u
+#define SYM_sub_32CF6 0x032CF6u
+#define SYM_sub_32D12 0x032D12u
+#define SYM_sub_32D2E 0x032D2Eu
+#define SYM_sub_32D46 0x032D46u
+#define SYM_sub_32D5C 0x032D5Cu
+#define SYM_sub_32D68 0x032D68u
+#define SYM_sub_32D80 0x032D80u
+#define SYM_sub_32D9C 0x032D9Cu
+#define SYM_sub_32DCC 0x032DCCu
+#define SYM_sub_32DFE 0x032DFEu
+#define SYM_sub_32E10 0x032E10u
+#define SYM_sub_32E3C 0x032E3Cu
+#define SYM_sub_32EA2 0x032EA2u
+#define SYM_sub_32EE0 0x032EE0u
+#define SYM_sub_32F32 0x032F32u
+#define SYM_sub_32F52 0x032F52u
+#define SYM_sub_32F60 0x032F60u
+#define SYM_sub_32F84 0x032F84u
+#define SYM_sub_32FF4 0x032FF4u
+#define SYM_sub_33004 0x033004u
+#define SYM_sub_33016 0x033016u
+#define SYM_sub_3303A 0x03303Au
+#define SYM_sub_3305A 0x03305Au
+#define SYM_sub_33076 0x033076u
+#define SYM_sub_33082 0x033082u
+#define SYM_sub_330A4 0x0330A4u
+#define SYM_sub_330A6 0x0330A6u
+#define SYM_sub_330F2 0x0330F2u
+#define SYM_sub_33124 0x033124u
+#define SYM_sub_3313A 0x03313Au
+#define SYM_sub_3322E 0x03322Eu
+#define SYM_sub_33258 0x033258u
+#define SYM_sub_332D0 0x0332D0u
+#define SYM_sub_33358 0x033358u
+#define SYM_sub_33396 0x033396u
+#define SYM_sub_33400 0x033400u
+#define SYM_sub_33402 0x033402u
+#define SYM_sub_334DC 0x0334DCu
+#define SYM_sub_334FE 0x0334FEu
+#define SYM_sub_335CA 0x0335CAu
+#define SYM_sub_335EE 0x0335EEu
+#define SYM_sub_33602 0x033602u
+#define SYM_sub_3360C 0x03360Cu
+#define SYM_sub_33640 0x033640u
+#define SYM_sub_33662 0x033662u
+#define SYM_sub_33664 0x033664u
+#define SYM_sub_3367A 0x03367Au
+#define SYM_sub_336A8 0x0336A8u
+#define SYM_sub_336B4 0x0336B4u
+#define SYM_sub_336EA 0x0336EAu
+#define SYM_sub_337D6 0x0337D6u
+#define SYM_sub_33956 0x033956u
+#define SYM_sub_33976 0x033976u
+#define SYM_sub_339DE 0x0339DEu
+#define SYM_sub_33A66 0x033A66u
+#define SYM_sub_33A7A 0x033A7Au
+#define SYM_sub_33A92 0x033A92u
+#define SYM_sub_33AE0 0x033AE0u
+#define SYM_sub_33B14 0x033B14u
+#define SYM_sub_33B54 0x033B54u
+#define SYM_sub_33B86 0x033B86u
+#define SYM_sub_33BA4 0x033BA4u
+#define SYM_sub_33BD0 0x033BD0u
+#define SYM_sub_33BEC 0x033BECu
+#define SYM_sub_33C22 0x033C22u
+#define SYM_sub_33C4A 0x033C4Au
+#define SYM_sub_33C72 0x033C72u
+#define SYM_sub_33CEE 0x033CEEu
+#define SYM_sub_33D26 0x033D26u
+#define SYM_sub_33D58 0x033D58u
+#define SYM_sub_33DB0 0x033DB0u
+#define SYM_sub_33DFA 0x033DFAu
+#define SYM_sub_33E0E 0x033E0Eu
+#define SYM_sub_33E26 0x033E26u
+#define SYM_sub_33E32 0x033E32u
+#define SYM_sub_33E66 0x033E66u
+#define SYM_sub_33E80 0x033E80u
+#define SYM_sub_33EA2 0x033EA2u
+#define SYM_sub_33EBE 0x033EBEu
+#define SYM_sub_33F06 0x033F06u
 #define SYM_sub_33F30 0x033F30u
 #define SYM_sub_33F56 0x033F56u
 #define SYM_sub_33F84 0x033F84u
@@ -1017,6 +1686,7 @@
 #define SYM_sub_3450E 0x03450Eu
 #define SYM_sub_34698 0x034698u
 #define SYM_sub_3483E 0x03483Eu
+#define SYM_sub_34874 0x034874u
 #define SYM_sub_348DC 0x0348DCu
 #define SYM_sub_35656 0x035656u
 #define SYM_sub_35682 0x035682u
@@ -1070,6 +1740,10 @@
 #define SYM_sub_368CC 0x0368CCu
 #define SYM_sub_368E8 0x0368E8u
 #define SYM_sub_36900 0x036900u
+#define SYM_sub_3694C 0x03694Cu
+#define SYM_sub_36982 0x036982u
+#define SYM_sub_36990 0x036990u
+#define SYM_sub_369F6 0x0369F6u
 #define SYM_sub_36A1A 0x036A1Au
 #define SYM_sub_36A2A 0x036A2Au
 #define SYM_sub_36A44 0x036A44u
@@ -1131,6 +1805,39 @@
 #define SYM_sub_3811A 0x03811Au
 #define SYM_sub_382BC 0x0382BCu
 #define SYM_sub_382F8 0x0382F8u
+#define SYM_sub_38518 0x038518u
+#define SYM_sub_385A4 0x0385A4u
+#define SYM_sub_385CA 0x0385CAu
+#define SYM_sub_386EE 0x0386EEu
+#define SYM_sub_3878A 0x03878Au
+#define SYM_sub_38844 0x038844u
+#define SYM_sub_389DC 0x0389DCu
+#define SYM_sub_389F4 0x0389F4u
+#define SYM_sub_38A1E 0x038A1Eu
+#define SYM_sub_38A8C 0x038A8Cu
+#define SYM_sub_38AB0 0x038AB0u
+#define SYM_sub_38B5C 0x038B5Cu
+#define SYM_sub_38BA6 0x038BA6u
+#define SYM_sub_38BC0 0x038BC0u
+#define SYM_sub_38C66 0x038C66u
+#define SYM_sub_38CBE 0x038CBEu
+#define SYM_sub_38CD2 0x038CD2u
+#define SYM_sub_38CEA 0x038CEAu
+#define SYM_sub_38CF4 0x038CF4u
+#define SYM_sub_38D1C 0x038D1Cu
+#define SYM_sub_38D4C 0x038D4Cu
+#define SYM_sub_38E08 0x038E08u
+#define SYM_sub_38E1C 0x038E1Cu
+#define SYM_sub_38EA2 0x038EA2u
+#define SYM_sub_3902C 0x03902Cu
+#define SYM_sub_3909A 0x03909Au
+#define SYM_sub_390F0 0x0390F0u
+#define SYM_sub_391CC 0x0391CCu
+#define SYM_sub_3923E 0x03923Eu
+#define SYM_sub_392B0 0x0392B0u
+#define SYM_sub_392C6 0x0392C6u
+#define SYM_sub_393A6 0x0393A6u
+#define SYM_sub_393BE 0x0393BEu
 #define SYM_sub_394D8 0x0394D8u
 #define SYM_sub_3954C 0x03954Cu
 #define SYM_sub_39572 0x039572u
@@ -1168,6 +1875,61 @@
 #define SYM_sub_3A122 0x03A122u
 #define SYM_sub_3A172 0x03A172u
 #define SYM_sub_3A2CC 0x03A2CCu
+#define SYM_sub_3A47C 0x03A47Cu
+#define SYM_sub_3A4FE 0x03A4FEu
+#define SYM_sub_3A51C 0x03A51Cu
+#define SYM_sub_3A604 0x03A604u
+#define SYM_sub_3A640 0x03A640u
+#define SYM_sub_3A66A 0x03A66Au
+#define SYM_sub_3A74A 0x03A74Au
+#define SYM_sub_3A79C 0x03A79Cu
+#define SYM_sub_3A806 0x03A806u
+#define SYM_sub_3A882 0x03A882u
+#define SYM_sub_3A908 0x03A908u
+#define SYM_sub_3A9CE 0x03A9CEu
+#define SYM_sub_3A9F2 0x03A9F2u
+#define SYM_sub_3AA86 0x03AA86u
+#define SYM_sub_3AAF2 0x03AAF2u
+#define SYM_sub_3AB16 0x03AB16u
+#define SYM_sub_3AB20 0x03AB20u
+#define SYM_sub_3AB4C 0x03AB4Cu
+#define SYM_sub_3AB64 0x03AB64u
+#define SYM_sub_3AB82 0x03AB82u
+#define SYM_sub_3ABE4 0x03ABE4u
+#define SYM_sub_3AD8E 0x03AD8Eu
+#define SYM_sub_3ADA4 0x03ADA4u
+#define SYM_sub_3ADB0 0x03ADB0u
+#define SYM_sub_3AE36 0x03AE36u
+#define SYM_sub_3B014 0x03B014u
+#define SYM_sub_3B01E 0x03B01Eu
+#define SYM_sub_3B068 0x03B068u
+#define SYM_sub_3B0C0 0x03B0C0u
+#define SYM_sub_3B29E 0x03B29Eu
+#define SYM_sub_3B30E 0x03B30Eu
+#define SYM_sub_3B330 0x03B330u
+#define SYM_sub_3B420 0x03B420u
+#define SYM_sub_3B434 0x03B434u
+#define SYM_sub_3B446 0x03B446u
+#define SYM_sub_3B602 0x03B602u
+#define SYM_sub_3B704 0x03B704u
+#define SYM_sub_3B748 0x03B748u
+#define SYM_sub_3B7CE 0x03B7CEu
+#define SYM_sub_3B7E0 0x03B7E0u
+#define SYM_sub_3B808 0x03B808u
+#define SYM_sub_3B84E 0x03B84Eu
+#define SYM_sub_3B8BE 0x03B8BEu
+#define SYM_sub_3B91A 0x03B91Au
+#define SYM_sub_3B978 0x03B978u
+#define SYM_sub_3B9B4 0x03B9B4u
+#define SYM_sub_3B9D0 0x03B9D0u
+#define SYM_sub_3B9F0 0x03B9F0u
+#define SYM_sub_3BA1A 0x03BA1Au
+#define SYM_sub_3BC7A 0x03BC7Au
+#define SYM_sub_3BC8E 0x03BC8Eu
+#define SYM_sub_3BCB4 0x03BCB4u
+#define SYM_sub_3BDF4 0x03BDF4u
+#define SYM_sub_3BE16 0x03BE16u
+#define SYM_sub_3BE84 0x03BE84u
 #define SYM_sub_3BFF6 0x03BFF6u
 #define SYM_sub_3C0D0 0x03C0D0u
 #define SYM_sub_3C110 0x03C110u
@@ -1176,9 +1938,15 @@
 #define SYM_sub_3C29C 0x03C29Cu
 #define SYM_sub_3C2C0 0x03C2C0u
 #define SYM_sub_3C2DA 0x03C2DAu
+#define SYM_sub_3C31C 0x03C31Cu
 #define SYM_sub_3C356 0x03C356u
 #define SYM_sub_3C36A 0x03C36Au
 #define SYM_sub_3C390 0x03C390u
+#define SYM_sub_3C3AE 0x03C3AEu
+#define SYM_sub_3C3E2 0x03C3E2u
+#define SYM_sub_3C428 0x03C428u
+#define SYM_sub_3C4CA 0x03C4CAu
+#define SYM_sub_3C4DE 0x03C4DEu
 #define SYM_sub_3C592 0x03C592u
 #define SYM_sub_3C5BC 0x03C5BCu
 #define SYM_sub_3C660 0x03C660u
@@ -1195,12 +1963,64 @@
 #define SYM_sub_3CA3C 0x03CA3Cu
 #define SYM_sub_3CB40 0x03CB40u
 #define SYM_sub_3CB98 0x03CB98u
+#define SYM_sub_3CC56 0x03CC56u
 #define SYM_sub_3CDAE 0x03CDAEu
 #define SYM_sub_3CE14 0x03CE14u
 #define SYM_sub_3CECA 0x03CECAu
 #define SYM_sub_3CF0A 0x03CF0Au
 #define SYM_sub_3CFE8 0x03CFE8u
+#define SYM_sub_3D0AE 0x03D0AEu
+#define SYM_sub_3D0C2 0x03D0C2u
+#define SYM_sub_3D0CA 0x03D0CAu
+#define SYM_sub_3D16C 0x03D16Cu
+#define SYM_sub_3D1F4 0x03D1F4u
+#define SYM_sub_3D2F8 0x03D2F8u
+#define SYM_sub_3D38A 0x03D38Au
+#define SYM_sub_3D412 0x03D412u
+#define SYM_sub_3D450 0x03D450u
+#define SYM_sub_3D4AC 0x03D4ACu
+#define SYM_sub_3D4B6 0x03D4B6u
+#define SYM_sub_3D562 0x03D562u
+#define SYM_sub_3D630 0x03D630u
+#define SYM_sub_3D654 0x03D654u
+#define SYM_sub_3D6B4 0x03D6B4u
+#define SYM_sub_3D6D4 0x03D6D4u
+#define SYM_sub_3D6DA 0x03D6DAu
+#define SYM_sub_3D726 0x03D726u
+#define SYM_sub_3D78A 0x03D78Au
+#define SYM_sub_3D78C 0x03D78Cu
+#define SYM_sub_3D814 0x03D814u
+#define SYM_sub_3D8B2 0x03D8B2u
+#define SYM_sub_3D8CE 0x03D8CEu
+#define SYM_sub_3DA3E 0x03DA3Eu
+#define SYM_sub_3DA72 0x03DA72u
+#define SYM_sub_3DA94 0x03DA94u
+#define SYM_sub_3DB48 0x03DB48u
+#define SYM_sub_3DBE6 0x03DBE6u
+#define SYM_sub_3DC32 0x03DC32u
+#define SYM_sub_3DCA8 0x03DCA8u
+#define SYM_sub_3DCE6 0x03DCE6u
+#define SYM_sub_3DD8C 0x03DD8Cu
+#define SYM_sub_3DDC4 0x03DDC4u
+#define SYM_sub_3DE08 0x03DE08u
+#define SYM_sub_3DE70 0x03DE70u
+#define SYM_sub_3DF12 0x03DF12u
+#define SYM_sub_3DF7C 0x03DF7Cu
+#define SYM_sub_3DFD2 0x03DFD2u
+#define SYM_sub_3E014 0x03E014u
+#define SYM_sub_3E02E 0x03E02Eu
+#define SYM_sub_3E042 0x03E042u
+#define SYM_sub_3E050 0x03E050u
+#define SYM_sub_3E062 0x03E062u
+#define SYM_sub_3E076 0x03E076u
+#define SYM_sub_3E0DC 0x03E0DCu
+#define SYM_sub_3E0F6 0x03E0F6u
+#define SYM_sub_3E134 0x03E134u
+#define SYM_sub_3E18C 0x03E18Cu
 #define SYM_sub_3E1AA 0x03E1AAu
+#define SYM_sub_3E21C 0x03E21Cu
+#define SYM_sub_3E3B0 0x03E3B0u
+#define SYM_sub_3E3C6 0x03E3C6u
 #define SYM_sub_3E582 0x03E582u
 #define SYM_sub_3E5F4 0x03E5F4u
 #define SYM_sub_3E5FC 0x03E5FCu
@@ -1228,96 +2048,1117 @@
 #define SYM_sub_3EED8 0x03EED8u
 #define SYM_sub_3F062 0x03F062u
 #define SYM_sub_3F114 0x03F114u
+#define SYM_sub_3F1A0 0x03F1A0u
+#define SYM_sub_3F1A4 0x03F1A4u
+#define SYM_sub_3F2B8 0x03F2B8u
+#define SYM_sub_3F2D0 0x03F2D0u
+#define SYM_sub_3F3C8 0x03F3C8u
+#define SYM_sub_3F3D4 0x03F3D4u
+#define SYM_sub_3F3F6 0x03F3F6u
+#define SYM_sub_3F44C 0x03F44Cu
+#define SYM_sub_3F48A 0x03F48Au
+#define SYM_sub_3F4C2 0x03F4C2u
+#define SYM_sub_3F4EA 0x03F4EAu
+#define SYM_sub_3F564 0x03F564u
+#define SYM_sub_3F5A2 0x03F5A2u
+#define SYM_sub_3F5EE 0x03F5EEu
+#define SYM_sub_3F62C 0x03F62Cu
+#define SYM_sub_3F686 0x03F686u
+#define SYM_sub_3F6AE 0x03F6AEu
+#define SYM_sub_3F6D2 0x03F6D2u
+#define SYM_sub_3F6F0 0x03F6F0u
+#define SYM_sub_3F718 0x03F718u
+#define SYM_sub_3F748 0x03F748u
+#define SYM_sub_3F77E 0x03F77Eu
+#define SYM_sub_3F79A 0x03F79Au
+#define SYM_sub_3F7E2 0x03F7E2u
+#define SYM_sub_3F854 0x03F854u
+#define SYM_sub_3F898 0x03F898u
+#define SYM_sub_3F8BC 0x03F8BCu
+#define SYM_sub_3F93E 0x03F93Eu
+#define SYM_sub_3F97A 0x03F97Au
+#define SYM_sub_3F9DE 0x03F9DEu
+#define SYM_sub_3FA2A 0x03FA2Au
+#define SYM_sub_3FA42 0x03FA42u
+#define SYM_sub_3FA7C 0x03FA7Cu
+#define SYM_sub_3FAB2 0x03FAB2u
+#define SYM_sub_3FAEE 0x03FAEEu
+#define SYM_sub_3FB2E 0x03FB2Eu
+#define SYM_sub_3FB70 0x03FB70u
+#define SYM_sub_3FBA2 0x03FBA2u
+#define SYM_sub_3FBCA 0x03FBCAu
+#define SYM_sub_3FBEC 0x03FBECu
+#define SYM_sub_3FC1A 0x03FC1Au
+#define SYM_sub_3FC32 0x03FC32u
+#define SYM_sub_3FC6E 0x03FC6Eu
+#define SYM_sub_3FCAA 0x03FCAAu
+#define SYM_sub_3FCD6 0x03FCD6u
+#define SYM_sub_3FD18 0x03FD18u
+#define SYM_sub_3FD4A 0x03FD4Au
+#define SYM_sub_3FD76 0x03FD76u
+#define SYM_sub_3FD86 0x03FD86u
+#define SYM_sub_3FDCE 0x03FDCEu
+#define SYM_sub_3FDF4 0x03FDF4u
+#define SYM_sub_3FE3C 0x03FE3Cu
+#define SYM_sub_3FE6C 0x03FE6Cu
+#define SYM_sub_3FECE 0x03FECEu
+#define SYM_sub_3FEF2 0x03FEF2u
+#define SYM_sub_3FF00 0x03FF00u
+#define SYM_sub_3FF1E 0x03FF1Eu
+#define SYM_sub_3FF46 0x03FF46u
+#define SYM_sub_3FFE4 0x03FFE4u
+#define SYM_sub_3FFFE 0x03FFFEu
+#define SYM_sub_40018 0x040018u
+#define SYM_sub_40026 0x040026u
+#define SYM_sub_40040 0x040040u
+#define SYM_sub_40060 0x040060u
+#define SYM_sub_40070 0x040070u
+#define SYM_sub_40132 0x040132u
+#define SYM_sub_4016A 0x04016Au
+#define SYM_sub_40198 0x040198u
+#define SYM_sub_4019A 0x04019Au
+#define SYM_sub_4022E 0x04022Eu
+#define SYM_sub_4028E 0x04028Eu
+#define SYM_sub_402F8 0x0402F8u
+#define SYM_sub_40328 0x040328u
+#define SYM_sub_4036A 0x04036Au
+#define SYM_sub_40396 0x040396u
+#define SYM_sub_403D6 0x0403D6u
+#define SYM_sub_403D8 0x0403D8u
+#define SYM_sub_403F0 0x0403F0u
+#define SYM_sub_4046C 0x04046Cu
+#define SYM_sub_4051C 0x04051Cu
+#define SYM_sub_4058A 0x04058Au
+#define SYM_sub_405A8 0x0405A8u
+#define SYM_sub_4065A 0x04065Au
+#define SYM_sub_4079E 0x04079Eu
+#define SYM_sub_40854 0x040854u
+#define SYM_sub_40942 0x040942u
+#define SYM_sub_4096C 0x04096Cu
+#define SYM_sub_4098C 0x04098Cu
+#define SYM_sub_409F0 0x0409F0u
+#define SYM_sub_40A20 0x040A20u
+#define SYM_sub_40A48 0x040A48u
+#define SYM_sub_40A6E 0x040A6Eu
+#define SYM_sub_40AB8 0x040AB8u
+#define SYM_sub_40AF4 0x040AF4u
+#define SYM_sub_40AF6 0x040AF6u
+#define SYM_sub_40B58 0x040B58u
+#define SYM_sub_40B9C 0x040B9Cu
+#define SYM_sub_40BA8 0x040BA8u
+#define SYM_sub_40BAA 0x040BAAu
+#define SYM_sub_40BFC 0x040BFCu
+#define SYM_sub_40C82 0x040C82u
+#define SYM_sub_42882 0x042882u
+#define SYM_sub_428A0 0x0428A0u
+#define SYM_sub_428A8 0x0428A8u
+#define SYM_sub_428B4 0x0428B4u
+#define SYM_sub_428E0 0x0428E0u
+#define SYM_sub_42A10 0x042A10u
+#define SYM_sub_42A8C 0x042A8Cu
+#define SYM_sub_42ABA 0x042ABAu
+#define SYM_sub_42ADE 0x042ADEu
+#define SYM_sub_42BE4 0x042BE4u
+#define SYM_sub_42CC0 0x042CC0u
+#define SYM_sub_42D88 0x042D88u
+#define SYM_sub_42DDA 0x042DDAu
+#define SYM_sub_42EC8 0x042EC8u
+#define SYM_sub_42F6C 0x042F6Cu
+#define SYM_sub_42F82 0x042F82u
+#define SYM_sub_42FA6 0x042FA6u
+#define SYM_sub_43048 0x043048u
+#define SYM_sub_4309E 0x04309Eu
+#define SYM_sub_4310C 0x04310Cu
+#define SYM_sub_431A4 0x0431A4u
+#define SYM_sub_431C2 0x0431C2u
+#define SYM_sub_43226 0x043226u
+#define SYM_sub_43294 0x043294u
+#define SYM_sub_432B0 0x0432B0u
+#define SYM_sub_432D0 0x0432D0u
+#define SYM_sub_4333A 0x04333Au
+#define SYM_sub_43368 0x043368u
+#define SYM_sub_43382 0x043382u
+#define SYM_sub_43392 0x043392u
+#define SYM_sub_43396 0x043396u
+#define SYM_sub_43430 0x043430u
+#define SYM_sub_434D8 0x0434D8u
+#define SYM_sub_434E2 0x0434E2u
+#define SYM_sub_434F6 0x0434F6u
+#define SYM_sub_43506 0x043506u
+#define SYM_sub_43566 0x043566u
+#define SYM_sub_43582 0x043582u
+#define SYM_sub_43592 0x043592u
+#define SYM_sub_43596 0x043596u
+#define SYM_sub_4361A 0x04361Au
+#define SYM_sub_43738 0x043738u
+#define SYM_sub_43764 0x043764u
+#define SYM_sub_43816 0x043816u
+#define SYM_sub_43830 0x043830u
+#define SYM_sub_43858 0x043858u
+#define SYM_sub_43890 0x043890u
+#define SYM_sub_4389E 0x04389Eu
+#define SYM_sub_438AE 0x0438AEu
+#define SYM_sub_438CE 0x0438CEu
+#define SYM_sub_438E6 0x0438E6u
+#define SYM_sub_4398C 0x04398Cu
+#define SYM_sub_439FC 0x0439FCu
+#define SYM_sub_43A30 0x043A30u
+#define SYM_sub_43B28 0x043B28u
+#define SYM_sub_43B84 0x043B84u
+#define SYM_sub_43BE2 0x043BE2u
+#define SYM_sub_43C46 0x043C46u
+#define SYM_sub_43C60 0x043C60u
+#define SYM_sub_43C76 0x043C76u
+#define SYM_sub_43DAA 0x043DAAu
+#define SYM_sub_43DC0 0x043DC0u
+#define SYM_sub_43DDE 0x043DDEu
+#define SYM_sub_43E44 0x043E44u
+#define SYM_sub_43EF0 0x043EF0u
+#define SYM_sub_43FBC 0x043FBCu
+#define SYM_sub_43FC4 0x043FC4u
+#define SYM_sub_43FD4 0x043FD4u
+#define SYM_sub_43FE4 0x043FE4u
+#define SYM_sub_43FEA 0x043FEAu
+#define SYM_sub_4418E 0x04418Eu
+#define SYM_sub_4427C 0x04427Cu
+#define SYM_sub_442C2 0x0442C2u
+#define SYM_sub_44354 0x044354u
+#define SYM_sub_44368 0x044368u
+#define SYM_sub_443A4 0x0443A4u
+#define SYM_sub_44484 0x044484u
+#define SYM_sub_444C2 0x0444C2u
+#define SYM_sub_44628 0x044628u
+#define SYM_sub_4557E 0x04557Eu
+#define SYM_sub_45696 0x045696u
+#define SYM_sub_45AD0 0x045AD0u
+#define SYM_sub_45CE4 0x045CE4u
+#define SYM_sub_45D70 0x045D70u
+#define SYM_sub_45D8E 0x045D8Eu
+#define SYM_sub_45D9A 0x045D9Au
+#define SYM_sub_46016 0x046016u
+#define SYM_sub_46032 0x046032u
+#define SYM_sub_46062 0x046062u
+#define SYM_sub_46074 0x046074u
+#define SYM_sub_4607E 0x04607Eu
+#define SYM_sub_46094 0x046094u
+#define SYM_sub_460AA 0x0460AAu
+#define SYM_sub_460C0 0x0460C0u
+#define SYM_sub_460D6 0x0460D6u
+#define SYM_sub_460EC 0x0460ECu
+#define SYM_sub_46102 0x046102u
+#define SYM_sub_46118 0x046118u
+#define SYM_sub_4612E 0x04612Eu
+#define SYM_sub_4616A 0x04616Au
+#define SYM_sub_461A6 0x0461A6u
+#define SYM_sub_461BC 0x0461BCu
+#define SYM_sub_46218 0x046218u
+#define SYM_sub_4624A 0x04624Au
+#define SYM_sub_46264 0x046264u
+#define SYM_sub_4627A 0x04627Au
+#define SYM_sub_462AC 0x0462ACu
+#define SYM_sub_462BC 0x0462BCu
+#define SYM_sub_462D4 0x0462D4u
+#define SYM_sub_462FC 0x0462FCu
+#define SYM_sub_46320 0x046320u
+#define SYM_sub_46338 0x046338u
+#define SYM_sub_4634E 0x04634Eu
+#define SYM_sub_46368 0x046368u
+#define SYM_sub_46382 0x046382u
+#define SYM_sub_463D2 0x0463D2u
+#define SYM_sub_463DC 0x0463DCu
+#define SYM_sub_4640A 0x04640Au
+#define SYM_sub_4641A 0x04641Au
+#define SYM_sub_46432 0x046432u
+#define SYM_sub_4645A 0x04645Au
+#define SYM_sub_4647E 0x04647Eu
+#define SYM_sub_46496 0x046496u
+#define SYM_sub_464AE 0x0464AEu
+#define SYM_sub_464BE 0x0464BEu
+#define SYM_sub_464D6 0x0464D6u
+#define SYM_sub_464FE 0x0464FEu
+#define SYM_sub_4652E 0x04652Eu
+#define SYM_sub_46560 0x046560u
+#define SYM_sub_46590 0x046590u
+#define SYM_sub_465E0 0x0465E0u
+#define SYM_sub_4662E 0x04662Eu
+#define SYM_sub_46674 0x046674u
+#define SYM_sub_46692 0x046692u
+#define SYM_sub_4669C 0x04669Cu
+#define SYM_sub_46710 0x046710u
+#define SYM_sub_4673E 0x04673Eu
+#define SYM_sub_4676C 0x04676Cu
+#define SYM_sub_4679C 0x04679Cu
+#define SYM_sub_467D8 0x0467D8u
+#define SYM_sub_46806 0x046806u
+#define SYM_sub_46818 0x046818u
+#define SYM_sub_46842 0x046842u
+#define SYM_sub_46866 0x046866u
+#define SYM_sub_46878 0x046878u
+#define SYM_sub_4688C 0x04688Cu
+#define SYM_sub_468A0 0x0468A0u
+#define SYM_sub_468BE 0x0468BEu
+#define SYM_sub_46912 0x046912u
+#define SYM_sub_46986 0x046986u
+#define SYM_sub_469B0 0x0469B0u
+#define SYM_sub_469D6 0x0469D6u
+#define SYM_sub_469E0 0x0469E0u
+#define SYM_sub_46A36 0x046A36u
+#define SYM_sub_46A54 0x046A54u
+#define SYM_sub_46A80 0x046A80u
+#define SYM_sub_46A92 0x046A92u
+#define SYM_sub_46ABC 0x046ABCu
+#define SYM_sub_46AD8 0x046AD8u
+#define SYM_sub_46AF2 0x046AF2u
+#define SYM_sub_46B12 0x046B12u
+#define SYM_sub_46B1E 0x046B1Eu
+#define SYM_sub_46B2A 0x046B2Au
+#define SYM_sub_46B3C 0x046B3Cu
+#define SYM_sub_46B5A 0x046B5Au
+#define SYM_sub_46B64 0x046B64u
+#define SYM_sub_46B8A 0x046B8Au
+#define SYM_sub_46BF2 0x046BF2u
+#define SYM_sub_46C08 0x046C08u
+#define SYM_sub_46C1A 0x046C1Au
+#define SYM_sub_46C2C 0x046C2Cu
+#define SYM_sub_46C5C 0x046C5Cu
+#define SYM_sub_46C8E 0x046C8Eu
+#define SYM_sub_46CA6 0x046CA6u
+#define SYM_sub_46CB8 0x046CB8u
+#define SYM_sub_46CCA 0x046CCAu
+#define SYM_sub_46CCC 0x046CCCu
+#define SYM_sub_46CF0 0x046CF0u
+#define SYM_sub_46D04 0x046D04u
+#define SYM_sub_46D5C 0x046D5Cu
+#define SYM_sub_46D68 0x046D68u
+#define SYM_sub_46DBA 0x046DBAu
+#define SYM_sub_46DBC 0x046DBCu
+#define SYM_sub_46DE6 0x046DE6u
+#define SYM_sub_46E30 0x046E30u
+#define SYM_sub_46EA2 0x046EA2u
+#define SYM_sub_46F1E 0x046F1Eu
+#define SYM_sub_46F38 0x046F38u
+#define SYM_sub_46F3A 0x046F3Au
+#define SYM_sub_46F7E 0x046F7Eu
+#define SYM_sub_46F80 0x046F80u
+#define SYM_sub_46FA2 0x046FA2u
+#define SYM_sub_46FE0 0x046FE0u
+#define SYM_sub_4700A 0x04700Au
+#define SYM_sub_47068 0x047068u
+#define SYM_sub_470BA 0x0470BAu
+#define SYM_sub_470BC 0x0470BCu
+#define SYM_sub_470C2 0x0470C2u
+#define SYM_sub_470CC 0x0470CCu
+#define SYM_sub_47146 0x047146u
+#define SYM_sub_4719E 0x04719Eu
+#define SYM_sub_471AA 0x0471AAu
+#define SYM_sub_47220 0x047220u
+#define SYM_sub_472AA 0x0472AAu
+#define SYM_sub_472C0 0x0472C0u
+#define SYM_sub_472D8 0x0472D8u
+#define SYM_sub_472E4 0x0472E4u
+#define SYM_sub_472F6 0x0472F6u
+#define SYM_sub_4734A 0x04734Au
+#define SYM_sub_47374 0x047374u
+#define SYM_sub_47382 0x047382u
+#define SYM_sub_4739E 0x04739Eu
+#define SYM_sub_473C8 0x0473C8u
+#define SYM_sub_4743E 0x04743Eu
+#define SYM_sub_47486 0x047486u
+#define SYM_sub_47506 0x047506u
+#define SYM_sub_47508 0x047508u
+#define SYM_sub_47532 0x047532u
+#define SYM_sub_475C4 0x0475C4u
+#define SYM_sub_475FA 0x0475FAu
+#define SYM_sub_4765A 0x04765Au
+#define SYM_sub_4765C 0x04765Cu
+#define SYM_sub_4766C 0x04766Cu
+#define SYM_sub_476F4 0x0476F4u
+#define SYM_sub_476FE 0x0476FEu
+#define SYM_sub_47700 0x047700u
+#define SYM_sub_47754 0x047754u
+#define SYM_sub_4779E 0x04779Eu
+#define SYM_sub_477CE 0x0477CEu
+#define SYM_sub_477D8 0x0477D8u
+#define SYM_sub_477F8 0x0477F8u
+#define SYM_sub_47832 0x047832u
+#define SYM_sub_478C2 0x0478C2u
+#define SYM_sub_47906 0x047906u
+#define SYM_sub_47A0E 0x047A0Eu
+#define SYM_sub_47B08 0x047B08u
+#define SYM_sub_47B8E 0x047B8Eu
+#define SYM_sub_47BA2 0x047BA2u
+#define SYM_sub_47BD4 0x047BD4u
+#define SYM_sub_47BEA 0x047BEAu
+#define SYM_sub_47C0E 0x047C0Eu
+#define SYM_sub_4912E 0x04912Eu
+#define SYM_sub_49138 0x049138u
+#define SYM_sub_49240 0x049240u
+#define SYM_sub_49258 0x049258u
+#define SYM_sub_492F4 0x0492F4u
+#define SYM_sub_49440 0x049440u
+#define SYM_sub_4953E 0x04953Eu
+#define SYM_sub_49570 0x049570u
+#define SYM_sub_495C6 0x0495C6u
+#define SYM_sub_49610 0x049610u
+#define SYM_sub_4964A 0x04964Au
+#define SYM_sub_49666 0x049666u
+#define SYM_sub_496AA 0x0496AAu
+#define SYM_sub_496CE 0x0496CEu
+#define SYM_sub_496EE 0x0496EEu
+#define SYM_sub_497AA 0x0497AAu
+#define SYM_sub_497FE 0x0497FEu
+#define SYM_sub_49862 0x049862u
+#define SYM_sub_49898 0x049898u
+#define SYM_sub_498C0 0x0498C0u
+#define SYM_sub_498F2 0x0498F2u
+#define SYM_sub_49930 0x049930u
+#define SYM_sub_49950 0x049950u
+#define SYM_sub_49992 0x049992u
+#define SYM_sub_49A14 0x049A14u
+#define SYM_sub_49A7A 0x049A7Au
+#define SYM_sub_49A7C 0x049A7Cu
+#define SYM_sub_49A7E 0x049A7Eu
+#define SYM_sub_49AAE 0x049AAEu
+#define SYM_sub_49ACE 0x049ACEu
+#define SYM_sub_49AF6 0x049AF6u
+#define SYM_sub_49B2A 0x049B2Au
+#define SYM_sub_49B64 0x049B64u
+#define SYM_sub_49BBC 0x049BBCu
+#define SYM_sub_49BE6 0x049BE6u
+#define SYM_sub_49C04 0x049C04u
+#define SYM_sub_49C72 0x049C72u
+#define SYM_sub_49C90 0x049C90u
+#define SYM_sub_49CC8 0x049CC8u
+#define SYM_sub_49CE2 0x049CE2u
+#define SYM_sub_49D12 0x049D12u
+#define SYM_sub_49D56 0x049D56u
+#define SYM_sub_49D70 0x049D70u
+#define SYM_sub_49D92 0x049D92u
+#define SYM_sub_49DB0 0x049DB0u
+#define SYM_sub_49DB2 0x049DB2u
+#define SYM_sub_49E26 0x049E26u
+#define SYM_sub_49E64 0x049E64u
+#define SYM_sub_49E9A 0x049E9Au
+#define SYM_sub_49EB2 0x049EB2u
+#define SYM_sub_49ED2 0x049ED2u
+#define SYM_sub_49EEC 0x049EECu
+#define SYM_sub_49F0E 0x049F0Eu
+#define SYM_sub_49F22 0x049F22u
+#define SYM_sub_49F40 0x049F40u
+#define SYM_sub_49F88 0x049F88u
+#define SYM_sub_49FEE 0x049FEEu
+#define SYM_sub_4A016 0x04A016u
+#define SYM_sub_4A018 0x04A018u
+#define SYM_sub_4A026 0x04A026u
+#define SYM_sub_4A034 0x04A034u
+#define SYM_sub_4A044 0x04A044u
+#define SYM_sub_4A078 0x04A078u
+#define SYM_sub_4A07E 0x04A07Eu
+#define SYM_sub_4A08A 0x04A08Au
+#define SYM_sub_4A0A8 0x04A0A8u
+#define SYM_sub_4A0C6 0x04A0C6u
+#define SYM_sub_4A0F8 0x04A0F8u
+#define SYM_sub_4A116 0x04A116u
+#define SYM_sub_4A118 0x04A118u
+#define SYM_sub_4A144 0x04A144u
+#define SYM_sub_4A160 0x04A160u
+#define SYM_sub_4A1E4 0x04A1E4u
+#define SYM_sub_4A222 0x04A222u
+#define SYM_sub_4A236 0x04A236u
+#define SYM_sub_4A270 0x04A270u
+#define SYM_sub_4A2B2 0x04A2B2u
+#define SYM_sub_4A2FE 0x04A2FEu
+#define SYM_sub_4A300 0x04A300u
+#define SYM_sub_4A316 0x04A316u
+#define SYM_sub_4A328 0x04A328u
+#define SYM_sub_4A340 0x04A340u
+#define SYM_sub_4A366 0x04A366u
+#define SYM_sub_4A368 0x04A368u
+#define SYM_sub_4A3B8 0x04A3B8u
+#define SYM_sub_4A3CA 0x04A3CAu
+#define SYM_sub_4A3D8 0x04A3D8u
+#define SYM_sub_4A40C 0x04A40Cu
+#define SYM_sub_4A432 0x04A432u
+#define SYM_sub_4A464 0x04A464u
+#define SYM_sub_4A478 0x04A478u
+#define SYM_sub_4A48A 0x04A48Au
+#define SYM_sub_4A4A2 0x04A4A2u
+#define SYM_sub_4A50C 0x04A50Cu
+#define SYM_sub_4A53A 0x04A53Au
+#define SYM_sub_4A54E 0x04A54Eu
+#define SYM_sub_4A56C 0x04A56Cu
+#define SYM_sub_4A57E 0x04A57Eu
+#define SYM_sub_4A5F0 0x04A5F0u
+#define SYM_sub_4A65E 0x04A65Eu
+#define SYM_sub_4A6E0 0x04A6E0u
+#define SYM_sub_4A6FA 0x04A6FAu
+#define SYM_sub_4A78A 0x04A78Au
+#define SYM_sub_4A84E 0x04A84Eu
+#define SYM_sub_4A938 0x04A938u
+#define SYM_sub_4AB38 0x04AB38u
+#define SYM_sub_4AB44 0x04AB44u
+#define SYM_sub_4AB70 0x04AB70u
+#define SYM_sub_4AB90 0x04AB90u
+#define SYM_sub_4ABC6 0x04ABC6u
+#define SYM_sub_4ABFC 0x04ABFCu
+#define SYM_sub_4AC12 0x04AC12u
+#define SYM_sub_4AC30 0x04AC30u
+#define SYM_sub_4AC5A 0x04AC5Au
+#define SYM_sub_4AC7C 0x04AC7Cu
+#define SYM_sub_4ACAC 0x04ACACu
+#define SYM_sub_4ACC4 0x04ACC4u
+#define SYM_sub_4ACEA 0x04ACEAu
+#define SYM_sub_4ACFA 0x04ACFAu
+#define SYM_sub_4AD12 0x04AD12u
+#define SYM_sub_4AD2E 0x04AD2Eu
+#define SYM_sub_4AD4C 0x04AD4Cu
+#define SYM_sub_4AD9E 0x04AD9Eu
+#define SYM_sub_4ADCC 0x04ADCCu
+#define SYM_sub_4ADD0 0x04ADD0u
+#define SYM_sub_4ADE0 0x04ADE0u
+#define SYM_sub_4AE0C 0x04AE0Cu
+#define SYM_sub_4AE42 0x04AE42u
+#define SYM_sub_4AE68 0x04AE68u
+#define SYM_sub_4AEAC 0x04AEACu
+#define SYM_sub_4AEDE 0x04AEDEu
+#define SYM_sub_4AF14 0x04AF14u
+#define SYM_sub_4AF4A 0x04AF4Au
+#define SYM_sub_4AF5A 0x04AF5Au
+#define SYM_sub_4AFE2 0x04AFE2u
+#define SYM_sub_4B046 0x04B046u
+#define SYM_sub_4B04C 0x04B04Cu
+#define SYM_sub_4B060 0x04B060u
+#define SYM_sub_4B084 0x04B084u
+#define SYM_sub_4B0AE 0x04B0AEu
+#define SYM_sub_4B0E6 0x04B0E6u
+#define SYM_sub_4B0F8 0x04B0F8u
+#define SYM_sub_4B102 0x04B102u
+#define SYM_sub_4B108 0x04B108u
+#define SYM_sub_4B118 0x04B118u
+#define SYM_sub_4B150 0x04B150u
+#define SYM_sub_4B19A 0x04B19Au
+#define SYM_sub_4B1AC 0x04B1ACu
+#define SYM_sub_4B1B6 0x04B1B6u
+#define SYM_sub_4B22A 0x04B22Au
+#define SYM_sub_4B23E 0x04B23Eu
+#define SYM_sub_4B24E 0x04B24Eu
+#define SYM_sub_4B2E2 0x04B2E2u
+#define SYM_sub_4B2F2 0x04B2F2u
+#define SYM_sub_4B304 0x04B304u
+#define SYM_sub_4B336 0x04B336u
+#define SYM_sub_4B348 0x04B348u
+#define SYM_sub_4B378 0x04B378u
+#define SYM_sub_4B394 0x04B394u
+#define SYM_sub_4B3B6 0x04B3B6u
+#define SYM_sub_4B3D0 0x04B3D0u
+#define SYM_sub_4B3EC 0x04B3ECu
+#define SYM_sub_4B3FC 0x04B3FCu
+#define SYM_sub_4B400 0x04B400u
+#define SYM_sub_4B470 0x04B470u
+#define SYM_sub_4B490 0x04B490u
+#define SYM_sub_4B4B0 0x04B4B0u
+#define SYM_sub_4B4B2 0x04B4B2u
+#define SYM_sub_4B4E4 0x04B4E4u
+#define SYM_sub_4B4F2 0x04B4F2u
+#define SYM_sub_4B500 0x04B500u
+#define SYM_sub_4B50E 0x04B50Eu
+#define SYM_sub_4B524 0x04B524u
+#define SYM_sub_4B540 0x04B540u
+#define SYM_sub_4B606 0x04B606u
+#define SYM_sub_4B652 0x04B652u
+#define SYM_sub_4B68C 0x04B68Cu
+#define SYM_sub_4B6AC 0x04B6ACu
+#define SYM_sub_4B6C6 0x04B6C6u
+#define SYM_sub_4B6D2 0x04B6D2u
+#define SYM_sub_4B6F8 0x04B6F8u
+#define SYM_sub_4B706 0x04B706u
+#define SYM_sub_4B714 0x04B714u
+#define SYM_sub_4B722 0x04B722u
+#define SYM_sub_4B730 0x04B730u
+#define SYM_sub_4B73C 0x04B73Cu
+#define SYM_sub_4B74E 0x04B74Eu
+#define SYM_sub_4B760 0x04B760u
+#define SYM_sub_4B7A0 0x04B7A0u
+#define SYM_sub_4B80C 0x04B80Cu
+#define SYM_sub_4B80E 0x04B80Eu
+#define SYM_sub_4B852 0x04B852u
+#define SYM_sub_4B87A 0x04B87Au
+#define SYM_sub_4B894 0x04B894u
+#define SYM_sub_4B8B8 0x04B8B8u
+#define SYM_sub_4B8DA 0x04B8DAu
+#define SYM_sub_4B904 0x04B904u
+#define SYM_sub_4B95C 0x04B95Cu
+#define SYM_sub_4B96E 0x04B96Eu
+#define SYM_sub_4B984 0x04B984u
+#define SYM_sub_4B9B0 0x04B9B0u
+#define SYM_sub_4B9D2 0x04B9D2u
+#define SYM_sub_4B9FC 0x04B9FCu
+#define SYM_sub_4BA20 0x04BA20u
+#define SYM_sub_4BA3E 0x04BA3Eu
+#define SYM_sub_4BA50 0x04BA50u
+#define SYM_sub_4BA64 0x04BA64u
+#define SYM_sub_4BA66 0x04BA66u
+#define SYM_sub_4BB0C 0x04BB0Cu
+#define SYM_sub_4BB1E 0x04BB1Eu
+#define SYM_sub_4BBF0 0x04BBF0u
+#define SYM_sub_4BC44 0x04BC44u
+#define SYM_sub_4BD50 0x04BD50u
+#define SYM_sub_4BD52 0x04BD52u
+#define SYM_sub_4BDFE 0x04BDFEu
+#define SYM_sub_4BE16 0x04BE16u
+#define SYM_sub_4BEBC 0x04BEBCu
+#define SYM_sub_4BEF0 0x04BEF0u
+#define SYM_sub_4C008 0x04C008u
+#define SYM_sub_4C09A 0x04C09Au
+#define SYM_sub_4C0FC 0x04C0FCu
+#define SYM_sub_4C43C 0x04C43Cu
+#define SYM_sub_4C5E6 0x04C5E6u
+#define SYM_sub_4C602 0x04C602u
+#define SYM_sub_4C614 0x04C614u
+#define SYM_sub_4C644 0x04C644u
+#define SYM_sub_4C65E 0x04C65Eu
+#define SYM_sub_4C682 0x04C682u
+#define SYM_sub_4C6BE 0x04C6BEu
+#define SYM_sub_4C734 0x04C734u
+#define SYM_sub_4C778 0x04C778u
+#define SYM_sub_4C794 0x04C794u
+#define SYM_sub_4C7DC 0x04C7DCu
+#define SYM_sub_4C806 0x04C806u
+#define SYM_sub_4C82C 0x04C82Cu
+#define SYM_sub_4C884 0x04C884u
+#define SYM_sub_4C8C4 0x04C8C4u
+#define SYM_sub_4C8DE 0x04C8DEu
+#define SYM_sub_4C90C 0x04C90Cu
+#define SYM_sub_4C938 0x04C938u
+#define SYM_sub_4C954 0x04C954u
+#define SYM_sub_4CB4E 0x04CB4Eu
+#define SYM_sub_4CB72 0x04CB72u
+#define SYM_sub_4CBFE 0x04CBFEu
+#define SYM_sub_4CC2A 0x04CC2Au
+#define SYM_sub_4CC54 0x04CC54u
+#define SYM_sub_4CC72 0x04CC72u
+#define SYM_sub_4CCAA 0x04CCAAu
+#define SYM_sub_4CCC0 0x04CCC0u
+#define SYM_sub_4CCDC 0x04CCDCu
+#define SYM_sub_4CCFC 0x04CCFCu
+#define SYM_sub_4CD68 0x04CD68u
+#define SYM_sub_4CD9C 0x04CD9Cu
+#define SYM_sub_4CDAC 0x04CDACu
+#define SYM_sub_4CDE2 0x04CDE2u
+#define SYM_sub_4CDFE 0x04CDFEu
+#define SYM_sub_4CE1E 0x04CE1Eu
+#define SYM_sub_4CE4A 0x04CE4Au
+#define SYM_sub_4CE62 0x04CE62u
+#define SYM_sub_4CE92 0x04CE92u
+#define SYM_sub_4CEB8 0x04CEB8u
+#define SYM_sub_4CECE 0x04CECEu
+#define SYM_sub_4CF80 0x04CF80u
+#define SYM_sub_4CFA2 0x04CFA2u
+#define SYM_sub_4CFB6 0x04CFB6u
+#define SYM_sub_4CFD4 0x04CFD4u
+#define SYM_sub_4CFE4 0x04CFE4u
+#define SYM_sub_4D04C 0x04D04Cu
+#define SYM_sub_4D0AE 0x04D0AEu
+#define SYM_sub_4D0BE 0x04D0BEu
+#define SYM_sub_4D0D4 0x04D0D4u
+#define SYM_sub_4D14E 0x04D14Eu
+#define SYM_sub_4D186 0x04D186u
+#define SYM_sub_4D19C 0x04D19Cu
+#define SYM_sub_4D1BC 0x04D1BCu
+#define SYM_sub_4D1DC 0x04D1DCu
+#define SYM_sub_4D1F2 0x04D1F2u
+#define SYM_sub_4D1FE 0x04D1FEu
+#define SYM_sub_4D228 0x04D228u
+#define SYM_sub_4D27E 0x04D27Eu
+#define SYM_sub_4D304 0x04D304u
+#define SYM_sub_4D374 0x04D374u
+#define SYM_sub_4D380 0x04D380u
+#define SYM_sub_4D39E 0x04D39Eu
+#define SYM_sub_4D444 0x04D444u
+#define SYM_sub_4D462 0x04D462u
+#define SYM_sub_4D47E 0x04D47Eu
+#define SYM_sub_4D506 0x04D506u
+#define SYM_sub_4D53A 0x04D53Au
+#define SYM_sub_4D53C 0x04D53Cu
+#define SYM_sub_4D568 0x04D568u
+#define SYM_sub_4D5C8 0x04D5C8u
+#define SYM_sub_4D608 0x04D608u
+#define SYM_sub_4D692 0x04D692u
+#define SYM_sub_4D6AE 0x04D6AEu
+#define SYM_sub_4D6BE 0x04D6BEu
+#define SYM_sub_4D6E8 0x04D6E8u
+#define SYM_sub_4D6EA 0x04D6EAu
+#define SYM_sub_4D718 0x04D718u
+#define SYM_sub_4D79C 0x04D79Cu
+#define SYM_sub_4D7DA 0x04D7DAu
+#define SYM_sub_4D7E4 0x04D7E4u
+#define SYM_sub_4D85E 0x04D85Eu
+#define SYM_sub_4D876 0x04D876u
+#define SYM_sub_4D8C2 0x04D8C2u
+#define SYM_sub_4D8D4 0x04D8D4u
+#define SYM_sub_4D8FA 0x04D8FAu
+#define SYM_sub_4DA8C 0x04DA8Cu
+#define SYM_sub_4DAEE 0x04DAEEu
+#define SYM_sub_4DB50 0x04DB50u
+#define SYM_sub_4DB7C 0x04DB7Cu
+#define SYM_sub_4DB88 0x04DB88u
+#define SYM_sub_4DBA4 0x04DBA4u
+#define SYM_sub_4DBB0 0x04DBB0u
+#define SYM_sub_4DBDE 0x04DBDEu
+#define SYM_sub_4DCDC 0x04DCDCu
+#define SYM_sub_4DDD2 0x04DDD2u
+#define SYM_sub_4E060 0x04E060u
+#define SYM_sub_4E2A0 0x04E2A0u
+#define SYM_sub_4E2BC 0x04E2BCu
+#define SYM_sub_4E2CE 0x04E2CEu
+#define SYM_sub_4E2F0 0x04E2F0u
+#define SYM_sub_4E306 0x04E306u
+#define SYM_sub_4E308 0x04E308u
+#define SYM_sub_4E30A 0x04E30Au
+#define SYM_sub_4E354 0x04E354u
+#define SYM_sub_4E36C 0x04E36Cu
+#define SYM_sub_4E38A 0x04E38Au
+#define SYM_sub_4E3C2 0x04E3C2u
+#define SYM_sub_4E3E4 0x04E3E4u
+#define SYM_sub_4E3FE 0x04E3FEu
+#define SYM_sub_4E41E 0x04E41Eu
+#define SYM_sub_4E454 0x04E454u
+#define SYM_sub_4E47A 0x04E47Au
+#define SYM_sub_4E49C 0x04E49Cu
+#define SYM_sub_4E4B6 0x04E4B6u
+#define SYM_sub_4E4CC 0x04E4CCu
+#define SYM_sub_4E4E8 0x04E4E8u
+#define SYM_sub_4E52A 0x04E52Au
+#define SYM_sub_4E532 0x04E532u
+#define SYM_sub_4E5C0 0x04E5C0u
+#define SYM_sub_4E602 0x04E602u
+#define SYM_sub_4E63A 0x04E63Au
+#define SYM_sub_4E644 0x04E644u
+#define SYM_sub_4E64A 0x04E64Au
+#define SYM_sub_4E658 0x04E658u
+#define SYM_sub_4E668 0x04E668u
+#define SYM_sub_4E6D4 0x04E6D4u
+#define SYM_sub_4E708 0x04E708u
+#define SYM_sub_4E720 0x04E720u
+#define SYM_sub_4E74C 0x04E74Cu
+#define SYM_sub_4E784 0x04E784u
+#define SYM_sub_4E7A2 0x04E7A2u
+#define SYM_sub_4E7CA 0x04E7CAu
+#define SYM_sub_4E7E4 0x04E7E4u
+#define SYM_sub_4E7FE 0x04E7FEu
+#define SYM_sub_4E81A 0x04E81Au
+#define SYM_sub_4E832 0x04E832u
+#define SYM_sub_4E846 0x04E846u
+#define SYM_sub_4E858 0x04E858u
+#define SYM_sub_4E86E 0x04E86Eu
+#define SYM_sub_4E882 0x04E882u
+#define SYM_sub_4E8BE 0x04E8BEu
+#define SYM_sub_4E8D2 0x04E8D2u
+#define SYM_sub_4EAC4 0x04EAC4u
+#define SYM_sub_4EB3E 0x04EB3Eu
+#define SYM_sub_4EB4E 0x04EB4Eu
+#define SYM_sub_4EB58 0x04EB58u
+#define SYM_sub_4EB7C 0x04EB7Cu
+#define SYM_sub_4EB84 0x04EB84u
+#define SYM_sub_4EB8E 0x04EB8Eu
+#define SYM_sub_4EB98 0x04EB98u
+#define SYM_sub_4EBAC 0x04EBACu
+#define SYM_sub_4EBD4 0x04EBD4u
+#define SYM_sub_4EC1C 0x04EC1Cu
+#define SYM_sub_4EC42 0x04EC42u
+#define SYM_sub_4EC5E 0x04EC5Eu
+#define SYM_sub_4ED02 0x04ED02u
+#define SYM_sub_4ED14 0x04ED14u
+#define SYM_sub_4ED2A 0x04ED2Au
+#define SYM_sub_4ED72 0x04ED72u
+#define SYM_sub_4ED96 0x04ED96u
+#define SYM_sub_4EDB8 0x04EDB8u
+#define SYM_sub_4EDBA 0x04EDBAu
+#define SYM_sub_4EDFE 0x04EDFEu
+#define SYM_sub_4EE54 0x04EE54u
+#define SYM_sub_4EE9A 0x04EE9Au
+#define SYM_sub_4EE9C 0x04EE9Cu
+#define SYM_sub_4EEDC 0x04EEDCu
+#define SYM_sub_4EEFE 0x04EEFEu
+#define SYM_sub_4F020 0x04F020u
+#define SYM_sub_4F036 0x04F036u
+#define SYM_sub_4F090 0x04F090u
+#define SYM_sub_4F0BA 0x04F0BAu
+#define SYM_sub_4F1A6 0x04F1A6u
+#define SYM_sub_4F1B8 0x04F1B8u
+#define SYM_sub_4F1FC 0x04F1FCu
+#define SYM_sub_4F22C 0x04F22Cu
+#define SYM_sub_4F26C 0x04F26Cu
+#define SYM_sub_4F26E 0x04F26Eu
+#define SYM_sub_4F2CC 0x04F2CCu
+#define SYM_sub_4F32C 0x04F32Cu
+#define SYM_sub_4F37C 0x04F37Cu
+#define SYM_sub_4F38A 0x04F38Au
+#define SYM_sub_4F3D2 0x04F3D2u
+#define SYM_sub_4F47A 0x04F47Au
+#define SYM_sub_4F4CC 0x04F4CCu
+#define SYM_sub_4F4F8 0x04F4F8u
+#define SYM_sub_4F530 0x04F530u
+#define SYM_sub_4F5F0 0x04F5F0u
+#define SYM_sub_4F64E 0x04F64Eu
+#define SYM_sub_4F70C 0x04F70Cu
+#define SYM_sub_4F74A 0x04F74Au
+#define SYM_sub_4F75E 0x04F75Eu
+#define SYM_sub_4F768 0x04F768u
+#define SYM_sub_4F77A 0x04F77Au
+#define SYM_sub_4F78A 0x04F78Au
+#define SYM_sub_4F794 0x04F794u
+#define SYM_sub_4F7C0 0x04F7C0u
+#define SYM_sub_4F7FE 0x04F7FEu
+#define SYM_sub_4F83C 0x04F83Cu
+#define SYM_sub_4F886 0x04F886u
+#define SYM_sub_4F8F0 0x04F8F0u
+#define SYM_sub_4F956 0x04F956u
+#define SYM_sub_4FB1C 0x04FB1Cu
+#define SYM_sub_4FB3A 0x04FB3Au
+#define SYM_sub_4FBA2 0x04FBA2u
+#define SYM_sub_4FC9A 0x04FC9Au
+#define SYM_sub_4FCBA 0x04FCBAu
+#define SYM_sub_4FCD0 0x04FCD0u
+#define SYM_sub_4FD0E 0x04FD0Eu
+#define SYM_sub_4FD2C 0x04FD2Cu
+#define SYM_sub_4FD50 0x04FD50u
+#define SYM_sub_4FD76 0x04FD76u
+#define SYM_sub_4FDC6 0x04FDC6u
+#define SYM_sub_4FE08 0x04FE08u
+#define SYM_sub_4FE50 0x04FE50u
+#define SYM_sub_4FE62 0x04FE62u
+#define SYM_sub_4FE82 0x04FE82u
+#define SYM_sub_4FE94 0x04FE94u
+#define SYM_sub_4FFB0 0x04FFB0u
+#define SYM_sub_50004 0x050004u
+#define SYM_sub_50060 0x050060u
+#define SYM_sub_50120 0x050120u
+#define SYM_sub_50160 0x050160u
+#define SYM_sub_501A6 0x0501A6u
+#define SYM_sub_503AC 0x0503ACu
+#define SYM_sub_503D2 0x0503D2u
+#define SYM_sub_50430 0x050430u
+#define SYM_sub_504A0 0x0504A0u
+#define SYM_sub_505D2 0x0505D2u
+#define SYM_sub_507C6 0x0507C6u
+#define SYM_sub_509B0 0x0509B0u
+#define SYM_sub_509D2 0x0509D2u
+#define SYM_sub_50AF0 0x050AF0u
+#define SYM_sub_50BEC 0x050BECu
+#define SYM_sub_50C5C 0x050C5Cu
+#define SYM_sub_50C88 0x050C88u
+#define SYM_sub_50CD4 0x050CD4u
+#define SYM_sub_50D50 0x050D50u
+#define SYM_sub_50E0C 0x050E0Cu
+#define SYM_sub_50E5E 0x050E5Eu
+#define SYM_sub_50F3E 0x050F3Eu
+#define SYM_sub_50F54 0x050F54u
+#define SYM_sub_50F82 0x050F82u
+#define SYM_sub_51AD6 0x051AD6u
+#define SYM_sub_51B72 0x051B72u
+#define SYM_sub_51BBE 0x051BBEu
+#define SYM_sub_51C32 0x051C32u
+#define SYM_sub_51EB6 0x051EB6u
+#define SYM_sub_51EFE 0x051EFEu
+#define SYM_sub_51F76 0x051F76u
+#define SYM_sub_51FAA 0x051FAAu
+#define SYM_sub_51FE8 0x051FE8u
+#define SYM_sub_5200C 0x05200Cu
+#define SYM_sub_52028 0x052028u
+#define SYM_sub_521D6 0x0521D6u
+#define SYM_sub_5222A 0x05222Au
+#define SYM_sub_5228A 0x05228Au
+#define SYM_sub_5229E 0x05229Eu
+#define SYM_sub_522C4 0x0522C4u
+#define SYM_sub_52512 0x052512u
+#define SYM_sub_52682 0x052682u
+#define SYM_sub_52766 0x052766u
+#define SYM_sub_5279E 0x05279Eu
+#define SYM_sub_527DE 0x0527DEu
+#define SYM_sub_527F2 0x0527F2u
+#define SYM_sub_52806 0x052806u
+#define SYM_sub_5287A 0x05287Au
+#define SYM_sub_528B2 0x0528B2u
+#define SYM_sub_528D8 0x0528D8u
+#define SYM_sub_528FE 0x0528FEu
+#define SYM_sub_5293C 0x05293Cu
+#define SYM_sub_5294E 0x05294Eu
+#define SYM_sub_52990 0x052990u
+#define SYM_sub_529CE 0x0529CEu
+#define SYM_sub_52A54 0x052A54u
+#define SYM_sub_52A80 0x052A80u
+#define SYM_sub_52C34 0x052C34u
+#define SYM_sub_52EE2 0x052EE2u
+#define SYM_sub_52EE4 0x052EE4u
+#define SYM_sub_52F32 0x052F32u
+#define SYM_sub_5305A 0x05305Au
+#define SYM_sub_530EE 0x0530EEu
+#define SYM_sub_53182 0x053182u
+#define SYM_sub_53318 0x053318u
+#define SYM_sub_533D6 0x0533D6u
+#define SYM_sub_537B8 0x0537B8u
+#define SYM_sub_538E6 0x0538E6u
+#define SYM_sub_53A6A 0x053A6Au
+#define SYM_sub_53A82 0x053A82u
+#define SYM_sub_53A90 0x053A90u
+#define SYM_sub_53AC4 0x053AC4u
+#define SYM_sub_53ADE 0x053ADEu
+#define SYM_sub_53AEC 0x053AECu
+#define SYM_sub_53B06 0x053B06u
+#define SYM_sub_53B20 0x053B20u
+#define SYM_sub_53B3A 0x053B3Au
+#define SYM_sub_53B5C 0x053B5Cu
+#define SYM_sub_53B88 0x053B88u
+#define SYM_sub_53BB2 0x053BB2u
+#define SYM_sub_53C40 0x053C40u
+#define SYM_sub_53C7A 0x053C7Au
+#define SYM_sub_53C8A 0x053C8Au
+#define SYM_sub_53C9A 0x053C9Au
+#define SYM_sub_53CAA 0x053CAAu
+#define SYM_sub_53CCC 0x053CCCu
+#define SYM_sub_53CE2 0x053CE2u
+#define SYM_sub_53D2A 0x053D2Au
+#define SYM_sub_53D50 0x053D50u
+#define SYM_sub_53D7A 0x053D7Au
+#define SYM_sub_53DB8 0x053DB8u
+#define SYM_sub_53DD4 0x053DD4u
+#define SYM_sub_53DE8 0x053DE8u
+#define SYM_sub_53DFC 0x053DFCu
+#define SYM_sub_53E10 0x053E10u
+#define SYM_sub_53E32 0x053E32u
+#define SYM_sub_53E46 0x053E46u
+#define SYM_sub_53E68 0x053E68u
+#define SYM_sub_53E7C 0x053E7Cu
+#define SYM_sub_53EBE 0x053EBEu
+#define SYM_sub_53EE0 0x053EE0u
+#define SYM_sub_53F44 0x053F44u
+#define SYM_sub_53F5C 0x053F5Cu
+#define SYM_sub_53F70 0x053F70u
+#define SYM_sub_53F7A 0x053F7Au
+#define SYM_sub_53F8C 0x053F8Cu
+#define SYM_sub_54006 0x054006u
+#define SYM_sub_5401E 0x05401Eu
+#define SYM_sub_54038 0x054038u
+#define SYM_sub_54042 0x054042u
+#define SYM_sub_54056 0x054056u
+#define SYM_sub_54076 0x054076u
+#define SYM_sub_54102 0x054102u
+#define SYM_sub_5410E 0x05410Eu
+#define SYM_sub_5411A 0x05411Au
+#define SYM_sub_5412A 0x05412Au
+#define SYM_sub_54144 0x054144u
+#define SYM_sub_54158 0x054158u
+#define SYM_sub_54194 0x054194u
+#define SYM_sub_5420A 0x05420Au
+#define SYM_sub_5423C 0x05423Cu
+#define SYM_sub_54284 0x054284u
+#define SYM_sub_542C0 0x0542C0u
+#define SYM_sub_542CE 0x0542CEu
+#define SYM_sub_542E4 0x0542E4u
+#define SYM_sub_5430A 0x05430Au
+#define SYM_sub_5431E 0x05431Eu
+#define SYM_sub_54332 0x054332u
+#define SYM_sub_5434C 0x05434Cu
+#define SYM_sub_5435C 0x05435Cu
+#define SYM_sub_54372 0x054372u
+#define SYM_sub_54394 0x054394u
+#define SYM_sub_543A8 0x0543A8u
+#define SYM_sub_543BC 0x0543BCu
+#define SYM_sub_543D6 0x0543D6u
+#define SYM_sub_5440C 0x05440Cu
+#define SYM_sub_54458 0x054458u
+#define SYM_sub_54472 0x054472u
+#define SYM_sub_54484 0x054484u
+#define SYM_sub_5448A 0x05448Au
+#define SYM_sub_544CA 0x0544CAu
+#define SYM_sub_544F4 0x0544F4u
+#define SYM_sub_5450E 0x05450Eu
+#define SYM_sub_54528 0x054528u
+#define SYM_sub_54560 0x054560u
+#define SYM_sub_54576 0x054576u
+#define SYM_sub_5457C 0x05457Cu
+#define SYM_sub_545D8 0x0545D8u
+#define SYM_sub_545FA 0x0545FAu
+#define SYM_sub_54616 0x054616u
+#define SYM_sub_5463E 0x05463Eu
+#define SYM_sub_5464A 0x05464Au
+#define SYM_sub_5465C 0x05465Cu
+#define SYM_sub_5467C 0x05467Cu
+#define SYM_sub_546A6 0x0546A6u
+#define SYM_sub_546FE 0x0546FEu
+#define SYM_sub_5472E 0x05472Eu
+#define SYM_sub_547D8 0x0547D8u
+#define SYM_sub_54832 0x054832u
+#define SYM_sub_54842 0x054842u
+#define SYM_sub_548E4 0x0548E4u
+#define SYM_sub_54B84 0x054B84u
+#define SYM_sub_54BD8 0x054BD8u
+#define SYM_sub_54C7E 0x054C7Eu
+#define SYM_sub_54F48 0x054F48u
+#define SYM_sub_54F6C 0x054F6Cu
+#define SYM_sub_54F7E 0x054F7Eu
+#define SYM_sub_54F9E 0x054F9Eu
+#define SYM_sub_54FE4 0x054FE4u
+#define SYM_sub_54FFA 0x054FFAu
+#define SYM_sub_5501A 0x05501Au
+#define SYM_sub_5505A 0x05505Au
+#define SYM_sub_5507A 0x05507Au
+#define SYM_sub_5547C 0x05547Cu
+#define SYM_sub_55518 0x055518u
+#define SYM_sub_555DA 0x0555DAu
+#define SYM_sub_55600 0x055600u
+#define SYM_sub_5575E 0x05575Eu
+#define SYM_sub_557E0 0x0557E0u
+#define SYM_sub_558EE 0x0558EEu
+#define SYM_sub_5590A 0x05590Au
+#define SYM_sub_5594E 0x05594Eu
+#define SYM_sub_559D8 0x0559D8u
+#define SYM_sub_55A68 0x055A68u
+#define SYM_sub_55B9E 0x055B9Eu
+#define SYM_sub_55BF0 0x055BF0u
+#define SYM_sub_55C8C 0x055C8Cu
+#define SYM_sub_55CD6 0x055CD6u
+#define SYM_sub_55D34 0x055D34u
+#define SYM_sub_55DD0 0x055DD0u
+#define SYM_sub_55E7E 0x055E7Eu
+#define SYM_sub_55E8A 0x055E8Au
+#define SYM_sub_55EBA 0x055EBAu
+#define SYM_sub_55EF0 0x055EF0u
+#define SYM_sub_55F06 0x055F06u
+#define SYM_sub_55F34 0x055F34u
+#define SYM_sub_55F58 0x055F58u
+#define SYM_sub_55F96 0x055F96u
+#define SYM_sub_55FA8 0x055FA8u
+#define SYM_sub_55FC2 0x055FC2u
+#define SYM_sub_55FD8 0x055FD8u
+#define SYM_sub_55FE6 0x055FE6u
+#define SYM_sub_55FF2 0x055FF2u
+#define SYM_sub_5601A 0x05601Au
+#define SYM_sub_56036 0x056036u
+#define SYM_sub_5604C 0x05604Cu
+#define SYM_sub_5605C 0x05605Cu
+#define SYM_sub_56190 0x056190u
+#define SYM_sub_56224 0x056224u
+#define SYM_sub_566B6 0x0566B6u
+#define SYM_sub_5671A 0x05671Au
+#define SYM_sub_56924 0x056924u
+#define SYM_sub_5692C 0x05692Cu
+#define SYM_sub_56942 0x056942u
+#define SYM_sub_5699C 0x05699Cu
+#define SYM_sub_56A06 0x056A06u
+#define SYM_sub_56B16 0x056B16u
+#define SYM_sub_56B6C 0x056B6Cu
+#define SYM_sub_56BB0 0x056BB0u
+#define SYM_sub_56C04 0x056C04u
+#define SYM_sub_56C5C 0x056C5Cu
+#define SYM_sub_56CF4 0x056CF4u
+#define SYM_sub_56DD0 0x056DD0u
+#define SYM_sub_56E6E 0x056E6Eu
+#define SYM_sub_56E72 0x056E72u
+#define SYM_sub_56EB4 0x056EB4u
+#define SYM_sub_56EC4 0x056EC4u
+#define SYM_sub_56FF6 0x056FF6u
+#define SYM_sub_57020 0x057020u
+#define SYM_sub_57032 0x057032u
+#define SYM_sub_57044 0x057044u
+#define SYM_sub_570D8 0x0570D8u
+#define SYM_sub_570EC 0x0570ECu
+#define SYM_sub_5717A 0x05717Au
+#define SYM_sub_5719A 0x05719Au
+#define SYM_sub_571CE 0x0571CEu
+#define SYM_sub_571EA 0x0571EAu
+#define SYM_sub_5720C 0x05720Cu
 #define SYM_SoundDriver 0x082324u
-#define SYM_sub_82328 0x082328u
-#define SYM_sub_823D6 0x0823D6u
-#define SYM_sub_82552 0x082552u
-#define SYM_sub_8257C 0x08257Cu
-#define SYM_sub_825B2 0x0825B2u
-#define SYM_sub_825E4 0x0825E4u
-#define SYM_sub_82604 0x082604u
-#define SYM_sub_8264C 0x08264Cu
-#define SYM_sub_82674 0x082674u
-#define SYM_sub_826C4 0x0826C4u
-#define SYM_sub_82714 0x082714u
-#define SYM_sub_827F0 0x0827F0u
-#define SYM_sub_82802 0x082802u
-#define SYM_sub_82804 0x082804u
-#define SYM_sub_82806 0x082806u
-#define SYM_sub_82808 0x082808u
-#define SYM_sub_8280A 0x08280Au
-#define SYM_sub_8281C 0x08281Cu
-#define SYM_sub_8281E 0x08281Eu
-#define SYM_sub_82820 0x082820u
-#define SYM_sub_82822 0x082822u
-#define SYM_sub_82824 0x082824u
-#define SYM_sub_8289A 0x08289Au
-#define SYM_sub_829AA 0x0829AAu
-#define SYM_sub_82A1A 0x082A1Au
-#define SYM_sub_82A7E 0x082A7Eu
-#define SYM_sub_82A82 0x082A82u
-#define SYM_sub_82A86 0x082A86u
-#define SYM_sub_82A8A 0x082A8Au
-#define SYM_sub_82DC2 0x082DC2u
-#define SYM_sub_8329C 0x08329Cu
-#define SYM_sub_83340 0x083340u
-#define SYM_sub_833BC 0x0833BCu
-#define SYM_sub_8342A 0x08342Au
-#define SYM_sub_83454 0x083454u
-#define SYM_sub_8347C 0x08347Cu
-#define SYM_sub_83490 0x083490u
-#define SYM_sub_834D2 0x0834D2u
-#define SYM_sub_8357E 0x08357Eu
-#define SYM_sub_8358A 0x08358Au
-#define SYM_sub_83596 0x083596u
-#define SYM_sub_835A0 0x0835A0u
-#define SYM_sub_835A4 0x0835A4u
-#define SYM_sub_835B0 0x0835B0u
-#define SYM_sub_83618 0x083618u
-#define SYM_sub_8367E 0x08367Eu
-#define SYM_sub_836A0 0x0836A0u
-#define SYM_sub_83820 0x083820u
-#define SYM_sub_8382A 0x08382Au
-#define SYM_sub_8382E 0x08382Eu
-#define SYM_sub_83832 0x083832u
-#define SYM_sub_83836 0x083836u
-#define SYM_sub_8383A 0x08383Au
-#define SYM_sub_8383E 0x08383Eu
-#define SYM_sub_83842 0x083842u
-#define SYM_sub_83846 0x083846u
-#define SYM_sub_8384A 0x08384Au
-#define SYM_sub_8384E 0x08384Eu
-#define SYM_sub_83852 0x083852u
-#define SYM_sub_83856 0x083856u
-#define SYM_sub_8385A 0x08385Au
-#define SYM_sub_8385E 0x08385Eu
-#define SYM_sub_83862 0x083862u
-#define SYM_sub_83866 0x083866u
-#define SYM_sub_8386A 0x08386Au
-#define SYM_sub_8386E 0x08386Eu
-#define SYM_sub_83872 0x083872u
-#define SYM_sub_83876 0x083876u
-#define SYM_sub_8387A 0x08387Au
-#define SYM_sub_8387E 0x08387Eu
-#define SYM_sub_83882 0x083882u
-#define SYM_sub_83886 0x083886u
-#define SYM_sub_8388A 0x08388Au
-#define SYM_sub_8388E 0x08388Eu
-#define SYM_sub_83892 0x083892u
-#define SYM_sub_83896 0x083896u
-#define SYM_sub_8389A 0x08389Au
-#define SYM_sub_8389E 0x08389Eu
-#define SYM_sub_838A2 0x0838A2u
-#define SYM_sub_839DC 0x0839DCu
-#define SYM_sub_83A8E 0x083A8Eu
-#define SYM_sub_84A70 0x084A70u
-#define SYM_sub_84A96 0x084A96u
-#define SYM_sub_84ACA 0x084ACAu
-#define SYM_sub_84AFA 0x084AFAu
-#define SYM_sub_84B46 0x084B46u
-#define SYM_sub_84B98 0x084B98u
-#define SYM_sub_84BEA 0x084BEAu
-#define SYM_sub_84BF0 0x084BF0u
+#define SYM_SoundInit 0x082328u
+#define SYM_SoundDacTrack 0x0823D6u
+#define SYM_SoundFmTrack 0x082552u
+#define SYM_SoundFmNextNote 0x08257Cu
+#define SYM_SoundFmNote 0x0825B2u
+#define SYM_SoundSetDuration 0x0825E4u
+#define SYM_SoundNoteStart 0x082604u
+#define SYM_SoundNoteFill 0x08264Cu
+#define SYM_SoundModulate 0x082674u
+#define SYM_SoundFmNoteFreq 0x0826C4u
+#define SYM_SoundFreq 0x082714u
+#define SYM_SoundPanStart 0x0827F0u
+#define SYM_SoundPan0Start 0x082802u
+#define SYM_SoundPan1Start 0x082804u
+#define SYM_SoundPan2Start 0x082806u
+#define SYM_SoundPan3Start 0x082808u
+#define SYM_SoundPanStep 0x08280Au
+#define SYM_SoundPan0Step 0x08281Cu
+#define SYM_SoundPan1Step 0x08281Eu
+#define SYM_SoundPan2Step 0x082820u
+#define SYM_SoundPan3Step 0x082822u
+#define SYM_SoundPanRestart 0x082824u
+#define SYM_SoundWritePan 0x08289Au
+#define SYM_SoundTakeRequests 0x0829AAu
+#define SYM_SoundPlayRequest 0x082A1Au
+#define SYM_SoundCmdFadeOut 0x082A7Eu
+#define SYM_SoundCmdStopEffects 0x082A82u
+#define SYM_SoundCmdStopSpecial 0x082A86u
+#define SYM_SoundCmdStop 0x082A8Au
+#define SYM_SoundSampleHeader 0x082DC2u
+#define SYM_SoundStopEffects 0x08329Cu
+#define SYM_SoundStopSpecial 0x083340u
+#define SYM_SoundFadeOut 0x0833BCu
+#define SYM_SoundTempo 0x08342Au
+#define SYM_SoundSilenceOps 0x083454u
+#define SYM_SoundKeyOffAll 0x08347Cu
+#define SYM_SoundSilenceTl 0x083490u
+#define SYM_SoundClearMusic 0x0834D2u
+#define SYM_SoundNoteOff 0x08357Eu
+#define SYM_SoundKeyOff 0x08358Au
+#define SYM_SoundYmFree 0x083596u
+#define SYM_SoundYm 0x0835A0u
+#define SYM_SoundYmChannel 0x0835A4u
+#define SYM_SoundYm1 0x0835B0u
+#define SYM_SoundYm2 0x083618u
+#define SYM_SoundDelay 0x08367Eu
+#define SYM_SoundDuck 0x0836A0u
+#define SYM_SoundCommand 0x083820u
+#define SYM_SoundCmdPan 0x08382Au
+#define SYM_SoundCmdDetune 0x08382Eu
+#define SYM_SoundCmdComm 0x083832u
+#define SYM_SoundCmdSilence 0x083836u
+#define SYM_SoundCmdPanAnim 0x08383Au
+#define SYM_SoundCmdVolumeFmPsg 0x08383Eu
+#define SYM_SoundCmdVolumeFm 0x083842u
+#define SYM_SoundCmdTie 0x083846u
+#define SYM_SoundCmdNoteFill 0x08384Au
+#define SYM_SoundCmdLfo 0x08384Eu
+#define SYM_SoundCmdTempo 0x083852u
+#define SYM_SoundCmdQueue 0x083856u
+#define SYM_SoundCmdVolumePsg 0x08385Au
+#define SYM_SoundCmdYmChannel 0x08385Eu
+#define SYM_SoundCmdYm 0x083862u
+#define SYM_SoundCmdVoice 0x083866u
+#define SYM_SoundCmdModulation 0x08386Au
+#define SYM_SoundCmdEnvelopeFmPsg 0x08386Eu
+#define SYM_SoundCmdStopTrack 0x083872u
+#define SYM_SoundCmdNoise 0x083876u
+#define SYM_SoundCmdEnvelope 0x08387Au
+#define SYM_SoundCmdVolEnvelope 0x08387Eu
+#define SYM_SoundCmdJump 0x083882u
+#define SYM_SoundCmdLoop 0x083886u
+#define SYM_SoundCmdCall 0x08388Au
+#define SYM_SoundCmdReturn 0x08388Eu
+#define SYM_SoundCmdDivider 0x083892u
+#define SYM_SoundCmdTranspose 0x083896u
+#define SYM_SoundCmdModOn 0x08389Au
+#define SYM_SoundCmdModOff 0x08389Eu
+#define SYM_SoundCmdFm3 0x0838A2u
+#define SYM_SoundLoadVoice 0x0839DCu
+#define SYM_SoundFmVolume 0x083A8Eu
+#define SYM_SoundPsgTrack 0x084A70u
+#define SYM_SoundPsgNextNote 0x084A96u
+#define SYM_SoundPsgNote 0x084ACAu
+#define SYM_SoundPsgNoteFreq 0x084AFAu
+#define SYM_SoundPsgEnvelope 0x084B46u
+#define SYM_SoundPsgSetVolume 0x084B98u
+#define SYM_SoundPsgNoteOff 0x084BEAu
+#define SYM_SoundPsgOff 0x084BF0u
 
 /* work RAM, offsets ($FFxxxx & $FFFF) */
 enum {
@@ -1346,8 +3187,30 @@ enum {
     v_soundDelay = 0xF762,
     v_soundNext = 0xF764,
     v_vdpRegs = 0xF7D0,
+    v_sndPriority = 0xF800,
+    v_sndTempoCount = 0xF801,
+    v_sndTempo = 0xF802,
+    v_sndComm = 0xF803,
+    v_sndFadeSteps = 0xF804,
+    v_sndFadeDelay = 0xF806,
     v_soundPause = 0xF807,
+    v_sndDacPlayed = 0xF808,
+    v_sndRequest = 0xF809,
     v_soundQueue = 0xF80A,
+    v_sndGroup = 0xF80E,
+    v_sndFm3Special = 0xF80F,
+    v_sndFm3Freqs = 0xF810,
+    v_sndVoices = 0xF820,
+    v_sndSpecialVoices = 0xF824,
+    v_sndDuck = 0xF828,
+    v_sndDuckFm = 0xF829,
+    v_sndDuckPsg = 0xF82A,
+    v_sndVoiceDuck = 0xF82B,
+    v_sndVoiceSlot = 0xF82C,
+    v_sndTracks = 0xF840,
+    v_sndSpecialFm = 0xFB40,
+    v_sndSpecialPsg = 0xFB70,
+    v_sndTotalLevels = 0xFBA0,
     v_padId = 0xFF06,
     v_random = 0xFF08,
     v_buttonMap = 0xFF20,
@@ -1372,14 +3235,19 @@ static const struct sym rom_syms[] = {
     { 0x0013BCu, "sub_013BC" },
     { 0x0013DEu, "sub_013DE" },
     { 0x001436u, "sub_01436" },
+    { 0x00147Eu, "sub_0147E" },
     { 0x0014B6u, "sub_014B6" },
     { 0x0014EEu, "sub_014EE" },
     { 0x001546u, "sub_01546" },
     { 0x0015BCu, "sub_015BC" },
     { 0x0015F4u, "sub_015F4" },
     { 0x00162Cu, "sub_0162C" },
+    { 0x001662u, "sub_01662" },
     { 0x00169Au, "sub_0169A" },
     { 0x001782u, "sub_01782" },
+    { 0x00195Cu, "sub_0195C" },
+    { 0x001ADCu, "sub_01ADC" },
+    { 0x001B24u, "sub_01B24" },
     { 0x001F6Au, "sub_01F6A" },
     { 0x001FC8u, "sub_01FC8" },
     { 0x001FE2u, "sub_01FE2" },
@@ -1462,13 +3330,16 @@ static const struct sym rom_syms[] = {
     { 0x0034E4u, "sub_034E4" },
     { 0x0034EEu, "QueueSound" },
     { 0x00354Au, "sub_0354A" },
+    { 0x00355Au, "sub_0355A" },
     { 0x003564u, "sub_03564" },
     { 0x003580u, "sub_03580" },
     { 0x003954u, "sub_03954" },
     { 0x003980u, "Random" },
     { 0x0039AAu, "sub_039AA" },
     { 0x003ABAu, "sub_03ABA" },
+    { 0x003ADEu, "sub_03ADE" },
     { 0x003AE4u, "sub_03AE4" },
+    { 0x003B28u, "sub_03B28" },
     { 0x003B32u, "sub_03B32" },
     { 0x003B66u, "sub_03B66" },
     { 0x003B9Au, "sub_03B9A" },
@@ -1477,13 +3348,21 @@ static const struct sym rom_syms[] = {
     { 0x003C26u, "sub_03C26" },
     { 0x003E5Au, "sub_03E5A" },
     { 0x003F3Eu, "sub_03F3E" },
+    { 0x004030u, "sub_04030" },
     { 0x004094u, "sub_04094" },
     { 0x0040C0u, "sub_040C0" },
     { 0x0040E8u, "sub_040E8" },
     { 0x00410Au, "sub_0410A" },
+    { 0x00411Cu, "sub_0411C" },
     { 0x004132u, "sub_04132" },
+    { 0x00415Eu, "sub_0415E" },
+    { 0x0041A8u, "sub_041A8" },
+    { 0x004258u, "sub_04258" },
+    { 0x0042A4u, "sub_042A4" },
     { 0x004316u, "sub_04316" },
     { 0x004336u, "sub_04336" },
+    { 0x004360u, "sub_04360" },
+    { 0x004368u, "sub_04368" },
     { 0x004386u, "sub_04386" },
     { 0x004594u, "sub_04594" },
     { 0x0045D2u, "sub_045D2" },
@@ -1521,6 +3400,7 @@ static const struct sym rom_syms[] = {
     { 0x0078C0u, "sub_078C0" },
     { 0x007924u, "sub_07924" },
     { 0x007988u, "sub_07988" },
+    { 0x0081B4u, "sub_081B4" },
     { 0x009322u, "sub_09322" },
     { 0x009478u, "sub_09478" },
     { 0x00959Au, "sub_0959A" },
@@ -1559,6 +3439,8 @@ static const struct sym rom_syms[] = {
     { 0x00AF82u, "sub_0AF82" },
     { 0x00AF94u, "sub_0AF94" },
     { 0x00AFB8u, "sub_0AFB8" },
+    { 0x00B00Eu, "sub_0B00E" },
+    { 0x00B018u, "sub_0B018" },
     { 0x00B026u, "sub_0B026" },
     { 0x00B03Au, "sub_0B03A" },
     { 0x00B088u, "sub_0B088" },
@@ -1604,7 +3486,25 @@ static const struct sym rom_syms[] = {
     { 0x00CB26u, "sub_0CB26" },
     { 0x00CB32u, "sub_0CB32" },
     { 0x00CB56u, "sub_0CB56" },
+    { 0x00CB78u, "sub_0CB78" },
     { 0x00CB8Cu, "sub_0CB8C" },
+    { 0x00CB9Eu, "sub_0CB9E" },
+    { 0x00CBBAu, "sub_0CBBA" },
+    { 0x00CBBEu, "sub_0CBBE" },
+    { 0x00CBD0u, "sub_0CBD0" },
+    { 0x00CC06u, "sub_0CC06" },
+    { 0x00CC3Cu, "sub_0CC3C" },
+    { 0x00CC4Eu, "sub_0CC4E" },
+    { 0x00CC84u, "sub_0CC84" },
+    { 0x00CCA2u, "sub_0CCA2" },
+    { 0x00CCC8u, "sub_0CCC8" },
+    { 0x00CD0Au, "sub_0CD0A" },
+    { 0x00CD66u, "sub_0CD66" },
+    { 0x00CD90u, "sub_0CD90" },
+    { 0x00CDBCu, "sub_0CDBC" },
+    { 0x00CDE2u, "sub_0CDE2" },
+    { 0x00CDFAu, "sub_0CDFA" },
+    { 0x00CE0Eu, "sub_0CE0E" },
     { 0x00CE2Eu, "sub_0CE2E" },
     { 0x00CE58u, "sub_0CE58" },
     { 0x00CEA6u, "sub_0CEA6" },
@@ -1615,7 +3515,25 @@ static const struct sym rom_syms[] = {
     { 0x00CFC2u, "sub_0CFC2" },
     { 0x00CFDEu, "sub_0CFDE" },
     { 0x00D01Eu, "sub_0D01E" },
+    { 0x00D08Eu, "sub_0D08E" },
     { 0x00D0ACu, "sub_0D0AC" },
+    { 0x00D0B4u, "sub_0D0B4" },
+    { 0x00D140u, "sub_0D140" },
+    { 0x00D1FEu, "sub_0D1FE" },
+    { 0x00D286u, "sub_0D286" },
+    { 0x00D2B6u, "sub_0D2B6" },
+    { 0x00D3A6u, "sub_0D3A6" },
+    { 0x00D422u, "sub_0D422" },
+    { 0x00D468u, "sub_0D468" },
+    { 0x00D49Eu, "sub_0D49E" },
+    { 0x00D4BAu, "sub_0D4BA" },
+    { 0x00D4BEu, "sub_0D4BE" },
+    { 0x00D538u, "sub_0D538" },
+    { 0x00D594u, "sub_0D594" },
+    { 0x00D5BCu, "sub_0D5BC" },
+    { 0x00D5C8u, "sub_0D5C8" },
+    { 0x00D624u, "sub_0D624" },
+    { 0x00D654u, "sub_0D654" },
     { 0x00D6D6u, "sub_0D6D6" },
     { 0x00D714u, "sub_0D714" },
     { 0x00D73Eu, "sub_0D73E" },
@@ -1626,64 +3544,250 @@ static const struct sym rom_syms[] = {
     { 0x00D9DCu, "sub_0D9DC" },
     { 0x00D9F2u, "sub_0D9F2" },
     { 0x00DA22u, "sub_0DA22" },
+    { 0x00DA40u, "sub_0DA40" },
+    { 0x00DA44u, "sub_0DA44" },
+    { 0x00DA5Au, "sub_0DA5A" },
+    { 0x00DA94u, "sub_0DA94" },
+    { 0x00DAEAu, "sub_0DAEA" },
+    { 0x00DAF4u, "sub_0DAF4" },
+    { 0x00DB04u, "sub_0DB04" },
+    { 0x00DB2Eu, "sub_0DB2E" },
+    { 0x00DB64u, "sub_0DB64" },
+    { 0x00DB7Eu, "sub_0DB7E" },
+    { 0x00DB9Eu, "sub_0DB9E" },
+    { 0x00DCFCu, "sub_0DCFC" },
+    { 0x00DD0Eu, "sub_0DD0E" },
+    { 0x00DD2Eu, "sub_0DD2E" },
+    { 0x00DD5Eu, "sub_0DD5E" },
+    { 0x00DDA6u, "sub_0DDA6" },
+    { 0x00DDE8u, "sub_0DDE8" },
     { 0x00DE2Eu, "sub_0DE2E" },
+    { 0x00DE44u, "sub_0DE44" },
+    { 0x00DE4Eu, "sub_0DE4E" },
+    { 0x00DE60u, "sub_0DE60" },
+    { 0x00DE8Eu, "sub_0DE8E" },
+    { 0x00DEA2u, "sub_0DEA2" },
+    { 0x00DEAAu, "sub_0DEAA" },
+    { 0x00DECAu, "sub_0DECA" },
+    { 0x00DEEEu, "sub_0DEEE" },
+    { 0x00DF26u, "sub_0DF26" },
+    { 0x00DF6Cu, "sub_0DF6C" },
+    { 0x00DF8Eu, "sub_0DF8E" },
+    { 0x00DF92u, "sub_0DF92" },
+    { 0x00DFD2u, "sub_0DFD2" },
+    { 0x00DFDEu, "sub_0DFDE" },
+    { 0x00E056u, "sub_0E056" },
+    { 0x00E084u, "sub_0E084" },
+    { 0x00E09Au, "sub_0E09A" },
+    { 0x00E0A2u, "sub_0E0A2" },
+    { 0x00E110u, "sub_0E110" },
+    { 0x00E1C0u, "sub_0E1C0" },
+    { 0x00E1D6u, "sub_0E1D6" },
+    { 0x00E1E8u, "sub_0E1E8" },
+    { 0x00E1F2u, "sub_0E1F2" },
+    { 0x00E2F6u, "sub_0E2F6" },
+    { 0x00E34Eu, "sub_0E34E" },
+    { 0x00E3C0u, "sub_0E3C0" },
     { 0x00E42Cu, "sub_0E42C" },
+    { 0x00E4DEu, "sub_0E4DE" },
+    { 0x00E4FAu, "sub_0E4FA" },
+    { 0x00E4FCu, "sub_0E4FC" },
+    { 0x00E512u, "sub_0E512" },
+    { 0x00E54Eu, "sub_0E54E" },
+    { 0x00E570u, "sub_0E570" },
+    { 0x00E5B6u, "sub_0E5B6" },
+    { 0x00E5D0u, "sub_0E5D0" },
+    { 0x00E5EAu, "sub_0E5EA" },
+    { 0x00E602u, "sub_0E602" },
+    { 0x00E636u, "sub_0E636" },
+    { 0x00E644u, "sub_0E644" },
+    { 0x00E656u, "sub_0E656" },
+    { 0x00E67Au, "sub_0E67A" },
+    { 0x00E7D8u, "sub_0E7D8" },
+    { 0x00E830u, "sub_0E830" },
+    { 0x00E846u, "sub_0E846" },
+    { 0x00EFE8u, "sub_0EFE8" },
     { 0x00F0F0u, "sub_0F0F0" },
+    { 0x00F19Au, "sub_0F19A" },
+    { 0x00F1ECu, "sub_0F1EC" },
+    { 0x00F218u, "sub_0F218" },
+    { 0x00F242u, "sub_0F242" },
+    { 0x00F26Cu, "sub_0F26C" },
+    { 0x00F288u, "sub_0F288" },
+    { 0x00F304u, "sub_0F304" },
+    { 0x00F31Cu, "sub_0F31C" },
+    { 0x00F350u, "sub_0F350" },
+    { 0x00F3E0u, "sub_0F3E0" },
+    { 0x00F402u, "sub_0F402" },
+    { 0x00F42Cu, "sub_0F42C" },
+    { 0x00F448u, "sub_0F448" },
+    { 0x00F484u, "sub_0F484" },
+    { 0x00F4C6u, "sub_0F4C6" },
+    { 0x00F528u, "sub_0F528" },
+    { 0x00F560u, "sub_0F560" },
+    { 0x00F58Eu, "sub_0F58E" },
+    { 0x00F5EEu, "sub_0F5EE" },
+    { 0x00F624u, "sub_0F624" },
+    { 0x00F662u, "sub_0F662" },
+    { 0x00F67Cu, "sub_0F67C" },
+    { 0x00F686u, "sub_0F686" },
+    { 0x00F6A6u, "sub_0F6A6" },
+    { 0x00F6C4u, "sub_0F6C4" },
+    { 0x00F6FAu, "sub_0F6FA" },
+    { 0x00F724u, "sub_0F724" },
+    { 0x00F752u, "sub_0F752" },
+    { 0x00F788u, "sub_0F788" },
+    { 0x00F7FAu, "sub_0F7FA" },
+    { 0x00F89Cu, "sub_0F89C" },
+    { 0x00F8B4u, "sub_0F8B4" },
+    { 0x00F8D0u, "sub_0F8D0" },
+    { 0x00F914u, "sub_0F914" },
+    { 0x00F950u, "sub_0F950" },
+    { 0x00FA8Au, "sub_0FA8A" },
+    { 0x00FA94u, "sub_0FA94" },
+    { 0x00FAAAu, "sub_0FAAA" },
+    { 0x00FAE0u, "sub_0FAE0" },
+    { 0x00FAF8u, "sub_0FAF8" },
+    { 0x00FB3Au, "sub_0FB3A" },
+    { 0x00FB72u, "sub_0FB72" },
+    { 0x00FBA8u, "sub_0FBA8" },
+    { 0x00FBD8u, "sub_0FBD8" },
+    { 0x00FC74u, "sub_0FC74" },
+    { 0x00FC8Cu, "sub_0FC8C" },
+    { 0x00FCF4u, "sub_0FCF4" },
+    { 0x00FD08u, "sub_0FD08" },
+    { 0x00FD32u, "sub_0FD32" },
+    { 0x00FE68u, "sub_0FE68" },
+    { 0x00FEA0u, "sub_0FEA0" },
+    { 0x00FEC0u, "sub_0FEC0" },
+    { 0x00FEDEu, "sub_0FEDE" },
     { 0x00FF16u, "sub_0FF16" },
     { 0x00FF4Au, "sub_0FF4A" },
+    { 0x00FF54u, "sub_0FF54" },
+    { 0x010026u, "sub_10026" },
+    { 0x010044u, "sub_10044" },
     { 0x010060u, "sub_10060" },
     { 0x010068u, "sub_10068" },
     { 0x010086u, "sub_10086" },
+    { 0x01019Au, "sub_1019A" },
     { 0x010286u, "sub_10286" },
     { 0x0102AEu, "sub_102AE" },
     { 0x0102B8u, "sub_102B8" },
     { 0x0102E0u, "sub_102E0" },
     { 0x0102ECu, "sub_102EC" },
     { 0x0102FCu, "sub_102FC" },
+    { 0x010352u, "sub_10352" },
+    { 0x01035Au, "sub_1035A" },
+    { 0x010366u, "sub_10366" },
     { 0x0103B0u, "sub_103B0" },
     { 0x0103D4u, "sub_103D4" },
     { 0x0103DCu, "sub_103DC" },
     { 0x0103FAu, "sub_103FA" },
     { 0x010496u, "sub_10496" },
     { 0x0104B0u, "sub_104B0" },
+    { 0x0106F2u, "sub_106F2" },
     { 0x0106FEu, "sub_106FE" },
+    { 0x010704u, "sub_10704" },
+    { 0x010894u, "sub_10894" },
+    { 0x0108A4u, "sub_108A4" },
+    { 0x0109CEu, "sub_109CE" },
     { 0x010AE4u, "sub_10AE4" },
+    { 0x010AECu, "sub_10AEC" },
     { 0x010AF4u, "sub_10AF4" },
     { 0x010AFAu, "sub_10AFA" },
     { 0x010C18u, "sub_10C18" },
     { 0x010D16u, "sub_10D16" },
     { 0x010DB2u, "sub_10DB2" },
     { 0x010E14u, "sub_10E14" },
+    { 0x010EC6u, "sub_10EC6" },
     { 0x010F4Eu, "sub_10F4E" },
+    { 0x011046u, "sub_11046" },
     { 0x011058u, "sub_11058" },
+    { 0x011170u, "sub_11170" },
     { 0x01119Eu, "sub_1119E" },
     { 0x0111B4u, "sub_111B4" },
     { 0x0111DAu, "sub_111DA" },
     { 0x01127Eu, "sub_1127E" },
     { 0x011292u, "sub_11292" },
     { 0x0116A8u, "sub_116A8" },
+    { 0x0116ACu, "sub_116AC" },
     { 0x011722u, "sub_11722" },
     { 0x01176Au, "sub_1176A" },
     { 0x011780u, "sub_11780" },
+    { 0x0117E2u, "sub_117E2" },
+    { 0x011842u, "sub_11842" },
     { 0x01188Cu, "sub_1188C" },
+    { 0x0118D6u, "sub_118D6" },
     { 0x011938u, "sub_11938" },
+    { 0x0119C8u, "sub_119C8" },
+    { 0x011A5Cu, "sub_11A5C" },
+    { 0x011AB0u, "sub_11AB0" },
+    { 0x011AF4u, "sub_11AF4" },
+    { 0x011B9Cu, "sub_11B9C" },
+    { 0x011C00u, "sub_11C00" },
+    { 0x011C14u, "sub_11C14" },
+    { 0x011C70u, "sub_11C70" },
+    { 0x011D34u, "sub_11D34" },
     { 0x011DD2u, "sub_11DD2" },
     { 0x011E86u, "sub_11E86" },
     { 0x011EAAu, "sub_11EAA" },
     { 0x011ECEu, "sub_11ECE" },
     { 0x011EEEu, "sub_11EEE" },
+    { 0x011F0Eu, "sub_11F0E" },
+    { 0x011F32u, "sub_11F32" },
+    { 0x011F56u, "sub_11F56" },
     { 0x011F7Eu, "sub_11F7E" },
+    { 0x011FA2u, "sub_11FA2" },
     { 0x011FBEu, "sub_11FBE" },
+    { 0x011FE2u, "sub_11FE2" },
+    { 0x012006u, "sub_12006" },
+    { 0x01202Au, "sub_1202A" },
+    { 0x012046u, "sub_12046" },
+    { 0x012068u, "sub_12068" },
+    { 0x012090u, "sub_12090" },
+    { 0x0120B4u, "sub_120B4" },
+    { 0x0120CCu, "sub_120CC" },
+    { 0x0120F0u, "sub_120F0" },
+    { 0x012112u, "sub_12112" },
+    { 0x012128u, "sub_12128" },
+    { 0x01213Eu, "sub_1213E" },
+    { 0x012154u, "sub_12154" },
+    { 0x012156u, "sub_12156" },
+    { 0x012184u, "sub_12184" },
     { 0x01219Eu, "sub_1219E" },
     { 0x0121DEu, "sub_121DE" },
+    { 0x0121F0u, "sub_121F0" },
     { 0x01221Cu, "sub_1221C" },
     { 0x01225Cu, "sub_1225C" },
     { 0x0122A0u, "sub_122A0" },
     { 0x0122AEu, "sub_122AE" },
     { 0x0122B8u, "sub_122B8" },
     { 0x0122C2u, "sub_122C2" },
+    { 0x0122CCu, "sub_122CC" },
+    { 0x0122D6u, "sub_122D6" },
+    { 0x0122E0u, "sub_122E0" },
+    { 0x0122EAu, "sub_122EA" },
     { 0x0122F4u, "sub_122F4" },
+    { 0x012330u, "sub_12330" },
     { 0x012372u, "sub_12372" },
+    { 0x01237Cu, "sub_1237C" },
+    { 0x012386u, "sub_12386" },
+    { 0x012390u, "sub_12390" },
+    { 0x01239Au, "sub_1239A" },
+    { 0x0123ACu, "sub_123AC" },
+    { 0x0123B6u, "sub_123B6" },
+    { 0x0123C0u, "sub_123C0" },
+    { 0x0123DEu, "sub_123DE" },
+    { 0x0124AAu, "sub_124AA" },
+    { 0x0124CCu, "sub_124CC" },
+    { 0x012538u, "sub_12538" },
+    { 0x01256Eu, "sub_1256E" },
+    { 0x012584u, "sub_12584" },
+    { 0x01259Au, "sub_1259A" },
+    { 0x0125B0u, "sub_125B0" },
+    { 0x0125DAu, "sub_125DA" },
+    { 0x0125EEu, "sub_125EE" },
+    { 0x012648u, "sub_12648" },
     { 0x012734u, "sub_12734" },
     { 0x012758u, "sub_12758" },
     { 0x012B68u, "sub_12B68" },
@@ -1705,6 +3809,9 @@ static const struct sym rom_syms[] = {
     { 0x014190u, "sub_14190" },
     { 0x0142D8u, "sub_142D8" },
     { 0x0142ECu, "sub_142EC" },
+    { 0x014304u, "sub_14304" },
+    { 0x014386u, "sub_14386" },
+    { 0x014416u, "sub_14416" },
     { 0x0144A6u, "sub_144A6" },
     { 0x0144CCu, "sub_144CC" },
     { 0x0144EAu, "sub_144EA" },
@@ -1723,8 +3830,10 @@ static const struct sym rom_syms[] = {
     { 0x014AF8u, "sub_14AF8" },
     { 0x014B5Au, "sub_14B5A" },
     { 0x014C72u, "sub_14C72" },
+    { 0x014C86u, "sub_14C86" },
     { 0x014CAAu, "sub_14CAA" },
     { 0x014CB2u, "sub_14CB2" },
+    { 0x014CC4u, "sub_14CC4" },
     { 0x014CCEu, "sub_14CCE" },
     { 0x014CD6u, "sub_14CD6" },
     { 0x014CE8u, "sub_14CE8" },
@@ -1738,6 +3847,7 @@ static const struct sym rom_syms[] = {
     { 0x014D7Au, "sub_14D7A" },
     { 0x014D8Au, "sub_14D8A" },
     { 0x014D9Cu, "sub_14D9C" },
+    { 0x014DD6u, "sub_14DD6" },
     { 0x014DF8u, "sub_14DF8" },
     { 0x014DFCu, "sub_14DFC" },
     { 0x014E00u, "sub_14E00" },
@@ -1745,6 +3855,7 @@ static const struct sym rom_syms[] = {
     { 0x014E20u, "sub_14E20" },
     { 0x014E34u, "sub_14E34" },
     { 0x014E44u, "sub_14E44" },
+    { 0x014E88u, "sub_14E88" },
     { 0x014EAAu, "sub_14EAA" },
     { 0x014EAEu, "sub_14EAE" },
     { 0x014EB2u, "sub_14EB2" },
@@ -1793,6 +3904,7 @@ static const struct sym rom_syms[] = {
     { 0x01635Au, "sub_1635A" },
     { 0x0163BEu, "sub_163BE" },
     { 0x016402u, "sub_16402" },
+    { 0x0164B0u, "sub_164B0" },
     { 0x0164FCu, "sub_164FC" },
     { 0x01652Cu, "sub_1652C" },
     { 0x0165C2u, "sub_165C2" },
@@ -1801,6 +3913,9 @@ static const struct sym rom_syms[] = {
     { 0x01674Au, "sub_1674A" },
     { 0x0167EEu, "sub_167EE" },
     { 0x016890u, "sub_16890" },
+    { 0x016902u, "sub_16902" },
+    { 0x016928u, "sub_16928" },
+    { 0x01692Cu, "sub_1692C" },
     { 0x016B04u, "sub_16B04" },
     { 0x016B24u, "sub_16B24" },
     { 0x016B5Cu, "sub_16B5C" },
@@ -1880,18 +3995,41 @@ static const struct sym rom_syms[] = {
     { 0x019992u, "sub_19992" },
     { 0x0199F4u, "sub_199F4" },
     { 0x019A10u, "sub_19A10" },
+    { 0x019A6Cu, "sub_19A6C" },
+    { 0x019A90u, "sub_19A90" },
+    { 0x019AB4u, "sub_19AB4" },
+    { 0x019B14u, "sub_19B14" },
     { 0x019B32u, "sub_19B32" },
+    { 0x019B34u, "sub_19B34" },
+    { 0x019B40u, "sub_19B40" },
+    { 0x019B80u, "sub_19B80" },
+    { 0x019BB0u, "sub_19BB0" },
     { 0x019C5Eu, "sub_19C5E" },
     { 0x019C82u, "sub_19C82" },
     { 0x019CA6u, "sub_19CA6" },
     { 0x019CECu, "sub_19CEC" },
     { 0x019D20u, "sub_19D20" },
+    { 0x019D42u, "sub_19D42" },
+    { 0x019D4Eu, "sub_19D4E" },
     { 0x019D5Cu, "sub_19D5C" },
     { 0x019D64u, "sub_19D64" },
+    { 0x019D6Cu, "sub_19D6C" },
+    { 0x019D72u, "sub_19D72" },
     { 0x019D82u, "sub_19D82" },
     { 0x019DAEu, "sub_19DAE" },
     { 0x019E06u, "sub_19E06" },
+    { 0x019E56u, "sub_19E56" },
+    { 0x019E9Au, "sub_19E9A" },
+    { 0x019EE4u, "sub_19EE4" },
+    { 0x019F36u, "sub_19F36" },
+    { 0x019F70u, "sub_19F70" },
+    { 0x01A01Cu, "sub_1A01C" },
+    { 0x01A06Au, "sub_1A06A" },
+    { 0x01A0BAu, "sub_1A0BA" },
     { 0x01A0C8u, "sub_1A0C8" },
+    { 0x01A122u, "sub_1A122" },
+    { 0x01A152u, "sub_1A152" },
+    { 0x01A1F2u, "sub_1A1F2" },
     { 0x01A280u, "sub_1A280" },
     { 0x01A29Cu, "sub_1A29C" },
     { 0x01A2FAu, "sub_1A2FA" },
@@ -1904,6 +4042,7 @@ static const struct sym rom_syms[] = {
     { 0x01B410u, "sub_1B410" },
     { 0x01B44Cu, "sub_1B44C" },
     { 0x01B746u, "sub_1B746" },
+    { 0x01B784u, "sub_1B784" },
     { 0x01B8B8u, "sub_1B8B8" },
     { 0x01B8CAu, "sub_1B8CA" },
     { 0x01B980u, "sub_1B980" },
@@ -1913,11 +4052,13 @@ static const struct sym rom_syms[] = {
     { 0x01C03Cu, "sub_1C03C" },
     { 0x01C042u, "sub_1C042" },
     { 0x01C050u, "sub_1C050" },
+    { 0x01C0A4u, "sub_1C0A4" },
     { 0x01C11Cu, "sub_1C11C" },
     { 0x01C144u, "sub_1C144" },
     { 0x01C16Au, "sub_1C16A" },
     { 0x01C288u, "sub_1C288" },
     { 0x01C304u, "sub_1C304" },
+    { 0x01C398u, "sub_1C398" },
     { 0x01C3FAu, "sub_1C3FA" },
     { 0x01C546u, "sub_1C546" },
     { 0x01C65Cu, "sub_1C65C" },
@@ -1995,6 +4136,28 @@ static const struct sym rom_syms[] = {
     { 0x01E7DEu, "sub_1E7DE" },
     { 0x01E83Eu, "sub_1E83E" },
     { 0x01E854u, "sub_1E854" },
+    { 0x01E86Au, "sub_1E86A" },
+    { 0x01E8F6u, "sub_1E8F6" },
+    { 0x01E924u, "sub_1E924" },
+    { 0x01E996u, "sub_1E996" },
+    { 0x01E9B0u, "sub_1E9B0" },
+    { 0x01E9D8u, "sub_1E9D8" },
+    { 0x01EA22u, "sub_1EA22" },
+    { 0x01EA9Au, "sub_1EA9A" },
+    { 0x01EAAEu, "sub_1EAAE" },
+    { 0x01EAFAu, "sub_1EAFA" },
+    { 0x01EB2Cu, "sub_1EB2C" },
+    { 0x01EB4Eu, "sub_1EB4E" },
+    { 0x01EB66u, "sub_1EB66" },
+    { 0x01EB9Eu, "sub_1EB9E" },
+    { 0x01EBB6u, "sub_1EBB6" },
+    { 0x01EC20u, "sub_1EC20" },
+    { 0x01EC2Au, "sub_1EC2A" },
+    { 0x01EC34u, "sub_1EC34" },
+    { 0x01ED38u, "sub_1ED38" },
+    { 0x01ED3Cu, "sub_1ED3C" },
+    { 0x01ED62u, "sub_1ED62" },
+    { 0x01ED7Cu, "sub_1ED7C" },
     { 0x01EE9Eu, "sub_1EE9E" },
     { 0x01F002u, "sub_1F002" },
     { 0x01F02Eu, "sub_1F02E" },
@@ -2084,6 +4247,17 @@ static const struct sym rom_syms[] = {
     { 0x023CBAu, "sub_23CBA" },
     { 0x023E16u, "sub_23E16" },
     { 0x023E82u, "sub_23E82" },
+    { 0x026700u, "sub_26700" },
+    { 0x0267CAu, "sub_267CA" },
+    { 0x0268D8u, "sub_268D8" },
+    { 0x0268E8u, "sub_268E8" },
+    { 0x02690Eu, "sub_2690E" },
+    { 0x026928u, "sub_26928" },
+    { 0x026942u, "sub_26942" },
+    { 0x02695Cu, "sub_2695C" },
+    { 0x026980u, "sub_26980" },
+    { 0x0269B4u, "sub_269B4" },
+    { 0x0269C4u, "sub_269C4" },
     { 0x0269E6u, "sub_269E6" },
     { 0x026A00u, "sub_26A00" },
     { 0x026A1Au, "sub_26A1A" },
@@ -2099,30 +4273,44 @@ static const struct sym rom_syms[] = {
     { 0x026DE0u, "sub_26DE0" },
     { 0x026E4Cu, "sub_26E4C" },
     { 0x0272BEu, "sub_272BE" },
+    { 0x027302u, "sub_27302" },
+    { 0x0274CAu, "sub_274CA" },
     { 0x0275C6u, "sub_275C6" },
     { 0x027680u, "sub_27680" },
     { 0x027692u, "sub_27692" },
     { 0x027778u, "sub_27778" },
     { 0x0277FAu, "sub_277FA" },
     { 0x029E2Eu, "sub_29E2E" },
+    { 0x029E58u, "sub_29E58" },
     { 0x029E66u, "sub_29E66" },
+    { 0x029E82u, "sub_29E82" },
     { 0x029E9Eu, "sub_29E9E" },
     { 0x029EACu, "sub_29EAC" },
+    { 0x029EBAu, "sub_29EBA" },
     { 0x029EC8u, "sub_29EC8" },
     { 0x029ED0u, "sub_29ED0" },
+    { 0x029EDEu, "sub_29EDE" },
+    { 0x029F08u, "sub_29F08" },
+    { 0x029F24u, "sub_29F24" },
     { 0x029F36u, "sub_29F36" },
     { 0x029F5Au, "sub_29F5A" },
+    { 0x02A092u, "sub_2A092" },
+    { 0x02A0BEu, "sub_2A0BE" },
+    { 0x02A0D6u, "sub_2A0D6" },
+    { 0x02A128u, "sub_2A128" },
     { 0x02A2A2u, "sub_2A2A2" },
     { 0x02A30Eu, "sub_2A30E" },
     { 0x02A32Au, "sub_2A32A" },
     { 0x02A390u, "sub_2A390" },
     { 0x02A39Cu, "sub_2A39C" },
+    { 0x02A3E6u, "sub_2A3E6" },
     { 0x02A614u, "sub_2A614" },
     { 0x02A616u, "sub_2A616" },
     { 0x02A64Cu, "sub_2A64C" },
     { 0x02A67Eu, "sub_2A67E" },
     { 0x02A688u, "sub_2A688" },
     { 0x02A6B4u, "sub_2A6B4" },
+    { 0x02A6D0u, "sub_2A6D0" },
     { 0x02A6D8u, "sub_2A6D8" },
     { 0x02A70Au, "sub_2A70A" },
     { 0x02A79Cu, "sub_2A79C" },
@@ -2137,11 +4325,18 @@ static const struct sym rom_syms[] = {
     { 0x02A804u, "sub_2A804" },
     { 0x02A824u, "sub_2A824" },
     { 0x02A834u, "sub_2A834" },
+    { 0x02A85Eu, "sub_2A85E" },
+    { 0x02A8BAu, "sub_2A8BA" },
+    { 0x02A8EEu, "sub_2A8EE" },
     { 0x02A94Cu, "sub_2A94C" },
+    { 0x02AFDEu, "sub_2AFDE" },
     { 0x02B206u, "sub_2B206" },
+    { 0x02B210u, "sub_2B210" },
     { 0x02B298u, "sub_2B298" },
+    { 0x02B49Eu, "sub_2B49E" },
     { 0x02B4BEu, "sub_2B4BE" },
     { 0x02B542u, "sub_2B542" },
+    { 0x02B60Cu, "sub_2B60C" },
     { 0x02B6D4u, "sub_2B6D4" },
     { 0x02B77Cu, "sub_2B77C" },
     { 0x02B80Cu, "sub_2B80C" },
@@ -2159,6 +4354,8 @@ static const struct sym rom_syms[] = {
     { 0x02BCFEu, "sub_2BCFE" },
     { 0x02BD00u, "sub_2BD00" },
     { 0x02BD10u, "sub_2BD10" },
+    { 0x02BD1Eu, "sub_2BD1E" },
+    { 0x02BD20u, "sub_2BD20" },
     { 0x02BDB0u, "sub_2BDB0" },
     { 0x02BE56u, "sub_2BE56" },
     { 0x02BE60u, "sub_2BE60" },
@@ -2184,6 +4381,11 @@ static const struct sym rom_syms[] = {
     { 0x02C17Au, "sub_2C17A" },
     { 0x02C1D6u, "sub_2C1D6" },
     { 0x02C224u, "sub_2C224" },
+    { 0x02C256u, "sub_2C256" },
+    { 0x02C280u, "sub_2C280" },
+    { 0x02C2A0u, "sub_2C2A0" },
+    { 0x02C2ACu, "sub_2C2AC" },
+    { 0x02C32Cu, "sub_2C32C" },
     { 0x02C33Au, "sub_2C33A" },
     { 0x02C35Eu, "sub_2C35E" },
     { 0x02C360u, "sub_2C360" },
@@ -2227,6 +4429,7 @@ static const struct sym rom_syms[] = {
     { 0x02CC34u, "sub_2CC34" },
     { 0x02CC54u, "sub_2CC54" },
     { 0x02CC9Cu, "sub_2CC9C" },
+    { 0x02CCEEu, "sub_2CCEE" },
     { 0x02CD54u, "sub_2CD54" },
     { 0x02CDA8u, "sub_2CDA8" },
     { 0x02CDE2u, "sub_2CDE2" },
@@ -2235,6 +4438,10 @@ static const struct sym rom_syms[] = {
     { 0x02CE4Eu, "sub_2CE4E" },
     { 0x02CE72u, "sub_2CE72" },
     { 0x02CE96u, "sub_2CE96" },
+    { 0x02CECAu, "sub_2CECA" },
+    { 0x02CEDEu, "sub_2CEDE" },
+    { 0x02CEF6u, "sub_2CEF6" },
+    { 0x02CF04u, "sub_2CF04" },
     { 0x02CF18u, "sub_2CF18" },
     { 0x02CF32u, "sub_2CF32" },
     { 0x02CF40u, "sub_2CF40" },
@@ -2264,6 +4471,24 @@ static const struct sym rom_syms[] = {
     { 0x02D5F0u, "sub_2D5F0" },
     { 0x02D61Au, "sub_2D61A" },
     { 0x02D640u, "sub_2D640" },
+    { 0x02D66Cu, "sub_2D66C" },
+    { 0x02D69Cu, "sub_2D69C" },
+    { 0x02D6B2u, "sub_2D6B2" },
+    { 0x02D6E8u, "sub_2D6E8" },
+    { 0x02D77Cu, "sub_2D77C" },
+    { 0x02D77Eu, "sub_2D77E" },
+    { 0x02D7AEu, "sub_2D7AE" },
+    { 0x02D7C8u, "sub_2D7C8" },
+    { 0x02D802u, "sub_2D802" },
+    { 0x02D834u, "sub_2D834" },
+    { 0x02D844u, "sub_2D844" },
+    { 0x02D874u, "sub_2D874" },
+    { 0x02D886u, "sub_2D886" },
+    { 0x02D8E8u, "sub_2D8E8" },
+    { 0x02D8FCu, "sub_2D8FC" },
+    { 0x02D91Au, "sub_2D91A" },
+    { 0x02D92Au, "sub_2D92A" },
+    { 0x02D954u, "sub_2D954" },
     { 0x02DA3Au, "sub_2DA3A" },
     { 0x02DA8Cu, "sub_2DA8C" },
     { 0x02DAB0u, "sub_2DAB0" },
@@ -2300,6 +4525,26 @@ static const struct sym rom_syms[] = {
     { 0x02E1ECu, "sub_2E1EC" },
     { 0x02E22Cu, "sub_2E22C" },
     { 0x02E282u, "sub_2E282" },
+    { 0x02E2BEu, "sub_2E2BE" },
+    { 0x02E328u, "sub_2E328" },
+    { 0x02E358u, "sub_2E358" },
+    { 0x02E376u, "sub_2E376" },
+    { 0x02E386u, "sub_2E386" },
+    { 0x02E3A2u, "sub_2E3A2" },
+    { 0x02E3B0u, "sub_2E3B0" },
+    { 0x02E3F4u, "sub_2E3F4" },
+    { 0x02E436u, "sub_2E436" },
+    { 0x02E438u, "sub_2E438" },
+    { 0x02E490u, "sub_2E490" },
+    { 0x02E4DCu, "sub_2E4DC" },
+    { 0x02E4FEu, "sub_2E4FE" },
+    { 0x02E518u, "sub_2E518" },
+    { 0x02E524u, "sub_2E524" },
+    { 0x02E540u, "sub_2E540" },
+    { 0x02E54Cu, "sub_2E54C" },
+    { 0x02E562u, "sub_2E562" },
+    { 0x02E58Eu, "sub_2E58E" },
+    { 0x02E59Au, "sub_2E59A" },
     { 0x02E6C2u, "sub_2E6C2" },
     { 0x02E6E2u, "sub_2E6E2" },
     { 0x02E6EEu, "sub_2E6EE" },
@@ -2314,6 +4559,32 @@ static const struct sym rom_syms[] = {
     { 0x02E8AAu, "sub_2E8AA" },
     { 0x02E8E6u, "sub_2E8E6" },
     { 0x02E92Cu, "sub_2E92C" },
+    { 0x02E99Eu, "sub_2E99E" },
+    { 0x02E9FCu, "sub_2E9FC" },
+    { 0x02EA0Eu, "sub_2EA0E" },
+    { 0x02EA28u, "sub_2EA28" },
+    { 0x02EA58u, "sub_2EA58" },
+    { 0x02EA9Au, "sub_2EA9A" },
+    { 0x02EABEu, "sub_2EABE" },
+    { 0x02EB00u, "sub_2EB00" },
+    { 0x02EB94u, "sub_2EB94" },
+    { 0x02EBD2u, "sub_2EBD2" },
+    { 0x02EBE0u, "sub_2EBE0" },
+    { 0x02EBF4u, "sub_2EBF4" },
+    { 0x02EC14u, "sub_2EC14" },
+    { 0x02EC34u, "sub_2EC34" },
+    { 0x02EC84u, "sub_2EC84" },
+    { 0x02EC9Eu, "sub_2EC9E" },
+    { 0x02ED22u, "sub_2ED22" },
+    { 0x02ED62u, "sub_2ED62" },
+    { 0x02ED9Cu, "sub_2ED9C" },
+    { 0x02EDD8u, "sub_2EDD8" },
+    { 0x02EE0Cu, "sub_2EE0C" },
+    { 0x02EE44u, "sub_2EE44" },
+    { 0x02EE80u, "sub_2EE80" },
+    { 0x02EEC0u, "sub_2EEC0" },
+    { 0x02EECCu, "sub_2EECC" },
+    { 0x02EED6u, "sub_2EED6" },
     { 0x02EF32u, "sub_2EF32" },
     { 0x02EF4Eu, "sub_2EF4E" },
     { 0x02EF7Eu, "sub_2EF7E" },
@@ -2323,6 +4594,14 @@ static const struct sym rom_syms[] = {
     { 0x02F01Au, "sub_2F01A" },
     { 0x02F032u, "sub_2F032" },
     { 0x02F06Eu, "sub_2F06E" },
+    { 0x02F08Cu, "sub_2F08C" },
+    { 0x02F0A8u, "sub_2F0A8" },
+    { 0x02F0BCu, "sub_2F0BC" },
+    { 0x02F0CAu, "sub_2F0CA" },
+    { 0x02F0F6u, "sub_2F0F6" },
+    { 0x02F132u, "sub_2F132" },
+    { 0x02F162u, "sub_2F162" },
+    { 0x02F19Cu, "sub_2F19C" },
     { 0x02F396u, "sub_2F396" },
     { 0x02F39Au, "sub_2F39A" },
     { 0x02F3E6u, "sub_2F3E6" },
@@ -2334,6 +4613,38 @@ static const struct sym rom_syms[] = {
     { 0x02F504u, "sub_2F504" },
     { 0x02F516u, "sub_2F516" },
     { 0x02F580u, "sub_2F580" },
+    { 0x02F5C0u, "sub_2F5C0" },
+    { 0x02F5E8u, "sub_2F5E8" },
+    { 0x02F62Cu, "sub_2F62C" },
+    { 0x02F90Eu, "sub_2F90E" },
+    { 0x02F93Eu, "sub_2F93E" },
+    { 0x02F97Au, "sub_2F97A" },
+    { 0x02FDAAu, "sub_2FDAA" },
+    { 0x02FED4u, "sub_2FED4" },
+    { 0x02FF1Cu, "sub_2FF1C" },
+    { 0x02FFE0u, "sub_2FFE0" },
+    { 0x02FFE4u, "sub_2FFE4" },
+    { 0x03015Cu, "sub_3015C" },
+    { 0x030230u, "sub_30230" },
+    { 0x030258u, "sub_30258" },
+    { 0x030288u, "sub_30288" },
+    { 0x0302CCu, "sub_302CC" },
+    { 0x03034Au, "sub_3034A" },
+    { 0x030366u, "sub_30366" },
+    { 0x0303B8u, "sub_303B8" },
+    { 0x0303F0u, "sub_303F0" },
+    { 0x030402u, "sub_30402" },
+    { 0x0304A4u, "sub_304A4" },
+    { 0x0304A8u, "sub_304A8" },
+    { 0x0304E4u, "sub_304E4" },
+    { 0x0304F4u, "sub_304F4" },
+    { 0x030516u, "sub_30516" },
+    { 0x03057Au, "sub_3057A" },
+    { 0x03058Eu, "sub_3058E" },
+    { 0x0305D6u, "sub_305D6" },
+    { 0x030612u, "sub_30612" },
+    { 0x030660u, "sub_30660" },
+    { 0x030670u, "sub_30670" },
     { 0x0306EAu, "sub_306EA" },
     { 0x030702u, "sub_30702" },
     { 0x030844u, "sub_30844" },
@@ -2346,6 +4657,227 @@ static const struct sym rom_syms[] = {
     { 0x030A76u, "sub_30A76" },
     { 0x030B0Eu, "sub_30B0E" },
     { 0x030B24u, "sub_30B24" },
+    { 0x030B3Au, "sub_30B3A" },
+    { 0x030B4Au, "sub_30B4A" },
+    { 0x030B7Eu, "sub_30B7E" },
+    { 0x030CBEu, "sub_30CBE" },
+    { 0x030CCEu, "sub_30CCE" },
+    { 0x030D20u, "sub_30D20" },
+    { 0x030D90u, "sub_30D90" },
+    { 0x030DCAu, "sub_30DCA" },
+    { 0x030E1Cu, "sub_30E1C" },
+    { 0x030E3Cu, "sub_30E3C" },
+    { 0x030E86u, "sub_30E86" },
+    { 0x030EA2u, "sub_30EA2" },
+    { 0x030EC4u, "sub_30EC4" },
+    { 0x030EDAu, "sub_30EDA" },
+    { 0x030EF6u, "sub_30EF6" },
+    { 0x030F12u, "sub_30F12" },
+    { 0x030F2Eu, "sub_30F2E" },
+    { 0x030F56u, "sub_30F56" },
+    { 0x030F68u, "sub_30F68" },
+    { 0x030F7Eu, "sub_30F7E" },
+    { 0x030FA6u, "sub_30FA6" },
+    { 0x030FB6u, "sub_30FB6" },
+    { 0x031048u, "sub_31048" },
+    { 0x03106Au, "sub_3106A" },
+    { 0x031076u, "sub_31076" },
+    { 0x031096u, "sub_31096" },
+    { 0x0310E6u, "sub_310E6" },
+    { 0x0310FCu, "sub_310FC" },
+    { 0x03110Eu, "sub_3110E" },
+    { 0x03116Cu, "sub_3116C" },
+    { 0x03116Eu, "sub_3116E" },
+    { 0x031194u, "sub_31194" },
+    { 0x0311AEu, "sub_311AE" },
+    { 0x0311CEu, "sub_311CE" },
+    { 0x031208u, "sub_31208" },
+    { 0x031232u, "sub_31232" },
+    { 0x031254u, "sub_31254" },
+    { 0x03126Cu, "sub_3126C" },
+    { 0x03129Au, "sub_3129A" },
+    { 0x03129Eu, "sub_3129E" },
+    { 0x0312C2u, "sub_312C2" },
+    { 0x0312E2u, "sub_312E2" },
+    { 0x03130Eu, "sub_3130E" },
+    { 0x03131Cu, "sub_3131C" },
+    { 0x03133Au, "sub_3133A" },
+    { 0x031352u, "sub_31352" },
+    { 0x0313C4u, "sub_313C4" },
+    { 0x031410u, "sub_31410" },
+    { 0x031446u, "sub_31446" },
+    { 0x03146Cu, "sub_3146C" },
+    { 0x0314C2u, "sub_314C2" },
+    { 0x0314D8u, "sub_314D8" },
+    { 0x031540u, "sub_31540" },
+    { 0x031594u, "sub_31594" },
+    { 0x0316C4u, "sub_316C4" },
+    { 0x0316F8u, "sub_316F8" },
+    { 0x03171Cu, "sub_3171C" },
+    { 0x031736u, "sub_31736" },
+    { 0x031768u, "sub_31768" },
+    { 0x031774u, "sub_31774" },
+    { 0x03178Au, "sub_3178A" },
+    { 0x0317A8u, "sub_317A8" },
+    { 0x0317D2u, "sub_317D2" },
+    { 0x0317FEu, "sub_317FE" },
+    { 0x031830u, "sub_31830" },
+    { 0x0318ACu, "sub_318AC" },
+    { 0x0318ECu, "sub_318EC" },
+    { 0x03198Cu, "sub_3198C" },
+    { 0x03199Eu, "sub_3199E" },
+    { 0x0319CCu, "sub_319CC" },
+    { 0x0319ECu, "sub_319EC" },
+    { 0x031A00u, "sub_31A00" },
+    { 0x031A28u, "sub_31A28" },
+    { 0x031A46u, "sub_31A46" },
+    { 0x031A7Eu, "sub_31A7E" },
+    { 0x031AA2u, "sub_31AA2" },
+    { 0x031B02u, "sub_31B02" },
+    { 0x031B72u, "sub_31B72" },
+    { 0x031B9Au, "sub_31B9A" },
+    { 0x031BFEu, "sub_31BFE" },
+    { 0x031C10u, "sub_31C10" },
+    { 0x031C42u, "sub_31C42" },
+    { 0x031C56u, "sub_31C56" },
+    { 0x031C72u, "sub_31C72" },
+    { 0x031CBCu, "sub_31CBC" },
+    { 0x031CF8u, "sub_31CF8" },
+    { 0x031D42u, "sub_31D42" },
+    { 0x031D5Eu, "sub_31D5E" },
+    { 0x031D72u, "sub_31D72" },
+    { 0x031D9Au, "sub_31D9A" },
+    { 0x031DF6u, "sub_31DF6" },
+    { 0x031E9Cu, "sub_31E9C" },
+    { 0x031EDEu, "sub_31EDE" },
+    { 0x031F48u, "sub_31F48" },
+    { 0x031F5Eu, "sub_31F5E" },
+    { 0x031F86u, "sub_31F86" },
+    { 0x031F8Eu, "sub_31F8E" },
+    { 0x031FB4u, "sub_31FB4" },
+    { 0x031FC0u, "sub_31FC0" },
+    { 0x032158u, "sub_32158" },
+    { 0x03216Cu, "sub_3216C" },
+    { 0x032208u, "sub_32208" },
+    { 0x032222u, "sub_32222" },
+    { 0x032308u, "sub_32308" },
+    { 0x032312u, "sub_32312" },
+    { 0x03231Au, "sub_3231A" },
+    { 0x032368u, "sub_32368" },
+    { 0x032382u, "sub_32382" },
+    { 0x0323E2u, "sub_323E2" },
+    { 0x0323FAu, "sub_323FA" },
+    { 0x03244Eu, "sub_3244E" },
+    { 0x032584u, "sub_32584" },
+    { 0x0325C0u, "sub_325C0" },
+    { 0x0325DAu, "sub_325DA" },
+    { 0x032676u, "sub_32676" },
+    { 0x0326A0u, "sub_326A0" },
+    { 0x0326C4u, "sub_326C4" },
+    { 0x0326D8u, "sub_326D8" },
+    { 0x032708u, "sub_32708" },
+    { 0x0327A4u, "sub_327A4" },
+    { 0x032836u, "sub_32836" },
+    { 0x0328C0u, "sub_328C0" },
+    { 0x03297Au, "sub_3297A" },
+    { 0x0329A6u, "sub_329A6" },
+    { 0x0329E0u, "sub_329E0" },
+    { 0x032A06u, "sub_32A06" },
+    { 0x032A60u, "sub_32A60" },
+    { 0x032ACCu, "sub_32ACC" },
+    { 0x032AE6u, "sub_32AE6" },
+    { 0x032AFEu, "sub_32AFE" },
+    { 0x032B12u, "sub_32B12" },
+    { 0x032B32u, "sub_32B32" },
+    { 0x032B92u, "sub_32B92" },
+    { 0x032BE2u, "sub_32BE2" },
+    { 0x032BFAu, "sub_32BFA" },
+    { 0x032C0Au, "sub_32C0A" },
+    { 0x032C6Cu, "sub_32C6C" },
+    { 0x032C86u, "sub_32C86" },
+    { 0x032C98u, "sub_32C98" },
+    { 0x032CD2u, "sub_32CD2" },
+    { 0x032CE4u, "sub_32CE4" },
+    { 0x032CF6u, "sub_32CF6" },
+    { 0x032D12u, "sub_32D12" },
+    { 0x032D2Eu, "sub_32D2E" },
+    { 0x032D46u, "sub_32D46" },
+    { 0x032D5Cu, "sub_32D5C" },
+    { 0x032D68u, "sub_32D68" },
+    { 0x032D80u, "sub_32D80" },
+    { 0x032D9Cu, "sub_32D9C" },
+    { 0x032DCCu, "sub_32DCC" },
+    { 0x032DFEu, "sub_32DFE" },
+    { 0x032E10u, "sub_32E10" },
+    { 0x032E3Cu, "sub_32E3C" },
+    { 0x032EA2u, "sub_32EA2" },
+    { 0x032EE0u, "sub_32EE0" },
+    { 0x032F32u, "sub_32F32" },
+    { 0x032F52u, "sub_32F52" },
+    { 0x032F60u, "sub_32F60" },
+    { 0x032F84u, "sub_32F84" },
+    { 0x032FF4u, "sub_32FF4" },
+    { 0x033004u, "sub_33004" },
+    { 0x033016u, "sub_33016" },
+    { 0x03303Au, "sub_3303A" },
+    { 0x03305Au, "sub_3305A" },
+    { 0x033076u, "sub_33076" },
+    { 0x033082u, "sub_33082" },
+    { 0x0330A4u, "sub_330A4" },
+    { 0x0330A6u, "sub_330A6" },
+    { 0x0330F2u, "sub_330F2" },
+    { 0x033124u, "sub_33124" },
+    { 0x03313Au, "sub_3313A" },
+    { 0x03322Eu, "sub_3322E" },
+    { 0x033258u, "sub_33258" },
+    { 0x0332D0u, "sub_332D0" },
+    { 0x033358u, "sub_33358" },
+    { 0x033396u, "sub_33396" },
+    { 0x033400u, "sub_33400" },
+    { 0x033402u, "sub_33402" },
+    { 0x0334DCu, "sub_334DC" },
+    { 0x0334FEu, "sub_334FE" },
+    { 0x0335CAu, "sub_335CA" },
+    { 0x0335EEu, "sub_335EE" },
+    { 0x033602u, "sub_33602" },
+    { 0x03360Cu, "sub_3360C" },
+    { 0x033640u, "sub_33640" },
+    { 0x033662u, "sub_33662" },
+    { 0x033664u, "sub_33664" },
+    { 0x03367Au, "sub_3367A" },
+    { 0x0336A8u, "sub_336A8" },
+    { 0x0336B4u, "sub_336B4" },
+    { 0x0336EAu, "sub_336EA" },
+    { 0x0337D6u, "sub_337D6" },
+    { 0x033956u, "sub_33956" },
+    { 0x033976u, "sub_33976" },
+    { 0x0339DEu, "sub_339DE" },
+    { 0x033A66u, "sub_33A66" },
+    { 0x033A7Au, "sub_33A7A" },
+    { 0x033A92u, "sub_33A92" },
+    { 0x033AE0u, "sub_33AE0" },
+    { 0x033B14u, "sub_33B14" },
+    { 0x033B54u, "sub_33B54" },
+    { 0x033B86u, "sub_33B86" },
+    { 0x033BA4u, "sub_33BA4" },
+    { 0x033BD0u, "sub_33BD0" },
+    { 0x033BECu, "sub_33BEC" },
+    { 0x033C22u, "sub_33C22" },
+    { 0x033C4Au, "sub_33C4A" },
+    { 0x033C72u, "sub_33C72" },
+    { 0x033CEEu, "sub_33CEE" },
+    { 0x033D26u, "sub_33D26" },
+    { 0x033D58u, "sub_33D58" },
+    { 0x033DB0u, "sub_33DB0" },
+    { 0x033DFAu, "sub_33DFA" },
+    { 0x033E0Eu, "sub_33E0E" },
+    { 0x033E26u, "sub_33E26" },
+    { 0x033E32u, "sub_33E32" },
+    { 0x033E66u, "sub_33E66" },
+    { 0x033E80u, "sub_33E80" },
+    { 0x033EA2u, "sub_33EA2" },
+    { 0x033EBEu, "sub_33EBE" },
+    { 0x033F06u, "sub_33F06" },
     { 0x033F30u, "sub_33F30" },
     { 0x033F56u, "sub_33F56" },
     { 0x033F84u, "sub_33F84" },
@@ -2372,6 +4904,7 @@ static const struct sym rom_syms[] = {
     { 0x03450Eu, "sub_3450E" },
     { 0x034698u, "sub_34698" },
     { 0x03483Eu, "sub_3483E" },
+    { 0x034874u, "sub_34874" },
     { 0x0348DCu, "sub_348DC" },
     { 0x035656u, "sub_35656" },
     { 0x035682u, "sub_35682" },
@@ -2425,6 +4958,10 @@ static const struct sym rom_syms[] = {
     { 0x0368CCu, "sub_368CC" },
     { 0x0368E8u, "sub_368E8" },
     { 0x036900u, "sub_36900" },
+    { 0x03694Cu, "sub_3694C" },
+    { 0x036982u, "sub_36982" },
+    { 0x036990u, "sub_36990" },
+    { 0x0369F6u, "sub_369F6" },
     { 0x036A1Au, "sub_36A1A" },
     { 0x036A2Au, "sub_36A2A" },
     { 0x036A44u, "sub_36A44" },
@@ -2486,6 +5023,39 @@ static const struct sym rom_syms[] = {
     { 0x03811Au, "sub_3811A" },
     { 0x0382BCu, "sub_382BC" },
     { 0x0382F8u, "sub_382F8" },
+    { 0x038518u, "sub_38518" },
+    { 0x0385A4u, "sub_385A4" },
+    { 0x0385CAu, "sub_385CA" },
+    { 0x0386EEu, "sub_386EE" },
+    { 0x03878Au, "sub_3878A" },
+    { 0x038844u, "sub_38844" },
+    { 0x0389DCu, "sub_389DC" },
+    { 0x0389F4u, "sub_389F4" },
+    { 0x038A1Eu, "sub_38A1E" },
+    { 0x038A8Cu, "sub_38A8C" },
+    { 0x038AB0u, "sub_38AB0" },
+    { 0x038B5Cu, "sub_38B5C" },
+    { 0x038BA6u, "sub_38BA6" },
+    { 0x038BC0u, "sub_38BC0" },
+    { 0x038C66u, "sub_38C66" },
+    { 0x038CBEu, "sub_38CBE" },
+    { 0x038CD2u, "sub_38CD2" },
+    { 0x038CEAu, "sub_38CEA" },
+    { 0x038CF4u, "sub_38CF4" },
+    { 0x038D1Cu, "sub_38D1C" },
+    { 0x038D4Cu, "sub_38D4C" },
+    { 0x038E08u, "sub_38E08" },
+    { 0x038E1Cu, "sub_38E1C" },
+    { 0x038EA2u, "sub_38EA2" },
+    { 0x03902Cu, "sub_3902C" },
+    { 0x03909Au, "sub_3909A" },
+    { 0x0390F0u, "sub_390F0" },
+    { 0x0391CCu, "sub_391CC" },
+    { 0x03923Eu, "sub_3923E" },
+    { 0x0392B0u, "sub_392B0" },
+    { 0x0392C6u, "sub_392C6" },
+    { 0x0393A6u, "sub_393A6" },
+    { 0x0393BEu, "sub_393BE" },
     { 0x0394D8u, "sub_394D8" },
     { 0x03954Cu, "sub_3954C" },
     { 0x039572u, "sub_39572" },
@@ -2523,6 +5093,61 @@ static const struct sym rom_syms[] = {
     { 0x03A122u, "sub_3A122" },
     { 0x03A172u, "sub_3A172" },
     { 0x03A2CCu, "sub_3A2CC" },
+    { 0x03A47Cu, "sub_3A47C" },
+    { 0x03A4FEu, "sub_3A4FE" },
+    { 0x03A51Cu, "sub_3A51C" },
+    { 0x03A604u, "sub_3A604" },
+    { 0x03A640u, "sub_3A640" },
+    { 0x03A66Au, "sub_3A66A" },
+    { 0x03A74Au, "sub_3A74A" },
+    { 0x03A79Cu, "sub_3A79C" },
+    { 0x03A806u, "sub_3A806" },
+    { 0x03A882u, "sub_3A882" },
+    { 0x03A908u, "sub_3A908" },
+    { 0x03A9CEu, "sub_3A9CE" },
+    { 0x03A9F2u, "sub_3A9F2" },
+    { 0x03AA86u, "sub_3AA86" },
+    { 0x03AAF2u, "sub_3AAF2" },
+    { 0x03AB16u, "sub_3AB16" },
+    { 0x03AB20u, "sub_3AB20" },
+    { 0x03AB4Cu, "sub_3AB4C" },
+    { 0x03AB64u, "sub_3AB64" },
+    { 0x03AB82u, "sub_3AB82" },
+    { 0x03ABE4u, "sub_3ABE4" },
+    { 0x03AD8Eu, "sub_3AD8E" },
+    { 0x03ADA4u, "sub_3ADA4" },
+    { 0x03ADB0u, "sub_3ADB0" },
+    { 0x03AE36u, "sub_3AE36" },
+    { 0x03B014u, "sub_3B014" },
+    { 0x03B01Eu, "sub_3B01E" },
+    { 0x03B068u, "sub_3B068" },
+    { 0x03B0C0u, "sub_3B0C0" },
+    { 0x03B29Eu, "sub_3B29E" },
+    { 0x03B30Eu, "sub_3B30E" },
+    { 0x03B330u, "sub_3B330" },
+    { 0x03B420u, "sub_3B420" },
+    { 0x03B434u, "sub_3B434" },
+    { 0x03B446u, "sub_3B446" },
+    { 0x03B602u, "sub_3B602" },
+    { 0x03B704u, "sub_3B704" },
+    { 0x03B748u, "sub_3B748" },
+    { 0x03B7CEu, "sub_3B7CE" },
+    { 0x03B7E0u, "sub_3B7E0" },
+    { 0x03B808u, "sub_3B808" },
+    { 0x03B84Eu, "sub_3B84E" },
+    { 0x03B8BEu, "sub_3B8BE" },
+    { 0x03B91Au, "sub_3B91A" },
+    { 0x03B978u, "sub_3B978" },
+    { 0x03B9B4u, "sub_3B9B4" },
+    { 0x03B9D0u, "sub_3B9D0" },
+    { 0x03B9F0u, "sub_3B9F0" },
+    { 0x03BA1Au, "sub_3BA1A" },
+    { 0x03BC7Au, "sub_3BC7A" },
+    { 0x03BC8Eu, "sub_3BC8E" },
+    { 0x03BCB4u, "sub_3BCB4" },
+    { 0x03BDF4u, "sub_3BDF4" },
+    { 0x03BE16u, "sub_3BE16" },
+    { 0x03BE84u, "sub_3BE84" },
     { 0x03BFF6u, "sub_3BFF6" },
     { 0x03C0D0u, "sub_3C0D0" },
     { 0x03C110u, "sub_3C110" },
@@ -2531,9 +5156,15 @@ static const struct sym rom_syms[] = {
     { 0x03C29Cu, "sub_3C29C" },
     { 0x03C2C0u, "sub_3C2C0" },
     { 0x03C2DAu, "sub_3C2DA" },
+    { 0x03C31Cu, "sub_3C31C" },
     { 0x03C356u, "sub_3C356" },
     { 0x03C36Au, "sub_3C36A" },
     { 0x03C390u, "sub_3C390" },
+    { 0x03C3AEu, "sub_3C3AE" },
+    { 0x03C3E2u, "sub_3C3E2" },
+    { 0x03C428u, "sub_3C428" },
+    { 0x03C4CAu, "sub_3C4CA" },
+    { 0x03C4DEu, "sub_3C4DE" },
     { 0x03C592u, "sub_3C592" },
     { 0x03C5BCu, "sub_3C5BC" },
     { 0x03C660u, "sub_3C660" },
@@ -2550,12 +5181,64 @@ static const struct sym rom_syms[] = {
     { 0x03CA3Cu, "sub_3CA3C" },
     { 0x03CB40u, "sub_3CB40" },
     { 0x03CB98u, "sub_3CB98" },
+    { 0x03CC56u, "sub_3CC56" },
     { 0x03CDAEu, "sub_3CDAE" },
     { 0x03CE14u, "sub_3CE14" },
     { 0x03CECAu, "sub_3CECA" },
     { 0x03CF0Au, "sub_3CF0A" },
     { 0x03CFE8u, "sub_3CFE8" },
+    { 0x03D0AEu, "sub_3D0AE" },
+    { 0x03D0C2u, "sub_3D0C2" },
+    { 0x03D0CAu, "sub_3D0CA" },
+    { 0x03D16Cu, "sub_3D16C" },
+    { 0x03D1F4u, "sub_3D1F4" },
+    { 0x03D2F8u, "sub_3D2F8" },
+    { 0x03D38Au, "sub_3D38A" },
+    { 0x03D412u, "sub_3D412" },
+    { 0x03D450u, "sub_3D450" },
+    { 0x03D4ACu, "sub_3D4AC" },
+    { 0x03D4B6u, "sub_3D4B6" },
+    { 0x03D562u, "sub_3D562" },
+    { 0x03D630u, "sub_3D630" },
+    { 0x03D654u, "sub_3D654" },
+    { 0x03D6B4u, "sub_3D6B4" },
+    { 0x03D6D4u, "sub_3D6D4" },
+    { 0x03D6DAu, "sub_3D6DA" },
+    { 0x03D726u, "sub_3D726" },
+    { 0x03D78Au, "sub_3D78A" },
+    { 0x03D78Cu, "sub_3D78C" },
+    { 0x03D814u, "sub_3D814" },
+    { 0x03D8B2u, "sub_3D8B2" },
+    { 0x03D8CEu, "sub_3D8CE" },
+    { 0x03DA3Eu, "sub_3DA3E" },
+    { 0x03DA72u, "sub_3DA72" },
+    { 0x03DA94u, "sub_3DA94" },
+    { 0x03DB48u, "sub_3DB48" },
+    { 0x03DBE6u, "sub_3DBE6" },
+    { 0x03DC32u, "sub_3DC32" },
+    { 0x03DCA8u, "sub_3DCA8" },
+    { 0x03DCE6u, "sub_3DCE6" },
+    { 0x03DD8Cu, "sub_3DD8C" },
+    { 0x03DDC4u, "sub_3DDC4" },
+    { 0x03DE08u, "sub_3DE08" },
+    { 0x03DE70u, "sub_3DE70" },
+    { 0x03DF12u, "sub_3DF12" },
+    { 0x03DF7Cu, "sub_3DF7C" },
+    { 0x03DFD2u, "sub_3DFD2" },
+    { 0x03E014u, "sub_3E014" },
+    { 0x03E02Eu, "sub_3E02E" },
+    { 0x03E042u, "sub_3E042" },
+    { 0x03E050u, "sub_3E050" },
+    { 0x03E062u, "sub_3E062" },
+    { 0x03E076u, "sub_3E076" },
+    { 0x03E0DCu, "sub_3E0DC" },
+    { 0x03E0F6u, "sub_3E0F6" },
+    { 0x03E134u, "sub_3E134" },
+    { 0x03E18Cu, "sub_3E18C" },
     { 0x03E1AAu, "sub_3E1AA" },
+    { 0x03E21Cu, "sub_3E21C" },
+    { 0x03E3B0u, "sub_3E3B0" },
+    { 0x03E3C6u, "sub_3E3C6" },
     { 0x03E582u, "sub_3E582" },
     { 0x03E5F4u, "sub_3E5F4" },
     { 0x03E5FCu, "sub_3E5FC" },
@@ -2583,96 +5266,1117 @@ static const struct sym rom_syms[] = {
     { 0x03EED8u, "sub_3EED8" },
     { 0x03F062u, "sub_3F062" },
     { 0x03F114u, "sub_3F114" },
+    { 0x03F1A0u, "sub_3F1A0" },
+    { 0x03F1A4u, "sub_3F1A4" },
+    { 0x03F2B8u, "sub_3F2B8" },
+    { 0x03F2D0u, "sub_3F2D0" },
+    { 0x03F3C8u, "sub_3F3C8" },
+    { 0x03F3D4u, "sub_3F3D4" },
+    { 0x03F3F6u, "sub_3F3F6" },
+    { 0x03F44Cu, "sub_3F44C" },
+    { 0x03F48Au, "sub_3F48A" },
+    { 0x03F4C2u, "sub_3F4C2" },
+    { 0x03F4EAu, "sub_3F4EA" },
+    { 0x03F564u, "sub_3F564" },
+    { 0x03F5A2u, "sub_3F5A2" },
+    { 0x03F5EEu, "sub_3F5EE" },
+    { 0x03F62Cu, "sub_3F62C" },
+    { 0x03F686u, "sub_3F686" },
+    { 0x03F6AEu, "sub_3F6AE" },
+    { 0x03F6D2u, "sub_3F6D2" },
+    { 0x03F6F0u, "sub_3F6F0" },
+    { 0x03F718u, "sub_3F718" },
+    { 0x03F748u, "sub_3F748" },
+    { 0x03F77Eu, "sub_3F77E" },
+    { 0x03F79Au, "sub_3F79A" },
+    { 0x03F7E2u, "sub_3F7E2" },
+    { 0x03F854u, "sub_3F854" },
+    { 0x03F898u, "sub_3F898" },
+    { 0x03F8BCu, "sub_3F8BC" },
+    { 0x03F93Eu, "sub_3F93E" },
+    { 0x03F97Au, "sub_3F97A" },
+    { 0x03F9DEu, "sub_3F9DE" },
+    { 0x03FA2Au, "sub_3FA2A" },
+    { 0x03FA42u, "sub_3FA42" },
+    { 0x03FA7Cu, "sub_3FA7C" },
+    { 0x03FAB2u, "sub_3FAB2" },
+    { 0x03FAEEu, "sub_3FAEE" },
+    { 0x03FB2Eu, "sub_3FB2E" },
+    { 0x03FB70u, "sub_3FB70" },
+    { 0x03FBA2u, "sub_3FBA2" },
+    { 0x03FBCAu, "sub_3FBCA" },
+    { 0x03FBECu, "sub_3FBEC" },
+    { 0x03FC1Au, "sub_3FC1A" },
+    { 0x03FC32u, "sub_3FC32" },
+    { 0x03FC6Eu, "sub_3FC6E" },
+    { 0x03FCAAu, "sub_3FCAA" },
+    { 0x03FCD6u, "sub_3FCD6" },
+    { 0x03FD18u, "sub_3FD18" },
+    { 0x03FD4Au, "sub_3FD4A" },
+    { 0x03FD76u, "sub_3FD76" },
+    { 0x03FD86u, "sub_3FD86" },
+    { 0x03FDCEu, "sub_3FDCE" },
+    { 0x03FDF4u, "sub_3FDF4" },
+    { 0x03FE3Cu, "sub_3FE3C" },
+    { 0x03FE6Cu, "sub_3FE6C" },
+    { 0x03FECEu, "sub_3FECE" },
+    { 0x03FEF2u, "sub_3FEF2" },
+    { 0x03FF00u, "sub_3FF00" },
+    { 0x03FF1Eu, "sub_3FF1E" },
+    { 0x03FF46u, "sub_3FF46" },
+    { 0x03FFE4u, "sub_3FFE4" },
+    { 0x03FFFEu, "sub_3FFFE" },
+    { 0x040018u, "sub_40018" },
+    { 0x040026u, "sub_40026" },
+    { 0x040040u, "sub_40040" },
+    { 0x040060u, "sub_40060" },
+    { 0x040070u, "sub_40070" },
+    { 0x040132u, "sub_40132" },
+    { 0x04016Au, "sub_4016A" },
+    { 0x040198u, "sub_40198" },
+    { 0x04019Au, "sub_4019A" },
+    { 0x04022Eu, "sub_4022E" },
+    { 0x04028Eu, "sub_4028E" },
+    { 0x0402F8u, "sub_402F8" },
+    { 0x040328u, "sub_40328" },
+    { 0x04036Au, "sub_4036A" },
+    { 0x040396u, "sub_40396" },
+    { 0x0403D6u, "sub_403D6" },
+    { 0x0403D8u, "sub_403D8" },
+    { 0x0403F0u, "sub_403F0" },
+    { 0x04046Cu, "sub_4046C" },
+    { 0x04051Cu, "sub_4051C" },
+    { 0x04058Au, "sub_4058A" },
+    { 0x0405A8u, "sub_405A8" },
+    { 0x04065Au, "sub_4065A" },
+    { 0x04079Eu, "sub_4079E" },
+    { 0x040854u, "sub_40854" },
+    { 0x040942u, "sub_40942" },
+    { 0x04096Cu, "sub_4096C" },
+    { 0x04098Cu, "sub_4098C" },
+    { 0x0409F0u, "sub_409F0" },
+    { 0x040A20u, "sub_40A20" },
+    { 0x040A48u, "sub_40A48" },
+    { 0x040A6Eu, "sub_40A6E" },
+    { 0x040AB8u, "sub_40AB8" },
+    { 0x040AF4u, "sub_40AF4" },
+    { 0x040AF6u, "sub_40AF6" },
+    { 0x040B58u, "sub_40B58" },
+    { 0x040B9Cu, "sub_40B9C" },
+    { 0x040BA8u, "sub_40BA8" },
+    { 0x040BAAu, "sub_40BAA" },
+    { 0x040BFCu, "sub_40BFC" },
+    { 0x040C82u, "sub_40C82" },
+    { 0x042882u, "sub_42882" },
+    { 0x0428A0u, "sub_428A0" },
+    { 0x0428A8u, "sub_428A8" },
+    { 0x0428B4u, "sub_428B4" },
+    { 0x0428E0u, "sub_428E0" },
+    { 0x042A10u, "sub_42A10" },
+    { 0x042A8Cu, "sub_42A8C" },
+    { 0x042ABAu, "sub_42ABA" },
+    { 0x042ADEu, "sub_42ADE" },
+    { 0x042BE4u, "sub_42BE4" },
+    { 0x042CC0u, "sub_42CC0" },
+    { 0x042D88u, "sub_42D88" },
+    { 0x042DDAu, "sub_42DDA" },
+    { 0x042EC8u, "sub_42EC8" },
+    { 0x042F6Cu, "sub_42F6C" },
+    { 0x042F82u, "sub_42F82" },
+    { 0x042FA6u, "sub_42FA6" },
+    { 0x043048u, "sub_43048" },
+    { 0x04309Eu, "sub_4309E" },
+    { 0x04310Cu, "sub_4310C" },
+    { 0x0431A4u, "sub_431A4" },
+    { 0x0431C2u, "sub_431C2" },
+    { 0x043226u, "sub_43226" },
+    { 0x043294u, "sub_43294" },
+    { 0x0432B0u, "sub_432B0" },
+    { 0x0432D0u, "sub_432D0" },
+    { 0x04333Au, "sub_4333A" },
+    { 0x043368u, "sub_43368" },
+    { 0x043382u, "sub_43382" },
+    { 0x043392u, "sub_43392" },
+    { 0x043396u, "sub_43396" },
+    { 0x043430u, "sub_43430" },
+    { 0x0434D8u, "sub_434D8" },
+    { 0x0434E2u, "sub_434E2" },
+    { 0x0434F6u, "sub_434F6" },
+    { 0x043506u, "sub_43506" },
+    { 0x043566u, "sub_43566" },
+    { 0x043582u, "sub_43582" },
+    { 0x043592u, "sub_43592" },
+    { 0x043596u, "sub_43596" },
+    { 0x04361Au, "sub_4361A" },
+    { 0x043738u, "sub_43738" },
+    { 0x043764u, "sub_43764" },
+    { 0x043816u, "sub_43816" },
+    { 0x043830u, "sub_43830" },
+    { 0x043858u, "sub_43858" },
+    { 0x043890u, "sub_43890" },
+    { 0x04389Eu, "sub_4389E" },
+    { 0x0438AEu, "sub_438AE" },
+    { 0x0438CEu, "sub_438CE" },
+    { 0x0438E6u, "sub_438E6" },
+    { 0x04398Cu, "sub_4398C" },
+    { 0x0439FCu, "sub_439FC" },
+    { 0x043A30u, "sub_43A30" },
+    { 0x043B28u, "sub_43B28" },
+    { 0x043B84u, "sub_43B84" },
+    { 0x043BE2u, "sub_43BE2" },
+    { 0x043C46u, "sub_43C46" },
+    { 0x043C60u, "sub_43C60" },
+    { 0x043C76u, "sub_43C76" },
+    { 0x043DAAu, "sub_43DAA" },
+    { 0x043DC0u, "sub_43DC0" },
+    { 0x043DDEu, "sub_43DDE" },
+    { 0x043E44u, "sub_43E44" },
+    { 0x043EF0u, "sub_43EF0" },
+    { 0x043FBCu, "sub_43FBC" },
+    { 0x043FC4u, "sub_43FC4" },
+    { 0x043FD4u, "sub_43FD4" },
+    { 0x043FE4u, "sub_43FE4" },
+    { 0x043FEAu, "sub_43FEA" },
+    { 0x04418Eu, "sub_4418E" },
+    { 0x04427Cu, "sub_4427C" },
+    { 0x0442C2u, "sub_442C2" },
+    { 0x044354u, "sub_44354" },
+    { 0x044368u, "sub_44368" },
+    { 0x0443A4u, "sub_443A4" },
+    { 0x044484u, "sub_44484" },
+    { 0x0444C2u, "sub_444C2" },
+    { 0x044628u, "sub_44628" },
+    { 0x04557Eu, "sub_4557E" },
+    { 0x045696u, "sub_45696" },
+    { 0x045AD0u, "sub_45AD0" },
+    { 0x045CE4u, "sub_45CE4" },
+    { 0x045D70u, "sub_45D70" },
+    { 0x045D8Eu, "sub_45D8E" },
+    { 0x045D9Au, "sub_45D9A" },
+    { 0x046016u, "sub_46016" },
+    { 0x046032u, "sub_46032" },
+    { 0x046062u, "sub_46062" },
+    { 0x046074u, "sub_46074" },
+    { 0x04607Eu, "sub_4607E" },
+    { 0x046094u, "sub_46094" },
+    { 0x0460AAu, "sub_460AA" },
+    { 0x0460C0u, "sub_460C0" },
+    { 0x0460D6u, "sub_460D6" },
+    { 0x0460ECu, "sub_460EC" },
+    { 0x046102u, "sub_46102" },
+    { 0x046118u, "sub_46118" },
+    { 0x04612Eu, "sub_4612E" },
+    { 0x04616Au, "sub_4616A" },
+    { 0x0461A6u, "sub_461A6" },
+    { 0x0461BCu, "sub_461BC" },
+    { 0x046218u, "sub_46218" },
+    { 0x04624Au, "sub_4624A" },
+    { 0x046264u, "sub_46264" },
+    { 0x04627Au, "sub_4627A" },
+    { 0x0462ACu, "sub_462AC" },
+    { 0x0462BCu, "sub_462BC" },
+    { 0x0462D4u, "sub_462D4" },
+    { 0x0462FCu, "sub_462FC" },
+    { 0x046320u, "sub_46320" },
+    { 0x046338u, "sub_46338" },
+    { 0x04634Eu, "sub_4634E" },
+    { 0x046368u, "sub_46368" },
+    { 0x046382u, "sub_46382" },
+    { 0x0463D2u, "sub_463D2" },
+    { 0x0463DCu, "sub_463DC" },
+    { 0x04640Au, "sub_4640A" },
+    { 0x04641Au, "sub_4641A" },
+    { 0x046432u, "sub_46432" },
+    { 0x04645Au, "sub_4645A" },
+    { 0x04647Eu, "sub_4647E" },
+    { 0x046496u, "sub_46496" },
+    { 0x0464AEu, "sub_464AE" },
+    { 0x0464BEu, "sub_464BE" },
+    { 0x0464D6u, "sub_464D6" },
+    { 0x0464FEu, "sub_464FE" },
+    { 0x04652Eu, "sub_4652E" },
+    { 0x046560u, "sub_46560" },
+    { 0x046590u, "sub_46590" },
+    { 0x0465E0u, "sub_465E0" },
+    { 0x04662Eu, "sub_4662E" },
+    { 0x046674u, "sub_46674" },
+    { 0x046692u, "sub_46692" },
+    { 0x04669Cu, "sub_4669C" },
+    { 0x046710u, "sub_46710" },
+    { 0x04673Eu, "sub_4673E" },
+    { 0x04676Cu, "sub_4676C" },
+    { 0x04679Cu, "sub_4679C" },
+    { 0x0467D8u, "sub_467D8" },
+    { 0x046806u, "sub_46806" },
+    { 0x046818u, "sub_46818" },
+    { 0x046842u, "sub_46842" },
+    { 0x046866u, "sub_46866" },
+    { 0x046878u, "sub_46878" },
+    { 0x04688Cu, "sub_4688C" },
+    { 0x0468A0u, "sub_468A0" },
+    { 0x0468BEu, "sub_468BE" },
+    { 0x046912u, "sub_46912" },
+    { 0x046986u, "sub_46986" },
+    { 0x0469B0u, "sub_469B0" },
+    { 0x0469D6u, "sub_469D6" },
+    { 0x0469E0u, "sub_469E0" },
+    { 0x046A36u, "sub_46A36" },
+    { 0x046A54u, "sub_46A54" },
+    { 0x046A80u, "sub_46A80" },
+    { 0x046A92u, "sub_46A92" },
+    { 0x046ABCu, "sub_46ABC" },
+    { 0x046AD8u, "sub_46AD8" },
+    { 0x046AF2u, "sub_46AF2" },
+    { 0x046B12u, "sub_46B12" },
+    { 0x046B1Eu, "sub_46B1E" },
+    { 0x046B2Au, "sub_46B2A" },
+    { 0x046B3Cu, "sub_46B3C" },
+    { 0x046B5Au, "sub_46B5A" },
+    { 0x046B64u, "sub_46B64" },
+    { 0x046B8Au, "sub_46B8A" },
+    { 0x046BF2u, "sub_46BF2" },
+    { 0x046C08u, "sub_46C08" },
+    { 0x046C1Au, "sub_46C1A" },
+    { 0x046C2Cu, "sub_46C2C" },
+    { 0x046C5Cu, "sub_46C5C" },
+    { 0x046C8Eu, "sub_46C8E" },
+    { 0x046CA6u, "sub_46CA6" },
+    { 0x046CB8u, "sub_46CB8" },
+    { 0x046CCAu, "sub_46CCA" },
+    { 0x046CCCu, "sub_46CCC" },
+    { 0x046CF0u, "sub_46CF0" },
+    { 0x046D04u, "sub_46D04" },
+    { 0x046D5Cu, "sub_46D5C" },
+    { 0x046D68u, "sub_46D68" },
+    { 0x046DBAu, "sub_46DBA" },
+    { 0x046DBCu, "sub_46DBC" },
+    { 0x046DE6u, "sub_46DE6" },
+    { 0x046E30u, "sub_46E30" },
+    { 0x046EA2u, "sub_46EA2" },
+    { 0x046F1Eu, "sub_46F1E" },
+    { 0x046F38u, "sub_46F38" },
+    { 0x046F3Au, "sub_46F3A" },
+    { 0x046F7Eu, "sub_46F7E" },
+    { 0x046F80u, "sub_46F80" },
+    { 0x046FA2u, "sub_46FA2" },
+    { 0x046FE0u, "sub_46FE0" },
+    { 0x04700Au, "sub_4700A" },
+    { 0x047068u, "sub_47068" },
+    { 0x0470BAu, "sub_470BA" },
+    { 0x0470BCu, "sub_470BC" },
+    { 0x0470C2u, "sub_470C2" },
+    { 0x0470CCu, "sub_470CC" },
+    { 0x047146u, "sub_47146" },
+    { 0x04719Eu, "sub_4719E" },
+    { 0x0471AAu, "sub_471AA" },
+    { 0x047220u, "sub_47220" },
+    { 0x0472AAu, "sub_472AA" },
+    { 0x0472C0u, "sub_472C0" },
+    { 0x0472D8u, "sub_472D8" },
+    { 0x0472E4u, "sub_472E4" },
+    { 0x0472F6u, "sub_472F6" },
+    { 0x04734Au, "sub_4734A" },
+    { 0x047374u, "sub_47374" },
+    { 0x047382u, "sub_47382" },
+    { 0x04739Eu, "sub_4739E" },
+    { 0x0473C8u, "sub_473C8" },
+    { 0x04743Eu, "sub_4743E" },
+    { 0x047486u, "sub_47486" },
+    { 0x047506u, "sub_47506" },
+    { 0x047508u, "sub_47508" },
+    { 0x047532u, "sub_47532" },
+    { 0x0475C4u, "sub_475C4" },
+    { 0x0475FAu, "sub_475FA" },
+    { 0x04765Au, "sub_4765A" },
+    { 0x04765Cu, "sub_4765C" },
+    { 0x04766Cu, "sub_4766C" },
+    { 0x0476F4u, "sub_476F4" },
+    { 0x0476FEu, "sub_476FE" },
+    { 0x047700u, "sub_47700" },
+    { 0x047754u, "sub_47754" },
+    { 0x04779Eu, "sub_4779E" },
+    { 0x0477CEu, "sub_477CE" },
+    { 0x0477D8u, "sub_477D8" },
+    { 0x0477F8u, "sub_477F8" },
+    { 0x047832u, "sub_47832" },
+    { 0x0478C2u, "sub_478C2" },
+    { 0x047906u, "sub_47906" },
+    { 0x047A0Eu, "sub_47A0E" },
+    { 0x047B08u, "sub_47B08" },
+    { 0x047B8Eu, "sub_47B8E" },
+    { 0x047BA2u, "sub_47BA2" },
+    { 0x047BD4u, "sub_47BD4" },
+    { 0x047BEAu, "sub_47BEA" },
+    { 0x047C0Eu, "sub_47C0E" },
+    { 0x04912Eu, "sub_4912E" },
+    { 0x049138u, "sub_49138" },
+    { 0x049240u, "sub_49240" },
+    { 0x049258u, "sub_49258" },
+    { 0x0492F4u, "sub_492F4" },
+    { 0x049440u, "sub_49440" },
+    { 0x04953Eu, "sub_4953E" },
+    { 0x049570u, "sub_49570" },
+    { 0x0495C6u, "sub_495C6" },
+    { 0x049610u, "sub_49610" },
+    { 0x04964Au, "sub_4964A" },
+    { 0x049666u, "sub_49666" },
+    { 0x0496AAu, "sub_496AA" },
+    { 0x0496CEu, "sub_496CE" },
+    { 0x0496EEu, "sub_496EE" },
+    { 0x0497AAu, "sub_497AA" },
+    { 0x0497FEu, "sub_497FE" },
+    { 0x049862u, "sub_49862" },
+    { 0x049898u, "sub_49898" },
+    { 0x0498C0u, "sub_498C0" },
+    { 0x0498F2u, "sub_498F2" },
+    { 0x049930u, "sub_49930" },
+    { 0x049950u, "sub_49950" },
+    { 0x049992u, "sub_49992" },
+    { 0x049A14u, "sub_49A14" },
+    { 0x049A7Au, "sub_49A7A" },
+    { 0x049A7Cu, "sub_49A7C" },
+    { 0x049A7Eu, "sub_49A7E" },
+    { 0x049AAEu, "sub_49AAE" },
+    { 0x049ACEu, "sub_49ACE" },
+    { 0x049AF6u, "sub_49AF6" },
+    { 0x049B2Au, "sub_49B2A" },
+    { 0x049B64u, "sub_49B64" },
+    { 0x049BBCu, "sub_49BBC" },
+    { 0x049BE6u, "sub_49BE6" },
+    { 0x049C04u, "sub_49C04" },
+    { 0x049C72u, "sub_49C72" },
+    { 0x049C90u, "sub_49C90" },
+    { 0x049CC8u, "sub_49CC8" },
+    { 0x049CE2u, "sub_49CE2" },
+    { 0x049D12u, "sub_49D12" },
+    { 0x049D56u, "sub_49D56" },
+    { 0x049D70u, "sub_49D70" },
+    { 0x049D92u, "sub_49D92" },
+    { 0x049DB0u, "sub_49DB0" },
+    { 0x049DB2u, "sub_49DB2" },
+    { 0x049E26u, "sub_49E26" },
+    { 0x049E64u, "sub_49E64" },
+    { 0x049E9Au, "sub_49E9A" },
+    { 0x049EB2u, "sub_49EB2" },
+    { 0x049ED2u, "sub_49ED2" },
+    { 0x049EECu, "sub_49EEC" },
+    { 0x049F0Eu, "sub_49F0E" },
+    { 0x049F22u, "sub_49F22" },
+    { 0x049F40u, "sub_49F40" },
+    { 0x049F88u, "sub_49F88" },
+    { 0x049FEEu, "sub_49FEE" },
+    { 0x04A016u, "sub_4A016" },
+    { 0x04A018u, "sub_4A018" },
+    { 0x04A026u, "sub_4A026" },
+    { 0x04A034u, "sub_4A034" },
+    { 0x04A044u, "sub_4A044" },
+    { 0x04A078u, "sub_4A078" },
+    { 0x04A07Eu, "sub_4A07E" },
+    { 0x04A08Au, "sub_4A08A" },
+    { 0x04A0A8u, "sub_4A0A8" },
+    { 0x04A0C6u, "sub_4A0C6" },
+    { 0x04A0F8u, "sub_4A0F8" },
+    { 0x04A116u, "sub_4A116" },
+    { 0x04A118u, "sub_4A118" },
+    { 0x04A144u, "sub_4A144" },
+    { 0x04A160u, "sub_4A160" },
+    { 0x04A1E4u, "sub_4A1E4" },
+    { 0x04A222u, "sub_4A222" },
+    { 0x04A236u, "sub_4A236" },
+    { 0x04A270u, "sub_4A270" },
+    { 0x04A2B2u, "sub_4A2B2" },
+    { 0x04A2FEu, "sub_4A2FE" },
+    { 0x04A300u, "sub_4A300" },
+    { 0x04A316u, "sub_4A316" },
+    { 0x04A328u, "sub_4A328" },
+    { 0x04A340u, "sub_4A340" },
+    { 0x04A366u, "sub_4A366" },
+    { 0x04A368u, "sub_4A368" },
+    { 0x04A3B8u, "sub_4A3B8" },
+    { 0x04A3CAu, "sub_4A3CA" },
+    { 0x04A3D8u, "sub_4A3D8" },
+    { 0x04A40Cu, "sub_4A40C" },
+    { 0x04A432u, "sub_4A432" },
+    { 0x04A464u, "sub_4A464" },
+    { 0x04A478u, "sub_4A478" },
+    { 0x04A48Au, "sub_4A48A" },
+    { 0x04A4A2u, "sub_4A4A2" },
+    { 0x04A50Cu, "sub_4A50C" },
+    { 0x04A53Au, "sub_4A53A" },
+    { 0x04A54Eu, "sub_4A54E" },
+    { 0x04A56Cu, "sub_4A56C" },
+    { 0x04A57Eu, "sub_4A57E" },
+    { 0x04A5F0u, "sub_4A5F0" },
+    { 0x04A65Eu, "sub_4A65E" },
+    { 0x04A6E0u, "sub_4A6E0" },
+    { 0x04A6FAu, "sub_4A6FA" },
+    { 0x04A78Au, "sub_4A78A" },
+    { 0x04A84Eu, "sub_4A84E" },
+    { 0x04A938u, "sub_4A938" },
+    { 0x04AB38u, "sub_4AB38" },
+    { 0x04AB44u, "sub_4AB44" },
+    { 0x04AB70u, "sub_4AB70" },
+    { 0x04AB90u, "sub_4AB90" },
+    { 0x04ABC6u, "sub_4ABC6" },
+    { 0x04ABFCu, "sub_4ABFC" },
+    { 0x04AC12u, "sub_4AC12" },
+    { 0x04AC30u, "sub_4AC30" },
+    { 0x04AC5Au, "sub_4AC5A" },
+    { 0x04AC7Cu, "sub_4AC7C" },
+    { 0x04ACACu, "sub_4ACAC" },
+    { 0x04ACC4u, "sub_4ACC4" },
+    { 0x04ACEAu, "sub_4ACEA" },
+    { 0x04ACFAu, "sub_4ACFA" },
+    { 0x04AD12u, "sub_4AD12" },
+    { 0x04AD2Eu, "sub_4AD2E" },
+    { 0x04AD4Cu, "sub_4AD4C" },
+    { 0x04AD9Eu, "sub_4AD9E" },
+    { 0x04ADCCu, "sub_4ADCC" },
+    { 0x04ADD0u, "sub_4ADD0" },
+    { 0x04ADE0u, "sub_4ADE0" },
+    { 0x04AE0Cu, "sub_4AE0C" },
+    { 0x04AE42u, "sub_4AE42" },
+    { 0x04AE68u, "sub_4AE68" },
+    { 0x04AEACu, "sub_4AEAC" },
+    { 0x04AEDEu, "sub_4AEDE" },
+    { 0x04AF14u, "sub_4AF14" },
+    { 0x04AF4Au, "sub_4AF4A" },
+    { 0x04AF5Au, "sub_4AF5A" },
+    { 0x04AFE2u, "sub_4AFE2" },
+    { 0x04B046u, "sub_4B046" },
+    { 0x04B04Cu, "sub_4B04C" },
+    { 0x04B060u, "sub_4B060" },
+    { 0x04B084u, "sub_4B084" },
+    { 0x04B0AEu, "sub_4B0AE" },
+    { 0x04B0E6u, "sub_4B0E6" },
+    { 0x04B0F8u, "sub_4B0F8" },
+    { 0x04B102u, "sub_4B102" },
+    { 0x04B108u, "sub_4B108" },
+    { 0x04B118u, "sub_4B118" },
+    { 0x04B150u, "sub_4B150" },
+    { 0x04B19Au, "sub_4B19A" },
+    { 0x04B1ACu, "sub_4B1AC" },
+    { 0x04B1B6u, "sub_4B1B6" },
+    { 0x04B22Au, "sub_4B22A" },
+    { 0x04B23Eu, "sub_4B23E" },
+    { 0x04B24Eu, "sub_4B24E" },
+    { 0x04B2E2u, "sub_4B2E2" },
+    { 0x04B2F2u, "sub_4B2F2" },
+    { 0x04B304u, "sub_4B304" },
+    { 0x04B336u, "sub_4B336" },
+    { 0x04B348u, "sub_4B348" },
+    { 0x04B378u, "sub_4B378" },
+    { 0x04B394u, "sub_4B394" },
+    { 0x04B3B6u, "sub_4B3B6" },
+    { 0x04B3D0u, "sub_4B3D0" },
+    { 0x04B3ECu, "sub_4B3EC" },
+    { 0x04B3FCu, "sub_4B3FC" },
+    { 0x04B400u, "sub_4B400" },
+    { 0x04B470u, "sub_4B470" },
+    { 0x04B490u, "sub_4B490" },
+    { 0x04B4B0u, "sub_4B4B0" },
+    { 0x04B4B2u, "sub_4B4B2" },
+    { 0x04B4E4u, "sub_4B4E4" },
+    { 0x04B4F2u, "sub_4B4F2" },
+    { 0x04B500u, "sub_4B500" },
+    { 0x04B50Eu, "sub_4B50E" },
+    { 0x04B524u, "sub_4B524" },
+    { 0x04B540u, "sub_4B540" },
+    { 0x04B606u, "sub_4B606" },
+    { 0x04B652u, "sub_4B652" },
+    { 0x04B68Cu, "sub_4B68C" },
+    { 0x04B6ACu, "sub_4B6AC" },
+    { 0x04B6C6u, "sub_4B6C6" },
+    { 0x04B6D2u, "sub_4B6D2" },
+    { 0x04B6F8u, "sub_4B6F8" },
+    { 0x04B706u, "sub_4B706" },
+    { 0x04B714u, "sub_4B714" },
+    { 0x04B722u, "sub_4B722" },
+    { 0x04B730u, "sub_4B730" },
+    { 0x04B73Cu, "sub_4B73C" },
+    { 0x04B74Eu, "sub_4B74E" },
+    { 0x04B760u, "sub_4B760" },
+    { 0x04B7A0u, "sub_4B7A0" },
+    { 0x04B80Cu, "sub_4B80C" },
+    { 0x04B80Eu, "sub_4B80E" },
+    { 0x04B852u, "sub_4B852" },
+    { 0x04B87Au, "sub_4B87A" },
+    { 0x04B894u, "sub_4B894" },
+    { 0x04B8B8u, "sub_4B8B8" },
+    { 0x04B8DAu, "sub_4B8DA" },
+    { 0x04B904u, "sub_4B904" },
+    { 0x04B95Cu, "sub_4B95C" },
+    { 0x04B96Eu, "sub_4B96E" },
+    { 0x04B984u, "sub_4B984" },
+    { 0x04B9B0u, "sub_4B9B0" },
+    { 0x04B9D2u, "sub_4B9D2" },
+    { 0x04B9FCu, "sub_4B9FC" },
+    { 0x04BA20u, "sub_4BA20" },
+    { 0x04BA3Eu, "sub_4BA3E" },
+    { 0x04BA50u, "sub_4BA50" },
+    { 0x04BA64u, "sub_4BA64" },
+    { 0x04BA66u, "sub_4BA66" },
+    { 0x04BB0Cu, "sub_4BB0C" },
+    { 0x04BB1Eu, "sub_4BB1E" },
+    { 0x04BBF0u, "sub_4BBF0" },
+    { 0x04BC44u, "sub_4BC44" },
+    { 0x04BD50u, "sub_4BD50" },
+    { 0x04BD52u, "sub_4BD52" },
+    { 0x04BDFEu, "sub_4BDFE" },
+    { 0x04BE16u, "sub_4BE16" },
+    { 0x04BEBCu, "sub_4BEBC" },
+    { 0x04BEF0u, "sub_4BEF0" },
+    { 0x04C008u, "sub_4C008" },
+    { 0x04C09Au, "sub_4C09A" },
+    { 0x04C0FCu, "sub_4C0FC" },
+    { 0x04C43Cu, "sub_4C43C" },
+    { 0x04C5E6u, "sub_4C5E6" },
+    { 0x04C602u, "sub_4C602" },
+    { 0x04C614u, "sub_4C614" },
+    { 0x04C644u, "sub_4C644" },
+    { 0x04C65Eu, "sub_4C65E" },
+    { 0x04C682u, "sub_4C682" },
+    { 0x04C6BEu, "sub_4C6BE" },
+    { 0x04C734u, "sub_4C734" },
+    { 0x04C778u, "sub_4C778" },
+    { 0x04C794u, "sub_4C794" },
+    { 0x04C7DCu, "sub_4C7DC" },
+    { 0x04C806u, "sub_4C806" },
+    { 0x04C82Cu, "sub_4C82C" },
+    { 0x04C884u, "sub_4C884" },
+    { 0x04C8C4u, "sub_4C8C4" },
+    { 0x04C8DEu, "sub_4C8DE" },
+    { 0x04C90Cu, "sub_4C90C" },
+    { 0x04C938u, "sub_4C938" },
+    { 0x04C954u, "sub_4C954" },
+    { 0x04CB4Eu, "sub_4CB4E" },
+    { 0x04CB72u, "sub_4CB72" },
+    { 0x04CBFEu, "sub_4CBFE" },
+    { 0x04CC2Au, "sub_4CC2A" },
+    { 0x04CC54u, "sub_4CC54" },
+    { 0x04CC72u, "sub_4CC72" },
+    { 0x04CCAAu, "sub_4CCAA" },
+    { 0x04CCC0u, "sub_4CCC0" },
+    { 0x04CCDCu, "sub_4CCDC" },
+    { 0x04CCFCu, "sub_4CCFC" },
+    { 0x04CD68u, "sub_4CD68" },
+    { 0x04CD9Cu, "sub_4CD9C" },
+    { 0x04CDACu, "sub_4CDAC" },
+    { 0x04CDE2u, "sub_4CDE2" },
+    { 0x04CDFEu, "sub_4CDFE" },
+    { 0x04CE1Eu, "sub_4CE1E" },
+    { 0x04CE4Au, "sub_4CE4A" },
+    { 0x04CE62u, "sub_4CE62" },
+    { 0x04CE92u, "sub_4CE92" },
+    { 0x04CEB8u, "sub_4CEB8" },
+    { 0x04CECEu, "sub_4CECE" },
+    { 0x04CF80u, "sub_4CF80" },
+    { 0x04CFA2u, "sub_4CFA2" },
+    { 0x04CFB6u, "sub_4CFB6" },
+    { 0x04CFD4u, "sub_4CFD4" },
+    { 0x04CFE4u, "sub_4CFE4" },
+    { 0x04D04Cu, "sub_4D04C" },
+    { 0x04D0AEu, "sub_4D0AE" },
+    { 0x04D0BEu, "sub_4D0BE" },
+    { 0x04D0D4u, "sub_4D0D4" },
+    { 0x04D14Eu, "sub_4D14E" },
+    { 0x04D186u, "sub_4D186" },
+    { 0x04D19Cu, "sub_4D19C" },
+    { 0x04D1BCu, "sub_4D1BC" },
+    { 0x04D1DCu, "sub_4D1DC" },
+    { 0x04D1F2u, "sub_4D1F2" },
+    { 0x04D1FEu, "sub_4D1FE" },
+    { 0x04D228u, "sub_4D228" },
+    { 0x04D27Eu, "sub_4D27E" },
+    { 0x04D304u, "sub_4D304" },
+    { 0x04D374u, "sub_4D374" },
+    { 0x04D380u, "sub_4D380" },
+    { 0x04D39Eu, "sub_4D39E" },
+    { 0x04D444u, "sub_4D444" },
+    { 0x04D462u, "sub_4D462" },
+    { 0x04D47Eu, "sub_4D47E" },
+    { 0x04D506u, "sub_4D506" },
+    { 0x04D53Au, "sub_4D53A" },
+    { 0x04D53Cu, "sub_4D53C" },
+    { 0x04D568u, "sub_4D568" },
+    { 0x04D5C8u, "sub_4D5C8" },
+    { 0x04D608u, "sub_4D608" },
+    { 0x04D692u, "sub_4D692" },
+    { 0x04D6AEu, "sub_4D6AE" },
+    { 0x04D6BEu, "sub_4D6BE" },
+    { 0x04D6E8u, "sub_4D6E8" },
+    { 0x04D6EAu, "sub_4D6EA" },
+    { 0x04D718u, "sub_4D718" },
+    { 0x04D79Cu, "sub_4D79C" },
+    { 0x04D7DAu, "sub_4D7DA" },
+    { 0x04D7E4u, "sub_4D7E4" },
+    { 0x04D85Eu, "sub_4D85E" },
+    { 0x04D876u, "sub_4D876" },
+    { 0x04D8C2u, "sub_4D8C2" },
+    { 0x04D8D4u, "sub_4D8D4" },
+    { 0x04D8FAu, "sub_4D8FA" },
+    { 0x04DA8Cu, "sub_4DA8C" },
+    { 0x04DAEEu, "sub_4DAEE" },
+    { 0x04DB50u, "sub_4DB50" },
+    { 0x04DB7Cu, "sub_4DB7C" },
+    { 0x04DB88u, "sub_4DB88" },
+    { 0x04DBA4u, "sub_4DBA4" },
+    { 0x04DBB0u, "sub_4DBB0" },
+    { 0x04DBDEu, "sub_4DBDE" },
+    { 0x04DCDCu, "sub_4DCDC" },
+    { 0x04DDD2u, "sub_4DDD2" },
+    { 0x04E060u, "sub_4E060" },
+    { 0x04E2A0u, "sub_4E2A0" },
+    { 0x04E2BCu, "sub_4E2BC" },
+    { 0x04E2CEu, "sub_4E2CE" },
+    { 0x04E2F0u, "sub_4E2F0" },
+    { 0x04E306u, "sub_4E306" },
+    { 0x04E308u, "sub_4E308" },
+    { 0x04E30Au, "sub_4E30A" },
+    { 0x04E354u, "sub_4E354" },
+    { 0x04E36Cu, "sub_4E36C" },
+    { 0x04E38Au, "sub_4E38A" },
+    { 0x04E3C2u, "sub_4E3C2" },
+    { 0x04E3E4u, "sub_4E3E4" },
+    { 0x04E3FEu, "sub_4E3FE" },
+    { 0x04E41Eu, "sub_4E41E" },
+    { 0x04E454u, "sub_4E454" },
+    { 0x04E47Au, "sub_4E47A" },
+    { 0x04E49Cu, "sub_4E49C" },
+    { 0x04E4B6u, "sub_4E4B6" },
+    { 0x04E4CCu, "sub_4E4CC" },
+    { 0x04E4E8u, "sub_4E4E8" },
+    { 0x04E52Au, "sub_4E52A" },
+    { 0x04E532u, "sub_4E532" },
+    { 0x04E5C0u, "sub_4E5C0" },
+    { 0x04E602u, "sub_4E602" },
+    { 0x04E63Au, "sub_4E63A" },
+    { 0x04E644u, "sub_4E644" },
+    { 0x04E64Au, "sub_4E64A" },
+    { 0x04E658u, "sub_4E658" },
+    { 0x04E668u, "sub_4E668" },
+    { 0x04E6D4u, "sub_4E6D4" },
+    { 0x04E708u, "sub_4E708" },
+    { 0x04E720u, "sub_4E720" },
+    { 0x04E74Cu, "sub_4E74C" },
+    { 0x04E784u, "sub_4E784" },
+    { 0x04E7A2u, "sub_4E7A2" },
+    { 0x04E7CAu, "sub_4E7CA" },
+    { 0x04E7E4u, "sub_4E7E4" },
+    { 0x04E7FEu, "sub_4E7FE" },
+    { 0x04E81Au, "sub_4E81A" },
+    { 0x04E832u, "sub_4E832" },
+    { 0x04E846u, "sub_4E846" },
+    { 0x04E858u, "sub_4E858" },
+    { 0x04E86Eu, "sub_4E86E" },
+    { 0x04E882u, "sub_4E882" },
+    { 0x04E8BEu, "sub_4E8BE" },
+    { 0x04E8D2u, "sub_4E8D2" },
+    { 0x04EAC4u, "sub_4EAC4" },
+    { 0x04EB3Eu, "sub_4EB3E" },
+    { 0x04EB4Eu, "sub_4EB4E" },
+    { 0x04EB58u, "sub_4EB58" },
+    { 0x04EB7Cu, "sub_4EB7C" },
+    { 0x04EB84u, "sub_4EB84" },
+    { 0x04EB8Eu, "sub_4EB8E" },
+    { 0x04EB98u, "sub_4EB98" },
+    { 0x04EBACu, "sub_4EBAC" },
+    { 0x04EBD4u, "sub_4EBD4" },
+    { 0x04EC1Cu, "sub_4EC1C" },
+    { 0x04EC42u, "sub_4EC42" },
+    { 0x04EC5Eu, "sub_4EC5E" },
+    { 0x04ED02u, "sub_4ED02" },
+    { 0x04ED14u, "sub_4ED14" },
+    { 0x04ED2Au, "sub_4ED2A" },
+    { 0x04ED72u, "sub_4ED72" },
+    { 0x04ED96u, "sub_4ED96" },
+    { 0x04EDB8u, "sub_4EDB8" },
+    { 0x04EDBAu, "sub_4EDBA" },
+    { 0x04EDFEu, "sub_4EDFE" },
+    { 0x04EE54u, "sub_4EE54" },
+    { 0x04EE9Au, "sub_4EE9A" },
+    { 0x04EE9Cu, "sub_4EE9C" },
+    { 0x04EEDCu, "sub_4EEDC" },
+    { 0x04EEFEu, "sub_4EEFE" },
+    { 0x04F020u, "sub_4F020" },
+    { 0x04F036u, "sub_4F036" },
+    { 0x04F090u, "sub_4F090" },
+    { 0x04F0BAu, "sub_4F0BA" },
+    { 0x04F1A6u, "sub_4F1A6" },
+    { 0x04F1B8u, "sub_4F1B8" },
+    { 0x04F1FCu, "sub_4F1FC" },
+    { 0x04F22Cu, "sub_4F22C" },
+    { 0x04F26Cu, "sub_4F26C" },
+    { 0x04F26Eu, "sub_4F26E" },
+    { 0x04F2CCu, "sub_4F2CC" },
+    { 0x04F32Cu, "sub_4F32C" },
+    { 0x04F37Cu, "sub_4F37C" },
+    { 0x04F38Au, "sub_4F38A" },
+    { 0x04F3D2u, "sub_4F3D2" },
+    { 0x04F47Au, "sub_4F47A" },
+    { 0x04F4CCu, "sub_4F4CC" },
+    { 0x04F4F8u, "sub_4F4F8" },
+    { 0x04F530u, "sub_4F530" },
+    { 0x04F5F0u, "sub_4F5F0" },
+    { 0x04F64Eu, "sub_4F64E" },
+    { 0x04F70Cu, "sub_4F70C" },
+    { 0x04F74Au, "sub_4F74A" },
+    { 0x04F75Eu, "sub_4F75E" },
+    { 0x04F768u, "sub_4F768" },
+    { 0x04F77Au, "sub_4F77A" },
+    { 0x04F78Au, "sub_4F78A" },
+    { 0x04F794u, "sub_4F794" },
+    { 0x04F7C0u, "sub_4F7C0" },
+    { 0x04F7FEu, "sub_4F7FE" },
+    { 0x04F83Cu, "sub_4F83C" },
+    { 0x04F886u, "sub_4F886" },
+    { 0x04F8F0u, "sub_4F8F0" },
+    { 0x04F956u, "sub_4F956" },
+    { 0x04FB1Cu, "sub_4FB1C" },
+    { 0x04FB3Au, "sub_4FB3A" },
+    { 0x04FBA2u, "sub_4FBA2" },
+    { 0x04FC9Au, "sub_4FC9A" },
+    { 0x04FCBAu, "sub_4FCBA" },
+    { 0x04FCD0u, "sub_4FCD0" },
+    { 0x04FD0Eu, "sub_4FD0E" },
+    { 0x04FD2Cu, "sub_4FD2C" },
+    { 0x04FD50u, "sub_4FD50" },
+    { 0x04FD76u, "sub_4FD76" },
+    { 0x04FDC6u, "sub_4FDC6" },
+    { 0x04FE08u, "sub_4FE08" },
+    { 0x04FE50u, "sub_4FE50" },
+    { 0x04FE62u, "sub_4FE62" },
+    { 0x04FE82u, "sub_4FE82" },
+    { 0x04FE94u, "sub_4FE94" },
+    { 0x04FFB0u, "sub_4FFB0" },
+    { 0x050004u, "sub_50004" },
+    { 0x050060u, "sub_50060" },
+    { 0x050120u, "sub_50120" },
+    { 0x050160u, "sub_50160" },
+    { 0x0501A6u, "sub_501A6" },
+    { 0x0503ACu, "sub_503AC" },
+    { 0x0503D2u, "sub_503D2" },
+    { 0x050430u, "sub_50430" },
+    { 0x0504A0u, "sub_504A0" },
+    { 0x0505D2u, "sub_505D2" },
+    { 0x0507C6u, "sub_507C6" },
+    { 0x0509B0u, "sub_509B0" },
+    { 0x0509D2u, "sub_509D2" },
+    { 0x050AF0u, "sub_50AF0" },
+    { 0x050BECu, "sub_50BEC" },
+    { 0x050C5Cu, "sub_50C5C" },
+    { 0x050C88u, "sub_50C88" },
+    { 0x050CD4u, "sub_50CD4" },
+    { 0x050D50u, "sub_50D50" },
+    { 0x050E0Cu, "sub_50E0C" },
+    { 0x050E5Eu, "sub_50E5E" },
+    { 0x050F3Eu, "sub_50F3E" },
+    { 0x050F54u, "sub_50F54" },
+    { 0x050F82u, "sub_50F82" },
+    { 0x051AD6u, "sub_51AD6" },
+    { 0x051B72u, "sub_51B72" },
+    { 0x051BBEu, "sub_51BBE" },
+    { 0x051C32u, "sub_51C32" },
+    { 0x051EB6u, "sub_51EB6" },
+    { 0x051EFEu, "sub_51EFE" },
+    { 0x051F76u, "sub_51F76" },
+    { 0x051FAAu, "sub_51FAA" },
+    { 0x051FE8u, "sub_51FE8" },
+    { 0x05200Cu, "sub_5200C" },
+    { 0x052028u, "sub_52028" },
+    { 0x0521D6u, "sub_521D6" },
+    { 0x05222Au, "sub_5222A" },
+    { 0x05228Au, "sub_5228A" },
+    { 0x05229Eu, "sub_5229E" },
+    { 0x0522C4u, "sub_522C4" },
+    { 0x052512u, "sub_52512" },
+    { 0x052682u, "sub_52682" },
+    { 0x052766u, "sub_52766" },
+    { 0x05279Eu, "sub_5279E" },
+    { 0x0527DEu, "sub_527DE" },
+    { 0x0527F2u, "sub_527F2" },
+    { 0x052806u, "sub_52806" },
+    { 0x05287Au, "sub_5287A" },
+    { 0x0528B2u, "sub_528B2" },
+    { 0x0528D8u, "sub_528D8" },
+    { 0x0528FEu, "sub_528FE" },
+    { 0x05293Cu, "sub_5293C" },
+    { 0x05294Eu, "sub_5294E" },
+    { 0x052990u, "sub_52990" },
+    { 0x0529CEu, "sub_529CE" },
+    { 0x052A54u, "sub_52A54" },
+    { 0x052A80u, "sub_52A80" },
+    { 0x052C34u, "sub_52C34" },
+    { 0x052EE2u, "sub_52EE2" },
+    { 0x052EE4u, "sub_52EE4" },
+    { 0x052F32u, "sub_52F32" },
+    { 0x05305Au, "sub_5305A" },
+    { 0x0530EEu, "sub_530EE" },
+    { 0x053182u, "sub_53182" },
+    { 0x053318u, "sub_53318" },
+    { 0x0533D6u, "sub_533D6" },
+    { 0x0537B8u, "sub_537B8" },
+    { 0x0538E6u, "sub_538E6" },
+    { 0x053A6Au, "sub_53A6A" },
+    { 0x053A82u, "sub_53A82" },
+    { 0x053A90u, "sub_53A90" },
+    { 0x053AC4u, "sub_53AC4" },
+    { 0x053ADEu, "sub_53ADE" },
+    { 0x053AECu, "sub_53AEC" },
+    { 0x053B06u, "sub_53B06" },
+    { 0x053B20u, "sub_53B20" },
+    { 0x053B3Au, "sub_53B3A" },
+    { 0x053B5Cu, "sub_53B5C" },
+    { 0x053B88u, "sub_53B88" },
+    { 0x053BB2u, "sub_53BB2" },
+    { 0x053C40u, "sub_53C40" },
+    { 0x053C7Au, "sub_53C7A" },
+    { 0x053C8Au, "sub_53C8A" },
+    { 0x053C9Au, "sub_53C9A" },
+    { 0x053CAAu, "sub_53CAA" },
+    { 0x053CCCu, "sub_53CCC" },
+    { 0x053CE2u, "sub_53CE2" },
+    { 0x053D2Au, "sub_53D2A" },
+    { 0x053D50u, "sub_53D50" },
+    { 0x053D7Au, "sub_53D7A" },
+    { 0x053DB8u, "sub_53DB8" },
+    { 0x053DD4u, "sub_53DD4" },
+    { 0x053DE8u, "sub_53DE8" },
+    { 0x053DFCu, "sub_53DFC" },
+    { 0x053E10u, "sub_53E10" },
+    { 0x053E32u, "sub_53E32" },
+    { 0x053E46u, "sub_53E46" },
+    { 0x053E68u, "sub_53E68" },
+    { 0x053E7Cu, "sub_53E7C" },
+    { 0x053EBEu, "sub_53EBE" },
+    { 0x053EE0u, "sub_53EE0" },
+    { 0x053F44u, "sub_53F44" },
+    { 0x053F5Cu, "sub_53F5C" },
+    { 0x053F70u, "sub_53F70" },
+    { 0x053F7Au, "sub_53F7A" },
+    { 0x053F8Cu, "sub_53F8C" },
+    { 0x054006u, "sub_54006" },
+    { 0x05401Eu, "sub_5401E" },
+    { 0x054038u, "sub_54038" },
+    { 0x054042u, "sub_54042" },
+    { 0x054056u, "sub_54056" },
+    { 0x054076u, "sub_54076" },
+    { 0x054102u, "sub_54102" },
+    { 0x05410Eu, "sub_5410E" },
+    { 0x05411Au, "sub_5411A" },
+    { 0x05412Au, "sub_5412A" },
+    { 0x054144u, "sub_54144" },
+    { 0x054158u, "sub_54158" },
+    { 0x054194u, "sub_54194" },
+    { 0x05420Au, "sub_5420A" },
+    { 0x05423Cu, "sub_5423C" },
+    { 0x054284u, "sub_54284" },
+    { 0x0542C0u, "sub_542C0" },
+    { 0x0542CEu, "sub_542CE" },
+    { 0x0542E4u, "sub_542E4" },
+    { 0x05430Au, "sub_5430A" },
+    { 0x05431Eu, "sub_5431E" },
+    { 0x054332u, "sub_54332" },
+    { 0x05434Cu, "sub_5434C" },
+    { 0x05435Cu, "sub_5435C" },
+    { 0x054372u, "sub_54372" },
+    { 0x054394u, "sub_54394" },
+    { 0x0543A8u, "sub_543A8" },
+    { 0x0543BCu, "sub_543BC" },
+    { 0x0543D6u, "sub_543D6" },
+    { 0x05440Cu, "sub_5440C" },
+    { 0x054458u, "sub_54458" },
+    { 0x054472u, "sub_54472" },
+    { 0x054484u, "sub_54484" },
+    { 0x05448Au, "sub_5448A" },
+    { 0x0544CAu, "sub_544CA" },
+    { 0x0544F4u, "sub_544F4" },
+    { 0x05450Eu, "sub_5450E" },
+    { 0x054528u, "sub_54528" },
+    { 0x054560u, "sub_54560" },
+    { 0x054576u, "sub_54576" },
+    { 0x05457Cu, "sub_5457C" },
+    { 0x0545D8u, "sub_545D8" },
+    { 0x0545FAu, "sub_545FA" },
+    { 0x054616u, "sub_54616" },
+    { 0x05463Eu, "sub_5463E" },
+    { 0x05464Au, "sub_5464A" },
+    { 0x05465Cu, "sub_5465C" },
+    { 0x05467Cu, "sub_5467C" },
+    { 0x0546A6u, "sub_546A6" },
+    { 0x0546FEu, "sub_546FE" },
+    { 0x05472Eu, "sub_5472E" },
+    { 0x0547D8u, "sub_547D8" },
+    { 0x054832u, "sub_54832" },
+    { 0x054842u, "sub_54842" },
+    { 0x0548E4u, "sub_548E4" },
+    { 0x054B84u, "sub_54B84" },
+    { 0x054BD8u, "sub_54BD8" },
+    { 0x054C7Eu, "sub_54C7E" },
+    { 0x054F48u, "sub_54F48" },
+    { 0x054F6Cu, "sub_54F6C" },
+    { 0x054F7Eu, "sub_54F7E" },
+    { 0x054F9Eu, "sub_54F9E" },
+    { 0x054FE4u, "sub_54FE4" },
+    { 0x054FFAu, "sub_54FFA" },
+    { 0x05501Au, "sub_5501A" },
+    { 0x05505Au, "sub_5505A" },
+    { 0x05507Au, "sub_5507A" },
+    { 0x05547Cu, "sub_5547C" },
+    { 0x055518u, "sub_55518" },
+    { 0x0555DAu, "sub_555DA" },
+    { 0x055600u, "sub_55600" },
+    { 0x05575Eu, "sub_5575E" },
+    { 0x0557E0u, "sub_557E0" },
+    { 0x0558EEu, "sub_558EE" },
+    { 0x05590Au, "sub_5590A" },
+    { 0x05594Eu, "sub_5594E" },
+    { 0x0559D8u, "sub_559D8" },
+    { 0x055A68u, "sub_55A68" },
+    { 0x055B9Eu, "sub_55B9E" },
+    { 0x055BF0u, "sub_55BF0" },
+    { 0x055C8Cu, "sub_55C8C" },
+    { 0x055CD6u, "sub_55CD6" },
+    { 0x055D34u, "sub_55D34" },
+    { 0x055DD0u, "sub_55DD0" },
+    { 0x055E7Eu, "sub_55E7E" },
+    { 0x055E8Au, "sub_55E8A" },
+    { 0x055EBAu, "sub_55EBA" },
+    { 0x055EF0u, "sub_55EF0" },
+    { 0x055F06u, "sub_55F06" },
+    { 0x055F34u, "sub_55F34" },
+    { 0x055F58u, "sub_55F58" },
+    { 0x055F96u, "sub_55F96" },
+    { 0x055FA8u, "sub_55FA8" },
+    { 0x055FC2u, "sub_55FC2" },
+    { 0x055FD8u, "sub_55FD8" },
+    { 0x055FE6u, "sub_55FE6" },
+    { 0x055FF2u, "sub_55FF2" },
+    { 0x05601Au, "sub_5601A" },
+    { 0x056036u, "sub_56036" },
+    { 0x05604Cu, "sub_5604C" },
+    { 0x05605Cu, "sub_5605C" },
+    { 0x056190u, "sub_56190" },
+    { 0x056224u, "sub_56224" },
+    { 0x0566B6u, "sub_566B6" },
+    { 0x05671Au, "sub_5671A" },
+    { 0x056924u, "sub_56924" },
+    { 0x05692Cu, "sub_5692C" },
+    { 0x056942u, "sub_56942" },
+    { 0x05699Cu, "sub_5699C" },
+    { 0x056A06u, "sub_56A06" },
+    { 0x056B16u, "sub_56B16" },
+    { 0x056B6Cu, "sub_56B6C" },
+    { 0x056BB0u, "sub_56BB0" },
+    { 0x056C04u, "sub_56C04" },
+    { 0x056C5Cu, "sub_56C5C" },
+    { 0x056CF4u, "sub_56CF4" },
+    { 0x056DD0u, "sub_56DD0" },
+    { 0x056E6Eu, "sub_56E6E" },
+    { 0x056E72u, "sub_56E72" },
+    { 0x056EB4u, "sub_56EB4" },
+    { 0x056EC4u, "sub_56EC4" },
+    { 0x056FF6u, "sub_56FF6" },
+    { 0x057020u, "sub_57020" },
+    { 0x057032u, "sub_57032" },
+    { 0x057044u, "sub_57044" },
+    { 0x0570D8u, "sub_570D8" },
+    { 0x0570ECu, "sub_570EC" },
+    { 0x05717Au, "sub_5717A" },
+    { 0x05719Au, "sub_5719A" },
+    { 0x0571CEu, "sub_571CE" },
+    { 0x0571EAu, "sub_571EA" },
+    { 0x05720Cu, "sub_5720C" },
     { 0x082324u, "SoundDriver" },
-    { 0x082328u, "sub_82328" },
-    { 0x0823D6u, "sub_823D6" },
-    { 0x082552u, "sub_82552" },
-    { 0x08257Cu, "sub_8257C" },
-    { 0x0825B2u, "sub_825B2" },
-    { 0x0825E4u, "sub_825E4" },
-    { 0x082604u, "sub_82604" },
-    { 0x08264Cu, "sub_8264C" },
-    { 0x082674u, "sub_82674" },
-    { 0x0826C4u, "sub_826C4" },
-    { 0x082714u, "sub_82714" },
-    { 0x0827F0u, "sub_827F0" },
-    { 0x082802u, "sub_82802" },
-    { 0x082804u, "sub_82804" },
-    { 0x082806u, "sub_82806" },
-    { 0x082808u, "sub_82808" },
-    { 0x08280Au, "sub_8280A" },
-    { 0x08281Cu, "sub_8281C" },
-    { 0x08281Eu, "sub_8281E" },
-    { 0x082820u, "sub_82820" },
-    { 0x082822u, "sub_82822" },
-    { 0x082824u, "sub_82824" },
-    { 0x08289Au, "sub_8289A" },
-    { 0x0829AAu, "sub_829AA" },
-    { 0x082A1Au, "sub_82A1A" },
-    { 0x082A7Eu, "sub_82A7E" },
-    { 0x082A82u, "sub_82A82" },
-    { 0x082A86u, "sub_82A86" },
-    { 0x082A8Au, "sub_82A8A" },
-    { 0x082DC2u, "sub_82DC2" },
-    { 0x08329Cu, "sub_8329C" },
-    { 0x083340u, "sub_83340" },
-    { 0x0833BCu, "sub_833BC" },
-    { 0x08342Au, "sub_8342A" },
-    { 0x083454u, "sub_83454" },
-    { 0x08347Cu, "sub_8347C" },
-    { 0x083490u, "sub_83490" },
-    { 0x0834D2u, "sub_834D2" },
-    { 0x08357Eu, "sub_8357E" },
-    { 0x08358Au, "sub_8358A" },
-    { 0x083596u, "sub_83596" },
-    { 0x0835A0u, "sub_835A0" },
-    { 0x0835A4u, "sub_835A4" },
-    { 0x0835B0u, "sub_835B0" },
-    { 0x083618u, "sub_83618" },
-    { 0x08367Eu, "sub_8367E" },
-    { 0x0836A0u, "sub_836A0" },
-    { 0x083820u, "sub_83820" },
-    { 0x08382Au, "sub_8382A" },
-    { 0x08382Eu, "sub_8382E" },
-    { 0x083832u, "sub_83832" },
-    { 0x083836u, "sub_83836" },
-    { 0x08383Au, "sub_8383A" },
-    { 0x08383Eu, "sub_8383E" },
-    { 0x083842u, "sub_83842" },
-    { 0x083846u, "sub_83846" },
-    { 0x08384Au, "sub_8384A" },
-    { 0x08384Eu, "sub_8384E" },
-    { 0x083852u, "sub_83852" },
-    { 0x083856u, "sub_83856" },
-    { 0x08385Au, "sub_8385A" },
-    { 0x08385Eu, "sub_8385E" },
-    { 0x083862u, "sub_83862" },
-    { 0x083866u, "sub_83866" },
-    { 0x08386Au, "sub_8386A" },
-    { 0x08386Eu, "sub_8386E" },
-    { 0x083872u, "sub_83872" },
-    { 0x083876u, "sub_83876" },
-    { 0x08387Au, "sub_8387A" },
-    { 0x08387Eu, "sub_8387E" },
-    { 0x083882u, "sub_83882" },
-    { 0x083886u, "sub_83886" },
-    { 0x08388Au, "sub_8388A" },
-    { 0x08388Eu, "sub_8388E" },
-    { 0x083892u, "sub_83892" },
-    { 0x083896u, "sub_83896" },
-    { 0x08389Au, "sub_8389A" },
-    { 0x08389Eu, "sub_8389E" },
-    { 0x0838A2u, "sub_838A2" },
-    { 0x0839DCu, "sub_839DC" },
-    { 0x083A8Eu, "sub_83A8E" },
-    { 0x084A70u, "sub_84A70" },
-    { 0x084A96u, "sub_84A96" },
-    { 0x084ACAu, "sub_84ACA" },
-    { 0x084AFAu, "sub_84AFA" },
-    { 0x084B46u, "sub_84B46" },
-    { 0x084B98u, "sub_84B98" },
-    { 0x084BEAu, "sub_84BEA" },
-    { 0x084BF0u, "sub_84BF0" },
+    { 0x082328u, "SoundInit" },
+    { 0x0823D6u, "SoundDacTrack" },
+    { 0x082552u, "SoundFmTrack" },
+    { 0x08257Cu, "SoundFmNextNote" },
+    { 0x0825B2u, "SoundFmNote" },
+    { 0x0825E4u, "SoundSetDuration" },
+    { 0x082604u, "SoundNoteStart" },
+    { 0x08264Cu, "SoundNoteFill" },
+    { 0x082674u, "SoundModulate" },
+    { 0x0826C4u, "SoundFmNoteFreq" },
+    { 0x082714u, "SoundFreq" },
+    { 0x0827F0u, "SoundPanStart" },
+    { 0x082802u, "SoundPan0Start" },
+    { 0x082804u, "SoundPan1Start" },
+    { 0x082806u, "SoundPan2Start" },
+    { 0x082808u, "SoundPan3Start" },
+    { 0x08280Au, "SoundPanStep" },
+    { 0x08281Cu, "SoundPan0Step" },
+    { 0x08281Eu, "SoundPan1Step" },
+    { 0x082820u, "SoundPan2Step" },
+    { 0x082822u, "SoundPan3Step" },
+    { 0x082824u, "SoundPanRestart" },
+    { 0x08289Au, "SoundWritePan" },
+    { 0x0829AAu, "SoundTakeRequests" },
+    { 0x082A1Au, "SoundPlayRequest" },
+    { 0x082A7Eu, "SoundCmdFadeOut" },
+    { 0x082A82u, "SoundCmdStopEffects" },
+    { 0x082A86u, "SoundCmdStopSpecial" },
+    { 0x082A8Au, "SoundCmdStop" },
+    { 0x082DC2u, "SoundSampleHeader" },
+    { 0x08329Cu, "SoundStopEffects" },
+    { 0x083340u, "SoundStopSpecial" },
+    { 0x0833BCu, "SoundFadeOut" },
+    { 0x08342Au, "SoundTempo" },
+    { 0x083454u, "SoundSilenceOps" },
+    { 0x08347Cu, "SoundKeyOffAll" },
+    { 0x083490u, "SoundSilenceTl" },
+    { 0x0834D2u, "SoundClearMusic" },
+    { 0x08357Eu, "SoundNoteOff" },
+    { 0x08358Au, "SoundKeyOff" },
+    { 0x083596u, "SoundYmFree" },
+    { 0x0835A0u, "SoundYm" },
+    { 0x0835A4u, "SoundYmChannel" },
+    { 0x0835B0u, "SoundYm1" },
+    { 0x083618u, "SoundYm2" },
+    { 0x08367Eu, "SoundDelay" },
+    { 0x0836A0u, "SoundDuck" },
+    { 0x083820u, "SoundCommand" },
+    { 0x08382Au, "SoundCmdPan" },
+    { 0x08382Eu, "SoundCmdDetune" },
+    { 0x083832u, "SoundCmdComm" },
+    { 0x083836u, "SoundCmdSilence" },
+    { 0x08383Au, "SoundCmdPanAnim" },
+    { 0x08383Eu, "SoundCmdVolumeFmPsg" },
+    { 0x083842u, "SoundCmdVolumeFm" },
+    { 0x083846u, "SoundCmdTie" },
+    { 0x08384Au, "SoundCmdNoteFill" },
+    { 0x08384Eu, "SoundCmdLfo" },
+    { 0x083852u, "SoundCmdTempo" },
+    { 0x083856u, "SoundCmdQueue" },
+    { 0x08385Au, "SoundCmdVolumePsg" },
+    { 0x08385Eu, "SoundCmdYmChannel" },
+    { 0x083862u, "SoundCmdYm" },
+    { 0x083866u, "SoundCmdVoice" },
+    { 0x08386Au, "SoundCmdModulation" },
+    { 0x08386Eu, "SoundCmdEnvelopeFmPsg" },
+    { 0x083872u, "SoundCmdStopTrack" },
+    { 0x083876u, "SoundCmdNoise" },
+    { 0x08387Au, "SoundCmdEnvelope" },
+    { 0x08387Eu, "SoundCmdVolEnvelope" },
+    { 0x083882u, "SoundCmdJump" },
+    { 0x083886u, "SoundCmdLoop" },
+    { 0x08388Au, "SoundCmdCall" },
+    { 0x08388Eu, "SoundCmdReturn" },
+    { 0x083892u, "SoundCmdDivider" },
+    { 0x083896u, "SoundCmdTranspose" },
+    { 0x08389Au, "SoundCmdModOn" },
+    { 0x08389Eu, "SoundCmdModOff" },
+    { 0x0838A2u, "SoundCmdFm3" },
+    { 0x0839DCu, "SoundLoadVoice" },
+    { 0x083A8Eu, "SoundFmVolume" },
+    { 0x084A70u, "SoundPsgTrack" },
+    { 0x084A96u, "SoundPsgNextNote" },
+    { 0x084ACAu, "SoundPsgNote" },
+    { 0x084AFAu, "SoundPsgNoteFreq" },
+    { 0x084B46u, "SoundPsgEnvelope" },
+    { 0x084B98u, "SoundPsgSetVolume" },
+    { 0x084BEAu, "SoundPsgNoteOff" },
+    { 0x084BF0u, "SoundPsgOff" },
 };
 static const struct sym ram_syms[] = {
     { 0x8096u, "v_frameDivider" },
@@ -2700,8 +6404,30 @@ static const struct sym ram_syms[] = {
     { 0xF762u, "v_soundDelay" },
     { 0xF764u, "v_soundNext" },
     { 0xF7D0u, "v_vdpRegs" },
+    { 0xF800u, "v_sndPriority" },
+    { 0xF801u, "v_sndTempoCount" },
+    { 0xF802u, "v_sndTempo" },
+    { 0xF803u, "v_sndComm" },
+    { 0xF804u, "v_sndFadeSteps" },
+    { 0xF806u, "v_sndFadeDelay" },
     { 0xF807u, "v_soundPause" },
+    { 0xF808u, "v_sndDacPlayed" },
+    { 0xF809u, "v_sndRequest" },
     { 0xF80Au, "v_soundQueue" },
+    { 0xF80Eu, "v_sndGroup" },
+    { 0xF80Fu, "v_sndFm3Special" },
+    { 0xF810u, "v_sndFm3Freqs" },
+    { 0xF820u, "v_sndVoices" },
+    { 0xF824u, "v_sndSpecialVoices" },
+    { 0xF828u, "v_sndDuck" },
+    { 0xF829u, "v_sndDuckFm" },
+    { 0xF82Au, "v_sndDuckPsg" },
+    { 0xF82Bu, "v_sndVoiceDuck" },
+    { 0xF82Cu, "v_sndVoiceSlot" },
+    { 0xF840u, "v_sndTracks" },
+    { 0xFB40u, "v_sndSpecialFm" },
+    { 0xFB70u, "v_sndSpecialPsg" },
+    { 0xFBA0u, "v_sndTotalLevels" },
     { 0xFF06u, "v_padId" },
     { 0xFF08u, "v_random" },
     { 0xFF20u, "v_buttonMap" },
@@ -2711,9 +6437,17 @@ static const struct sym ram_syms[] = {
 };
 /* routines of one instruction (a shared rts, a jump), their recorded calls need no port */
 static const uint32_t trivial_syms[] = {
-    0x000A78u, 0x00410Au, 0x007558u, 0x00A368u, 0x00C8C2u, 0x012B68u, 0x016EA4u, 0x019B32u,
-    0x01A3B0u, 0x01CB30u, 0x01F494u, 0x0214B4u, 0x021BBEu, 0x026BBAu, 0x029F5Au, 0x02A614u,
-    0x02A79Cu, 0x02A7BCu, 0x02A7DEu, 0x02BCFEu, 0x02C35Eu, 0x02D61Au, 0x0343EEu, 0x0357E8u,
-    0x036AACu, 0x039E5Au, 0x082802u, 0x082806u, 0x082808u, 0x08281Cu, 0x08281Eu, 0x082A82u,
-    0x082A86u, 0x0835A0u,
+    0x000A78u, 0x00410Au, 0x007558u, 0x00A368u, 0x00C8C2u, 0x00CBBAu, 0x00D4BAu, 0x00DA40u,
+    0x00DB9Eu, 0x00DF8Eu, 0x00E4FAu, 0x0116A8u, 0x012154u, 0x012184u, 0x012B68u, 0x016EA4u,
+    0x019B32u, 0x019D6Cu, 0x01A3B0u, 0x01CB30u, 0x01F494u, 0x0214B4u, 0x021BBEu, 0x026BBAu,
+    0x029F5Au, 0x02A614u, 0x02A6D0u, 0x02A79Cu, 0x02A7BCu, 0x02A7DEu, 0x02BCFEu, 0x02BD1Eu,
+    0x02C35Eu, 0x02D61Au, 0x02D77Cu, 0x02E436u, 0x02E438u, 0x02F62Cu, 0x02FFE0u, 0x0304A4u,
+    0x03116Cu, 0x03129Au, 0x032F52u, 0x0330A4u, 0x033400u, 0x033662u, 0x0343EEu, 0x0357E8u,
+    0x036AACu, 0x039E5Au, 0x03C4DEu, 0x03D78Au, 0x040198u, 0x0403D6u, 0x040AF4u, 0x040BA8u,
+    0x043392u, 0x043592u, 0x043890u, 0x046CCAu, 0x046DBAu, 0x046F38u, 0x046F7Eu, 0x0470BAu,
+    0x04743Eu, 0x047506u, 0x04765Au, 0x0476FEu, 0x049A7Au, 0x049A7Cu, 0x049DB0u, 0x04A016u,
+    0x04A116u, 0x04A2FEu, 0x04A366u, 0x04ADCCu, 0x04B3FCu, 0x04B4B0u, 0x04B80Cu, 0x04BA64u,
+    0x04BD50u, 0x04D53Au, 0x04D6E8u, 0x04E306u, 0x04E308u, 0x04EDB8u, 0x04EE9Au, 0x04F26Cu,
+    0x052EE2u, 0x0546FEu, 0x056E6Eu, 0x082802u, 0x082806u, 0x082808u, 0x08281Cu, 0x08281Eu,
+    0x082A82u, 0x082A86u, 0x0835A0u,
 };

@@ -9,6 +9,7 @@
 #include "mem.h"
 #include "hal.h"
 #include "symbols_gen.h"
+#include "sound.h"
 
 /* ---- the reset's set-up (boot.c) ---- */
 void VdpInitRegs(void);                                              /* $002E08 */
@@ -37,16 +38,13 @@ void VdpWriteReg0(void);                                             /* $000EDC 
 void VdpWriteRegs(void);                                             /* $000E9C */
 void VBlankDma(void);                                                /* $000D12 */
 
-/* ---- the sound, the 68k's side (sound.c) ---- */
-void UpdateSound(void);                                              /* $000BD4 */
-int QueueSound(uint8_t id);                                          /* $0034EE d0.b -> !Z */
+/* ---- the sound, the 68k's side (sound.c), sound.h ---- */
 
 /* ---- arithmetic (math.c) ---- */
 uint32_t Random(void);                                               /* $003980 -> d0 */
 
 /* ---- called, not ported yet (test/stubs.c has their recorded stand-ins) ---- */
 void HintEffect(void);
-void SoundDriver(void);
 void sub_29E2E(void);
 void sub_23CBA(void);
 

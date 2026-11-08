@@ -35,6 +35,95 @@
 000BD4 UpdateSound           # a delayed sound into the queue, then the driver
 0034EE QueueSound            # a sound into the first free slot of the queue
 082324 SoundDriver           # a frame of the sound driver
+082328 SoundInit             # the Z80's program loaded and started, then everything stopped
+0823D6 SoundDacTrack         # a frame of the DAC track, its notes are the Z80's samples
+082552 SoundFmTrack          # a frame of an FM track
+08257C SoundFmNextNote       # the track's next note, its commands, key off, frequency, duration
+0825B2 SoundFmNote           # a note's FM block and number (a rest starts the note)
+0825E4 SoundSetDuration      # a duration times the track's divider
+082604 SoundNoteStart        # a note starts, timer, note fill, envelopes, modulation
+08264C SoundNoteFill         # the note fill, the note cut when it runs out
+082674 SoundModulate         # the modulation's step
+0826C4 SoundFmNoteFreq       # the new note's frequency into the channel (none, a rest)
+082714 SoundFreq             # the frequency, envelope, detune, note, modulation
+0827F0 SoundPanStart         # the pan animation at a new note (by its mode)
+082802 SoundPan0Start
+082804 SoundPan1Start
+082806 SoundPan2Start
+082808 SoundPan3Start
+08280A SoundPanStep          # the pan animation each frame (by its mode)
+08281C SoundPan0Step
+08281E SoundPan1Step
+082820 SoundPan2Step
+082822 SoundPan3Step
+082824 SoundPanRestart       # the pan animation from its start
+08289A SoundWritePan         # register $B4 (FM 6's to the Z80 while it plays a sample)
+0829AA SoundTakeRequests     # the queue's highest priority sound becomes the request
+082A1A SoundPlayRequest      # the request, a command, a voice, an effect, a song
+082A7E SoundCmdFadeOut       # request 1
+082A82 SoundCmdStopEffects   # request 2
+082A86 SoundCmdStopSpecial   # request 3
+082A8A SoundCmdStop          # request 4
+082DC2 SoundSampleHeader     # a voice sample's first four bytes
+08329C SoundStopEffects      # the effects stop, the music gets its channels back
+083340 SoundStopSpecial      # the special effects stop
+0833BC SoundFadeOut          # the fade out's step
+08342A SoundTempo            # the tempo, every so many frames each note lasts a frame more
+083454 SoundSilenceOps       # the channel's operators silent (command $E3)
+08347C SoundKeyOffAll        # every FM channel keyed off (falls into SoundSilenceTl)
+083490 SoundSilenceTl        # every operator's total level at its quietest
+0834D2 SoundClearMusic       # the driver's RAM up to the effects cleared (the priority kept)
+08357E SoundNoteOff          # key off, unless tied or taken
+08358A SoundKeyOff
+083596 SoundYmFree           # a register of the track's channel, unless taken
+0835A0 SoundYm               # a register of the YM2612's first part
+0835A4 SoundYmChannel        # a register of the track's channel, in its part
+0835B0 SoundYm1              # a register of the first part (channels 0-2)
+083618 SoundYm2              # of the second part (channels 4-6)
+08367E SoundDelay            # sixteen nops
+0836A0 SoundDuck             # the music's volume lowered or restored (commands, the Z80's voices)
+083820 SoundCommand          # a track's command ($E0-$FF)
+08382A SoundCmdPan
+08382E SoundCmdDetune
+083832 SoundCmdComm
+083836 SoundCmdSilence
+08383A SoundCmdPanAnim
+08383E SoundCmdVolumeFmPsg
+083842 SoundCmdVolumeFm
+083846 SoundCmdTie
+08384A SoundCmdNoteFill
+08384E SoundCmdLfo
+083852 SoundCmdTempo
+083856 SoundCmdQueue
+08385A SoundCmdVolumePsg
+08385E SoundCmdYmChannel
+083862 SoundCmdYm
+083866 SoundCmdVoice
+08386A SoundCmdModulation
+08386E SoundCmdEnvelopeFmPsg
+083872 SoundCmdStopTrack
+083876 SoundCmdNoise
+08387A SoundCmdEnvelope
+08387E SoundCmdVolEnvelope
+083882 SoundCmdJump
+083886 SoundCmdLoop
+08388A SoundCmdCall
+08388E SoundCmdReturn
+083892 SoundCmdDivider
+083896 SoundCmdTranspose
+08389A SoundCmdModOn
+08389E SoundCmdModOff
+0838A2 SoundCmdFm3
+0839DC SoundLoadVoice        # an FM voice into the track's channel
+083A8E SoundFmVolume         # the carriers' total levels with the track's volume
+084A70 SoundPsgTrack         # a frame of a PSG track
+084A96 SoundPsgNextNote
+084ACA SoundPsgNote          # a note's PSG period (a rest, silent)
+084AFA SoundPsgNoteFreq      # the new note's period into the channel (none, a rest)
+084B46 SoundPsgEnvelope      # the volume envelope's step
+084B98 SoundPsgSetVolume     # the channel's volume, unless resting or taken
+084BEA SoundPsgNoteOff       # the channel silent, unless taken
+084BF0 SoundPsgOff
 
 # ---- arithmetic
 003980 Random                # the next random number (v_random)
@@ -63,6 +152,28 @@ FFF762 v_soundDelay          # word, frames before v_soundNext is queued
 FFF764 v_soundNext           # a sound to queue after v_soundDelay
 FFF807 v_soundPause          # 1, pause the sound, $80, resume
 FFF80A v_soundQueue          # four sounds asked for (QueueSound)
+FFF800 v_sndPriority         # the playing effect's priority
+FFF801 v_sndTempoCount
+FFF802 v_sndTempo            # every this many frames each music note lasts a frame more
+FFF803 v_sndComm             # command $E2's byte
+FFF804 v_sndFadeSteps        # the fade out, steps left
+FFF806 v_sndFadeDelay        # frames to its next step
+FFF808 v_sndDacPlayed        # $80, the DAC track read a note this frame
+FFF809 v_sndRequest          # the sound to start this frame ($FF none)
+FFF80E v_sndGroup            # the tracks being updated, 0 the music, $80 effects, $40 special
+FFF80F v_sndFm3Special       # FM 3 in its special mode
+FFF810 v_sndFm3Freqs         # its four operators' offsets, the music's, the effects' at +8
+FFF820 v_sndVoices           # long, the song's FM voices
+FFF824 v_sndSpecialVoices    # long, the special effects' voices
+FFF828 v_sndDuck             # the music lowered, 1 asked, 2 done, $80 restore
+FFF829 v_sndDuckFm           # the step for FM,
+FFF82A v_sndDuckPsg          # and for PSG
+FFF82B v_sndVoiceDuck        # the music lowered under a voice, 1 asked, 2 done
+FFF82C v_sndVoiceSlot        # bit 0, the Z80's voice slot used last
+FFF840 v_sndTracks           # 24 tracks of $30 bytes, DAC, FM 1-6, PSG 1-3, effects, special
+FFFB40 v_sndSpecialFm        # the special effects' FM track
+FFFB70 v_sndSpecialPsg       # and PSG track
+FFFBA0 v_sndTotalLevels      # the YM2612's registers $40-$4F as written (+$40), the second part's at +$50
 FFE000 v_sprites             # the sprite table (DMAed to VRAM $F400)
 FFE300 v_palette             # the palette, 64 colours (DMAed to CRAM)
 FF8096 v_frameDivider        # word, counts down, the vertical blank skips a frame by it
