@@ -34,6 +34,29 @@ void PlayerCentre(uint16_t obj);                                     /* (loc_16B
 void PlayerPalette(void);                                            /* $016C6E */
 void PlayerAim(uint16_t obj);                                        /* $016D80 a5 */
 
+/* ---- the input scripts (player_scripts.c) ---- */
+void ScriptWalkTo1BF8(uint16_t obj);                                 /* $019A6C a5 */
+void ScriptWalkTo12C0(uint16_t obj);                                 /* $019A90 a5 */
+void ScriptWalkTo1640(uint16_t obj);                                 /* $019AB4 a5 */
+void ScriptLand(uint16_t obj);                                       /* $019B14 a5 */
+void ScriptWait(uint16_t obj);                                       /* $019B34 a5 */
+void ScriptWalkRight(uint16_t obj);                                  /* $019B40 a5 */
+void ScriptJump(uint16_t obj);                                       /* $019B80 a5 */
+void ScriptExit(uint16_t obj);                                       /* $019BB0 a5 */
+void ScriptCentreStart(uint16_t obj);                                /* $019C5E a5 */
+void ScriptCentre(uint16_t obj);                                     /* $019C82 a5 */
+void ScriptFlyInStart(uint16_t obj);                                 /* $019CA6 a5 */
+void ScriptFlyIn(uint16_t obj);                                      /* $019CEC a5 */
+void ScriptFlyInEnd(uint16_t obj);                                   /* $019D20 a5 */
+void ScriptCountdown(uint16_t obj);                                  /* $019D42 a5 */
+void ScriptState48(uint16_t obj);                                    /* $019D4E a5 */
+void ScriptFire(uint16_t obj);                                       /* $019D5C a5 */
+void ScriptFaceRight(uint16_t obj);                                  /* $019D64 a5 */
+void ScriptFaceLeft(uint16_t obj);                                   /* $019D6C a5 */
+void ScriptFireIfAction6(uint16_t obj);                              /* $019D72 a5 */
+int ScriptMoveTo(uint16_t obj, uint16_t x);                          /* $019D82 a5, d0.w -> !Z */
+int ScriptHidden(uint32_t at, uint16_t obj);                         /* (the table's targets past the code) */
+
 /* ---- collision (player_collide.c) ---- */
 void CollideFrame(void);                                             /* $013ADE */
 void CollideLists(void);                                             /* $013B2A */

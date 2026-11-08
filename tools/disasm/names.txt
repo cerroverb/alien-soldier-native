@@ -499,6 +499,28 @@
 016C6E PlayerPalette
 016D80 PlayerAim
 
+# ---- the player's input scripts
+019A6C ScriptWalkTo1BF8
+019A90 ScriptWalkTo12C0
+019AB4 ScriptWalkTo1640
+019B14 ScriptLand
+019B34 ScriptWait
+019B40 ScriptWalkRight
+019B80 ScriptJump
+019BB0 ScriptExit
+019C5E ScriptCentreStart
+019C82 ScriptCentre
+019CA6 ScriptFlyInStart
+019CEC ScriptFlyIn
+019D20 ScriptFlyInEnd
+019D42 ScriptCountdown
+019D4E ScriptState48
+019D5C ScriptFire
+019D64 ScriptFaceRight
+019D6C ScriptFaceLeft
+019D72 ScriptFireIfAction6
+019D82 ScriptMoveTo          # right or left held toward d0, Z clear when 6 or more away
+
 # ---- work RAM
 FFF700 v_dmaCommand          # a DMA's command, written out from here as two words
 FFF704 v_frameReady          # set at the reset's end
@@ -660,3 +682,7 @@ FF826C v_fireFlags           # bit 0, fire pressed again within v_fireTimer
 FF8304 v_healthLost          # word, the health less its most
 FF8311 v_playerFrameFlags    # cleared at the player's frame's end
 FFA22A v_shotMode            # word, the shooting mode (0, fire turns the aim when pressed, else held)
+FF8644 v_scriptWait          # word, the input scripts' frame count
+FF8646 v_scriptX             # word, the x (in the stage) a script walks to
+FF8648 v_scriptCount         # word, a script's jump or rise, in frames
+FF8240 v_scriptEndSpeed      # long, -$12000 when the fly-in script ends
