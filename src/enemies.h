@@ -199,6 +199,46 @@ void BirdFollow(uint16_t obj);                                       /* $02DDB0 
 void BirdDrop(uint16_t obj);                                         /* $02DE70 a5 */
 void BirdFall(uint16_t obj);                                         /* $02DEFE a5, d2=reg_d2 */
 
+/* ---- stage 10's and 12's small enemies (enemies_stage10.c) ---- */
+void Dropping(uint16_t obj);                                         /* $02DF7E a5 */
+void DroppingStart(uint16_t obj);                                    /* $02DF8E a5 */
+void DroppingFall(uint16_t obj);                                     /* $02DFD4 a5 */
+void HopperInit(uint16_t obj, uint16_t kind);                        /* $02E048 a5, d0.w */
+void HopperArt(uint16_t obj);                                        /* $02E09A a5 */
+void Hopper(uint16_t obj);                                           /* $02E0BE a5 */
+void HopperState(uint16_t obj);                                      /* $02E11E a5 */
+void HopperStart(uint16_t obj);                                      /* $02E13A a5 */
+void HopperAir(uint16_t obj);                                        /* $02E16E a5 */
+void HopperLanded(uint16_t obj);                                     /* $02E1B0 a5 */
+void HopperCrouch(uint16_t obj);                                     /* $02E1DA a5 */
+void HopperHop(uint16_t obj);                                        /* $02E1EC a5 */
+void HopperRest(uint16_t obj);                                       /* $02E22C a5 */
+void HopperFall(uint16_t obj);                                       /* $02E282 a5 */
+void JumperInit(uint16_t obj, uint16_t kind);                        /* $02E2BE a5, d0.w */
+void Jumper(uint16_t obj);                                           /* $02E328 a5 */
+void JumperState(uint16_t obj);                                      /* $02E358 a5 */
+void JumperStart(uint16_t obj);                                      /* $02E376 a5 */
+void JumperWait(uint16_t obj);                                       /* $02E386 a5 */
+void JumperRise(uint16_t obj);                                       /* $02E3A2 a5 */
+void JumperSpring(uint16_t obj);                                     /* $02E3B0 a5 */
+void JumperFall(uint16_t obj);                                       /* $02E3F4 a5 */
+void JumperEnd(uint16_t obj);                                        /* $02E490 a5 */
+void RiderSpawner(uint16_t obj);                                     /* $02E4DC a5 */
+void RiderSpawnerState(uint16_t obj);                                /* $02E4FE a5 */
+void RiderSpawnerStart(uint16_t obj);                                /* $02E518 a5 */
+void RiderSpawnerWait(uint16_t obj);                                 /* $02E524 a5 */
+void RiderSpawnerDelay(uint16_t obj);                                /* $02E540 a5 */
+void RiderSpawnerKeep(uint16_t obj);                                 /* $02E54C a5 */
+void RiderSpawnerSend(uint16_t obj);                                 /* $02E562 a5 */
+void RiderSpawnerPause(uint16_t obj);                                /* $02E58E a5 */
+void RiderSpawnerNext(uint16_t obj);                                 /* $02E59A a5 */
+void Rider(uint16_t obj);                                            /* $02E5EA a5 */
+void RiderState(uint16_t obj);                                       /* $02E61A a5 */
+void RiderStart(uint16_t obj);                                       /* $02E634 a5 */
+void RiderClimb(uint16_t obj);                                       /* $02E65C a5 */
+void RiderOnCarrier(uint16_t obj);                                   /* $02E672 a5 */
+void RiderRide(uint16_t obj);                                        /* $02E690 a5 */
+
 /* ---- called, not ported yet (test/stubs_enemies.c has their recorded stand-ins) ---- */
 void sub_2A2A2(uint16_t obj);
 void sub_2A32A(uint16_t obj);
