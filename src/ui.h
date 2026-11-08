@@ -71,6 +71,7 @@ void ZoomIn(void);                                                   /* $004D42 
 void ZoomOut(void);                                                  /* $004FD6 */
 void IntroLast(void);                                                /* $0050F8 */
 void IntroLeave(void);                                               /* $005130 */
+void IntroEnd(void);                                                 /* ($005102, in IntroLast, the logos' Start too) */
 void StoryText(void);                                                /* $00588C */
 void StoryTextStart(void);                                           /* $0058A8 */
 void StoryTextColours(void);                                         /* $005904 */

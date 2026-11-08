@@ -384,6 +384,25 @@
 00AA08 MessageEnd
 00AA0E MessageNext2
 
+# ---- the logos (modes 4, 8)
+01CE7E LogosInit             # mode 4
+01CF16 Logos                 # mode 8, its states are the words at $1CF72 (from $1CF82)
+01CF62 LogosState
+01CF82 SegaLogo
+01D120 CopyPaletteLines
+01D13E SegaLogoState         # the words at $1D14C, each from its own address
+01D152 SegaLogoIn
+01D178 SegaLogoHold
+01D188 SegaLogoOut
+01D1AA SecondLogo
+01D27E SecondLogoState       # the words at $1D28C, each from its own address
+01D29A SecondLogoIn
+01D2C0 SecondLogoHold
+01D2D0 SecondLogoOut
+01D36E ThirdLogoHold
+01D37E ThirdLogoOut
+01D3C8 LogosEnd
+
 # ---- a stage's modes
 01C3FA StageEnter            # mode $0C, the planes drawn, a fade from white
 01C546 StageEnterLit         # mode $80

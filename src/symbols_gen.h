@@ -971,23 +971,23 @@
 #define SYM_CountVisit 0x01CE14u
 #define SYM_ClearStageTimes 0x01CE26u
 #define SYM_StageTime 0x01CE3Au
-#define SYM_sub_1CE7E 0x01CE7Eu
-#define SYM_sub_1CF16 0x01CF16u
-#define SYM_sub_1CF62 0x01CF62u
-#define SYM_sub_1CF82 0x01CF82u
-#define SYM_sub_1D120 0x01D120u
-#define SYM_sub_1D13E 0x01D13Eu
-#define SYM_sub_1D152 0x01D152u
-#define SYM_sub_1D178 0x01D178u
-#define SYM_sub_1D188 0x01D188u
-#define SYM_sub_1D1AA 0x01D1AAu
-#define SYM_sub_1D27E 0x01D27Eu
-#define SYM_sub_1D29A 0x01D29Au
-#define SYM_sub_1D2C0 0x01D2C0u
-#define SYM_sub_1D2D0 0x01D2D0u
-#define SYM_sub_1D36E 0x01D36Eu
-#define SYM_sub_1D37E 0x01D37Eu
-#define SYM_sub_1D3C8 0x01D3C8u
+#define SYM_LogosInit 0x01CE7Eu
+#define SYM_Logos 0x01CF16u
+#define SYM_LogosState 0x01CF62u
+#define SYM_SegaLogo 0x01CF82u
+#define SYM_CopyPaletteLines 0x01D120u
+#define SYM_SegaLogoState 0x01D13Eu
+#define SYM_SegaLogoIn 0x01D152u
+#define SYM_SegaLogoHold 0x01D178u
+#define SYM_SegaLogoOut 0x01D188u
+#define SYM_SecondLogo 0x01D1AAu
+#define SYM_SecondLogoState 0x01D27Eu
+#define SYM_SecondLogoIn 0x01D29Au
+#define SYM_SecondLogoHold 0x01D2C0u
+#define SYM_SecondLogoOut 0x01D2D0u
+#define SYM_ThirdLogoHold 0x01D36Eu
+#define SYM_ThirdLogoOut 0x01D37Eu
+#define SYM_LogosEnd 0x01D3C8u
 #define SYM_sub_1D628 0x01D628u
 #define SYM_sub_1D734 0x01D734u
 #define SYM_sub_1D7BE 0x01D7BEu
@@ -4644,23 +4644,23 @@ static const struct sym rom_syms[] = {
     { 0x01CE14u, "CountVisit" },
     { 0x01CE26u, "ClearStageTimes" },
     { 0x01CE3Au, "StageTime" },
-    { 0x01CE7Eu, "sub_1CE7E" },
-    { 0x01CF16u, "sub_1CF16" },
-    { 0x01CF62u, "sub_1CF62" },
-    { 0x01CF82u, "sub_1CF82" },
-    { 0x01D120u, "sub_1D120" },
-    { 0x01D13Eu, "sub_1D13E" },
-    { 0x01D152u, "sub_1D152" },
-    { 0x01D178u, "sub_1D178" },
-    { 0x01D188u, "sub_1D188" },
-    { 0x01D1AAu, "sub_1D1AA" },
-    { 0x01D27Eu, "sub_1D27E" },
-    { 0x01D29Au, "sub_1D29A" },
-    { 0x01D2C0u, "sub_1D2C0" },
-    { 0x01D2D0u, "sub_1D2D0" },
-    { 0x01D36Eu, "sub_1D36E" },
-    { 0x01D37Eu, "sub_1D37E" },
-    { 0x01D3C8u, "sub_1D3C8" },
+    { 0x01CE7Eu, "LogosInit" },
+    { 0x01CF16u, "Logos" },
+    { 0x01CF62u, "LogosState" },
+    { 0x01CF82u, "SegaLogo" },
+    { 0x01D120u, "CopyPaletteLines" },
+    { 0x01D13Eu, "SegaLogoState" },
+    { 0x01D152u, "SegaLogoIn" },
+    { 0x01D178u, "SegaLogoHold" },
+    { 0x01D188u, "SegaLogoOut" },
+    { 0x01D1AAu, "SecondLogo" },
+    { 0x01D27Eu, "SecondLogoState" },
+    { 0x01D29Au, "SecondLogoIn" },
+    { 0x01D2C0u, "SecondLogoHold" },
+    { 0x01D2D0u, "SecondLogoOut" },
+    { 0x01D36Eu, "ThirdLogoHold" },
+    { 0x01D37Eu, "ThirdLogoOut" },
+    { 0x01D3C8u, "LogosEnd" },
     { 0x01D628u, "sub_1D628" },
     { 0x01D734u, "sub_1D734" },
     { 0x01D7BEu, "sub_1D7BE" },

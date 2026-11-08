@@ -51,8 +51,28 @@ void StageEnter(void);                                               /* $01C3FA 
 void StageEnterLit(void);                                            /* $01C546 */
 void StageMode(void);                                                /* $01C65C */
 
+/* ---- the logos (frontend_logo.c) ---- */
+void LogosInit(void);                                                /* $01CE7E */
+void Logos(void);                                                    /* $01CF16 */
+void LogosState(void);                                               /* $01CF62 */
+void CopyPaletteLines(void);                                         /* $01D120 */
+void SegaLogo(void);                                                 /* $01CF82 */
+void SegaLogoState(void);                                            /* $01D13E */
+void SegaLogoIn(void);                                               /* $01D152 */
+void SegaLogoHold(void);                                             /* $01D178 */
+void SegaLogoOut(void);                                              /* $01D188 */
+void SecondLogo(void);                                               /* $01D1AA */
+void SecondLogoState(void);                                          /* $01D27E */
+void SecondLogoIn(void);                                             /* $01D29A */
+void SecondLogoHold(void);                                           /* $01D2C0 */
+void SecondLogoOut(void);                                            /* $01D2D0 */
+void ThirdLogoHold(void);                                            /* $01D36E */
+void ThirdLogoOut(void);                                             /* $01D37E */
+void LogosEnd(void);                                                 /* $01D3C8 */
+
 /* ---- called, not ported yet (test/stubs_frontend.c has their recorded stand-ins) ---- */
 int sub_10DB2(void);
+void sub_10AE4(uint16_t d0, uint16_t d1);
 int sub_10D16(void);
 void sub_11DD2(void);
 void sub_1221C(void);
