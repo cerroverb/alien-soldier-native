@@ -2353,27 +2353,27 @@
 #define SYM_DebrisBurstSpawn 0x0403F0u
 #define SYM_DebrisBurst 0x04046Cu
 #define SYM_SegmentMapping 0x04051Cu
-#define SYM_sub_4058A 0x04058Au
-#define SYM_sub_405A8 0x0405A8u
-#define SYM_sub_4065A 0x04065Au
-#define SYM_sub_4079E 0x04079Eu
-#define SYM_sub_40854 0x040854u
-#define SYM_sub_40942 0x040942u
-#define SYM_sub_4096C 0x04096Cu
-#define SYM_sub_4098C 0x04098Cu
-#define SYM_sub_409F0 0x0409F0u
-#define SYM_sub_40A20 0x040A20u
-#define SYM_sub_40A48 0x040A48u
-#define SYM_sub_40A6E 0x040A6Eu
-#define SYM_sub_40AB8 0x040AB8u
+#define SYM_GustheadDrift 0x04058Au
+#define SYM_GustheadJointsTurn 0x0405A8u
+#define SYM_GustheadArms 0x04065Au
+#define SYM_Snake 0x04079Eu
+#define SYM_SnakeStart 0x040854u
+#define SYM_SnakeEnter 0x040942u
+#define SYM_SnakeRoam 0x04096Cu
+#define SYM_SnakeRoamGoal 0x04098Cu
+#define SYM_SnakeRoamSpeed 0x0409F0u
+#define SYM_SnakeLow 0x040A20u
+#define SYM_SnakeLeave 0x040A48u
+#define SYM_SnakeDefeat 0x040A6Eu
+#define SYM_SnakeBreakUp 0x040AB8u
 #define SYM_sub_40AF4 0x040AF4u
-#define SYM_sub_40AF6 0x040AF6u
-#define SYM_sub_40B58 0x040B58u
-#define SYM_sub_40B9C 0x040B9Cu
+#define SYM_SnakePart 0x040AF6u
+#define SYM_SnakePartLow 0x040B58u
+#define SYM_SnakePartWait 0x040B9Cu
 #define SYM_sub_40BA8 0x040BA8u
-#define SYM_sub_40BAA 0x040BAAu
-#define SYM_sub_40BFC 0x040BFCu
-#define SYM_sub_40C82 0x040C82u
+#define SYM_SnakePiece 0x040BAAu
+#define SYM_SnakeSteer 0x040BFCu
+#define SYM_SnakeMapping 0x040C82u
 #define SYM_sub_40CEE 0x040CEEu
 #define SYM_sub_40D34 0x040D34u
 #define SYM_sub_40D56 0x040D56u
@@ -6170,27 +6170,27 @@ static const struct sym rom_syms[] = {
     { 0x0403F0u, "DebrisBurstSpawn" },
     { 0x04046Cu, "DebrisBurst" },
     { 0x04051Cu, "SegmentMapping" },
-    { 0x04058Au, "sub_4058A" },
-    { 0x0405A8u, "sub_405A8" },
-    { 0x04065Au, "sub_4065A" },
-    { 0x04079Eu, "sub_4079E" },
-    { 0x040854u, "sub_40854" },
-    { 0x040942u, "sub_40942" },
-    { 0x04096Cu, "sub_4096C" },
-    { 0x04098Cu, "sub_4098C" },
-    { 0x0409F0u, "sub_409F0" },
-    { 0x040A20u, "sub_40A20" },
-    { 0x040A48u, "sub_40A48" },
-    { 0x040A6Eu, "sub_40A6E" },
-    { 0x040AB8u, "sub_40AB8" },
+    { 0x04058Au, "GustheadDrift" },
+    { 0x0405A8u, "GustheadJointsTurn" },
+    { 0x04065Au, "GustheadArms" },
+    { 0x04079Eu, "Snake" },
+    { 0x040854u, "SnakeStart" },
+    { 0x040942u, "SnakeEnter" },
+    { 0x04096Cu, "SnakeRoam" },
+    { 0x04098Cu, "SnakeRoamGoal" },
+    { 0x0409F0u, "SnakeRoamSpeed" },
+    { 0x040A20u, "SnakeLow" },
+    { 0x040A48u, "SnakeLeave" },
+    { 0x040A6Eu, "SnakeDefeat" },
+    { 0x040AB8u, "SnakeBreakUp" },
     { 0x040AF4u, "sub_40AF4" },
-    { 0x040AF6u, "sub_40AF6" },
-    { 0x040B58u, "sub_40B58" },
-    { 0x040B9Cu, "sub_40B9C" },
+    { 0x040AF6u, "SnakePart" },
+    { 0x040B58u, "SnakePartLow" },
+    { 0x040B9Cu, "SnakePartWait" },
     { 0x040BA8u, "sub_40BA8" },
-    { 0x040BAAu, "sub_40BAA" },
-    { 0x040BFCu, "sub_40BFC" },
-    { 0x040C82u, "sub_40C82" },
+    { 0x040BAAu, "SnakePiece" },
+    { 0x040BFCu, "SnakeSteer" },
+    { 0x040C82u, "SnakeMapping" },
     { 0x040CEEu, "sub_40CEE" },
     { 0x040D34u, "sub_40D34" },
     { 0x040D56u, "sub_40D56" },

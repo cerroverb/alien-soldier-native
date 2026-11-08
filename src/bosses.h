@@ -45,6 +45,27 @@ void DebrisEdgeFly(uint16_t obj);                                    /* $040396 
 void DebrisFlip(uint16_t obj);                                       /* $0403D8 a5 */
 void DebrisBurstSpawn(uint16_t obj);                                 /* $0403F0 a5 */
 void DebrisBurst(uint16_t obj);                                      /* $04046C a5 */
+void GustheadDrift(void);                                            /* $04058A */
+void GustheadJointsTurn(void);                                       /* $0405A8 */
+void GustheadArms(uint16_t obj);                                     /* $04065A a5 */
+
+/* ---- the Snake (bosses_snake.c) ---- */
+void Snake(uint16_t obj);                                            /* $04079E a5 */
+void SnakeStart(uint16_t obj);                                       /* $040854 a5 */
+void SnakeEnter(uint16_t obj);                                       /* $040942 a5 */
+void SnakeRoam(uint16_t obj);                                        /* $04096C a5 */
+void SnakeRoamGoal(uint16_t obj);                                    /* $04098C a5 */
+void SnakeRoamSpeed(void);                                           /* $0409F0 */
+void SnakeLow(uint16_t obj);                                         /* $040A20 a5 */
+void SnakeLeave(uint16_t obj);                                       /* $040A48 a5 */
+void SnakeDefeat(uint16_t obj);                                      /* $040A6E a5 */
+void SnakeBreakUp(uint16_t obj);                                     /* $040AB8 a5 */
+void SnakePart(uint16_t obj);                                        /* $040AF6 a5 */
+void SnakePartLow(uint16_t obj);                                     /* $040B58 a5 */
+void SnakePartWait(uint16_t obj);                                    /* $040B9C a5 */
+void SnakePiece(uint16_t obj, uint16_t slot);                        /* $040BAA a5, a0 */
+void SnakeSteer(uint16_t obj);                                       /* $040BFC a5 */
+void SnakeMapping(uint16_t obj);                                     /* $040C82 a5 */
 
 /* ---- Viblack's chain (bosses_viblack.c) ---- */
 void ChainHead(uint16_t obj);                                        /* $0444C2 a5 */
