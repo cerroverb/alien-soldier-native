@@ -136,6 +136,37 @@
 # ---- arithmetic
 003980 Random                # the next random number (v_random)
 
+# ---- the camera and the planes' maps
+0102FC CameraFollowRight     # the player past x $F0 pushes the camera right
+010086 CameraFollowX         # the camera kept ahead of the player, by its facing, within its bounds
+01019A CameraFollowXCentre
+010366 CameraFollowUp        # the player above y $108 pushes the camera up
+0102E0 ParallaxQuarter       # plane B at a quarter of the camera's x
+0102EC ParallaxDelta         # plane B moved by a quarter of the camera's move
+010704 DrawColumn            # a plane's column (d0 x, d1 y, a0 its descriptor) staged and queued for VRAM
+0106FE DrawColumnA
+0106F2 DrawColumnRight       # plane A's column coming into view on the right
+0108A4 DrawColumnMap         # a column into plane A's RAM copy only
+010894 DrawColumnRightLow
+010060 ScrollRight           # CameraFollowRight, then the column coming into view
+010068 ScrollStep            # the camera a pixel right, then the column
+010026 ScrollRightTall       # the same on a plane twice as tall
+010044 ScrollStepTall
+010286 ScrollRightOnB        # the same with plane A's map drawn on plane B
+0102AE ScrollStepOnB
+0102B8 DrawRowOnB
+0109CE DrawRowA              # plane A's row at the camera
+010352 ScrollUp
+01035A ScrollStepUp
+010C18 DrawNextRow           # a screen drawn a row a frame (v_rowPlane, v_rowX, v_rowY, v_rowCount)
+010AFA DrawScreen            # a whole screen straight to the VDP
+010AF4 DrawScreenA
+010AEC DrawScreenCamera
+010AE4 DrawScreenB
+010496 HScrollPlane          # a plane's horizontal scroll table, by its mode
+0104B0 VScrollPlane          # a plane's vertical scroll table, by its mode
+0103FA ScrollTables          # registers 2 and 4, and both planes' scroll tables
+
 # ---- work RAM
 FFF700 v_dmaCommand          # a DMA's command, written out from here as two words
 FFF704 v_frameReady          # set at the reset's end
@@ -187,3 +218,25 @@ FFA284 v_mode                # word, the mode, an index times 4 into the table a
 FFA204 v_stage               # word, the stage, times 2 (0-$30, the 25 stages)
 FFA216 v_health              # word, the player's health
 FFA218 v_healthMax           # word, its most ($200 at a new game)
+FF8058 v_drawWork            # the plane drawers' indexes and RAM copy address (10 bytes, other code reuses them)
+FF8244 v_playerAction        # the player's action bits, bit 5, the camera does not follow
+FF8640 v_scrollShift         # word, 2 swaps planes A and B (their VRAM, their scroll words)
+FF8800 v_hscrollLines        # a stage's horizontal scroll values, a word per line
+FF8A00 v_vscrollColumns      # a stage's vertical scroll values, 20 words
+FFA012 v_shakeA              # word, plane A's shake (lines)
+FFA016 v_shakeB              # word, plane B's shake
+FFA900 v_camX                # long, the camera's x, 16.16
+FFA904 v_camY                # long, the camera's y (up is more), 16.16
+FFA908 v_camBX               # long, plane B's x
+FFA90C v_camBY               # long, plane B's y
+FFA910 v_camDX               # word, the camera's last move in x
+FFA940 v_rowPlane            # long, the descriptor of the screen DrawNextRow draws
+FFA944 v_rowCount            # word, its rows left, less one
+FFA946 v_rowX                # word, its x
+FFA948 v_rowY                # word, its next row's y
+FFA95A v_scrollModeA         # plane A's scroll mode, bits 0/1 no scroll word, 2 by line or cell, 3 by column, 4/5 from tables
+FFA95B v_scrollModeB         # plane B's
+FFA970 v_camMinX             # word, the camera's least x
+FFA974 v_camMaxX             # word, the camera's most x
+FFA980 v_screenRow           # a row of tiles on its way to VRAM (DrawScreen, $80 bytes)
+FFF70E v_tileStage           # word, the staging buffer's cursor (tiles queued for DMA)
