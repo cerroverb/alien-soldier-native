@@ -2192,26 +2192,26 @@
 #define SYM_sub_3CECA 0x03CECAu
 #define SYM_sub_3CF0A 0x03CF0Au
 #define SYM_sub_3CFE8 0x03CFE8u
-#define SYM_sub_3D0AE 0x03D0AEu
-#define SYM_sub_3D0C2 0x03D0C2u
-#define SYM_sub_3D0CA 0x03D0CAu
-#define SYM_sub_3D16C 0x03D16Cu
-#define SYM_sub_3D1F4 0x03D1F4u
-#define SYM_sub_3D2F8 0x03D2F8u
-#define SYM_sub_3D38A 0x03D38Au
-#define SYM_sub_3D412 0x03D412u
-#define SYM_sub_3D450 0x03D450u
-#define SYM_sub_3D4AC 0x03D4ACu
-#define SYM_sub_3D4B6 0x03D4B6u
-#define SYM_sub_3D562 0x03D562u
-#define SYM_sub_3D630 0x03D630u
-#define SYM_sub_3D654 0x03D654u
-#define SYM_sub_3D6B4 0x03D6B4u
-#define SYM_sub_3D6D4 0x03D6D4u
-#define SYM_sub_3D6DA 0x03D6DAu
-#define SYM_sub_3D726 0x03D726u
+#define SYM_Caterpillar 0x03D0AEu
+#define SYM_CaterpillarStart 0x03D0C2u
+#define SYM_CaterpillarWave 0x03D0CAu
+#define SYM_CaterpillarSegments 0x03D16Cu
+#define SYM_SegmentShooter 0x03D1F4u
+#define SYM_SegmentFour 0x03D2F8u
+#define SYM_SegmentTwo 0x03D38Au
+#define SYM_SegmentShip 0x03D412u
+#define SYM_SegmentOnWave 0x03D450u
+#define SYM_ShotSlotD280 0x03D4ACu
+#define SYM_CaterpillarShip 0x03D4B6u
+#define SYM_ShipStart 0x03D562u
+#define SYM_ShipTurnStart 0x03D630u
+#define SYM_ShipTurns 0x03D654u
+#define SYM_ShipLeave 0x03D6B4u
+#define SYM_ShipFly 0x03D6D4u
+#define SYM_ShipDefeat 0x03D6DAu
+#define SYM_ShipBreakUp 0x03D726u
 #define SYM_sub_3D78A 0x03D78Au
-#define SYM_sub_3D78C 0x03D78Cu
+#define SYM_ShipSteer 0x03D78Cu
 #define SYM_sub_3D814 0x03D814u
 #define SYM_sub_3D8B2 0x03D8B2u
 #define SYM_sub_3D8CE 0x03D8CEu
@@ -2271,8 +2271,8 @@
 #define SYM_sub_3EE1A 0x03EE1Au
 #define SYM_sub_3EED8 0x03EED8u
 #define SYM_sub_3F062 0x03F062u
-#define SYM_sub_3F114 0x03F114u
-#define SYM_sub_3F182 0x03F182u
+#define SYM_Bouncer 0x03F114u
+#define SYM_BouncerLand 0x03F182u
 #define SYM_sub_3F1A0 0x03F1A0u
 #define SYM_sub_3F1A4 0x03F1A4u
 #define SYM_sub_3F2B8 0x03F2B8u
@@ -2337,22 +2337,22 @@
 #define SYM_sub_40026 0x040026u
 #define SYM_sub_40040 0x040040u
 #define SYM_sub_40060 0x040060u
-#define SYM_sub_40070 0x040070u
-#define SYM_sub_40132 0x040132u
-#define SYM_sub_4016A 0x04016Au
+#define SYM_GustheadSegment 0x040070u
+#define SYM_SegmentLoose 0x040132u
+#define SYM_SegmentLooseFall 0x04016Au
 #define SYM_sub_40198 0x040198u
-#define SYM_sub_4019A 0x04019Au
-#define SYM_sub_4022E 0x04022Eu
-#define SYM_sub_4028E 0x04028Eu
-#define SYM_sub_402F8 0x0402F8u
-#define SYM_sub_40328 0x040328u
-#define SYM_sub_4036A 0x04036Au
-#define SYM_sub_40396 0x040396u
+#define SYM_DebrisWindSpawn 0x04019Au
+#define SYM_DebrisWind 0x04022Eu
+#define SYM_DebrisEdgeSpawn 0x04028Eu
+#define SYM_DebrisMapping 0x0402F8u
+#define SYM_DebrisEdge 0x040328u
+#define SYM_DebrisEdgeStart 0x04036Au
+#define SYM_DebrisEdgeFly 0x040396u
 #define SYM_sub_403D6 0x0403D6u
-#define SYM_sub_403D8 0x0403D8u
-#define SYM_sub_403F0 0x0403F0u
-#define SYM_sub_4046C 0x04046Cu
-#define SYM_sub_4051C 0x04051Cu
+#define SYM_DebrisFlip 0x0403D8u
+#define SYM_DebrisBurstSpawn 0x0403F0u
+#define SYM_DebrisBurst 0x04046Cu
+#define SYM_SegmentMapping 0x04051Cu
 #define SYM_sub_4058A 0x04058Au
 #define SYM_sub_405A8 0x0405A8u
 #define SYM_sub_4065A 0x04065Au
@@ -2529,13 +2529,13 @@
 #define SYM_sub_44368 0x044368u
 #define SYM_sub_443A4 0x0443A4u
 #define SYM_sub_44484 0x044484u
-#define SYM_sub_444C2 0x0444C2u
-#define SYM_sub_44628 0x044628u
+#define SYM_ChainHead 0x0444C2u
+#define SYM_ChainLink 0x044628u
 #define SYM_sub_446AE 0x0446AEu
 #define SYM_sub_44ECC 0x044ECCu
 #define SYM_sub_451E6 0x0451E6u
 #define SYM_sub_4557E 0x04557Eu
-#define SYM_sub_45696 0x045696u
+#define SYM_StringerDrop 0x045696u
 #define SYM_sub_4577C 0x04577Cu
 #define SYM_sub_458C0 0x0458C0u
 #define SYM_sub_45946 0x045946u
@@ -3702,7 +3702,9 @@ enum {
     v_platformList = 0x8F00,
     v_strikerList = 0x8F80,
     v_gameFrames = 0xA000,
+    v_shakeLevelA = 0xA010,
     v_shakeA = 0xA012,
+    v_shakeLevelB = 0xA014,
     v_shakeB = 0xA016,
     v_inputScript = 0xA02A,
     v_stage = 0xA204,
@@ -6007,26 +6009,26 @@ static const struct sym rom_syms[] = {
     { 0x03CECAu, "sub_3CECA" },
     { 0x03CF0Au, "sub_3CF0A" },
     { 0x03CFE8u, "sub_3CFE8" },
-    { 0x03D0AEu, "sub_3D0AE" },
-    { 0x03D0C2u, "sub_3D0C2" },
-    { 0x03D0CAu, "sub_3D0CA" },
-    { 0x03D16Cu, "sub_3D16C" },
-    { 0x03D1F4u, "sub_3D1F4" },
-    { 0x03D2F8u, "sub_3D2F8" },
-    { 0x03D38Au, "sub_3D38A" },
-    { 0x03D412u, "sub_3D412" },
-    { 0x03D450u, "sub_3D450" },
-    { 0x03D4ACu, "sub_3D4AC" },
-    { 0x03D4B6u, "sub_3D4B6" },
-    { 0x03D562u, "sub_3D562" },
-    { 0x03D630u, "sub_3D630" },
-    { 0x03D654u, "sub_3D654" },
-    { 0x03D6B4u, "sub_3D6B4" },
-    { 0x03D6D4u, "sub_3D6D4" },
-    { 0x03D6DAu, "sub_3D6DA" },
-    { 0x03D726u, "sub_3D726" },
+    { 0x03D0AEu, "Caterpillar" },
+    { 0x03D0C2u, "CaterpillarStart" },
+    { 0x03D0CAu, "CaterpillarWave" },
+    { 0x03D16Cu, "CaterpillarSegments" },
+    { 0x03D1F4u, "SegmentShooter" },
+    { 0x03D2F8u, "SegmentFour" },
+    { 0x03D38Au, "SegmentTwo" },
+    { 0x03D412u, "SegmentShip" },
+    { 0x03D450u, "SegmentOnWave" },
+    { 0x03D4ACu, "ShotSlotD280" },
+    { 0x03D4B6u, "CaterpillarShip" },
+    { 0x03D562u, "ShipStart" },
+    { 0x03D630u, "ShipTurnStart" },
+    { 0x03D654u, "ShipTurns" },
+    { 0x03D6B4u, "ShipLeave" },
+    { 0x03D6D4u, "ShipFly" },
+    { 0x03D6DAu, "ShipDefeat" },
+    { 0x03D726u, "ShipBreakUp" },
     { 0x03D78Au, "sub_3D78A" },
-    { 0x03D78Cu, "sub_3D78C" },
+    { 0x03D78Cu, "ShipSteer" },
     { 0x03D814u, "sub_3D814" },
     { 0x03D8B2u, "sub_3D8B2" },
     { 0x03D8CEu, "sub_3D8CE" },
@@ -6086,8 +6088,8 @@ static const struct sym rom_syms[] = {
     { 0x03EE1Au, "sub_3EE1A" },
     { 0x03EED8u, "sub_3EED8" },
     { 0x03F062u, "sub_3F062" },
-    { 0x03F114u, "sub_3F114" },
-    { 0x03F182u, "sub_3F182" },
+    { 0x03F114u, "Bouncer" },
+    { 0x03F182u, "BouncerLand" },
     { 0x03F1A0u, "sub_3F1A0" },
     { 0x03F1A4u, "sub_3F1A4" },
     { 0x03F2B8u, "sub_3F2B8" },
@@ -6152,22 +6154,22 @@ static const struct sym rom_syms[] = {
     { 0x040026u, "sub_40026" },
     { 0x040040u, "sub_40040" },
     { 0x040060u, "sub_40060" },
-    { 0x040070u, "sub_40070" },
-    { 0x040132u, "sub_40132" },
-    { 0x04016Au, "sub_4016A" },
+    { 0x040070u, "GustheadSegment" },
+    { 0x040132u, "SegmentLoose" },
+    { 0x04016Au, "SegmentLooseFall" },
     { 0x040198u, "sub_40198" },
-    { 0x04019Au, "sub_4019A" },
-    { 0x04022Eu, "sub_4022E" },
-    { 0x04028Eu, "sub_4028E" },
-    { 0x0402F8u, "sub_402F8" },
-    { 0x040328u, "sub_40328" },
-    { 0x04036Au, "sub_4036A" },
-    { 0x040396u, "sub_40396" },
+    { 0x04019Au, "DebrisWindSpawn" },
+    { 0x04022Eu, "DebrisWind" },
+    { 0x04028Eu, "DebrisEdgeSpawn" },
+    { 0x0402F8u, "DebrisMapping" },
+    { 0x040328u, "DebrisEdge" },
+    { 0x04036Au, "DebrisEdgeStart" },
+    { 0x040396u, "DebrisEdgeFly" },
     { 0x0403D6u, "sub_403D6" },
-    { 0x0403D8u, "sub_403D8" },
-    { 0x0403F0u, "sub_403F0" },
-    { 0x04046Cu, "sub_4046C" },
-    { 0x04051Cu, "sub_4051C" },
+    { 0x0403D8u, "DebrisFlip" },
+    { 0x0403F0u, "DebrisBurstSpawn" },
+    { 0x04046Cu, "DebrisBurst" },
+    { 0x04051Cu, "SegmentMapping" },
     { 0x04058Au, "sub_4058A" },
     { 0x0405A8u, "sub_405A8" },
     { 0x04065Au, "sub_4065A" },
@@ -6344,13 +6346,13 @@ static const struct sym rom_syms[] = {
     { 0x044368u, "sub_44368" },
     { 0x0443A4u, "sub_443A4" },
     { 0x044484u, "sub_44484" },
-    { 0x0444C2u, "sub_444C2" },
-    { 0x044628u, "sub_44628" },
+    { 0x0444C2u, "ChainHead" },
+    { 0x044628u, "ChainLink" },
     { 0x0446AEu, "sub_446AE" },
     { 0x044ECCu, "sub_44ECC" },
     { 0x0451E6u, "sub_451E6" },
     { 0x04557Eu, "sub_4557E" },
-    { 0x045696u, "sub_45696" },
+    { 0x045696u, "StringerDrop" },
     { 0x04577Cu, "sub_4577C" },
     { 0x0458C0u, "sub_458C0" },
     { 0x045946u, "sub_45946" },
@@ -7516,7 +7518,9 @@ static const struct sym ram_syms[] = {
     { 0x8F00u, "v_platformList" },
     { 0x8F80u, "v_strikerList" },
     { 0xA000u, "v_gameFrames" },
+    { 0xA010u, "v_shakeLevelA" },
     { 0xA012u, "v_shakeA" },
+    { 0xA014u, "v_shakeLevelB" },
     { 0xA016u, "v_shakeB" },
     { 0xA02Au, "v_inputScript" },
     { 0xA204u, "v_stage" },
