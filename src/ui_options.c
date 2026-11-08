@@ -368,12 +368,12 @@ void Options(void)
         wr16(v_fadeLevel, 0);
     }
     TitleBlink();
-    sub_1C97A();
+    MoveObjects();
     SpritesStart();
-    sub_1C8F2();
+    DrawListStart();
     RunObjects();
     OptionsInput();
-    sub_1C902();
+    DrawListEnd();
     BuildSprites();
     FadeStep();
     ScrollTables();
@@ -433,7 +433,7 @@ static void password_game(void)
     wr16(0xFF3E, 0);
     wr16(0x8090, 0);
     wr8(0xFF31, 0);
-    sub_1CE26();
+    ClearStageTimes();
     palette_black();
 }
 
@@ -635,14 +635,14 @@ void Password(void)
     }
     OptionsFlash();
     TitleBlink();
-    sub_1C97A();
+    MoveObjects();
     SpritesStart();
-    sub_1C8F2();
+    DrawListStart();
     PasswordInput();
     DrawText(0x8300, 0x4714, 0xFFFF9900);
     DrawText(0x8300, 0x4814, 0xFFFF9980);
     RunObjects();
-    sub_1C902();
+    DrawListEnd();
     BuildSprites();
     FadeStep();
     ScrollTables();

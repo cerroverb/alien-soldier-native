@@ -1,0 +1,344 @@
+/* Shared helpers of the enemies and their shots, blinking, animation scripts, the explosions'
+ * and the debris' objects set up, a free slot taken for a piece of debris. An object is its work
+ * RAM offset (a5 or a0), +0 its type, +2 its flags (bit 4 or $1000 in the word, delete), +8 its
+ * frame, +E its attributes, +$48 and on its own words. Alien Soldier's own code. */
+#include "game.h"
+
+#define LAYER 0x808Au                    /* word, the priority bits the effects take */
+#define FLIP_BITS 0x8092u                /* word, the flip bits of this frame (MoveObjects) */
+#define DEBRIS_TIMER 0x809Eu             /* word, frames to the next debris' sound */
+
+/* $02A092. A blinking object, +$48 frames, then deleted, shown on the frames whose bit 0 is
+ * +$4A's. */
+void BlinkTimed(uint16_t obj)
+{
+    uint16_t t = (uint16_t)(rd16((uint16_t)(obj + 0x48)) - 1);
+    wr16((uint16_t)(obj + 0x48), t);
+    if ((int16_t)t < 0) {
+        set8((uint16_t)(obj + 2), 4);
+        return;
+    }
+    set8((uint16_t)(obj + 2), 7);
+    if (!((rd16(v_gameFrames) & 1) ^ rd16((uint16_t)(obj + 0x4A)))) clr8((uint16_t)(obj + 2), 7);
+}
+
+/* $02A128. A frame and attributes from the table at $2A140 by the frame count (4 frames). */
+void FlickerFrame(uint16_t obj)
+{
+    uint16_t i = (uint16_t)(rd16(v_gameFrames) << 2) & 0xC;
+    wr16((uint16_t)(obj + 0xE), rom16(0x02A140 + i));
+    wr16((uint16_t)(obj + 0xA), rom16(0x02A142 + i));
+}
+
+/* $02A2A4. A big explosion (type $C4) at the object, rising (falling if flipped, bit 12 of +E),
+ * the planes shaken, a sound. */
+void BigExplosion(uint16_t obj)
+{
+    wr16(obj, 0xC4);
+    wr32((uint16_t)(obj + 0x1C), 0xFFFDC000);
+    uint16_t attr = (uint16_t)(0x480 + rd16(LAYER));
+    if (bit8((uint16_t)(obj + 0xE), 4)) {
+        attr |= 0x1000;
+        wr32((uint16_t)(obj + 0x1C), (uint32_t)-rd32((uint16_t)(obj + 0x1C)));
+    }
+    wr16((uint16_t)(obj + 0xE), attr);
+    wr16((uint16_t)(obj + 2), 0xE500);
+    wr32((uint16_t)(obj + 8), 0x0E9560);
+    wr16((uint16_t)(obj + 0xC), 0);
+    wr8((uint16_t)(obj + 0x20), 0x10);
+    wr16((uint16_t)(obj + 0x48), 3);
+    wr8((uint16_t)(obj + 0x21), 0x40);
+    wr32((uint16_t)(obj + 0x2C), 0xF010F010);
+    wr16(0xA010, 2);
+    wr16(0xA014, 2);
+    QueueSoundUnless2(0xBC);
+}
+
+/* $02A2A2. The object (a5) itself becomes a big explosion. */
+void BigExplosionSelf(uint16_t obj)
+{
+    BigExplosion(obj);
+}
+
+/* $02A30E. The big explosion's routine, deleted at the animation's end (+C reaching $80), it
+ * hurts (+$21) for +$48 frames. */
+void BigExplosionRun(uint16_t obj)
+{
+    if ((int16_t)(rd16((uint16_t)(obj + 0xC)) - 0x80) >= 0) {
+        set8((uint16_t)(obj + 2), 4);
+        return;
+    }
+    wr16((uint16_t)(obj + 0x48), (uint16_t)(rd16((uint16_t)(obj + 0x48)) - 1));
+    if ((int16_t)rd16((uint16_t)(obj + 0x48)) < 0) wr8((uint16_t)(obj + 0x21), 0);
+}
+
+/* $02A32A. The object becomes a big explosion where it is (type $C4, still, its flip kept), the
+ * planes shaken, a sound. */
+void BigExplosionStill(uint16_t obj)
+{
+    wr16(obj, 0xC4);
+    wr32((uint16_t)(obj + 0x18), 0);
+    wr32((uint16_t)(obj + 0x1C), 0);
+    uint16_t attr = (uint16_t)(0x480 + rd16(LAYER));
+    attr = (uint16_t)(attr + (rd16((uint16_t)(obj + 0xE)) & 0x1000));
+    wr16((uint16_t)(obj + 0xE), attr);
+    wr16((uint16_t)(obj + 2), 0xE100);
+    wr32((uint16_t)(obj + 8), 0x0E9870);
+    wr16((uint16_t)(obj + 0xC), 0);
+    wr8((uint16_t)(obj + 0x20), 0x10);
+    wr16((uint16_t)(obj + 0x48), 3);
+    wr8((uint16_t)(obj + 0x21), 0x40);
+    wr32((uint16_t)(obj + 0x2C), 0xF001F010);
+    wr16(0xA010, 2);
+    wr16(0xA014, 2);
+    QueueSoundUnless2(0xBC);
+}
+
+/* (in $02A390, $02A39C and $02A3E6) A free slot (*a0) for a piece of debris, and its animation
+ * (*a1, one of two, by the random number), returns whether there was one. */
+static int TakeDebrisSlot(uint32_t *a0, uint32_t *a1)
+{
+    uint16_t slot, type;
+    if (!FreeSlot28(&slot, &type)) return 0;
+    *a0 = 0xFFFF0000u | slot;
+    *a1 = 0x02ABF0;
+    if (!(rd16(v_random) & 0x300)) *a1 = 0x02ACA6;
+    return 1;
+}
+
+/* the debris' sound, every 32 frames, or every 8 when bit 3 of the random number is set */
+static int DebrisSoundDue(void)
+{
+    uint16_t f = rd16(v_gameFrames) & 0x1F;
+    if (!f) return 1;
+    return !(f & 7) && bit8(v_random, 3);
+}
+
+/* $02A39C. A piece of debris (sometimes with a sound), a free slot in *a0 and its animation in
+ * *a1, returns whether there was a slot. */
+int SpawnDebris(uint32_t *a0, uint32_t *a1)
+{
+    if (DebrisSoundDue()) QueueSoundUnless2(0xBC);
+    return TakeDebrisSlot(a0, a1);
+}
+
+/* $02A390. SpawnDebris, its sound only when DEBRIS_TIMER has run out. */
+int SpawnDebrisTimed(uint32_t *a0, uint32_t *a1)
+{
+    wr16(DEBRIS_TIMER, (uint16_t)(rd16(DEBRIS_TIMER) - 1));
+    if ((int16_t)rd16(DEBRIS_TIMER) >= 0) return TakeDebrisSlot(a0, a1);
+    wr16(DEBRIS_TIMER, 0xFFFF);
+    return SpawnDebris(a0, a1);
+}
+
+/* $02A3E6. The debris' sound when DEBRIS_TIMER has run out, until then a slot taken (and left
+ * to the caller, which takes another). */
+void DebrisSound(void)
+{
+    wr16(DEBRIS_TIMER, (uint16_t)(rd16(DEBRIS_TIMER) - 1));
+    if ((int16_t)rd16(DEBRIS_TIMER) >= 0) {
+        uint32_t a0, a1;
+        TakeDebrisSlot(&a0, &a1);
+        return;
+    }
+    wr16(DEBRIS_TIMER, 0xFFFF);
+    if (DebrisSoundDue()) QueueSoundUnless2(0xBC);
+}
+
+/* $02A616. An effect (type $38) at `obj` running the animation at `list`, frames, each its
+ * time, attributes (with LAYER's bits), frame and the frame's other word. Returns the list
+ * after the first frame. */
+uint32_t SpawnEffect(uint16_t obj, uint32_t list)
+{
+    wr16(obj, 0x38);
+    wr16((uint16_t)(obj + 2), 0x8D40);
+    wr16((uint16_t)(obj + 0x4C), bus_rd16(list));
+    wr16((uint16_t)(obj + 0xE), bus_rd16(list + 2));
+    wr16((uint16_t)(obj + 8), bus_rd16(list + 4));
+    wr16((uint16_t)(obj + 0xA), bus_rd16(list + 6));
+    list += 8;
+    wr32((uint16_t)(obj + 0x48), list);
+    wr16((uint16_t)(obj + 0xE), rd16((uint16_t)(obj + 0xE)) | rd16(LAYER));
+    wr8((uint16_t)(obj + 0x21), 0);
+    return list;
+}
+
+/* $02A614. The object (a5) itself becomes such an effect. */
+uint32_t SpawnEffectSelf(uint16_t obj, uint32_t list)
+{
+    return SpawnEffect(obj, list);
+}
+
+/* $02A64C. An effect of type $58. */
+uint32_t SpawnEffect58(uint16_t obj, uint32_t list)
+{
+    list = SpawnEffect(obj, list);
+    wr16(obj, 0x58);
+    return list;
+}
+
+/* $02A67E. The object itself becomes an effect of type $A4. */
+uint32_t SpawnEffectA4Self(uint16_t obj, uint32_t list)
+{
+    list = SpawnEffectSelf(obj, list);
+    wr16(obj, 0xA4);
+    return list;
+}
+
+/* $02A688. An effect of type $A4. */
+uint32_t SpawnEffectA4(uint16_t obj, uint32_t list)
+{
+    list = SpawnEffect(obj, list);
+    wr16(obj, 0xA4);
+    return list;
+}
+
+/* $02A6D8. The effect's animation, at the frame's end the next (its attributes with LAYER's
+ * bits), at the list's end (a negative time) the object deleted. */
+void AnimateEffect(uint16_t obj)
+{
+    wr16((uint16_t)(obj + 0x4C), (uint16_t)(rd16((uint16_t)(obj + 0x4C)) - 1));
+    if (rd16((uint16_t)(obj + 0x4C))) return;
+    uint32_t list = rd32((uint16_t)(obj + 0x48));
+    wr16((uint16_t)(obj + 0x4C), bus_rd16(list));
+    if ((int16_t)rd16((uint16_t)(obj + 0x4C)) < 0) {
+        wr16((uint16_t)(obj + 2), 0x1000);
+        return;
+    }
+    wr16((uint16_t)(obj + 0xE), bus_rd16(list + 2));
+    wr16((uint16_t)(obj + 8), bus_rd16(list + 4));
+    wr16((uint16_t)(obj + 0xA), bus_rd16(list + 6));
+    wr32((uint16_t)(obj + 0x48), list + 8);
+    wr16((uint16_t)(obj + 0xE), rd16((uint16_t)(obj + 0xE)) | rd16(LAYER));
+}
+
+/* $02A6D0. AnimateEffect, falling ($8000 more each frame). */
+void AnimateEffectFalling(uint16_t obj)
+{
+    wr32((uint16_t)(obj + 0x1C), rd32((uint16_t)(obj + 0x1C)) + 0x8000);
+    AnimateEffect(obj);
+}
+
+/* $02A6B4. AnimateEffect, flipped with the frame's flip bits. */
+void AnimateEffectFlip(uint16_t obj)
+{
+    AnimateEffect(obj);
+    wr16((uint16_t)(obj + 0xE), rd16((uint16_t)(obj + 0xE)) & 0xE7FF);
+    wr16((uint16_t)(obj + 0xE), rd16((uint16_t)(obj + 0xE)) | rd16(FLIP_BITS));
+}
+
+/* $02A70A. A script of frames at +$54 (one a frame), at its end (a negative word) the speeds
+ * from +$4C and +$50 and the routine at +$48. */
+void FrameScript(uint16_t obj)
+{
+    uint32_t list = rd32((uint16_t)(obj + 0x54));
+    if ((int16_t)bus_rd16(list) >= 0) {
+        wr16((uint16_t)(obj + 0xE), bus_rd16(list + 2));
+        wr16((uint16_t)(obj + 8), bus_rd16(list + 4));
+        wr16((uint16_t)(obj + 0xA), bus_rd16(list + 6));
+        wr32((uint16_t)(obj + 0x54), list + 8);
+        wr16((uint16_t)(obj + 0xE), rd16((uint16_t)(obj + 0xE)) | rd16(LAYER));
+        return;
+    }
+    uint32_t next = rd32((uint16_t)(obj + 0x48));
+    wr32((uint16_t)(obj + 0x1C), rd32((uint16_t)(obj + 0x4C)));
+    wr32((uint16_t)(obj + 0x18), rd32((uint16_t)(obj + 0x50)));
+    call_object(next, obj);
+}
+
+/* the explosions' and sparks' common part, their flags, attributes, animation, harmless */
+static void SetupSpark(uint16_t obj, uint16_t type)
+{
+    wr16(obj, type);
+    wr16((uint16_t)(obj + 2), 0xED40);
+    wr16((uint16_t)(obj + 0xE), (uint16_t)(0x480 | rd16(LAYER)));
+    wr16((uint16_t)(obj + 0xC), 0);
+    wr8((uint16_t)(obj + 0x21), 0);
+}
+
+/* $02A79E. A spark (type $88) at the object. */
+void Spark88(uint16_t obj)
+{
+    SetupSpark(obj, 0x88);
+}
+
+/* $02A79C. The object itself becomes a spark $88. */
+void Spark88Self(uint16_t obj)
+{
+    Spark88(obj);
+}
+
+/* $02A7A6. A spark of type $188. */
+void Spark188(uint16_t obj)
+{
+    SetupSpark(obj, 0x188);
+}
+
+/* $02A7AE. A spark of type $1A8. */
+void Spark1A8(uint16_t obj)
+{
+    SetupSpark(obj, 0x1A8);
+}
+
+/* $02A7BE. A spark of type $160. */
+void Spark160(uint16_t obj)
+{
+    SetupSpark(obj, 0x160);
+}
+
+/* $02A7BC. The object itself becomes a spark $160. */
+void Spark160Self(uint16_t obj)
+{
+    Spark160(obj);
+}
+
+/* $02A7E6. Deleted at the animation's end (+C reaching $80). */
+void DeleteAtAnimEnd(uint16_t obj)
+{
+    if ((int16_t)(rd16((uint16_t)(obj + 0xC)) - 0x80) >= 0) wr16((uint16_t)(obj + 2), 0x1000);
+}
+
+/* $02A7DE. DeleteAtAnimEnd, falling ($2000 more each frame). */
+void DeleteAtAnimEndFalling(uint16_t obj)
+{
+    wr32((uint16_t)(obj + 0x1C), rd32((uint16_t)(obj + 0x1C)) + 0x2000);
+    DeleteAtAnimEnd(obj);
+}
+
+/* $02A7F6. Deleted after +$48 frames. */
+void DeleteTimed(uint16_t obj)
+{
+    wr16((uint16_t)(obj + 0x48), (uint16_t)(rd16((uint16_t)(obj + 0x48)) - 1));
+    if ((int16_t)rd16((uint16_t)(obj + 0x48)) < 0) wr16((uint16_t)(obj + 2), 0x1000);
+}
+
+/* $02A824. The attributes' flip bits from the frame's. */
+void FlipWithFrame(uint16_t obj)
+{
+    wr16((uint16_t)(obj + 0xE), rd16((uint16_t)(obj + 0xE)) & 0xE7FF);
+    wr16((uint16_t)(obj + 0xE), rd16((uint16_t)(obj + 0xE)) | rd16(FLIP_BITS));
+}
+
+/* $02A834. Shown every other frame, the objects at odd $20 slots on the others. */
+void BlinkBySlot(uint16_t obj)
+{
+    int lit = bit8(0xA001, 0);
+    if (obj & 0x20) lit = !lit;
+    if (lit) set8((uint16_t)(obj + 2), 7);
+    else clr8((uint16_t)(obj + 2), 7);
+}
+
+/* $02A80C. FlipWithFrame, BlinkBySlot, deleted at the animation's end. */
+void FlashingSpark(uint16_t obj)
+{
+    FlipWithFrame(obj);
+    BlinkBySlot(obj);
+    if ((int16_t)(rd16((uint16_t)(obj + 0xC)) - 0x80) >= 0) wr16((uint16_t)(obj + 2), 0x1000);
+}
+
+/* $02A804. FlashingSpark, falling ($3000 more each frame). */
+void FlashingSparkFalling(uint16_t obj)
+{
+    wr32((uint16_t)(obj + 0x1C), rd32((uint16_t)(obj + 0x1C)) + 0x3000);
+    FlashingSpark(obj);
+}

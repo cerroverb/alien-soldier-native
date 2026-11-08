@@ -8,6 +8,7 @@ uint16_t Atan2(uint16_t dx, uint32_t *d1, uint32_t *a0);             /* $003580 
 uint16_t AngleIndex(uint16_t dx, uint32_t *d1, uint32_t *a0);        /* $00355A d0.w -> d2.w, d1, a0 */
 uint16_t AngleToPlayer(uint16_t obj, uint32_t *d1, uint32_t *a0);    /* $00354A a5 -> d2.w, d1, a0 */
 void AddScore(uint32_t points);                                      /* $003954 d0 */
+uint8_t Abcd(uint8_t a, uint8_t b, int *x);                          /* (a helper, the 68k's abcd) */
 
 /* ---- the palette's fades and flashes (ui_math.c) ---- */
 uint16_t TintColour(uint16_t colour, uint16_t which, uint16_t red, uint16_t green, uint16_t blue);   /* $003B9A d6.w, d0.w, d1.w, d2.w, d3.w -> d6.w */
@@ -30,15 +31,15 @@ void TintList(uint16_t level, uint32_t *list);                       /* $003E5A 
 int FadeListTowards(uint16_t target, uint32_t *list);                /* $003F3E d0.w -> !Z, a2 */
 void TintByLevel(void);                                              /* $004030 */
 void CycleNone(void);                                                /* $00410A */
-void CycleLight(void);                                               /* $0040E8 */
-void CycleBlink(void);                                               /* $0040C0 */
-void CycleAlternate(void);                                           /* $00411C */
-void CycleTimed(void);                                               /* $004132 */
+uint16_t CycleLight(void);                                           /* $0040E8 -> d0.w */
+uint16_t CycleBlink(void);                                           /* $0040C0 -> d0.w */
+uint16_t CycleAlternate(void);                                       /* $00411C -> d0.w */
+uint16_t CycleTimed(void);                                           /* $004132 -> d0.w */
 void CycleSets(void);                                                /* $00415E */
-void CycleFlames(void);                                              /* $0041A8 */
+uint16_t CycleFlames(void);                                          /* $0041A8 -> d0.w */
 void CycleFixed(void);                                               /* $004258 */
-void CycleGreen(void);                                               /* $0042A4 */
-void PaletteCycle(void);                                             /* $004094 */
+uint16_t CycleGreen(void);                                           /* $0042A4 -> d0.w */
+uint16_t PaletteCycle(uint16_t d0);                                   /* $004094 d0.w -> d0.w */
 void EffectPulse(void);                                              /* $004336 */
 void EffectDarken(void);                                             /* $004360 */
 void EffectBrighten(void);                                           /* $004368 */
@@ -71,6 +72,7 @@ void ZoomIn(void);                                                   /* $004D42 
 void ZoomOut(void);                                                  /* $004FD6 */
 void IntroLast(void);                                                /* $0050F8 */
 void IntroLeave(void);                                               /* $005130 */
+void IntroEnd(void);                                                 /* ($005102, in IntroLast, the logos' Start too) */
 void StoryText(void);                                                /* $00588C */
 void StoryTextStart(void);                                           /* $0058A8 */
 void StoryTextColours(void);                                         /* $005904 */
@@ -157,11 +159,3 @@ void MessageNumber(void);                                            /* $00AEE4 
 void MessageBlinkWord(void);                                         /* $00AFB8 */
 
 /* ---- called, not ported yet (test/stubs_ui.c has their recorded stand-ins) ---- */
-void sub_1C97A(void);
-void sub_1C8F2(void);
-void sub_1C902(void);
-void sub_1CCF4(void);
-void sub_1CE26(void);
-void sub_1CDF4(void);
-void sub_1CE3A(void);
-void sub_1CE04(void);

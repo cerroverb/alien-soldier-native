@@ -75,18 +75,18 @@ void CycleNone(void)
 }
 
 /* $0040E8. Colour 15 of line 1 by v_gameFrames (a table of 8, a level darker on frames with bit
- * 1 clear), then CycleNone. */
-void CycleLight(void)
+ * 1 clear), returns the colour (d0). */
+uint16_t CycleLight(void)
 {
     uint16_t c = rom16(0x00410C + (uint16_t)(((int16_t)rd16(v_gameFrames) >> 2) & 0xE));
     if (!(rd8(FRAMES_LO) & 2)) c = (uint16_t)(c - 2);
     wr16((uint16_t)(v_palette + 0x3E), c);
     wr16((uint16_t)(v_palette + 0xBE), c);
-    CycleNone();
+    return c;                                    /* (d0, as the 68k leaves it) */
 }
 
 /* $0040C0. Colours 14 and 15 of line 0, brighter on odd frames, then CycleLight. */
-void CycleBlink(void)
+uint16_t CycleBlink(void)
 {
     uint16_t c0 = 0x8CE, c1 = 0x6AE;
     if (!(rd8(FRAMES_LO) & 1)) {
@@ -95,18 +95,20 @@ void CycleBlink(void)
     }
     set_colour((uint16_t)(v_palette + 0x1C), c0);
     set_colour((uint16_t)(v_palette + 0x1E), c1);
-    CycleLight();
+    return CycleLight();
 }
 
 /* $00411C. Colour 6 of line 0, by odd and even frames. */
-void CycleAlternate(void)
+uint16_t CycleAlternate(void)
 {
-    wr16((uint16_t)(v_palette + 0x0C), (rd8(FRAMES_LO) & 1) ? 0x480 : 0x4C0);
+    uint16_t c = (rd8(FRAMES_LO) & 1) ? 0x480 : 0x4C0;
+    wr16((uint16_t)(v_palette + 0x0C), c);
+    return c;
 }
 
 /* $004132. Colours 10 and 11 of line 0 from a pair of two by v_gameFrames, while v_paletteTimer
  * counts down, then the first pair and the cycle off. */
-void CycleTimed(void)
+uint16_t CycleTimed(void)
 {
     uint16_t i = (uint16_t)(rd16(v_gameFrames) << 2) & 4;
     wr16(v_paletteTimer, (uint16_t)(rd16(v_paletteTimer) - 1));
@@ -116,6 +118,7 @@ void CycleTimed(void)
     }
     wr16((uint16_t)(v_palette + 0x14), rom16(0x004156 + i));
     wr16((uint16_t)(v_palette + 0x16), rom16(0x004158 + i));
+    return i;
 }
 
 /* $00415E. Six colours of line 1 from one of two sets, by odd and even frames. */
@@ -128,21 +131,23 @@ void CycleSets(void)
 
 /* $0041A8. Colours by v_gameFrames, unless v_paletteTimer's bits say not, bit 2 clear, colour 14
  * of line 1 and colours 4-6 of line 1, bit 1 clear, colour 13 (bit 0 set) or 14 of line 0. */
-void CycleFlames(void)
+uint16_t CycleFlames(void)
 {
-    uint16_t frames = rd16(v_gameFrames), timer = rd16(v_paletteTimer);
+    uint16_t frames = rd16(v_gameFrames), timer = rd16(v_paletteTimer), d0 = frames;
     uint16_t i1 = (uint16_t)((int16_t)frames >> 1) & 0xE;
     uint16_t i2 = (uint16_t)((int16_t)frames >> 2) & 0xE;
     if (!(timer & 4)) {
         set_colour((uint16_t)(v_palette + 0x3C), rom16(0x00423C + i2));
         uint16_t i = (uint16_t)(frames << 1) & 2;
+        d0 = i;
         set_colour((uint16_t)(v_palette + 0x28), rom16(0x00424C + i));
         set_colour((uint16_t)(v_palette + 0x2A), rom16(0x004250 + i));
         set_colour((uint16_t)(v_palette + 0x2C), rom16(0x004254 + i));
     }
-    if (timer & 2) return;
+    if (timer & 2) return d0;
     if (timer & 1) set_colour((uint16_t)(v_palette + 0x1C), rom16(0x00422C + i1));
     else set_colour((uint16_t)(v_palette + 0x1A), rom16(0x00422C + i1));
+    return d0;
 }
 
 /* $004258. Colour 1 and colours 6-11 of line 0, on odd frames from their copies, on even frames
@@ -179,34 +184,38 @@ static void cycle_42E2(void)
 }
 
 /* $0042A4. Colour 15 of line 1 a level of green on (wrapping), colour 14 from a table of 16. */
-void CycleGreen(void)
+uint16_t CycleGreen(void)
 {
     uint16_t at = (uint16_t)(v_palette + 0x3E);
     wr16(at, (uint16_t)(rd16(at) + 0x10));
     wr16(at, rd16(at) & 0xF0);
-    wr16((uint16_t)(v_palette + 0x3C), rom16(0x0042C2 + (uint16_t)(((int16_t)rd16(v_gameFrames) >> 2) & 0x1E)));
+    uint16_t i = (uint16_t)(((int16_t)rd16(v_gameFrames) >> 2) & 0x1E);
+    wr16((uint16_t)(v_palette + 0x3C), rom16(0x0042C2 + i));
+    return i;
 }
 
 /* $004094. The stage's palette cycle (v_paletteCycle, through the table at $40AC), unless bit 7
- * of v_paletteOff. */
-void PaletteCycle(void)
+ * of v_paletteOff. Returns d0 as the 68k leaves it, d0 as given when off, else the cycle's index,
+ * or what the cycle left in it. */
+uint16_t PaletteCycle(uint16_t d0)
 {
-    if ((int8_t)rd8(v_paletteOff) < 0) return;
+    if ((int8_t)rd8(v_paletteOff) < 0) return d0;
     uint16_t i = rd16(v_paletteCycle);
     uint32_t to = 0x0040C0 + (uint32_t)(int32_t)(int16_t)rom16(0x0040AC + (uint32_t)(int32_t)(int16_t)i);
     switch (to) {
-    case 0x0040C0: CycleBlink(); break;
-    case 0x0040E8: CycleLight(); break;
+    case 0x0040C0: return CycleBlink();
+    case 0x0040E8: return CycleLight();
     case 0x00410A: CycleNone(); break;
-    case 0x00411C: CycleAlternate(); break;
-    case 0x004132: CycleTimed(); break;
+    case 0x00411C: return CycleAlternate();
+    case 0x004132: return CycleTimed();
     case 0x00415E: CycleSets(); break;
-    case 0x0041A8: CycleFlames(); break;
+    case 0x0041A8: return CycleFlames();
     case 0x004258: CycleFixed(); break;
     case 0x0042E2: cycle_42E2(); break;
-    case 0x0042A4: CycleGreen(); break;
+    case 0x0042A4: return CycleGreen();
     default: call68k(to); break;
     }
+    return i;
 }
 
 /* $004336. The list at v_paletteList tinted by v_paletteTimer, then the list after it by minus

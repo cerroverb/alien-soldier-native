@@ -13,6 +13,7 @@
 #include "ui.h"
 #include "stages.h"
 #include "player.h"
+#include "frontend.h"
 
 /* ---- the reset and the main loop (boot.c) ---- */
 extern int checksum_check;
@@ -139,10 +140,6 @@ uint32_t LoadPaletteLine(uint32_t *list, uint32_t to);               /* $001FE2 
 
 /* ---- arithmetic (math.c) ---- */
 uint32_t Random(void);                                               /* $003980 -> d0 */
-
-/* ---- called, not ported yet (test/stubs.c has their recorded stand-ins) ---- */
-void sub_29E2E(void);
-void sub_23CBA(void);
 
 /* ---- calls through computed addresses (dispatch.c) ---- */
 void call68k(uint32_t addr);
