@@ -558,21 +558,21 @@
 #define SYM_DrawScreenA 0x010AF4u
 #define SYM_DrawScreen 0x010AFAu
 #define SYM_DrawNextRow 0x010C18u
-#define SYM_sub_10D16 0x010D16u
-#define SYM_sub_10DB2 0x010DB2u
-#define SYM_sub_10E14 0x010E14u
-#define SYM_sub_10EC6 0x010EC6u
-#define SYM_sub_10F4E 0x010F4Eu
-#define SYM_sub_11046 0x011046u
-#define SYM_sub_11058 0x011058u
-#define SYM_sub_11170 0x011170u
-#define SYM_sub_1119E 0x01119Eu
-#define SYM_sub_111B4 0x0111B4u
+#define SYM_DrawNextRowTall 0x010D16u
+#define SYM_FillNextRow 0x010DB2u
+#define SYM_FillPlane 0x010E14u
+#define SYM_QueueCells4 0x010EC6u
+#define SYM_DrawChunks 0x010F4Eu
+#define SYM_PatchQueue 0x011046u
+#define SYM_DrawChunksByColumn 0x011058u
+#define SYM_RebaseChunks 0x011170u
+#define SYM_RebaseTiles 0x01119Eu
+#define SYM_OffsetTiles 0x0111B4u
 #define SYM_sub_111DA 0x0111DAu
-#define SYM_sub_1127E 0x01127Eu
-#define SYM_sub_11292 0x011292u
-#define SYM_sub_116A8 0x0116A8u
-#define SYM_sub_116AC 0x0116ACu
+#define SYM_LoadGameTiles 0x01127Eu
+#define SYM_LoadGameTilesD400 0x011292u
+#define SYM_BeginTransition 0x0116A8u
+#define SYM_BeginTransitionAt 0x0116ACu
 #define SYM_sub_11722 0x011722u
 #define SYM_sub_1176A 0x01176Au
 #define SYM_sub_11780 0x011780u
@@ -3538,9 +3538,11 @@
 
 /* work RAM, offsets ($FFxxxx & $FFFF) */
 enum {
+    v_scratch = 0x8040,
     v_drawWork = 0x8058,
     v_cameraY = 0x8086,
     v_frameDivider = 0x8096,
+    v_fadeRequest = 0x80EC,
     v_playerAction = 0x8244,
     v_soundCountdown = 0x830E,
     v_scrollShift = 0x8640,
@@ -3549,8 +3551,10 @@ enum {
     v_shakeA = 0xA012,
     v_shakeB = 0xA016,
     v_stage = 0xA204,
+    v_stageFlags = 0xA20E,
     v_health = 0xA216,
     v_healthMax = 0xA218,
+    v_timerStop = 0xA272,
     v_vblankCount = 0xA280,
     v_modeTimer = 0xA282,
     v_mode = 0xA284,
@@ -4169,21 +4173,21 @@ static const struct sym rom_syms[] = {
     { 0x010AF4u, "DrawScreenA" },
     { 0x010AFAu, "DrawScreen" },
     { 0x010C18u, "DrawNextRow" },
-    { 0x010D16u, "sub_10D16" },
-    { 0x010DB2u, "sub_10DB2" },
-    { 0x010E14u, "sub_10E14" },
-    { 0x010EC6u, "sub_10EC6" },
-    { 0x010F4Eu, "sub_10F4E" },
-    { 0x011046u, "sub_11046" },
-    { 0x011058u, "sub_11058" },
-    { 0x011170u, "sub_11170" },
-    { 0x01119Eu, "sub_1119E" },
-    { 0x0111B4u, "sub_111B4" },
+    { 0x010D16u, "DrawNextRowTall" },
+    { 0x010DB2u, "FillNextRow" },
+    { 0x010E14u, "FillPlane" },
+    { 0x010EC6u, "QueueCells4" },
+    { 0x010F4Eu, "DrawChunks" },
+    { 0x011046u, "PatchQueue" },
+    { 0x011058u, "DrawChunksByColumn" },
+    { 0x011170u, "RebaseChunks" },
+    { 0x01119Eu, "RebaseTiles" },
+    { 0x0111B4u, "OffsetTiles" },
     { 0x0111DAu, "sub_111DA" },
-    { 0x01127Eu, "sub_1127E" },
-    { 0x011292u, "sub_11292" },
-    { 0x0116A8u, "sub_116A8" },
-    { 0x0116ACu, "sub_116AC" },
+    { 0x01127Eu, "LoadGameTiles" },
+    { 0x011292u, "LoadGameTilesD400" },
+    { 0x0116A8u, "BeginTransition" },
+    { 0x0116ACu, "BeginTransitionAt" },
     { 0x011722u, "sub_11722" },
     { 0x01176Au, "sub_1176A" },
     { 0x011780u, "sub_11780" },
@@ -7148,9 +7152,11 @@ static const struct sym rom_syms[] = {
     { 0x084BF0u, "sub_84BF0" },
 };
 static const struct sym ram_syms[] = {
+    { 0x8040u, "v_scratch" },
     { 0x8058u, "v_drawWork" },
     { 0x8086u, "v_cameraY" },
     { 0x8096u, "v_frameDivider" },
+    { 0x80ECu, "v_fadeRequest" },
     { 0x8244u, "v_playerAction" },
     { 0x830Eu, "v_soundCountdown" },
     { 0x8640u, "v_scrollShift" },
@@ -7159,8 +7165,10 @@ static const struct sym ram_syms[] = {
     { 0xA012u, "v_shakeA" },
     { 0xA016u, "v_shakeB" },
     { 0xA204u, "v_stage" },
+    { 0xA20Eu, "v_stageFlags" },
     { 0xA216u, "v_health" },
     { 0xA218u, "v_healthMax" },
+    { 0xA272u, "v_timerStop" },
     { 0xA280u, "v_vblankCount" },
     { 0xA282u, "v_modeTimer" },
     { 0xA284u, "v_mode" },

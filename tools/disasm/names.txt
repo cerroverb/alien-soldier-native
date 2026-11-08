@@ -166,6 +166,22 @@
 010496 HScrollPlane          # a plane's horizontal scroll table, by its mode
 0104B0 VScrollPlane          # a plane's vertical scroll table, by its mode
 0103FA ScrollTables          # registers 2 and 4, and both planes' scroll tables
+010D16 DrawNextRowTall
+010DB2 FillNextRow           # a screen filled a row a frame with one tile word
+010E14 FillPlane             # a whole plane of one tile word, straight to the VDP
+010EC6 QueueCells4
+010F4E DrawChunks            # a block of chunks (a0) staged by rows and queued
+011058 DrawChunksByColumn
+011046 PatchQueue
+011170 RebaseChunks
+01119E RebaseTiles
+0111B4 OffsetTiles
+
+# ---- stage loading
+01127E LoadGameTiles         # the game's tiles ($0ED7A4) to VRAM $6000 at once
+011292 LoadGameTilesD400
+0116AC BeginTransitionAt     # a transition's record (a0) from its data (a1), jobs, palette, fade
+0116A8 BeginTransition
 
 # ---- work RAM
 FFF700 v_dmaCommand          # a DMA's command, written out from here as two words
@@ -240,3 +256,7 @@ FFA970 v_camMinX             # word, the camera's least x
 FFA974 v_camMaxX             # word, the camera's most x
 FFA980 v_screenRow           # a row of tiles on its way to VRAM (DrawScreen, $80 bytes)
 FFF70E v_tileStage           # word, the staging buffer's cursor (tiles queued for DMA)
+FF8040 v_scratch             # long, kept in passing (a DMA's source, a palette list)
+FF80EC v_fadeRequest         # the palette fades asked for (bits)
+FFA20E v_stageFlags          # bit 7, a transition under way
+FFA272 v_timerStop           # bit 0, the stage timer stopped

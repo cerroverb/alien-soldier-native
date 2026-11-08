@@ -169,14 +169,14 @@ static void column(uint16_t x, uint16_t y, uint32_t desc, int staged)
     }
 }
 
-/* a DMA of the staging buffer (`length_regs`, auto-increment `inc`) to VRAM `vram` (a command's
- * first word) into the queue, the buffer's cursor moved on by `bytes` */
-static void queue_stage(uint16_t vram, uint32_t inc_src, uint32_t length_regs, uint16_t bytes)
+/* a DMA from the staging buffer (at its cursor, v_tileStage) to VRAM `vram` (a command's first
+ * word) written below q in the queue, the command, the source, then `inc_src` (register 15 and
+ * the source's top) and the length registers */
+static uint16_t queue_staged(uint16_t q, uint16_t vram, uint32_t inc_src, uint32_t length_regs)
 {
-    uint16_t q = rd16(v_dmaQueue);
     uint16_t stage = rd16(v_tileStage);
     uint8_t hi = (uint8_t)(stage >> 8), lo = (uint8_t)stage;
-    uint8_t src_lo = (uint8_t)((lo >> 1) | (hi & 1) << 7);
+    uint8_t src_lo = (uint8_t)((lo >> 1) | (hi & 1) << 7);    /* the word halved, asr.b, roxr.b */
     uint8_t src_hi = (uint8_t)((int8_t)hi >> 1);
     q -= 2; wr16(q, 0x83);
     q -= 2; wr16(q, vram);
@@ -184,8 +184,14 @@ static void queue_stage(uint16_t vram, uint32_t inc_src, uint32_t length_regs, u
     q -= 2; wr16(q, (uint16_t)(0x9600 | src_hi));
     q -= 4; wr32(q, inc_src);
     q -= 4; wr32(q, length_regs);
-    wr16(v_dmaQueue, q);
-    wr16(v_tileStage, (uint16_t)(stage + bytes));
+    return q;
+}
+
+/* the same into the queue, the staging cursor moved on by `bytes` */
+static void queue_stage(uint16_t vram, uint32_t inc_src, uint32_t length_regs, uint16_t bytes)
+{
+    wr16(v_dmaQueue, queue_staged(rd16(v_dmaQueue), vram, inc_src, length_regs));
+    wr16(v_tileStage, (uint16_t)(rd16(v_tileStage) + bytes));
 }
 
 /* $010704. The column at x from y (a plane's 64 x 32 cells, 32 tiles, auto-increment $80) into
@@ -351,8 +357,9 @@ static void screen_row(uint16_t x, uint16_t y, uint32_t desc, uint16_t buffer)
 }
 
 /* $010C18. The next row of a screen drawn a row a frame, v_rowPlane's tables at (v_rowX,
- * v_rowY), queued for VRAM, v_rowY 8 lower, v_rowCount one less. */
-void DrawNextRow(void)
+ * v_rowY), queued for VRAM, v_rowY 8 lower, v_rowCount one less. Whether that went negative
+ * (the screen is done, the callers test the 68k's N flag). */
+int DrawNextRow(void)
 {
     uint32_t desc = rd32(v_rowPlane);
     uint16_t y = (uint16_t)-rd16(v_rowY);
@@ -360,6 +367,235 @@ void DrawNextRow(void)
     queue_stage((uint16_t)(((y << 4) & 0xF80) + vram_of(desc)), 0x8F02977Fu, 0x94009340u, 0x80);
     wr16(v_rowY, (uint16_t)(rd16(v_rowY) - 8));
     wr16(v_rowCount, (uint16_t)(rd16(v_rowCount) - 1));
+    return (int16_t)rd16(v_rowCount) < 0;
+}
+
+/* $010D16. DrawNextRow on a plane twice as tall, first the row $1000 lower, into the RAM copy
+ * only (a chunk of block $FF the chunks' first). */
+int DrawNextRowTall(void)
+{
+    uint32_t desc = rd32(v_rowPlane);
+    uint16_t x = rd16(v_rowX);
+    uint16_t y = (uint16_t)-(uint16_t)(rd16(v_rowY) - 0x1000);
+    for (int n = 0; n < 16; n++) {
+        uint8_t b = bus_rd8(layout_of(desc) + (uint16_t)((x >> 8) + ((y >> 3) & 0x3E0)));
+        uint16_t at = (uint16_t)(((x >> 5) & 7) + ((y >> 2) & 0x38) + (b << 6));
+        uint16_t chunk = (uint16_t)(bus_rd8(blocks_of(desc) + at) << 5);
+        uint16_t cell = (uint16_t)((x >> 2) & 0x78);
+        uint16_t off = (uint16_t)((y & 0x18) + chunk);
+        if (b == 0xFF) off = 0;
+        uint32_t tiles = chunks_of(desc) + off;
+        uint16_t to = (uint16_t)(((y << 4) & 0x1F80) + cell);
+        for (int k = 0; k < 4; k++) wr16((uint16_t)(to + 2 * k), bus_rd16(tiles + 2 * k));
+        x = (uint16_t)(x + 0x20);
+    }
+    return DrawNextRow();
+}
+
+/* $010DB2. The next row of a screen filled with one tile word (v_rowX), unless v_rowCount is
+ * negative, 64 cells staged and queued to the row 31 - v_rowCount of the plane whose command
+ * word is v_rowPlane's high word, v_rowCount one less. Whether it is (then) negative. */
+int FillNextRow(void)
+{
+    if ((int16_t)rd16(v_rowCount) < 0) return 1;
+    uint16_t at = rd16(v_tileStage);
+    for (int k = 0; k < 64; k++) wr16((uint16_t)(at + 2 * k), rd16(v_rowX));
+    uint16_t vram = (uint16_t)(((uint16_t)(31 - rd16(v_rowCount)) << 7) + rd16(v_rowPlane));
+    queue_stage(vram, 0x8F02977Fu, 0x94009340u, 0x80);
+    wr16(v_rowCount, (uint16_t)(rd16(v_rowCount) - 1));
+    return (int16_t)rd16(v_rowCount) < 0;
+}
+
+/* $010E14. A whole plane filled with one tile word (v_rowX), $800 words at $FF2000, sent
+ * straight to the VDP (the command word in v_rowPlane's high word), the interrupts masked and
+ * the Z80 off the bus. */
+void FillPlane(void)
+{
+    uint16_t sr = cpu_get_sr();
+    cpu_set_sr(0x2700);
+    while (z80_busreq_bset()) {}
+    vdp_ctrl16(rd16(REG(1)) | 0x10);
+    for (uint16_t k = 0; k < 0x800; k++) wr16((uint16_t)(0x2000 + 2 * k), rd16(v_rowX));
+    vdp_ctrl16(0x8F02);
+    vdp_ctrl(0x93009408);
+    vdp_ctrl16(0x9500);
+    vdp_ctrl16(0x9690);
+    vdp_ctrl16(0x977F);
+    wr16(v_dmaCommand, 0x83);
+    vdp_ctrl16(rd16(v_rowPlane));
+    vdp_ctrl16(rd16(v_dmaCommand));
+    vdp_ctrl16(rd16(REG(1)) & (uint16_t)~0x10);
+    while (!z80_busreq_bclr()) {}
+    cpu_set_sr(sr);
+}
+
+/* $010EC6. Four DMAs into the queue of 4 words each, from RAM (the low word, its address, $8
+ * apart) to VRAM (the high word, a command's first word, $80 apart). The source registers
+ * take the address rotated right, as the 68k's ror.w does. */
+void QueueCells4(uint32_t src_vram)
+{
+    uint16_t src = (uint16_t)src_vram, vram = (uint16_t)(src_vram >> 16);
+    uint16_t q = rd16(v_dmaQueue);
+    for (int k = 0; k < 4; k++) {
+        uint16_t r = (uint16_t)(src >> 1 | src << 15);
+        q -= 2; wr16(q, 0x83);
+        q -= 2; wr16(q, vram);
+        q -= 2; wr16(q, (uint16_t)(0x9500 | (r & 0xFF)));
+        q -= 2; wr16(q, (uint16_t)(0x9600 | (r >> 8)));
+        q -= 4; wr32(q, 0x8F02977Fu);
+        q -= 4; wr32(q, 0x94009304u);
+        src = (uint16_t)(src + 8);
+        vram = (uint16_t)(vram + 0x80);
+    }
+    wr16(v_dmaQueue, q);
+}
+
+/* A block of chunks (4 x 4 tiles each) a descriptor names, +0 the VRAM command word (and +1
+ * bit 0, written to the RAM copy of the plane too, at its low 13 bits), +2 the chunks' base in
+ * RAM, +4 the columns less one, +5 the rows less one, +6 the chunks by row. */
+#define BLOCK_LENGTH (v_drawWork + 0)    /* long, the length registers of each DMA */
+#define BLOCK_WORDS  (v_drawWork + 3)    /* byte, its length in words */
+#define BLOCK_START  (v_drawWork + 4)    /* word, where the block starts in the staging buffer */
+#define BLOCK_STEP   (v_drawWork + 6)    /* word, the chunks of a row (DrawChunks), the columns less one (DrawChunksByColumn) */
+
+static uint16_t chunk_tiles(uint32_t desc, uint32_t list, uint16_t k)
+{
+    return (uint16_t)((bus_rd8(list + k) << 5) + bus_rd16(desc + 2));
+}
+
+/* $010F4E. The block by rows, each row of tiles staged and queued (auto-increment 2). */
+void DrawChunks(uint32_t desc)
+{
+    uint8_t w = bus_rd8(desc + 4), h = bus_rd8(desc + 5);
+    wr16(BLOCK_START, rd16(v_tileStage));
+    wr32(BLOCK_LENGTH, 0x94009300u);
+    wr8(BLOCK_WORDS, (uint8_t)((w + 1) << 2));
+    wr16(BLOCK_STEP, (uint16_t)(w + 1));
+    uint32_t list = desc + 6;
+    uint16_t to = rd16(v_tileStage), q = rd16(v_dmaQueue), vram = 0;
+    for (int row = 0; row <= h; row++) {
+        for (uint16_t line = 0; line < 0x20; line += 8) {
+            for (uint16_t k = 0; k <= w; k++) {
+                uint16_t t = chunk_tiles(desc, list, k);
+                wr32(to, rd32((uint16_t)(t + line)));
+                wr32((uint16_t)(to + 4), rd32((uint16_t)(t + 4 + line)));
+                to = (uint16_t)(to + 8);
+            }
+            q = queue_staged(q, (uint16_t)((bus_rd16(desc) & 0xEFFE) + vram), 0x8F02977Fu, rd32(BLOCK_LENGTH));
+            wr16(v_tileStage, to);
+            vram = (uint16_t)(vram + 0x80);
+        }
+        list += (uint32_t)(int16_t)rd16(BLOCK_STEP);
+    }
+    wr16(v_dmaQueue, q);
+    if (!(bus_rd8(desc + 1) & 1)) return;
+    uint16_t from = rd16(BLOCK_START);
+    uint16_t lines = (uint16_t)(((h + 1) << 2) - 1);
+    uint16_t map = (uint16_t)(bus_rd16(desc) & 0x1FFE);
+    uint16_t words = (uint16_t)(rd8(BLOCK_WORDS) - 1);
+    do {
+        uint16_t n = words, off = 0;
+        do {
+            wr16((uint16_t)(map + off), rd16(from));
+            from = (uint16_t)(from + 2);
+            off = (uint16_t)(off + 2);
+        } while (n-- != 0);
+        map = (uint16_t)(map + 0x80);
+    } while (lines-- != 0);
+}
+
+/* $011058. The block by columns, each column of tiles staged and queued (auto-increment $80). */
+void DrawChunksByColumn(uint32_t desc)
+{
+    uint8_t w = bus_rd8(desc + 4), h = bus_rd8(desc + 5);
+    wr16(BLOCK_START, rd16(v_tileStage));
+    wr32(BLOCK_LENGTH, 0x94009300u);
+    wr8(BLOCK_WORDS, (uint8_t)((h + 1) << 2));
+    wr16(BLOCK_STEP, w);
+    uint32_t list = desc + 6;
+    uint16_t to = rd16(v_tileStage), q = rd16(v_dmaQueue), vram = 0;
+    for (int col = 0; col <= w; col++) {
+        for (uint16_t cell = 0; cell < 8; cell += 2) {
+            uint16_t k = 0;
+            for (int row = 0; row <= h; row++) {
+                uint16_t t = chunk_tiles(desc, list, k);
+                for (int r = 0; r < 4; r++) {
+                    wr16(to, rd16((uint16_t)(t + cell + 8 * r)));
+                    to = (uint16_t)(to + 2);
+                }
+                k = (uint16_t)(k + w + 1);
+            }
+            q = queue_staged(q, (uint16_t)((bus_rd16(desc) & 0xEFFE) + vram), 0x8F80977Fu, rd32(BLOCK_LENGTH));
+            wr16(v_tileStage, to);
+            vram = (uint16_t)(vram + 2);
+        }
+        list++;
+    }
+    wr16(v_dmaQueue, q);
+    if (!(bus_rd8(desc + 1) & 1)) return;
+    uint16_t from = rd16(BLOCK_START);
+    uint16_t cols = (uint16_t)(((w + 1) << 2) - 1);
+    uint16_t map = (uint16_t)(bus_rd16(desc) & 0x1FFE);
+    uint16_t words = (uint16_t)(rd8(BLOCK_WORDS) - 1);
+    do {
+        uint16_t n = words, off = 0;
+        do {
+            wr16((uint16_t)(map + off), rd16(from));
+            from = (uint16_t)(from + 2);
+            off = (uint16_t)(off + 0x80);
+        } while (n-- != 0);
+        map = (uint16_t)(map + 2);
+    } while (cols-- != 0);
+}
+
+/* $011046. The command word (+$E) of the queue's first n + 1 DMAs set to `command`. */
+void PatchQueue(uint16_t command, uint16_t n)
+{
+    uint16_t q = rd16(v_dmaQueue);
+    do {
+        wr16((uint16_t)(q + 0xE), command);
+        q = (uint16_t)(q + 0x10);
+    } while (n-- != 0);
+}
+
+/* ---- tile words rebased ---- */
+
+/* $011170. The chunks a list names (a RAM word, the chunks' base, then their numbers, $FF the
+ * end), each of their 16 tile words its tile number (13 bits) plus `base`. */
+void RebaseChunks(uint32_t list, uint16_t base)
+{
+    uint16_t chunks = bus_rd16(list);
+    list += 2;
+    for (;;) {
+        uint16_t c = bus_rd8(list++);
+        if (c == 0xFF) return;
+        uint16_t at = (uint16_t)(chunks + (uint16_t)(c << 5));
+        for (int k = 0; k < 16; k++, at = (uint16_t)(at + 2))
+            wr16(at, (uint16_t)((rd16(at) & 0x1FFF) + base));
+    }
+}
+
+/* $01119E. n + 1 groups of 16 tile words at `at`, the tile number (13 bits) plus `base`. */
+void RebaseTiles(uint16_t at, uint16_t base, uint16_t n)
+{
+    do {
+        for (int k = 0; k < 16; k++, at = (uint16_t)(at + 2))
+            wr16(at, (uint16_t)((rd16(at) & 0x1FFF) + base));
+    } while (n-- != 0);
+}
+
+/* $0111B4. n + 1 groups of 16 tile words at `at`, a tile number (11 bits) other than 0 moved
+ * by `add` (within 11 bits), the flips kept, the rest (priority, palette) from `base`. */
+void OffsetTiles(uint16_t at, uint16_t base, uint16_t add, uint16_t n)
+{
+    do {
+        for (int k = 0; k < 16; k++, at = (uint16_t)(at + 2)) {
+            uint16_t v = rd16(at);
+            uint16_t flips = v & 0x1800, tile = v & 0x7FF;
+            if (tile) tile = (uint16_t)((tile + add) & 0x7FF);
+            wr16(at, (uint16_t)((tile | flips) + base));
+        }
+    } while (n-- != 0);
 }
 
 /* $010AFA. A whole screen (32 rows from (x, y)) straight to the VDP, a row at a time through
