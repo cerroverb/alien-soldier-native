@@ -224,6 +224,14 @@
 007924 MaskShow              # a bit of it cleared
 0081B4 SetObjectScript       # the object's script, entry d1 of the table at $8630
 
+# ---- the title (modes $14, $18)
+009322 TitleInit
+009478 Title                 # the title's frame, the choice, Start, the demo
+00959A TitleItem1
+0095AA TitleItem2
+0095BA TitleItem3
+00A190 TitleBlink
+
 # ---- work RAM
 FFF700 v_dmaCommand          # a DMA's command, written out from here as two words
 FFF704 v_frameReady          # set at the reset's end
@@ -298,3 +306,4 @@ FF8143 v_tintSpeed           # v_tintLevel's decrease each frame
 FFA286 v_modeState           # word, the mode's state, an index times 2
 FF0106 v_introTimer          # word, the opening's timer, down one each frame
 FF0176 v_introLevel          # word, the opening's palette level (0, its colours)
+FFFF5A v_demoMode            # word, a demo plays (the title sets it after $700 frames)

@@ -235,11 +235,11 @@
 #define SYM_sub_092F8 0x0092F8u
 #define SYM_sub_0930E 0x00930Eu
 #define SYM_sub_09320 0x009320u
-#define SYM_sub_09322 0x009322u
-#define SYM_sub_09478 0x009478u
-#define SYM_sub_0959A 0x00959Au
-#define SYM_sub_095AA 0x0095AAu
-#define SYM_sub_095BA 0x0095BAu
+#define SYM_TitleInit 0x009322u
+#define SYM_Title 0x009478u
+#define SYM_TitleItem1 0x00959Au
+#define SYM_TitleItem2 0x0095AAu
+#define SYM_TitleItem3 0x0095BAu
 #define SYM_sub_095CA 0x0095CAu
 #define SYM_sub_09774 0x009774u
 #define SYM_sub_097EE 0x0097EEu
@@ -254,7 +254,7 @@
 #define SYM_sub_09EF6 0x009EF6u
 #define SYM_sub_0A00E 0x00A00Eu
 #define SYM_sub_0A168 0x00A168u
-#define SYM_sub_0A190 0x00A190u
+#define SYM_TitleBlink 0x00A190u
 #define SYM_sub_0A346 0x00A346u
 #define SYM_sub_0A368 0x00A368u
 #define SYM_sub_0A3A0 0x00A3A0u
@@ -3611,6 +3611,7 @@ enum {
     v_consoleVersion = 0xFF26,
     v_fadeColor = 0xFF28,
     v_slowdown = 0xFF3E,
+    v_demoMode = 0xFF5A,
 };
 
 struct sym { uint32_t addr; const char *name; };
@@ -3847,11 +3848,11 @@ static const struct sym rom_syms[] = {
     { 0x0092F8u, "sub_092F8" },
     { 0x00930Eu, "sub_0930E" },
     { 0x009320u, "sub_09320" },
-    { 0x009322u, "sub_09322" },
-    { 0x009478u, "sub_09478" },
-    { 0x00959Au, "sub_0959A" },
-    { 0x0095AAu, "sub_095AA" },
-    { 0x0095BAu, "sub_095BA" },
+    { 0x009322u, "TitleInit" },
+    { 0x009478u, "Title" },
+    { 0x00959Au, "TitleItem1" },
+    { 0x0095AAu, "TitleItem2" },
+    { 0x0095BAu, "TitleItem3" },
     { 0x0095CAu, "sub_095CA" },
     { 0x009774u, "sub_09774" },
     { 0x0097EEu, "sub_097EE" },
@@ -3866,7 +3867,7 @@ static const struct sym rom_syms[] = {
     { 0x009EF6u, "sub_09EF6" },
     { 0x00A00Eu, "sub_0A00E" },
     { 0x00A168u, "sub_0A168" },
-    { 0x00A190u, "sub_0A190" },
+    { 0x00A190u, "TitleBlink" },
     { 0x00A346u, "sub_0A346" },
     { 0x00A368u, "sub_0A368" },
     { 0x00A3A0u, "sub_0A3A0" },
@@ -7222,6 +7223,7 @@ static const struct sym ram_syms[] = {
     { 0xFF26u, "v_consoleVersion" },
     { 0xFF28u, "v_fadeColor" },
     { 0xFF3Eu, "v_slowdown" },
+    { 0xFF5Au, "v_demoMode" },
 };
 /* routines of one instruction (a shared rts, a jump), their recorded calls need no port */
 static const uint32_t trivial_syms[] = {
