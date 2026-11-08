@@ -1580,14 +1580,14 @@
 #define SYM_TigerFigure2Crouch 0x02F132u
 #define SYM_TigerFigure2Pose 0x02F162u
 #define SYM_TigerFigure2Stay 0x02F19Cu
-#define SYM_sub_2F396 0x02F396u
-#define SYM_sub_2F39A 0x02F39Au
-#define SYM_sub_2F3E6 0x02F3E6u
-#define SYM_sub_2F42A 0x02F42Au
-#define SYM_sub_2F46C 0x02F46Cu
-#define SYM_sub_2F48E 0x02F48Eu
-#define SYM_sub_2F49A 0x02F49Au
-#define SYM_sub_2F4C8 0x02F4C8u
+#define SYM_HatchEven 0x02F396u
+#define SYM_HatchOdd 0x02F39Au
+#define SYM_HatchStart 0x02F3E6u
+#define SYM_HatchWait 0x02F42Au
+#define SYM_HatchOpen 0x02F46Cu
+#define SYM_HatchOpenWait 0x02F48Eu
+#define SYM_HatchClose 0x02F49Au
+#define SYM_HatchShut 0x02F4C8u
 #define SYM_sub_2F504 0x02F504u
 #define SYM_sub_2F516 0x02F516u
 #define SYM_sub_2F580 0x02F580u
@@ -5395,14 +5395,14 @@ static const struct sym rom_syms[] = {
     { 0x02F132u, "TigerFigure2Crouch" },
     { 0x02F162u, "TigerFigure2Pose" },
     { 0x02F19Cu, "TigerFigure2Stay" },
-    { 0x02F396u, "sub_2F396" },
-    { 0x02F39Au, "sub_2F39A" },
-    { 0x02F3E6u, "sub_2F3E6" },
-    { 0x02F42Au, "sub_2F42A" },
-    { 0x02F46Cu, "sub_2F46C" },
-    { 0x02F48Eu, "sub_2F48E" },
-    { 0x02F49Au, "sub_2F49A" },
-    { 0x02F4C8u, "sub_2F4C8" },
+    { 0x02F396u, "HatchEven" },
+    { 0x02F39Au, "HatchOdd" },
+    { 0x02F3E6u, "HatchStart" },
+    { 0x02F42Au, "HatchWait" },
+    { 0x02F46Cu, "HatchOpen" },
+    { 0x02F48Eu, "HatchOpenWait" },
+    { 0x02F49Au, "HatchClose" },
+    { 0x02F4C8u, "HatchShut" },
     { 0x02F504u, "sub_2F504" },
     { 0x02F516u, "sub_2F516" },
     { 0x02F580u, "sub_2F580" },
