@@ -2747,109 +2747,109 @@
 #define SYM_sub_48E48 0x048E48u
 #define SYM_sub_49000 0x049000u
 #define SYM_sub_49100 0x049100u
-#define SYM_sub_4912E 0x04912Eu
-#define SYM_sub_49138 0x049138u
-#define SYM_sub_49240 0x049240u
-#define SYM_sub_49258 0x049258u
-#define SYM_sub_492F4 0x0492F4u
-#define SYM_sub_49440 0x049440u
-#define SYM_sub_4953E 0x04953Eu
-#define SYM_sub_49570 0x049570u
-#define SYM_sub_495C6 0x0495C6u
-#define SYM_sub_49610 0x049610u
-#define SYM_sub_4964A 0x04964Au
-#define SYM_sub_49666 0x049666u
-#define SYM_sub_496AA 0x0496AAu
-#define SYM_sub_496CE 0x0496CEu
-#define SYM_sub_496EE 0x0496EEu
-#define SYM_sub_497AA 0x0497AAu
-#define SYM_sub_497FE 0x0497FEu
-#define SYM_sub_49862 0x049862u
-#define SYM_sub_49898 0x049898u
-#define SYM_sub_498C0 0x0498C0u
-#define SYM_sub_498F2 0x0498F2u
-#define SYM_sub_49930 0x049930u
-#define SYM_sub_49950 0x049950u
-#define SYM_sub_49992 0x049992u
-#define SYM_sub_49A14 0x049A14u
-#define SYM_sub_49A7A 0x049A7Au
-#define SYM_sub_49A7C 0x049A7Cu
-#define SYM_sub_49A7E 0x049A7Eu
-#define SYM_sub_49AAE 0x049AAEu
-#define SYM_sub_49ACE 0x049ACEu
-#define SYM_sub_49AF6 0x049AF6u
-#define SYM_sub_49B2A 0x049B2Au
-#define SYM_sub_49B64 0x049B64u
-#define SYM_sub_49BBC 0x049BBCu
-#define SYM_sub_49BE6 0x049BE6u
-#define SYM_sub_49C04 0x049C04u
-#define SYM_sub_49C72 0x049C72u
-#define SYM_sub_49C90 0x049C90u
-#define SYM_sub_49CC8 0x049CC8u
-#define SYM_sub_49CE2 0x049CE2u
-#define SYM_sub_49D12 0x049D12u
-#define SYM_sub_49D56 0x049D56u
-#define SYM_sub_49D70 0x049D70u
-#define SYM_sub_49D92 0x049D92u
-#define SYM_sub_49DB0 0x049DB0u
-#define SYM_sub_49DB2 0x049DB2u
-#define SYM_sub_49E26 0x049E26u
-#define SYM_sub_49E64 0x049E64u
-#define SYM_sub_49E9A 0x049E9Au
-#define SYM_sub_49EB2 0x049EB2u
-#define SYM_sub_49ED2 0x049ED2u
-#define SYM_sub_49EEC 0x049EECu
-#define SYM_sub_49F0E 0x049F0Eu
-#define SYM_sub_49F22 0x049F22u
-#define SYM_sub_49F40 0x049F40u
-#define SYM_sub_49F88 0x049F88u
-#define SYM_sub_49FEE 0x049FEEu
-#define SYM_sub_4A016 0x04A016u
-#define SYM_sub_4A018 0x04A018u
-#define SYM_sub_4A026 0x04A026u
-#define SYM_sub_4A034 0x04A034u
-#define SYM_sub_4A044 0x04A044u
-#define SYM_sub_4A078 0x04A078u
-#define SYM_sub_4A07E 0x04A07Eu
-#define SYM_sub_4A08A 0x04A08Au
-#define SYM_sub_4A0A8 0x04A0A8u
-#define SYM_sub_4A0C6 0x04A0C6u
-#define SYM_sub_4A0F8 0x04A0F8u
-#define SYM_sub_4A116 0x04A116u
-#define SYM_sub_4A118 0x04A118u
-#define SYM_sub_4A144 0x04A144u
-#define SYM_sub_4A160 0x04A160u
-#define SYM_sub_4A1E4 0x04A1E4u
-#define SYM_sub_4A222 0x04A222u
-#define SYM_sub_4A236 0x04A236u
-#define SYM_sub_4A270 0x04A270u
-#define SYM_sub_4A2B2 0x04A2B2u
-#define SYM_sub_4A2FE 0x04A2FEu
-#define SYM_sub_4A300 0x04A300u
-#define SYM_sub_4A316 0x04A316u
-#define SYM_sub_4A328 0x04A328u
-#define SYM_sub_4A340 0x04A340u
-#define SYM_sub_4A366 0x04A366u
-#define SYM_sub_4A368 0x04A368u
-#define SYM_sub_4A3B8 0x04A3B8u
-#define SYM_sub_4A3CA 0x04A3CAu
-#define SYM_sub_4A3D8 0x04A3D8u
-#define SYM_sub_4A40C 0x04A40Cu
-#define SYM_sub_4A432 0x04A432u
-#define SYM_sub_4A464 0x04A464u
-#define SYM_sub_4A478 0x04A478u
-#define SYM_sub_4A48A 0x04A48Au
-#define SYM_sub_4A4A2 0x04A4A2u
-#define SYM_sub_4A50C 0x04A50Cu
-#define SYM_sub_4A53A 0x04A53Au
-#define SYM_sub_4A54E 0x04A54Eu
-#define SYM_sub_4A56C 0x04A56Cu
-#define SYM_sub_4A57E 0x04A57Eu
-#define SYM_sub_4A5F0 0x04A5F0u
-#define SYM_sub_4A65E 0x04A65Eu
-#define SYM_sub_4A6E0 0x04A6E0u
-#define SYM_sub_4A6FA 0x04A6FAu
-#define SYM_sub_4A78A 0x04A78Au
+#define SYM_Jampan 0x04912Eu
+#define SYM_JampanStep 0x049138u
+#define SYM_JampanWait 0x049240u
+#define SYM_JampanInit 0x049258u
+#define SYM_JampanParts 0x0492F4u
+#define SYM_JampanChunks 0x049440u
+#define SYM_JampanState04 0x04953Eu
+#define SYM_JampanState06 0x049570u
+#define SYM_JampanState08 0x0495C6u
+#define SYM_JampanState0A 0x049610u
+#define SYM_JampanState0C 0x04964Au
+#define SYM_JampanState0E 0x049666u
+#define SYM_JampanState10 0x0496AAu
+#define SYM_JampanState12 0x0496CEu
+#define SYM_JampanState14 0x0496EEu
+#define SYM_JampanState16 0x0497AAu
+#define SYM_JampanState18 0x0497FEu
+#define SYM_JampanState1A 0x049862u
+#define SYM_JampanState1C 0x049898u
+#define SYM_JampanState1E 0x0498C0u
+#define SYM_JampanState20 0x0498F2u
+#define SYM_JampanState22 0x049930u
+#define SYM_JampanState24 0x049950u
+#define SYM_JampanState26 0x049992u
+#define SYM_JampanState28 0x049A14u
+#define SYM_JampanState2A 0x049A7Au
+#define SYM_JampanState2C 0x049A7Cu
+#define SYM_JampanState2E 0x049A7Eu
+#define SYM_JampanState30 0x049AAEu
+#define SYM_JampanState32 0x049ACEu
+#define SYM_JampanState34 0x049AF6u
+#define SYM_JampanState36 0x049B2Au
+#define SYM_JampanState38 0x049B64u
+#define SYM_JampanState3A 0x049BBCu
+#define SYM_JampanState3C 0x049BE6u
+#define SYM_JampanState3E 0x049C04u
+#define SYM_JampanState40 0x049C72u
+#define SYM_JampanState42 0x049C90u
+#define SYM_JampanState44 0x049CC8u
+#define SYM_JampanState46 0x049CE2u
+#define SYM_JampanState48 0x049D12u
+#define SYM_JampanState4A 0x049D56u
+#define SYM_JampanState4C 0x049D70u
+#define SYM_JampanState4E 0x049D92u
+#define SYM_JampanState50 0x049DB0u
+#define SYM_JampanState52 0x049DB2u
+#define SYM_JampanState54 0x049E26u
+#define SYM_JampanState56 0x049E64u
+#define SYM_JampanState58 0x049E9Au
+#define SYM_JampanState5A 0x049EB2u
+#define SYM_JampanTint 0x049ED2u
+#define SYM_JampanState5C 0x049EECu
+#define SYM_JampanState5E 0x049F0Eu
+#define SYM_JampanState60 0x049F22u
+#define SYM_JampanState62 0x049F40u
+#define SYM_JampanState64 0x049F88u
+#define SYM_JampanState66 0x049FEEu
+#define SYM_JampanState68 0x04A016u
+#define SYM_JampanEndTimer 0x04A018u
+#define SYM_JampanEndCount 0x04A026u
+#define SYM_JampanRemains 0x04A034u
+#define SYM_JampanRemainsInit 0x04A044u
+#define SYM_JampanRemainsTurn 0x04A078u
+#define SYM_JampanFollowX 0x04A07Eu
+#define SYM_StepTowardPlayerX 0x04A08Au
+#define SYM_JampanFollowY 0x04A0A8u
+#define SYM_JampanAimTilt 0x04A0C6u
+#define SYM_JampanTiltY 0x04A0F8u
+#define SYM_JampanNothing 0x04A116u
+#define SYM_JampanTailOn 0x04A118u
+#define SYM_JampanTailOff 0x04A144u
+#define SYM_JampanTail 0x04A160u
+#define SYM_JampanShot 0x04A1E4u
+#define SYM_JampanShotInit 0x04A222u
+#define SYM_JampanShotBounce 0x04A236u
+#define SYM_JampanShotWait 0x04A270u
+#define SYM_JampanShotBurst 0x04A2B2u
+#define SYM_JampanShotState8 0x04A2FEu
+#define SYM_JampanSwing 0x04A300u
+#define SYM_JampanSwingState 0x04A316u
+#define SYM_JampanSwingWait 0x04A328u
+#define SYM_JampanSwingMove 0x04A340u
+#define SYM_JampanSwingState4 0x04A366u
+#define SYM_JampanArm 0x04A368u
+#define SYM_JampanArmState 0x04A3B8u
+#define SYM_JampanArmWait 0x04A3CAu
+#define SYM_JampanArmReach 0x04A3D8u
+#define SYM_JampanArmBack 0x04A40Cu
+#define SYM_JampanHand 0x04A432u
+#define SYM_JampanHandState 0x04A464u
+#define SYM_JampanHandWait 0x04A478u
+#define SYM_JampanHandShow 0x04A48Au
+#define SYM_JampanHandOpen 0x04A4A2u
+#define SYM_JampanHandClose 0x04A50Cu
+#define SYM_JampanJaw 0x04A53Au
+#define SYM_JampanJawInit 0x04A54Eu
+#define SYM_JampanJawWait 0x04A56Cu
+#define SYM_JampanJawOpen 0x04A57Eu
+#define SYM_JampanJawClose 0x04A5F0u
+#define SYM_JampanDebugPad 0x04A65Eu
+#define SYM_JampanCamera 0x04A6E0u
+#define SYM_JampanTurn 0x04A6FAu
+#define SYM_PlaceTurned 0x04A78Au
 #define SYM_sub_4A84E 0x04A84Eu
 #define SYM_sub_4A938 0x04A938u
 #define SYM_sub_4AB38 0x04AB38u
@@ -6580,109 +6580,109 @@ static const struct sym rom_syms[] = {
     { 0x048E48u, "sub_48E48" },
     { 0x049000u, "sub_49000" },
     { 0x049100u, "sub_49100" },
-    { 0x04912Eu, "sub_4912E" },
-    { 0x049138u, "sub_49138" },
-    { 0x049240u, "sub_49240" },
-    { 0x049258u, "sub_49258" },
-    { 0x0492F4u, "sub_492F4" },
-    { 0x049440u, "sub_49440" },
-    { 0x04953Eu, "sub_4953E" },
-    { 0x049570u, "sub_49570" },
-    { 0x0495C6u, "sub_495C6" },
-    { 0x049610u, "sub_49610" },
-    { 0x04964Au, "sub_4964A" },
-    { 0x049666u, "sub_49666" },
-    { 0x0496AAu, "sub_496AA" },
-    { 0x0496CEu, "sub_496CE" },
-    { 0x0496EEu, "sub_496EE" },
-    { 0x0497AAu, "sub_497AA" },
-    { 0x0497FEu, "sub_497FE" },
-    { 0x049862u, "sub_49862" },
-    { 0x049898u, "sub_49898" },
-    { 0x0498C0u, "sub_498C0" },
-    { 0x0498F2u, "sub_498F2" },
-    { 0x049930u, "sub_49930" },
-    { 0x049950u, "sub_49950" },
-    { 0x049992u, "sub_49992" },
-    { 0x049A14u, "sub_49A14" },
-    { 0x049A7Au, "sub_49A7A" },
-    { 0x049A7Cu, "sub_49A7C" },
-    { 0x049A7Eu, "sub_49A7E" },
-    { 0x049AAEu, "sub_49AAE" },
-    { 0x049ACEu, "sub_49ACE" },
-    { 0x049AF6u, "sub_49AF6" },
-    { 0x049B2Au, "sub_49B2A" },
-    { 0x049B64u, "sub_49B64" },
-    { 0x049BBCu, "sub_49BBC" },
-    { 0x049BE6u, "sub_49BE6" },
-    { 0x049C04u, "sub_49C04" },
-    { 0x049C72u, "sub_49C72" },
-    { 0x049C90u, "sub_49C90" },
-    { 0x049CC8u, "sub_49CC8" },
-    { 0x049CE2u, "sub_49CE2" },
-    { 0x049D12u, "sub_49D12" },
-    { 0x049D56u, "sub_49D56" },
-    { 0x049D70u, "sub_49D70" },
-    { 0x049D92u, "sub_49D92" },
-    { 0x049DB0u, "sub_49DB0" },
-    { 0x049DB2u, "sub_49DB2" },
-    { 0x049E26u, "sub_49E26" },
-    { 0x049E64u, "sub_49E64" },
-    { 0x049E9Au, "sub_49E9A" },
-    { 0x049EB2u, "sub_49EB2" },
-    { 0x049ED2u, "sub_49ED2" },
-    { 0x049EECu, "sub_49EEC" },
-    { 0x049F0Eu, "sub_49F0E" },
-    { 0x049F22u, "sub_49F22" },
-    { 0x049F40u, "sub_49F40" },
-    { 0x049F88u, "sub_49F88" },
-    { 0x049FEEu, "sub_49FEE" },
-    { 0x04A016u, "sub_4A016" },
-    { 0x04A018u, "sub_4A018" },
-    { 0x04A026u, "sub_4A026" },
-    { 0x04A034u, "sub_4A034" },
-    { 0x04A044u, "sub_4A044" },
-    { 0x04A078u, "sub_4A078" },
-    { 0x04A07Eu, "sub_4A07E" },
-    { 0x04A08Au, "sub_4A08A" },
-    { 0x04A0A8u, "sub_4A0A8" },
-    { 0x04A0C6u, "sub_4A0C6" },
-    { 0x04A0F8u, "sub_4A0F8" },
-    { 0x04A116u, "sub_4A116" },
-    { 0x04A118u, "sub_4A118" },
-    { 0x04A144u, "sub_4A144" },
-    { 0x04A160u, "sub_4A160" },
-    { 0x04A1E4u, "sub_4A1E4" },
-    { 0x04A222u, "sub_4A222" },
-    { 0x04A236u, "sub_4A236" },
-    { 0x04A270u, "sub_4A270" },
-    { 0x04A2B2u, "sub_4A2B2" },
-    { 0x04A2FEu, "sub_4A2FE" },
-    { 0x04A300u, "sub_4A300" },
-    { 0x04A316u, "sub_4A316" },
-    { 0x04A328u, "sub_4A328" },
-    { 0x04A340u, "sub_4A340" },
-    { 0x04A366u, "sub_4A366" },
-    { 0x04A368u, "sub_4A368" },
-    { 0x04A3B8u, "sub_4A3B8" },
-    { 0x04A3CAu, "sub_4A3CA" },
-    { 0x04A3D8u, "sub_4A3D8" },
-    { 0x04A40Cu, "sub_4A40C" },
-    { 0x04A432u, "sub_4A432" },
-    { 0x04A464u, "sub_4A464" },
-    { 0x04A478u, "sub_4A478" },
-    { 0x04A48Au, "sub_4A48A" },
-    { 0x04A4A2u, "sub_4A4A2" },
-    { 0x04A50Cu, "sub_4A50C" },
-    { 0x04A53Au, "sub_4A53A" },
-    { 0x04A54Eu, "sub_4A54E" },
-    { 0x04A56Cu, "sub_4A56C" },
-    { 0x04A57Eu, "sub_4A57E" },
-    { 0x04A5F0u, "sub_4A5F0" },
-    { 0x04A65Eu, "sub_4A65E" },
-    { 0x04A6E0u, "sub_4A6E0" },
-    { 0x04A6FAu, "sub_4A6FA" },
-    { 0x04A78Au, "sub_4A78A" },
+    { 0x04912Eu, "Jampan" },
+    { 0x049138u, "JampanStep" },
+    { 0x049240u, "JampanWait" },
+    { 0x049258u, "JampanInit" },
+    { 0x0492F4u, "JampanParts" },
+    { 0x049440u, "JampanChunks" },
+    { 0x04953Eu, "JampanState04" },
+    { 0x049570u, "JampanState06" },
+    { 0x0495C6u, "JampanState08" },
+    { 0x049610u, "JampanState0A" },
+    { 0x04964Au, "JampanState0C" },
+    { 0x049666u, "JampanState0E" },
+    { 0x0496AAu, "JampanState10" },
+    { 0x0496CEu, "JampanState12" },
+    { 0x0496EEu, "JampanState14" },
+    { 0x0497AAu, "JampanState16" },
+    { 0x0497FEu, "JampanState18" },
+    { 0x049862u, "JampanState1A" },
+    { 0x049898u, "JampanState1C" },
+    { 0x0498C0u, "JampanState1E" },
+    { 0x0498F2u, "JampanState20" },
+    { 0x049930u, "JampanState22" },
+    { 0x049950u, "JampanState24" },
+    { 0x049992u, "JampanState26" },
+    { 0x049A14u, "JampanState28" },
+    { 0x049A7Au, "JampanState2A" },
+    { 0x049A7Cu, "JampanState2C" },
+    { 0x049A7Eu, "JampanState2E" },
+    { 0x049AAEu, "JampanState30" },
+    { 0x049ACEu, "JampanState32" },
+    { 0x049AF6u, "JampanState34" },
+    { 0x049B2Au, "JampanState36" },
+    { 0x049B64u, "JampanState38" },
+    { 0x049BBCu, "JampanState3A" },
+    { 0x049BE6u, "JampanState3C" },
+    { 0x049C04u, "JampanState3E" },
+    { 0x049C72u, "JampanState40" },
+    { 0x049C90u, "JampanState42" },
+    { 0x049CC8u, "JampanState44" },
+    { 0x049CE2u, "JampanState46" },
+    { 0x049D12u, "JampanState48" },
+    { 0x049D56u, "JampanState4A" },
+    { 0x049D70u, "JampanState4C" },
+    { 0x049D92u, "JampanState4E" },
+    { 0x049DB0u, "JampanState50" },
+    { 0x049DB2u, "JampanState52" },
+    { 0x049E26u, "JampanState54" },
+    { 0x049E64u, "JampanState56" },
+    { 0x049E9Au, "JampanState58" },
+    { 0x049EB2u, "JampanState5A" },
+    { 0x049ED2u, "JampanTint" },
+    { 0x049EECu, "JampanState5C" },
+    { 0x049F0Eu, "JampanState5E" },
+    { 0x049F22u, "JampanState60" },
+    { 0x049F40u, "JampanState62" },
+    { 0x049F88u, "JampanState64" },
+    { 0x049FEEu, "JampanState66" },
+    { 0x04A016u, "JampanState68" },
+    { 0x04A018u, "JampanEndTimer" },
+    { 0x04A026u, "JampanEndCount" },
+    { 0x04A034u, "JampanRemains" },
+    { 0x04A044u, "JampanRemainsInit" },
+    { 0x04A078u, "JampanRemainsTurn" },
+    { 0x04A07Eu, "JampanFollowX" },
+    { 0x04A08Au, "StepTowardPlayerX" },
+    { 0x04A0A8u, "JampanFollowY" },
+    { 0x04A0C6u, "JampanAimTilt" },
+    { 0x04A0F8u, "JampanTiltY" },
+    { 0x04A116u, "JampanNothing" },
+    { 0x04A118u, "JampanTailOn" },
+    { 0x04A144u, "JampanTailOff" },
+    { 0x04A160u, "JampanTail" },
+    { 0x04A1E4u, "JampanShot" },
+    { 0x04A222u, "JampanShotInit" },
+    { 0x04A236u, "JampanShotBounce" },
+    { 0x04A270u, "JampanShotWait" },
+    { 0x04A2B2u, "JampanShotBurst" },
+    { 0x04A2FEu, "JampanShotState8" },
+    { 0x04A300u, "JampanSwing" },
+    { 0x04A316u, "JampanSwingState" },
+    { 0x04A328u, "JampanSwingWait" },
+    { 0x04A340u, "JampanSwingMove" },
+    { 0x04A366u, "JampanSwingState4" },
+    { 0x04A368u, "JampanArm" },
+    { 0x04A3B8u, "JampanArmState" },
+    { 0x04A3CAu, "JampanArmWait" },
+    { 0x04A3D8u, "JampanArmReach" },
+    { 0x04A40Cu, "JampanArmBack" },
+    { 0x04A432u, "JampanHand" },
+    { 0x04A464u, "JampanHandState" },
+    { 0x04A478u, "JampanHandWait" },
+    { 0x04A48Au, "JampanHandShow" },
+    { 0x04A4A2u, "JampanHandOpen" },
+    { 0x04A50Cu, "JampanHandClose" },
+    { 0x04A53Au, "JampanJaw" },
+    { 0x04A54Eu, "JampanJawInit" },
+    { 0x04A56Cu, "JampanJawWait" },
+    { 0x04A57Eu, "JampanJawOpen" },
+    { 0x04A5F0u, "JampanJawClose" },
+    { 0x04A65Eu, "JampanDebugPad" },
+    { 0x04A6E0u, "JampanCamera" },
+    { 0x04A6FAu, "JampanTurn" },
+    { 0x04A78Au, "PlaceTurned" },
     { 0x04A84Eu, "sub_4A84E" },
     { 0x04A938u, "sub_4A938" },
     { 0x04AB38u, "sub_4AB38" },
