@@ -589,7 +589,7 @@
 #define SYM_RebaseChunks 0x011170u
 #define SYM_RebaseTiles 0x01119Eu
 #define SYM_OffsetTiles 0x0111B4u
-#define SYM_sub_111DA 0x0111DAu
+#define SYM_FontRowDma 0x0111DAu
 #define SYM_LoadGameTiles 0x01127Eu
 #define SYM_LoadGameTilesD400 0x011292u
 #define SYM_BeginTransition 0x0116A8u
@@ -1068,9 +1068,9 @@
 #define SYM_sub_1E124 0x01E124u
 #define SYM_sub_1E16C 0x01E16Cu
 #define SYM_sub_1E246 0x01E246u
-#define SYM_sub_1E264 0x01E264u
-#define SYM_sub_1E364 0x01E364u
-#define SYM_sub_1E430 0x01E430u
+#define SYM_StageIntro 0x01E264u
+#define SYM_StageIntroWait 0x01E364u
+#define SYM_IntroText 0x01E430u
 #define SYM_sub_1E76C 0x01E76Cu
 #define SYM_sub_1E7DE 0x01E7DEu
 #define SYM_sub_1E83E 0x01E83Eu
@@ -3798,6 +3798,7 @@ enum {
     v_weaponSaved = 0xA220,
     v_credits = 0xA228,
     v_shotMode = 0xA22A,
+    v_stageMessage = 0xA22C,
     v_weaponSlot = 0xA24E,
     v_weaponSlots = 0xA250,
     v_weaponTimers = 0xA258,
@@ -4506,7 +4507,7 @@ static const struct sym rom_syms[] = {
     { 0x011170u, "RebaseChunks" },
     { 0x01119Eu, "RebaseTiles" },
     { 0x0111B4u, "OffsetTiles" },
-    { 0x0111DAu, "sub_111DA" },
+    { 0x0111DAu, "FontRowDma" },
     { 0x01127Eu, "LoadGameTiles" },
     { 0x011292u, "LoadGameTilesD400" },
     { 0x0116A8u, "BeginTransition" },
@@ -4985,9 +4986,9 @@ static const struct sym rom_syms[] = {
     { 0x01E124u, "sub_1E124" },
     { 0x01E16Cu, "sub_1E16C" },
     { 0x01E246u, "sub_1E246" },
-    { 0x01E264u, "sub_1E264" },
-    { 0x01E364u, "sub_1E364" },
-    { 0x01E430u, "sub_1E430" },
+    { 0x01E264u, "StageIntro" },
+    { 0x01E364u, "StageIntroWait" },
+    { 0x01E430u, "IntroText" },
     { 0x01E76Cu, "sub_1E76C" },
     { 0x01E7DEu, "sub_1E7DE" },
     { 0x01E83Eu, "sub_1E83E" },
@@ -7714,6 +7715,7 @@ static const struct sym ram_syms[] = {
     { 0xA220u, "v_weaponSaved" },
     { 0xA228u, "v_credits" },
     { 0xA22Au, "v_shotMode" },
+    { 0xA22Cu, "v_stageMessage" },
     { 0xA24Eu, "v_weaponSlot" },
     { 0xA250u, "v_weaponSlots" },
     { 0xA258u, "v_weaponTimers" },

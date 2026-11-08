@@ -54,6 +54,9 @@ void MessageEnd(void);                                               /* $00AA08 
 void MessageNext2(void);                                             /* $00AA0E */
 
 /* ---- a stage's modes (frontend_stage.c) ---- */
+void StageIntro(void);                                               /* $01E264 */
+void StageIntroWait(void);                                           /* $01E364 */
+void IntroText(void);                                                /* $01E430 */
 void StageEnter(void);                                               /* $01C3FA */
 void StageEnterLit(void);                                            /* $01C546 */
 void StageMode(void);                                                /* $01C65C */

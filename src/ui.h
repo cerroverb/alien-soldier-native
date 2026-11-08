@@ -48,7 +48,7 @@ void PaletteEffect(void);                                            /* $004316 
 /* ---- text drawn by DMA (ui_text.c) ---- */
 void QueueRowDma(uint16_t count, uint16_t vram);                     /* $004594 d3.w, d4.w */
 void DrawTextTall(uint16_t tile, uint16_t vram, uint32_t text);      /* $0045D2 d0.w, d4.w, a0 */
-void DrawText(uint16_t tile, uint16_t vram, uint32_t text);          /* $004614 d0.w, d4.w, a0 */
+uint16_t DrawText(uint16_t tile, uint16_t vram, uint32_t text);      /* $004614 d0.w, d4.w, a0 -> d3.w */
 void DrawNumber(uint32_t bcd, uint16_t tile, uint16_t vram, uint16_t digits);   /* $004386 d0, d1.w, d4.w, d7.w */
 void QueueRowDma82(uint16_t count, uint16_t vram);                   /* $0075C4 d3.w, d4.w */
 void DrawTextTall82(uint16_t tile, uint16_t vram, uint32_t text);    /* $00758C d0.w, d4.w, a0 */

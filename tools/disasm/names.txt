@@ -857,6 +857,10 @@
 01DF24 DrawCount44
 
 # ---- a stage's modes
+01E264 StageIntro            # mode $34, the font loaded, the banner
+01E364 StageIntroWait        # mode $38, the stage's message, the fade, then the stage
+01E430 IntroText
+0111DA FontRowDma            # a row of the font's tiles into the DMA queue
 01C3FA StageEnter            # mode $0C, the planes drawn, a fade from white
 01C546 StageEnterLit         # mode $80
 01C65C StageMode             # mode $10, the stage's frame
@@ -2005,6 +2009,7 @@ FF826A v_fireTimer           # word, counts down from $10 after a fire press
 FF826C v_fireFlags           # bit 0, fire pressed again within v_fireTimer
 FF8304 v_healthLost          # word, the health less its most
 FF8311 v_playerFrameFlags    # cleared at the player's frame's end
+FFA22C v_stageMessage        # long, the stage's message's next line (a row byte, text to $FF, $FD ends)
 FFA22A v_shotMode            # word, the shooting mode (0, fire turns the aim when pressed, else held)
 FF8644 v_scriptWait          # word, the input scripts' frame count
 FF8646 v_scriptX             # word, the x (in the stage) a script walks to
