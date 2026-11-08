@@ -29,7 +29,7 @@
 #include "z80.h"
 
 #ifndef ALIENSOLDIER_VERSION
-#define ALIENSOLDIER_VERSION "0.2.2"
+#define ALIENSOLDIER_VERSION "0.1.0"
 #endif
 /* netplay's options (mdrt_net_parse) as aliensoldier takes them, two players, one at each machine (not
  * pulseman's --here and --players) */
@@ -329,8 +329,8 @@ void native_frame_done(long frame)
     if (trace < 0) trace = getenv("ALIENSOLDIER_TRACE") != NULL;
     if (trace && frame % 30 == 0)
         fprintf(stderr, "frame %ld: mode %02X step %02X stage %02X fade %04X/%04X display %02X timer %04X jobs %04X\n", frame,
-                rd16(v_mode), rd16(v_modeState), rd16(0xA204), rd16(v_fadeSpeed), rd16(v_fadeLevel), rd8(v_displayOn),
-                rd16(v_modeTimer), rd16(0xF720));
+                rd16(v_mode), rd16(v_modeState), rd16(v_stage), rd16(v_fadeMode), rd16(v_fadeLevel), rd8(v_displayOn),
+                rd16(v_modeTimer), rd16(v_jobKind));
     if (shots_dir && frame % shots_every == 0) {
         char path[1024];
         snprintf(path, sizeof path, "%s/%06ld.ppm", shots_dir, frame);
@@ -346,8 +346,7 @@ static void power_on(mdrt *m)
     native_hal_start(m);
     memset(ram, 0, RAM_SIZE);
     reg_a6 = 0;
-    reg_a5_left = 0;
-    reg_sp = REG_SP_START;
+    reg_d2 = 0;
 }
 
 void native_game(mdrt *m, void *user)
@@ -439,6 +438,7 @@ int main(int argc, char **argv)
     mdrt_config c = { 0 };
     c.audio_rate = 48000;
     c.read68k = read68k;
+    c.domestic = 1;                                       /* (a Japanese console, the cartridge stops on an overseas one) */
     c.fm_core = fm_core;
     if (!headless) {
         mdrt_sdl_options o = { .title = "Alien Soldier", .scale = scale, .app = "aliensoldier",

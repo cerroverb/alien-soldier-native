@@ -68,6 +68,9 @@ uint8_t RemapButtons(uint8_t buttons, uint16_t map);                 /* $003462 
 uint8_t CopyBit(uint8_t buttons, uint8_t raw, uint8_t to, uint8_t from);   /* $00348C d0.b, d1.b, d2.b, d3.b -> d0.b */
 uint8_t PadId(uint32_t port);                                        /* $00349A a2 -> d0.b */
 
+/* ---- mode 0, the region check (mode0.c) ---- */
+void Mode0(void);                                                    /* $0004BA */
+
 /* ---- the vertical blank (vblank.c) ---- */
 void VBlank(void);                                                   /* $000A7A */
 void CheckPause(void);                                               /* $000B82 */
@@ -95,6 +98,7 @@ void HintLine3b(void);                                               /* $001A8E 
 void HintLines1c(void);                                              /* $001ADC -> a6=reg_a6 */
 void HintRows0(void);                                                /* $001B24 -> a6=reg_a6 */
 void HintHalf(void);                                                 /* $001C1E */
+void HintHandler(void);                                              /* (the H-interrupt, the handler copied to v_hintCode) */
 
 /* ---- the VDP (vdp.c) ---- */
 void VdpWriteReg0(void);                                             /* $000EDC */

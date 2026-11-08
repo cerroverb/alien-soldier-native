@@ -1,7 +1,7 @@
 /* States of the native game, pulseman's whole console (mdrt_get_state) with the game's own parts,
  * work RAM ("RAM "), the Z80's sample player ("Z80 ", its RAM and registers) and "GSTR" (what the
  * C port keeps outside RAM from one frame to the next, reg_a6, the H-interrupt handler's table,
- * which the next frame's lines read, reg_a5_left, reg_sp, and the HAL's clock and frame count).
+ * which the next frame's lines read, reg_d2, and the HAL's clock and frame count).
  *
  * A state is taken at MainLoop's wait (hal_wait_vblank_main), once the frame's vertical blank code
  * has run, the job list is done there, so nothing on the C stack is needed again, and a loaded
@@ -37,11 +37,11 @@ static const char *load_at_path;
 
 /* the player's registers field by field, little-endian, at the offsets its struct has on the usual
  * hosts, a state's bytes are the same on every host and compiler, the padding zeros */
-#define Z80_REGS 64
+#define Z80_REGS 80
 #define Z80_FIELDS(X) X(0, 8, now) X(8, 8, zc) X(16, 8, frame) X(24, 8, ym_free) X(32, 1, running) X(33, 1, bus_taken) \
     X(34, 2, pc) X(36, 2, sp) X(38, 2, ix) X(40, 2, iy) X(42, 1, a) X(43, 1, f) X(44, 1, b) X(45, 1, c) X(46, 1, d) \
-    X(47, 1, e) X(48, 1, h) X(49, 1, l) X(50, 1, b2) X(51, 1, c2) X(52, 1, d2) X(53, 1, e2) X(54, 1, h2) X(55, 1, l2) \
-    X(56, 4, bank)
+    X(47, 1, e) X(48, 1, h) X(49, 1, l) X(50, 1, a2) X(51, 1, f2) X(52, 1, b2) X(53, 1, c2) X(54, 1, d2) X(55, 1, e2) \
+    X(56, 1, h2) X(57, 1, l2) X(60, 4, bank) X(64, 8, dma_end) X(72, 1, dma_more) X(73, 1, dma_wait)
 static void put_le(uint8_t *o, uint64_t v, int n) { for (int k = 0; k < n; k++) o[k] = (uint8_t)(v >> (8 * k)); }
 static uint64_t get_le(const uint8_t *in, int n) { uint64_t v = 0; for (int k = 0; k < n; k++) v |= (uint64_t)in[k] << (8 * k); return v; }
 
@@ -71,15 +71,14 @@ static int z80_load(void *user, const uint8_t *in, size_t size)
     return 0;
 }
 
-#define GSTR_PORT 10                    /* reg_a6, reg_sp, reg_a5_left */
+#define GSTR_PORT 8                     /* reg_a6, reg_d2 */
 
 static size_t gstr_save(void *user, uint8_t *out)
 {
     (void)user;
     if (out) {
         memcpy(out, &reg_a6, 4);
-        memcpy(out + 4, &reg_sp, 4);
-        memcpy(out + 8, &reg_a5_left, 2);
+        memcpy(out + 4, &reg_d2, 4);
     }
     return GSTR_PORT + native_hal_save(out ? out + GSTR_PORT : NULL);
 }
@@ -89,8 +88,7 @@ static int gstr_load(void *user, const uint8_t *in, size_t size)
     (void)user;
     if (size < GSTR_PORT || native_hal_load(in + GSTR_PORT, size - GSTR_PORT)) return -1;
     memcpy(&reg_a6, in, 4);
-    memcpy(&reg_sp, in + 4, 4);
-    memcpy(&reg_a5_left, in + 8, 2);
+    memcpy(&reg_d2, in + 4, 4);
     return 0;
 }
 
