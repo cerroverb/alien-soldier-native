@@ -128,6 +128,8 @@
 # ---- the sound, the 68k's side
 000BD4 UpdateSound           # a delayed sound into the queue, then the driver
 0034EE QueueSound            # a sound into the first free slot of the queue
+0034DA QueueSoundUnless1     # QueueSound unless $FFFF39 bit 1
+0034E4 QueueSoundUnless2     # QueueSound unless $FFFF39 bit 2
 082324 SoundDriver           # a frame of the sound driver
 082328 SoundInit             # the driver's start, the Z80's program, the chips quiet
 

@@ -32,3 +32,17 @@ int QueueSound(uint8_t id)
     }
     return 0;
 }
+
+/* $0034DA. QueueSound, unless bit 1 of $FFFF39 is set (then Z clear, as btst left it). */
+int QueueSoundUnless1(uint8_t id)
+{
+    if (rd8(0xFF39) & 0x02) return 1;
+    return QueueSound(id);
+}
+
+/* $0034E4. QueueSound, unless bit 2 of $FFFF39 is set. */
+int QueueSoundUnless2(uint8_t id)
+{
+    if (rd8(0xFF39) & 0x04) return 1;
+    return QueueSound(id);
+}

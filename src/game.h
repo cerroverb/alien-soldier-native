@@ -134,6 +134,8 @@ uint32_t LoadPaletteLine(uint32_t *list, uint32_t to);               /* $001FE2 
 /* ---- the sound, the 68k's side (sound.c) ---- */
 void UpdateSound(void);                                              /* $000BD4 */
 int QueueSound(uint8_t id);                                          /* $0034EE d0.b -> !Z */
+int QueueSoundUnless1(uint8_t id);                                   /* $0034DA d0.b -> !Z */
+int QueueSoundUnless2(uint8_t id);                                   /* $0034E4 d0.b -> !Z */
 
 /* ---- arithmetic (math.c) ---- */
 uint32_t Random(void);                                               /* $003980 -> d0 */
