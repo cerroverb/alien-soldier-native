@@ -6,14 +6,14 @@
 #define SYM_sub_00200 0x000200u
 #define SYM_sub_004BA 0x0004BAu
 #define SYM_sub_00A78 0x000A78u
-#define SYM_sub_00A7A 0x000A7Au
-#define SYM_sub_00B82 0x000B82u
-#define SYM_sub_00BD4 0x000BD4u
-#define SYM_sub_00C16 0x000C16u
-#define SYM_sub_00D12 0x000D12u
-#define SYM_sub_00E9C 0x000E9Cu
-#define SYM_sub_00EDC 0x000EDCu
-#define SYM_sub_01356 0x001356u
+#define SYM_VBlank 0x000A7Au
+#define SYM_CheckPause 0x000B82u
+#define SYM_UpdateSound 0x000BD4u
+#define SYM_GameFrame 0x000C16u
+#define SYM_VBlankDma 0x000D12u
+#define SYM_VdpWriteRegs 0x000E9Cu
+#define SYM_VdpWriteReg0 0x000EDCu
+#define SYM_HintEffect 0x001356u
 #define SYM_sub_013BC 0x0013BCu
 #define SYM_sub_013DE 0x0013DEu
 #define SYM_sub_01436 0x001436u
@@ -105,12 +105,12 @@
 #define SYM_PadId 0x00349Au
 #define SYM_sub_034DA 0x0034DAu
 #define SYM_sub_034E4 0x0034E4u
-#define SYM_sub_034EE 0x0034EEu
+#define SYM_QueueSound 0x0034EEu
 #define SYM_sub_0354A 0x00354Au
 #define SYM_sub_03564 0x003564u
 #define SYM_sub_03580 0x003580u
 #define SYM_sub_03954 0x003954u
-#define SYM_sub_03980 0x003980u
+#define SYM_Random 0x003980u
 #define SYM_sub_039AA 0x0039AAu
 #define SYM_sub_03ABA 0x003ABAu
 #define SYM_sub_03AE4 0x003AE4u
@@ -1228,7 +1228,7 @@
 #define SYM_sub_3EED8 0x03EED8u
 #define SYM_sub_3F062 0x03F062u
 #define SYM_sub_3F114 0x03F114u
-#define SYM_sub_82324 0x082324u
+#define SYM_SoundDriver 0x082324u
 #define SYM_sub_82328 0x082328u
 #define SYM_sub_823D6 0x0823D6u
 #define SYM_sub_82552 0x082552u
@@ -1321,9 +1321,16 @@
 
 /* work RAM, offsets ($FFxxxx & $FFFF) */
 enum {
+    v_frameDivider = 0x8096,
+    v_soundCountdown = 0x830E,
     v_stage = 0xA204,
     v_health = 0xA216,
     v_healthMax = 0xA218,
+    v_vblankCount = 0xA280,
+    v_modeTimer = 0xA282,
+    v_mode = 0xA284,
+    v_sprites = 0xE000,
+    v_palette = 0xE300,
     v_dmaCommand = 0xF700,
     v_frameReady = 0xF704,
     v_pauseFlags = 0xF705,
@@ -1333,10 +1340,20 @@ enum {
     v_dmaQueue = 0xF70C,
     v_hscrollSrc = 0xF710,
     v_vscrollSrc = 0xF714,
+    v_soundBusy = 0xF745,
+    v_jobBufferFull = 0xF754,
+    v_displayOn = 0xF755,
+    v_soundDelay = 0xF762,
+    v_soundNext = 0xF764,
     v_vdpRegs = 0xF7D0,
+    v_soundPause = 0xF807,
+    v_soundQueue = 0xF80A,
     v_padId = 0xFF06,
+    v_random = 0xFF08,
     v_buttonMap = 0xFF20,
     v_consoleVersion = 0xFF26,
+    v_fadeColor = 0xFF28,
+    v_slowdown = 0xFF3E,
 };
 
 struct sym { uint32_t addr; const char *name; };
@@ -1344,14 +1361,14 @@ static const struct sym rom_syms[] = {
     { 0x000200u, "sub_00200" },
     { 0x0004BAu, "sub_004BA" },
     { 0x000A78u, "sub_00A78" },
-    { 0x000A7Au, "sub_00A7A" },
-    { 0x000B82u, "sub_00B82" },
-    { 0x000BD4u, "sub_00BD4" },
-    { 0x000C16u, "sub_00C16" },
-    { 0x000D12u, "sub_00D12" },
-    { 0x000E9Cu, "sub_00E9C" },
-    { 0x000EDCu, "sub_00EDC" },
-    { 0x001356u, "sub_01356" },
+    { 0x000A7Au, "VBlank" },
+    { 0x000B82u, "CheckPause" },
+    { 0x000BD4u, "UpdateSound" },
+    { 0x000C16u, "GameFrame" },
+    { 0x000D12u, "VBlankDma" },
+    { 0x000E9Cu, "VdpWriteRegs" },
+    { 0x000EDCu, "VdpWriteReg0" },
+    { 0x001356u, "HintEffect" },
     { 0x0013BCu, "sub_013BC" },
     { 0x0013DEu, "sub_013DE" },
     { 0x001436u, "sub_01436" },
@@ -1443,12 +1460,12 @@ static const struct sym rom_syms[] = {
     { 0x00349Au, "PadId" },
     { 0x0034DAu, "sub_034DA" },
     { 0x0034E4u, "sub_034E4" },
-    { 0x0034EEu, "sub_034EE" },
+    { 0x0034EEu, "QueueSound" },
     { 0x00354Au, "sub_0354A" },
     { 0x003564u, "sub_03564" },
     { 0x003580u, "sub_03580" },
     { 0x003954u, "sub_03954" },
-    { 0x003980u, "sub_03980" },
+    { 0x003980u, "Random" },
     { 0x0039AAu, "sub_039AA" },
     { 0x003ABAu, "sub_03ABA" },
     { 0x003AE4u, "sub_03AE4" },
@@ -2566,7 +2583,7 @@ static const struct sym rom_syms[] = {
     { 0x03EED8u, "sub_3EED8" },
     { 0x03F062u, "sub_3F062" },
     { 0x03F114u, "sub_3F114" },
-    { 0x082324u, "sub_82324" },
+    { 0x082324u, "SoundDriver" },
     { 0x082328u, "sub_82328" },
     { 0x0823D6u, "sub_823D6" },
     { 0x082552u, "sub_82552" },
@@ -2658,9 +2675,16 @@ static const struct sym rom_syms[] = {
     { 0x084BF0u, "sub_84BF0" },
 };
 static const struct sym ram_syms[] = {
+    { 0x8096u, "v_frameDivider" },
+    { 0x830Eu, "v_soundCountdown" },
     { 0xA204u, "v_stage" },
     { 0xA216u, "v_health" },
     { 0xA218u, "v_healthMax" },
+    { 0xA280u, "v_vblankCount" },
+    { 0xA282u, "v_modeTimer" },
+    { 0xA284u, "v_mode" },
+    { 0xE000u, "v_sprites" },
+    { 0xE300u, "v_palette" },
     { 0xF700u, "v_dmaCommand" },
     { 0xF704u, "v_frameReady" },
     { 0xF705u, "v_pauseFlags" },
@@ -2670,10 +2694,20 @@ static const struct sym ram_syms[] = {
     { 0xF70Cu, "v_dmaQueue" },
     { 0xF710u, "v_hscrollSrc" },
     { 0xF714u, "v_vscrollSrc" },
+    { 0xF745u, "v_soundBusy" },
+    { 0xF754u, "v_jobBufferFull" },
+    { 0xF755u, "v_displayOn" },
+    { 0xF762u, "v_soundDelay" },
+    { 0xF764u, "v_soundNext" },
     { 0xF7D0u, "v_vdpRegs" },
+    { 0xF807u, "v_soundPause" },
+    { 0xF80Au, "v_soundQueue" },
     { 0xFF06u, "v_padId" },
+    { 0xFF08u, "v_random" },
     { 0xFF20u, "v_buttonMap" },
     { 0xFF26u, "v_consoleVersion" },
+    { 0xFF28u, "v_fadeColor" },
+    { 0xFF3Eu, "v_slowdown" },
 };
 /* routines of one instruction (a shared rts, a jump), their recorded calls need no port */
 static const uint32_t trivial_syms[] = {

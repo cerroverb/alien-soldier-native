@@ -20,6 +20,25 @@
 00348C CopyBit
 00349A PadId                 # the device on a port (a 3-button pad answers $D)
 
+# ---- the vertical blank
+000A7A VBlank                # the vertical-blank interrupt, the whole frame's logic
+000B82 CheckPause            # Start on a pad that may pause pauses or resumes the game
+000C16 GameFrame             # the timers, then the mode's routine (the table at $C7C)
+001356 HintEffect            # the H-interrupt effect for the frame (a table of routines)
+
+# ---- the VDP
+000EDC VdpWriteReg0          # register 0, its H-interrupt bit off while the display is off
+000E9C VdpWriteRegs          # registers 1-5, 7, 10-13, 15-18 from v_vdpRegs
+000D12 VBlankDma             # the sprites, the palette, the queue, the scroll tables, fixed DMAs
+
+# ---- the sound, the 68k's side
+000BD4 UpdateSound           # a delayed sound into the queue, then the driver
+0034EE QueueSound            # a sound into the first free slot of the queue
+082324 SoundDriver           # a frame of the sound driver
+
+# ---- arithmetic
+003980 Random                # the next random number (v_random)
+
 # ---- work RAM
 FFF700 v_dmaCommand          # a DMA's command, written out from here as two words
 FFF704 v_frameReady          # set at the reset's end
@@ -34,6 +53,23 @@ FFF7D0 v_vdpRegs             # the VDP's registers as written, a $8rvv word per 
 FFFF06 v_padId               # the device ID each pad answered (PadId, +1, pad 2)
 FFFF20 v_buttonMap           # the button A, B, C each read, pad 1 at +0, +2, +4, pad 2 at +1, +3, +5
 FFFF26 v_consoleVersion      # the I/O chip's version byte at the reset
+FFFF08 v_random              # long, the random number's seed
+FFFF28 v_fadeColor           # the colour CRAM is filled with while the display is off
+FFFF3E v_slowdown            # word, the frame divider's setting (0, every frame runs)
+FFF745 v_soundBusy           # set while the sound driver runs
+FFF754 v_jobBufferFull       # cleared by the vertical blank's DMAs
+FFF755 v_displayOn           # 0, the display is off (register 0's H-interrupt off, CRAM filled)
+FFF762 v_soundDelay          # word, frames before v_soundNext is queued
+FFF764 v_soundNext           # a sound to queue after v_soundDelay
+FFF807 v_soundPause          # 1, pause the sound, $80, resume
+FFF80A v_soundQueue          # four sounds asked for (QueueSound)
+FFE000 v_sprites             # the sprite table (DMAed to VRAM $F400)
+FFE300 v_palette             # the palette, 64 colours (DMAed to CRAM)
+FF8096 v_frameDivider        # word, counts down, the vertical blank skips a frame by it
+FF830E v_soundCountdown      # frames before the sound queue's last slot gets 1
+FFA280 v_vblankCount         # word, the frames GameFrame ran
+FFA282 v_modeTimer           # word, counts down each frame
+FFA284 v_mode                # word, the mode, an index times 4 into the table at $C7C
 FFA204 v_stage               # word, the stage, times 2 (0-$30, the 25 stages)
 FFA216 v_health              # word, the player's health
 FFA218 v_healthMax           # word, its most ($200 at a new game)

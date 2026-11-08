@@ -27,6 +27,29 @@ uint8_t RemapButtons(uint8_t buttons, uint16_t map);                 /* $003462 
 uint8_t CopyBit(uint8_t buttons, uint8_t raw, uint8_t to, uint8_t from);   /* $00348C d0.b, d1.b, d2.b, d3.b -> d0.b */
 uint8_t PadId(uint32_t port);                                        /* $00349A a2 -> d0.b */
 
+/* ---- the vertical blank (vblank.c) ---- */
+void VBlank(void);                                                   /* $000A7A */
+void CheckPause(void);                                               /* $000B82 */
+void GameFrame(void);                                                /* $000C16 */
+
+/* ---- the VDP (vdp.c) ---- */
+void VdpWriteReg0(void);                                             /* $000EDC */
+void VdpWriteRegs(void);                                             /* $000E9C */
+void VBlankDma(void);                                                /* $000D12 */
+
+/* ---- the sound, the 68k's side (sound.c) ---- */
+void UpdateSound(void);                                              /* $000BD4 */
+int QueueSound(uint8_t id);                                          /* $0034EE d0.b -> !Z */
+
+/* ---- arithmetic (math.c) ---- */
+uint32_t Random(void);                                               /* $003980 -> d0 */
+
+/* ---- called, not ported yet (test/stubs.c has their recorded stand-ins) ---- */
+void HintEffect(void);
+void SoundDriver(void);
+void sub_29E2E(void);
+void sub_23CBA(void);
+
 /* ---- calls through computed addresses (dispatch.c) ---- */
 void call68k(uint32_t addr);
 void call68k_missing(uint32_t addr);     /* the tests' recorded call, natively a fatal error */
