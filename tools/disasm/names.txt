@@ -458,6 +458,39 @@
 023E16 DemoNextInput
 023E82 DemoList              # a demo's input list (or the recording's buffer)
 
+# ---- the enemies' shared helpers
+02A092 BlinkTimed
+02A128 FlickerFrame
+02A2A2 BigExplosionSelf
+02A2A4 BigExplosion
+02A30E BigExplosionRun
+02A32A BigExplosionStill
+02A390 SpawnDebrisTimed
+02A39C SpawnDebris
+02A3E6 DebrisSound
+02A614 SpawnEffectSelf
+02A616 SpawnEffect
+02A64C SpawnEffect58
+02A67E SpawnEffectA4Self
+02A688 SpawnEffectA4
+02A6B4 AnimateEffectFlip
+02A6D0 AnimateEffectFalling
+02A6D8 AnimateEffect
+02A70A FrameScript
+02A79C Spark88Self
+02A79E Spark88
+02A7A6 Spark188
+02A7AE Spark1A8
+02A7BC Spark160Self
+02A7BE Spark160
+02A7DE DeleteAtAnimEndFalling
+02A7E6 DeleteAtAnimEnd
+02A7F6 DeleteTimed
+02A804 FlashingSparkFalling
+02A80C FlashingSpark
+02A824 FlipWithFrame
+02A834 BlinkBySlot
+
 # ---- the scroll buffers' layouts
 029E2E ScrollLayout          # the vertical blank's, the layout v_scrollLayout names (the words at $29E3E)
 029E58 ScrollLayout2

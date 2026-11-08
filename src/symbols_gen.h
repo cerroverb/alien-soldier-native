@@ -1195,48 +1195,48 @@
 #define SYM_ScrollLayout18 0x029F24u
 #define SYM_CopyBlocks 0x029F36u
 #define SYM_sub_29F5A 0x029F5Au
-#define SYM_sub_2A092 0x02A092u
+#define SYM_BlinkTimed 0x02A092u
 #define SYM_sub_2A0BE 0x02A0BEu
 #define SYM_sub_2A0D6 0x02A0D6u
 #define SYM_sub_2A102 0x02A102u
-#define SYM_sub_2A128 0x02A128u
+#define SYM_FlickerFrame 0x02A128u
 #define SYM_sub_2A1A0 0x02A1A0u
 #define SYM_sub_2A272 0x02A272u
-#define SYM_sub_2A2A2 0x02A2A2u
-#define SYM_sub_2A2A4 0x02A2A4u
-#define SYM_sub_2A30E 0x02A30Eu
-#define SYM_sub_2A32A 0x02A32Au
-#define SYM_sub_2A390 0x02A390u
-#define SYM_sub_2A39C 0x02A39Cu
-#define SYM_sub_2A3E6 0x02A3E6u
+#define SYM_BigExplosionSelf 0x02A2A2u
+#define SYM_BigExplosion 0x02A2A4u
+#define SYM_BigExplosionRun 0x02A30Eu
+#define SYM_BigExplosionStill 0x02A32Au
+#define SYM_SpawnDebrisTimed 0x02A390u
+#define SYM_SpawnDebris 0x02A39Cu
+#define SYM_DebrisSound 0x02A3E6u
 #define SYM_sub_2A418 0x02A418u
 #define SYM_sub_2A4EE 0x02A4EEu
 #define SYM_sub_2A578 0x02A578u
-#define SYM_sub_2A614 0x02A614u
-#define SYM_sub_2A616 0x02A616u
-#define SYM_sub_2A64C 0x02A64Cu
-#define SYM_sub_2A67E 0x02A67Eu
-#define SYM_sub_2A688 0x02A688u
+#define SYM_SpawnEffectSelf 0x02A614u
+#define SYM_SpawnEffect 0x02A616u
+#define SYM_SpawnEffect58 0x02A64Cu
+#define SYM_SpawnEffectA4Self 0x02A67Eu
+#define SYM_SpawnEffectA4 0x02A688u
 #define SYM_sub_2A692 0x02A692u
-#define SYM_sub_2A6B4 0x02A6B4u
+#define SYM_AnimateEffectFlip 0x02A6B4u
 #define SYM_sub_2A6C8 0x02A6C8u
-#define SYM_sub_2A6D0 0x02A6D0u
-#define SYM_sub_2A6D8 0x02A6D8u
-#define SYM_sub_2A70A 0x02A70Au
+#define SYM_AnimateEffectFalling 0x02A6D0u
+#define SYM_AnimateEffect 0x02A6D8u
+#define SYM_FrameScript 0x02A70Au
 #define SYM_sub_2A76E 0x02A76Eu
-#define SYM_sub_2A79C 0x02A79Cu
-#define SYM_sub_2A79E 0x02A79Eu
-#define SYM_sub_2A7A6 0x02A7A6u
-#define SYM_sub_2A7AE 0x02A7AEu
-#define SYM_sub_2A7BC 0x02A7BCu
-#define SYM_sub_2A7BE 0x02A7BEu
-#define SYM_sub_2A7DE 0x02A7DEu
-#define SYM_sub_2A7E6 0x02A7E6u
-#define SYM_sub_2A7F6 0x02A7F6u
-#define SYM_sub_2A804 0x02A804u
-#define SYM_sub_2A80C 0x02A80Cu
-#define SYM_sub_2A824 0x02A824u
-#define SYM_sub_2A834 0x02A834u
+#define SYM_Spark88Self 0x02A79Cu
+#define SYM_Spark88 0x02A79Eu
+#define SYM_Spark188 0x02A7A6u
+#define SYM_Spark1A8 0x02A7AEu
+#define SYM_Spark160Self 0x02A7BCu
+#define SYM_Spark160 0x02A7BEu
+#define SYM_DeleteAtAnimEndFalling 0x02A7DEu
+#define SYM_DeleteAtAnimEnd 0x02A7E6u
+#define SYM_DeleteTimed 0x02A7F6u
+#define SYM_FlashingSparkFalling 0x02A804u
+#define SYM_FlashingSpark 0x02A80Cu
+#define SYM_FlipWithFrame 0x02A824u
+#define SYM_BlinkBySlot 0x02A834u
 #define SYM_sub_2A85E 0x02A85Eu
 #define SYM_sub_2A8A2 0x02A8A2u
 #define SYM_sub_2A8BA 0x02A8BAu
@@ -4870,48 +4870,48 @@ static const struct sym rom_syms[] = {
     { 0x029F24u, "ScrollLayout18" },
     { 0x029F36u, "CopyBlocks" },
     { 0x029F5Au, "sub_29F5A" },
-    { 0x02A092u, "sub_2A092" },
+    { 0x02A092u, "BlinkTimed" },
     { 0x02A0BEu, "sub_2A0BE" },
     { 0x02A0D6u, "sub_2A0D6" },
     { 0x02A102u, "sub_2A102" },
-    { 0x02A128u, "sub_2A128" },
+    { 0x02A128u, "FlickerFrame" },
     { 0x02A1A0u, "sub_2A1A0" },
     { 0x02A272u, "sub_2A272" },
-    { 0x02A2A2u, "sub_2A2A2" },
-    { 0x02A2A4u, "sub_2A2A4" },
-    { 0x02A30Eu, "sub_2A30E" },
-    { 0x02A32Au, "sub_2A32A" },
-    { 0x02A390u, "sub_2A390" },
-    { 0x02A39Cu, "sub_2A39C" },
-    { 0x02A3E6u, "sub_2A3E6" },
+    { 0x02A2A2u, "BigExplosionSelf" },
+    { 0x02A2A4u, "BigExplosion" },
+    { 0x02A30Eu, "BigExplosionRun" },
+    { 0x02A32Au, "BigExplosionStill" },
+    { 0x02A390u, "SpawnDebrisTimed" },
+    { 0x02A39Cu, "SpawnDebris" },
+    { 0x02A3E6u, "DebrisSound" },
     { 0x02A418u, "sub_2A418" },
     { 0x02A4EEu, "sub_2A4EE" },
     { 0x02A578u, "sub_2A578" },
-    { 0x02A614u, "sub_2A614" },
-    { 0x02A616u, "sub_2A616" },
-    { 0x02A64Cu, "sub_2A64C" },
-    { 0x02A67Eu, "sub_2A67E" },
-    { 0x02A688u, "sub_2A688" },
+    { 0x02A614u, "SpawnEffectSelf" },
+    { 0x02A616u, "SpawnEffect" },
+    { 0x02A64Cu, "SpawnEffect58" },
+    { 0x02A67Eu, "SpawnEffectA4Self" },
+    { 0x02A688u, "SpawnEffectA4" },
     { 0x02A692u, "sub_2A692" },
-    { 0x02A6B4u, "sub_2A6B4" },
+    { 0x02A6B4u, "AnimateEffectFlip" },
     { 0x02A6C8u, "sub_2A6C8" },
-    { 0x02A6D0u, "sub_2A6D0" },
-    { 0x02A6D8u, "sub_2A6D8" },
-    { 0x02A70Au, "sub_2A70A" },
+    { 0x02A6D0u, "AnimateEffectFalling" },
+    { 0x02A6D8u, "AnimateEffect" },
+    { 0x02A70Au, "FrameScript" },
     { 0x02A76Eu, "sub_2A76E" },
-    { 0x02A79Cu, "sub_2A79C" },
-    { 0x02A79Eu, "sub_2A79E" },
-    { 0x02A7A6u, "sub_2A7A6" },
-    { 0x02A7AEu, "sub_2A7AE" },
-    { 0x02A7BCu, "sub_2A7BC" },
-    { 0x02A7BEu, "sub_2A7BE" },
-    { 0x02A7DEu, "sub_2A7DE" },
-    { 0x02A7E6u, "sub_2A7E6" },
-    { 0x02A7F6u, "sub_2A7F6" },
-    { 0x02A804u, "sub_2A804" },
-    { 0x02A80Cu, "sub_2A80C" },
-    { 0x02A824u, "sub_2A824" },
-    { 0x02A834u, "sub_2A834" },
+    { 0x02A79Cu, "Spark88Self" },
+    { 0x02A79Eu, "Spark88" },
+    { 0x02A7A6u, "Spark188" },
+    { 0x02A7AEu, "Spark1A8" },
+    { 0x02A7BCu, "Spark160Self" },
+    { 0x02A7BEu, "Spark160" },
+    { 0x02A7DEu, "DeleteAtAnimEndFalling" },
+    { 0x02A7E6u, "DeleteAtAnimEnd" },
+    { 0x02A7F6u, "DeleteTimed" },
+    { 0x02A804u, "FlashingSparkFalling" },
+    { 0x02A80Cu, "FlashingSpark" },
+    { 0x02A824u, "FlipWithFrame" },
+    { 0x02A834u, "BlinkBySlot" },
     { 0x02A85Eu, "sub_2A85E" },
     { 0x02A8A2u, "sub_2A8A2" },
     { 0x02A8BAu, "sub_2A8BA" },

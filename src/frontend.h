@@ -99,6 +99,39 @@ void DrawScore(void);                                                /* $01DECC 
 void DrawCount42(void);                                              /* $01DF0E */
 void DrawCount44(void);                                              /* $01DF24 */
 
+/* ---- the enemies' shared helpers (frontend_combat.c) ---- */
+void BlinkTimed(uint16_t obj);                                       /* $02A092 a5 */
+void FlickerFrame(uint16_t obj);                                     /* $02A128 a0 */
+void BigExplosion(uint16_t obj);                                     /* $02A2A4 a0 */
+void BigExplosionSelf(uint16_t obj);                                 /* $02A2A2 a5 */
+void BigExplosionRun(uint16_t obj);                                  /* $02A30E a5 */
+void BigExplosionStill(uint16_t obj);                                /* $02A32A a5 */
+int SpawnDebris(uint32_t *a0, uint32_t *a1);                         /* $02A39C -> Z, a0, a1 */
+int SpawnDebrisTimed(uint32_t *a0, uint32_t *a1);                    /* $02A390 -> Z, a0, a1 */
+void DebrisSound(void);                                              /* $02A3E6 */
+uint32_t SpawnEffect(uint16_t obj, uint32_t list);                   /* $02A616 a0, a1 -> a1 */
+uint32_t SpawnEffectSelf(uint16_t obj, uint32_t list);               /* $02A614 a5, a1 -> a1 */
+uint32_t SpawnEffect58(uint16_t obj, uint32_t list);                 /* $02A64C a0, a1 -> a1 */
+uint32_t SpawnEffectA4Self(uint16_t obj, uint32_t list);             /* $02A67E a5, a1 -> a1 */
+uint32_t SpawnEffectA4(uint16_t obj, uint32_t list);                 /* $02A688 a0, a1 -> a1 */
+void AnimateEffect(uint16_t obj);                                    /* $02A6D8 a5 */
+void AnimateEffectFalling(uint16_t obj);                             /* $02A6D0 a5 */
+void AnimateEffectFlip(uint16_t obj);                                /* $02A6B4 a5 */
+void FrameScript(uint16_t obj);                                      /* $02A70A a5 */
+void Spark88(uint16_t obj);                                          /* $02A79E a0 */
+void Spark88Self(uint16_t obj);                                      /* $02A79C a5 */
+void Spark188(uint16_t obj);                                         /* $02A7A6 a0 */
+void Spark1A8(uint16_t obj);                                         /* $02A7AE a0 */
+void Spark160(uint16_t obj);                                         /* $02A7BE a0 */
+void Spark160Self(uint16_t obj);                                     /* $02A7BC a5 */
+void DeleteAtAnimEnd(uint16_t obj);                                  /* $02A7E6 a5 */
+void DeleteAtAnimEndFalling(uint16_t obj);                           /* $02A7DE a5 */
+void DeleteTimed(uint16_t obj);                                      /* $02A7F6 a5 */
+void FlipWithFrame(uint16_t obj);                                    /* $02A824 a5 */
+void BlinkBySlot(uint16_t obj);                                      /* $02A834 a5 */
+void FlashingSpark(uint16_t obj);                                    /* $02A80C a5 */
+void FlashingSparkFalling(uint16_t obj);                             /* $02A804 a5 */
+
 /* ---- called, not ported yet (test/stubs_frontend.c has their recorded stand-ins) ---- */
 int sub_10DB2(void);
 void sub_10AE4(uint16_t d0, uint16_t d1);
@@ -123,3 +156,4 @@ void sub_1FBEC(void);
 void sub_11292(void);
 void sub_11722(void);
 void sub_1B8CA(void);
+int sub_1C050(uint32_t *a0);
