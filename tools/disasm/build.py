@@ -32,9 +32,16 @@ ROM_SIZE = 0x200000
 # $19992 reads movea.l $5DC(a0),a0, 295 entries to $A78), the modes ($C7C, GameFrame's), the
 # H-interrupt effects ($1360, HintEffect's), the command lists' ($2650) and the jobs' ($288C)
 CODE_TABLES = [(0x0005DC, 295), (0x000C7C, 37), (0x001360, 23), (0x002650, 8), (0x00288C, 8)]
-# tables of word offsets from a base, (address, entries, base). The messages' states ($A970
-# movea.w table(pc,d0.w),a0, adda.l #$AA02,a0, jmp (a0))
-WORD_TABLES = [(0x00A9A2, 48, 0x00AA02)]
+# tables of word offsets from a base, each read as movea.w table(pc,dN.w),aN, adda.l #base,aN,
+# jmp (aN), each ending where its base begins, (address, entries, base). The messages' states
+# ($A970), the terrain's ten slope tables ($148DA-$14C38), the player's states ($15062), the
+# weapons' states ($17984), the input scripts ($19A34)
+WORD_TABLES = [(0x00A9A2, 48, 0x00AA02),
+               (0x0148DA, 24, 0x01490A), (0x01494C, 24, 0x01497C), (0x0149BE, 24, 0x0149EE),
+               (0x014A18, 24, 0x014A48), (0x014A72, 24, 0x014AA2), (0x014AC8, 24, 0x014AF8),
+               (0x014B2A, 24, 0x014B5A), (0x014B8C, 24, 0x014BBC), (0x014BE2, 24, 0x014C12),
+               (0x014C38, 24, 0x014C68), (0x015062, 48, 0x0150C2), (0x017984, 11, 0x01799A),
+               (0x019A34, 28, 0x019A6C)]
 
 
 def code_table_entries(rom):

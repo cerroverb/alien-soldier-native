@@ -713,33 +713,65 @@
 #define SYM_FeetRight 0x01497Cu
 #define SYM_HeadLeft 0x014AF8u
 #define SYM_HeadRight 0x014B5Au
+#define SYM_sub_14C68 0x014C68u
 #define SYM_SnapDown 0x014C72u
 #define SYM_SnapUp 0x014C86u
+#define SYM_sub_14C9E 0x014C9Eu
 #define SYM_Slope14CAA 0x014CAAu
 #define SYM_Slope14CB2 0x014CB2u
+#define SYM_sub_14CBA 0x014CBAu
 #define SYM_Slope14CC4 0x014CC4u
 #define SYM_Slope14CCE 0x014CCEu
 #define SYM_Slope14CD6 0x014CD6u
+#define SYM_sub_14CDE 0x014CDEu
 #define SYM_SlopeHalf8 0x014CE8u
 #define SYM_SlopeHalf4 0x014CECu
 #define SYM_Slope14D08 0x014D08u
+#define SYM_sub_14D10 0x014D10u
 #define SYM_Slope14D1A 0x014D1Au
+#define SYM_sub_14D22 0x014D22u
 #define SYM_Slope14D2C 0x014D2Cu
+#define SYM_sub_14D34 0x014D34u
 #define SYM_Slope14D3E 0x014D3Eu
+#define SYM_sub_14D46 0x014D46u
 #define SYM_SlopeEven4 0x014D50u
 #define SYM_SlopeEven0 0x014D54u
+#define SYM_sub_14D6E 0x014D6Eu
 #define SYM_Slope14D7A 0x014D7Au
+#define SYM_sub_14D82 0x014D82u
 #define SYM_Slope14D8A 0x014D8Au
+#define SYM_sub_14D92 0x014D92u
 #define SYM_Slope14D9C 0x014D9Cu
+#define SYM_sub_14DA4 0x014DA4u
+#define SYM_sub_14DAC 0x014DACu
+#define SYM_sub_14DB4 0x014DB4u
+#define SYM_sub_14DBE 0x014DBEu
+#define SYM_sub_14DC6 0x014DC6u
+#define SYM_sub_14DCE 0x014DCEu
 #define SYM_Slope14DD6 0x014DD6u
+#define SYM_sub_14DE0 0x014DE0u
+#define SYM_sub_14DE8 0x014DE8u
+#define SYM_sub_14DF0 0x014DF0u
 #define SYM_SlopeQuarter8 0x014DF8u
 #define SYM_SlopeQuarter6 0x014DFCu
 #define SYM_SlopeQuarter4 0x014E00u
 #define SYM_SlopeQuarter2 0x014E04u
 #define SYM_Slope14E20 0x014E20u
+#define SYM_sub_14E2A 0x014E2Au
 #define SYM_Slope14E34 0x014E34u
+#define SYM_sub_14E3C 0x014E3Cu
 #define SYM_Slope14E44 0x014E44u
+#define SYM_sub_14E4C 0x014E4Cu
+#define SYM_sub_14E56 0x014E56u
+#define SYM_sub_14E5E 0x014E5Eu
+#define SYM_sub_14E66 0x014E66u
+#define SYM_sub_14E6E 0x014E6Eu
+#define SYM_sub_14E78 0x014E78u
+#define SYM_sub_14E80 0x014E80u
 #define SYM_Slope14E88 0x014E88u
+#define SYM_sub_14E90 0x014E90u
+#define SYM_sub_14E9A 0x014E9Au
+#define SYM_sub_14EA2 0x014EA2u
 #define SYM_SlopeQuarterUp5 0x014EAAu
 #define SYM_SlopeQuarterUp3 0x014EAEu
 #define SYM_SlopeQuarterUp1 0x014EB2u
@@ -747,6 +779,7 @@
 #define SYM_WallRight 0x014ED2u
 #define SYM_WallLeft 0x014EEAu
 #define SYM_sub_14F06 0x014F06u
+#define SYM_sub_14F96 0x014F96u
 #define SYM_PlayerFrame 0x014F98u
 #define SYM_PlayerState 0x015052u
 #define SYM_sub_15134 0x015134u
@@ -765,9 +798,12 @@
 #define SYM_sub_15632 0x015632u
 #define SYM_sub_156B8 0x0156B8u
 #define SYM_sub_15758 0x015758u
+#define SYM_sub_1583A 0x01583Au
 #define SYM_sub_159E0 0x0159E0u
 #define SYM_sub_15A9C 0x015A9Cu
+#define SYM_sub_15AF4 0x015AF4u
 #define SYM_sub_15B20 0x015B20u
+#define SYM_sub_15B8C 0x015B8Cu
 #define SYM_sub_15BB8 0x015BB8u
 #define SYM_sub_15C20 0x015C20u
 #define SYM_sub_15C34 0x015C34u
@@ -800,7 +836,12 @@
 #define SYM_sub_16902 0x016902u
 #define SYM_sub_16928 0x016928u
 #define SYM_sub_1692C 0x01692Cu
+#define SYM_sub_16942 0x016942u
+#define SYM_sub_169E0 0x0169E0u
 #define SYM_sub_16A3E 0x016A3Eu
+#define SYM_sub_16A44 0x016A44u
+#define SYM_sub_16A4A 0x016A4Au
+#define SYM_sub_16A86 0x016A86u
 #define SYM_PlayerPad 0x016B04u
 #define SYM_PlayerFireButton 0x016B24u
 #define SYM_PlayerPriority 0x016B5Cu
@@ -835,6 +876,7 @@
 #define SYM_DashTrail 0x017884u
 #define SYM_ShotFlipAnim 0x0178BCu
 #define SYM_WeaponsFrame 0x0178FEu
+#define SYM_sub_17950 0x017950u
 #define SYM_WeaponState 0x017952u
 #define SYM_WeaponInUse 0x01799Au
 #define SYM_WeaponChoiceOpen 0x0179C2u
@@ -890,12 +932,17 @@
 #define SYM_ScriptWalkTo1BF8 0x019A6Cu
 #define SYM_ScriptWalkTo12C0 0x019A90u
 #define SYM_ScriptWalkTo1640 0x019AB4u
+#define SYM_sub_19AE4 0x019AE4u
 #define SYM_ScriptLand 0x019B14u
 #define SYM_sub_19B32 0x019B32u
 #define SYM_ScriptWait 0x019B34u
 #define SYM_ScriptWalkRight 0x019B40u
 #define SYM_ScriptJump 0x019B80u
 #define SYM_ScriptExit 0x019BB0u
+#define SYM_sub_19BD4 0x019BD4u
+#define SYM_sub_19BF6 0x019BF6u
+#define SYM_sub_19C30 0x019C30u
+#define SYM_sub_19C48 0x019C48u
 #define SYM_ScriptCentreStart 0x019C5Eu
 #define SYM_ScriptCentre 0x019C82u
 #define SYM_ScriptFlyInStart 0x019CA6u
@@ -4481,33 +4528,65 @@ static const struct sym rom_syms[] = {
     { 0x01497Cu, "FeetRight" },
     { 0x014AF8u, "HeadLeft" },
     { 0x014B5Au, "HeadRight" },
+    { 0x014C68u, "sub_14C68" },
     { 0x014C72u, "SnapDown" },
     { 0x014C86u, "SnapUp" },
+    { 0x014C9Eu, "sub_14C9E" },
     { 0x014CAAu, "Slope14CAA" },
     { 0x014CB2u, "Slope14CB2" },
+    { 0x014CBAu, "sub_14CBA" },
     { 0x014CC4u, "Slope14CC4" },
     { 0x014CCEu, "Slope14CCE" },
     { 0x014CD6u, "Slope14CD6" },
+    { 0x014CDEu, "sub_14CDE" },
     { 0x014CE8u, "SlopeHalf8" },
     { 0x014CECu, "SlopeHalf4" },
     { 0x014D08u, "Slope14D08" },
+    { 0x014D10u, "sub_14D10" },
     { 0x014D1Au, "Slope14D1A" },
+    { 0x014D22u, "sub_14D22" },
     { 0x014D2Cu, "Slope14D2C" },
+    { 0x014D34u, "sub_14D34" },
     { 0x014D3Eu, "Slope14D3E" },
+    { 0x014D46u, "sub_14D46" },
     { 0x014D50u, "SlopeEven4" },
     { 0x014D54u, "SlopeEven0" },
+    { 0x014D6Eu, "sub_14D6E" },
     { 0x014D7Au, "Slope14D7A" },
+    { 0x014D82u, "sub_14D82" },
     { 0x014D8Au, "Slope14D8A" },
+    { 0x014D92u, "sub_14D92" },
     { 0x014D9Cu, "Slope14D9C" },
+    { 0x014DA4u, "sub_14DA4" },
+    { 0x014DACu, "sub_14DAC" },
+    { 0x014DB4u, "sub_14DB4" },
+    { 0x014DBEu, "sub_14DBE" },
+    { 0x014DC6u, "sub_14DC6" },
+    { 0x014DCEu, "sub_14DCE" },
     { 0x014DD6u, "Slope14DD6" },
+    { 0x014DE0u, "sub_14DE0" },
+    { 0x014DE8u, "sub_14DE8" },
+    { 0x014DF0u, "sub_14DF0" },
     { 0x014DF8u, "SlopeQuarter8" },
     { 0x014DFCu, "SlopeQuarter6" },
     { 0x014E00u, "SlopeQuarter4" },
     { 0x014E04u, "SlopeQuarter2" },
     { 0x014E20u, "Slope14E20" },
+    { 0x014E2Au, "sub_14E2A" },
     { 0x014E34u, "Slope14E34" },
+    { 0x014E3Cu, "sub_14E3C" },
     { 0x014E44u, "Slope14E44" },
+    { 0x014E4Cu, "sub_14E4C" },
+    { 0x014E56u, "sub_14E56" },
+    { 0x014E5Eu, "sub_14E5E" },
+    { 0x014E66u, "sub_14E66" },
+    { 0x014E6Eu, "sub_14E6E" },
+    { 0x014E78u, "sub_14E78" },
+    { 0x014E80u, "sub_14E80" },
     { 0x014E88u, "Slope14E88" },
+    { 0x014E90u, "sub_14E90" },
+    { 0x014E9Au, "sub_14E9A" },
+    { 0x014EA2u, "sub_14EA2" },
     { 0x014EAAu, "SlopeQuarterUp5" },
     { 0x014EAEu, "SlopeQuarterUp3" },
     { 0x014EB2u, "SlopeQuarterUp1" },
@@ -4515,6 +4594,7 @@ static const struct sym rom_syms[] = {
     { 0x014ED2u, "WallRight" },
     { 0x014EEAu, "WallLeft" },
     { 0x014F06u, "sub_14F06" },
+    { 0x014F96u, "sub_14F96" },
     { 0x014F98u, "PlayerFrame" },
     { 0x015052u, "PlayerState" },
     { 0x015134u, "sub_15134" },
@@ -4533,9 +4613,12 @@ static const struct sym rom_syms[] = {
     { 0x015632u, "sub_15632" },
     { 0x0156B8u, "sub_156B8" },
     { 0x015758u, "sub_15758" },
+    { 0x01583Au, "sub_1583A" },
     { 0x0159E0u, "sub_159E0" },
     { 0x015A9Cu, "sub_15A9C" },
+    { 0x015AF4u, "sub_15AF4" },
     { 0x015B20u, "sub_15B20" },
+    { 0x015B8Cu, "sub_15B8C" },
     { 0x015BB8u, "sub_15BB8" },
     { 0x015C20u, "sub_15C20" },
     { 0x015C34u, "sub_15C34" },
@@ -4568,7 +4651,12 @@ static const struct sym rom_syms[] = {
     { 0x016902u, "sub_16902" },
     { 0x016928u, "sub_16928" },
     { 0x01692Cu, "sub_1692C" },
+    { 0x016942u, "sub_16942" },
+    { 0x0169E0u, "sub_169E0" },
     { 0x016A3Eu, "sub_16A3E" },
+    { 0x016A44u, "sub_16A44" },
+    { 0x016A4Au, "sub_16A4A" },
+    { 0x016A86u, "sub_16A86" },
     { 0x016B04u, "PlayerPad" },
     { 0x016B24u, "PlayerFireButton" },
     { 0x016B5Cu, "PlayerPriority" },
@@ -4603,6 +4691,7 @@ static const struct sym rom_syms[] = {
     { 0x017884u, "DashTrail" },
     { 0x0178BCu, "ShotFlipAnim" },
     { 0x0178FEu, "WeaponsFrame" },
+    { 0x017950u, "sub_17950" },
     { 0x017952u, "WeaponState" },
     { 0x01799Au, "WeaponInUse" },
     { 0x0179C2u, "WeaponChoiceOpen" },
@@ -4658,12 +4747,17 @@ static const struct sym rom_syms[] = {
     { 0x019A6Cu, "ScriptWalkTo1BF8" },
     { 0x019A90u, "ScriptWalkTo12C0" },
     { 0x019AB4u, "ScriptWalkTo1640" },
+    { 0x019AE4u, "sub_19AE4" },
     { 0x019B14u, "ScriptLand" },
     { 0x019B32u, "sub_19B32" },
     { 0x019B34u, "ScriptWait" },
     { 0x019B40u, "ScriptWalkRight" },
     { 0x019B80u, "ScriptJump" },
     { 0x019BB0u, "ScriptExit" },
+    { 0x019BD4u, "sub_19BD4" },
+    { 0x019BF6u, "sub_19BF6" },
+    { 0x019C30u, "sub_19C30" },
+    { 0x019C48u, "sub_19C48" },
     { 0x019C5Eu, "ScriptCentreStart" },
     { 0x019C82u, "ScriptCentre" },
     { 0x019CA6u, "ScriptFlyInStart" },
@@ -7538,14 +7632,14 @@ static const struct sym ram_syms[] = {
 /* routines of one instruction (a shared rts, a jump), their recorded calls need no port */
 static const uint32_t trivial_syms[] = {
     0x000A78u, 0x00410Au, 0x007558u, 0x008C40u, 0x009320u, 0x00A368u, 0x00ABD0u, 0x00B788u,
-    0x00DB9Eu, 0x00DF8Eu, 0x00E4FAu, 0x012154u, 0x012184u, 0x012B68u, 0x0184D6u, 0x019B32u,
-    0x01CB30u, 0x01F494u, 0x0214B4u, 0x021BBEu, 0x026BBAu, 0x029F5Au, 0x02BCFCu, 0x02C35Eu,
-    0x02D61Au, 0x02D77Cu, 0x02E436u, 0x02E438u, 0x02F62Cu, 0x0304A4u, 0x03116Cu, 0x032F52u,
-    0x0330A4u, 0x033400u, 0x033662u, 0x0357E8u, 0x036AACu, 0x03C4DEu, 0x03D78Au, 0x040198u,
-    0x0403D6u, 0x040AF4u, 0x040BA8u, 0x043890u, 0x043944u, 0x046CCAu, 0x046DBAu, 0x046F38u,
-    0x046F7Eu, 0x0470BAu, 0x04743Eu, 0x047506u, 0x0476FEu, 0x048484u, 0x049A7Au, 0x049A7Cu,
-    0x049DB0u, 0x04A016u, 0x04A116u, 0x04A2FEu, 0x04A366u, 0x04B4B0u, 0x04B80Cu, 0x04BA64u,
-    0x04D53Au, 0x04D6E8u, 0x04E306u, 0x04E308u, 0x04EDB8u, 0x04EE9Au, 0x04F26Cu, 0x052EE2u,
-    0x0546FEu, 0x057D86u, 0x05A43Cu, 0x082802u, 0x082806u, 0x082808u, 0x08281Cu, 0x08281Eu,
-    0x082A82u, 0x082A86u, 0x0835A0u,
+    0x00DB9Eu, 0x00DF8Eu, 0x00E4FAu, 0x012154u, 0x012184u, 0x012B68u, 0x014C68u, 0x014F96u,
+    0x017950u, 0x0184D6u, 0x019B32u, 0x01CB30u, 0x01F494u, 0x0214B4u, 0x021BBEu, 0x026BBAu,
+    0x029F5Au, 0x02BCFCu, 0x02C35Eu, 0x02D61Au, 0x02D77Cu, 0x02E436u, 0x02E438u, 0x02F62Cu,
+    0x0304A4u, 0x03116Cu, 0x032F52u, 0x0330A4u, 0x033400u, 0x033662u, 0x0357E8u, 0x036AACu,
+    0x03C4DEu, 0x03D78Au, 0x040198u, 0x0403D6u, 0x040AF4u, 0x040BA8u, 0x043890u, 0x043944u,
+    0x046CCAu, 0x046DBAu, 0x046F38u, 0x046F7Eu, 0x0470BAu, 0x04743Eu, 0x047506u, 0x0476FEu,
+    0x048484u, 0x049A7Au, 0x049A7Cu, 0x049DB0u, 0x04A016u, 0x04A116u, 0x04A2FEu, 0x04A366u,
+    0x04B4B0u, 0x04B80Cu, 0x04BA64u, 0x04D53Au, 0x04D6E8u, 0x04E306u, 0x04E308u, 0x04EDB8u,
+    0x04EE9Au, 0x04F26Cu, 0x052EE2u, 0x0546FEu, 0x057D86u, 0x05A43Cu, 0x082802u, 0x082806u,
+    0x082808u, 0x08281Cu, 0x08281Eu, 0x082A82u, 0x082A86u, 0x0835A0u,
 };
