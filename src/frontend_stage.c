@@ -188,7 +188,7 @@ void StageMode(void)
     sub_19992();
     DebugColour(0);
     sub_2C33A();
-    sub_26B8C();
+    RasterEffect();
     DebugColour(0);
     sub_0FF16();
     DebugColour(0xEEE);

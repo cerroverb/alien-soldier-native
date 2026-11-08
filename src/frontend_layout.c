@@ -124,3 +124,10 @@ void ScrollLayout18(void)
 {
     for (uint16_t i = 0; i < 0x20; i += 4) wr32((uint16_t)(0x9E40 + i), rd32((uint16_t)(0x9E00 + i)));
 }
+
+/* $026B8C. The stage's raster effect of the state at $FF807A (the words at $26B9C, from
+ * $26BA6, state 0 is none). */
+void RasterEffect(void)
+{
+    call68k(0x026BA6 + (uint32_t)(int16_t)rom16(0x026B9C + rd16(0x807A)));
+}

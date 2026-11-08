@@ -1166,7 +1166,7 @@
 #define SYM_sub_26A8E 0x026A8Eu
 #define SYM_sub_26A9E 0x026A9Eu
 #define SYM_sub_26AEE 0x026AEEu
-#define SYM_sub_26B8C 0x026B8Cu
+#define SYM_RasterEffect 0x026B8Cu
 #define SYM_sub_26BA6 0x026BA6u
 #define SYM_sub_26BBA 0x026BBAu
 #define SYM_sub_26DD6 0x026DD6u
@@ -4841,7 +4841,7 @@ static const struct sym rom_syms[] = {
     { 0x026A8Eu, "sub_26A8E" },
     { 0x026A9Eu, "sub_26A9E" },
     { 0x026AEEu, "sub_26AEE" },
-    { 0x026B8Cu, "sub_26B8C" },
+    { 0x026B8Cu, "RasterEffect" },
     { 0x026BA6u, "sub_26BA6" },
     { 0x026BBAu, "sub_26BBA" },
     { 0x026DD6u, "sub_26DD6" },
