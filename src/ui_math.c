@@ -14,10 +14,7 @@ static uint16_t slope_angle(uint16_t small, uint16_t big, uint32_t *reg)
     return rom16(ATAN_TABLE + (uint16_t)*reg);
 }
 
-/* $003580. The angle of (dx, dy) (dy the low word of *d1), 0 along +x, $4000 along +y, a turn
- * $10000. *d1 is left as the 68k leaves its d1 (negated when dy < 0, the divided register when
- * dy is the smaller), *a0 the table's address. */
-uint16_t Atan2(uint16_t dx, uint32_t *d1, uint32_t *a0)
+static uint16_t atan2_angle(uint16_t dx, uint32_t *d1, uint32_t *a0)
 {
     uint32_t d0;
     uint16_t dy = (uint16_t)*d1;
@@ -54,10 +51,22 @@ uint16_t Atan2(uint16_t dx, uint32_t *d1, uint32_t *a0)
     return (uint16_t)(0xC000 - slope_angle(dx, dy, &d0));
 }
 
+/* $003580. The angle of (dx, dy) (dy the low word of *d1), 0 along +x, $4000 along +y, a turn
+ * $10000 (d2.w). *d1 is left as the 68k leaves its d1 (negated when dy < 0, the divided register
+ * when dy is the smaller), *a0 the table's address. */
+uint16_t Atan2(uint16_t dx, uint32_t *d1, uint32_t *a0)
+{
+    uint16_t angle = atan2_angle(dx, d1, a0);
+    reg_d2 = (reg_d2 & 0xFFFF0000u) | angle;
+    return angle;
+}
+
 /* $00355A. The angle of (dx, dy) as one of 256 directions, times 2. */
 uint16_t AngleIndex(uint16_t dx, uint32_t *d1, uint32_t *a0)
 {
-    return (uint16_t)((int16_t)Atan2(dx, d1, a0) >> 7) & 0x1FE;
+    uint16_t index = (uint16_t)((int16_t)Atan2(dx, d1, a0) >> 7) & 0x1FE;
+    reg_d2 = (reg_d2 & 0xFFFF0000u) | index;
+    return index;
 }
 
 /* $00354A. The direction from the object to the player's centre, as AngleIndex. */
@@ -124,6 +133,7 @@ void TintLevels(uint16_t level, uint16_t *red, uint16_t *green, uint16_t *blue)
     *red = level;
     *green = (uint16_t)(level << 4);
     *blue = (uint16_t)(level << 8);
+    reg_d2 = (reg_d2 & 0xFFFF0000u) | *green;
 }
 
 /* $0039AA. A fade's step, while v_fadeMode is not 0, v_fadeLevel moves by 2 towards its end
@@ -175,6 +185,7 @@ void FadeStep(void)
     wr16(v_fadeComponents, next);
     g = (uint16_t)(g << 4);
     b = (uint16_t)(b << 8);
+    reg_d2 = (reg_d2 & 0xFFFF0000u) | g;
     for (int i = 0; i < 64; i++)
         wr16((uint16_t)(v_palette + 2 * i), TintColour(rd16((uint16_t)(v_palette + 0x80 + 2 * i)), 0xE000, r, g, b));
     return;
@@ -264,6 +275,7 @@ void FlashReset(void)
  * much brighter than their copies at +$80. */
 void FlashColours(uint32_t list)
 {
+    reg_d2 = 0;
     if (!rd16(v_flashTimer)) {
         if (!bit8(v_flashFlags, 0)) return;
         clr8(v_flashFlags, 0);
@@ -276,6 +288,7 @@ void FlashColours(uint32_t list)
     uint16_t r = 0;
     wr16(v_flashTimer, (uint16_t)(rd16(v_flashTimer) - 5));
     if (rd16(v_flashTimer)) r = rd16(v_flashTimer);
+    reg_d2 = r;
     uint16_t g = (uint16_t)(r << 4) & 0xFFE0;
     uint16_t b = (uint16_t)(g << 4) & 0xFE00;
     uint16_t count = bus_rd16(list);

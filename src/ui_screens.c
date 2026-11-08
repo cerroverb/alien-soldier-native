@@ -36,6 +36,7 @@ void DrawSpriteGrid(void)
         x = (uint16_t)(x + 0x20);
     } while (columns-- != 0);
     wr16(at, 0xFFFF);
+    reg_d2 = (reg_d2 & 0xFFFF0000u) | 0xFFFF;     /* the rows' dbf counter */
     DrawSpriteList(0xFFFFA100);
 }
 
@@ -60,6 +61,7 @@ uint16_t MaskBit(uint16_t i, uint32_t *word, uint32_t *command)
     uint32_t off = (uint8_t)((b & 0x3C) >> 1);
     *word = 0xFFFF0000u + off;
     *command = rd32(MASK_VRAM) + (off << 16);
+    reg_d2 = bit;
     return bit;
 }
 
@@ -84,6 +86,7 @@ void MaskHide(void)
     wr16(MASK_STEP, (uint16_t)(i - 1));
     uint32_t word, command;
     uint16_t bit = (uint16_t)~MaskBit(i, &word, &command);
+    reg_d2 = bit;
     uint16_t w = bus_rd16(word) | bit;
     bus_wr16(word, w);
     mask_dma(w, command);

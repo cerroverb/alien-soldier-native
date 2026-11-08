@@ -48,6 +48,7 @@ static void option_switch(uint32_t first, uint32_t second, uint16_t flags, int b
         lit2 = 0x2000;
         lit1 = 0x4000;
     }
+    reg_d2 = (reg_d2 & 0xFFFF0000u) | lit2;
     uint16_t at = rd16(v_dmaQueue + 2), n = 0, w;
     while ((w = bus_rd16(first)) != 0xFFFF) {
         first += 2;
@@ -133,6 +134,7 @@ static void sound_number(uint16_t n, uint16_t vram, int three)
         wr16(at, hi); wr16((uint16_t)(at + 2), lo);
         wr16((uint16_t)(at + 4), (uint16_t)(hi + 1)); wr16((uint16_t)(at + 6), (uint16_t)(lo + 1));
     }
+    reg_d2 = (reg_d2 & 0xFFFF0000u) | (uint16_t)(lo + 1);
     uint16_t count = three ? 3 : 2;
     QueueRowDmaTo(count, vram);
     vram = (uint16_t)(vram + 0x80);
@@ -212,6 +214,7 @@ void OptionsInput(void)
 {
     OptionsFlash();
     if (bit8(MOVING, 0)) {
+        reg_d2 &= 0xFFFF0000u;
         uint16_t to = rom16(0x00A112 + rd16(ITEM));
         uint16_t d = (uint16_t)(to - rd16(CURSOR + 0x14));
         if ((int16_t)d < 0) {
@@ -451,6 +454,7 @@ static uint8_t password_digit(uint8_t d)
 void PasswordInput(void)
 {
     if (rd16(PW_SLIDE)) {
+        reg_d2 &= 0xFFFF0000u;
         uint16_t to = rom16(0x00A70C + rd16(PW_DIGIT));
         uint16_t d = (uint16_t)(to - rd16(CURSOR + 0x10));
         if ((int16_t)d < 0) {

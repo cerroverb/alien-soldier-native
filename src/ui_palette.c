@@ -40,6 +40,7 @@ static uint16_t step_towards(uint16_t c, uint16_t target, uint16_t step, uint16_
 int FadeListTowards(uint16_t target, uint32_t *list)
 {
     uint16_t moved = 0;
+    reg_d2 = (reg_d2 & 0xFFFF0000u) | (target & 0xE00);
     uint16_t count = bus_rd16(*list);
     *list += 2;
     do {
@@ -63,6 +64,7 @@ void TintByLevel(void)
     if (bit8(v_tintFlags, 5)) red = level;
     if (bit8(v_tintFlags, 6)) green = (uint16_t)(level << 4);
     if (bit8(v_tintFlags, 7)) blue = (uint16_t)(level << 8);
+    reg_d2 = (reg_d2 & 0xFFFF0000u) | green;
     for (int i = 0; i < 64; i++)
         wr16((uint16_t)(v_palette + 2 * i), TintColour(rd16((uint16_t)(v_palette + 0x80 + 2 * i)), 0xE000, red, green, blue));
     wr16(v_tintLevel, (uint16_t)(rd16(v_tintLevel) - rd8(v_tintSpeed)));
@@ -136,6 +138,7 @@ uint16_t CycleFlames(void)
     uint16_t frames = rd16(v_gameFrames), timer = rd16(v_paletteTimer), d0 = frames;
     uint16_t i1 = (uint16_t)((int16_t)frames >> 1) & 0xE;
     uint16_t i2 = (uint16_t)((int16_t)frames >> 2) & 0xE;
+    reg_d2 = (reg_d2 & 0xFFFF0000u) | i2;
     if (!(timer & 4)) {
         set_colour((uint16_t)(v_palette + 0x3C), rom16(0x00423C + i2));
         uint16_t i = (uint16_t)(frames << 1) & 2;
