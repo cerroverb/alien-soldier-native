@@ -51,3 +51,14 @@ STUB int sub_1C050(uint32_t *a0)
     *a0 = c->regs_out[R_A0];
     return CCR_Z(c);
 }
+STUB void sub_1A3B2(uint32_t a0) { TAKE(sub_1A3B2); ARGADDR(R_A0, a0, sub_1A3B2); replay_apply(c); }
+VOID_STUB(sub_2BCFE)
+STUB int sub_145F4(void) { TAKE_RET(sub_145F4, 0); replay_apply(c); return !CCR_Z(c); }
+STUB uint16_t sub_144CC(void) { TAKE_RET(sub_144CC, 0); replay_apply(c); return (uint16_t)c->regs_out[R_D2]; }
+STUB int sub_1C16A(uint32_t *a0)
+{
+    TAKE_RET(sub_1C16A, 0);
+    replay_apply(c);
+    *a0 = c->regs_out[R_A0];
+    return CCR_Z(c);
+}

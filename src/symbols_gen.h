@@ -1239,21 +1239,21 @@
 #define SYM_BlinkBySlot 0x02A834u
 #define SYM_sub_2A85E 0x02A85Eu
 #define SYM_sub_2A8A2 0x02A8A2u
-#define SYM_sub_2A8BA 0x02A8BAu
-#define SYM_sub_2A8EE 0x02A8EEu
-#define SYM_sub_2A94C 0x02A94Cu
+#define SYM_ReleaseHolders 0x02A8BAu
+#define SYM_StillPicture 0x02A8EEu
+#define SYM_StageBlock 0x02A94Cu
 #define SYM_sub_2AA08 0x02AA08u
 #define SYM_sub_2AB4A 0x02AB4Au
 #define SYM_sub_2AFDE 0x02AFDEu
 #define SYM_sub_2B03A 0x02B03Au
 #define SYM_sub_2B0BC 0x02B0BCu
-#define SYM_sub_2B206 0x02B206u
-#define SYM_sub_2B210 0x02B210u
-#define SYM_sub_2B298 0x02B298u
+#define SYM_AimedShotDefault 0x02B206u
+#define SYM_AimedShot 0x02B210u
+#define SYM_BurstingShot 0x02B298u
 #define SYM_sub_2B3E4 0x02B3E4u
-#define SYM_sub_2B49E 0x02B49Eu
-#define SYM_sub_2B4BE 0x02B4BEu
-#define SYM_sub_2B542 0x02B542u
+#define SYM_DescribedShotAt 0x02B49Eu
+#define SYM_DescribedShot0 0x02B4BEu
+#define SYM_SparkShot 0x02B542u
 #define SYM_sub_2B60C 0x02B60Cu
 #define SYM_sub_2B652 0x02B652u
 #define SYM_sub_2B6D4 0x02B6D4u
@@ -4914,21 +4914,21 @@ static const struct sym rom_syms[] = {
     { 0x02A834u, "BlinkBySlot" },
     { 0x02A85Eu, "sub_2A85E" },
     { 0x02A8A2u, "sub_2A8A2" },
-    { 0x02A8BAu, "sub_2A8BA" },
-    { 0x02A8EEu, "sub_2A8EE" },
-    { 0x02A94Cu, "sub_2A94C" },
+    { 0x02A8BAu, "ReleaseHolders" },
+    { 0x02A8EEu, "StillPicture" },
+    { 0x02A94Cu, "StageBlock" },
     { 0x02AA08u, "sub_2AA08" },
     { 0x02AB4Au, "sub_2AB4A" },
     { 0x02AFDEu, "sub_2AFDE" },
     { 0x02B03Au, "sub_2B03A" },
     { 0x02B0BCu, "sub_2B0BC" },
-    { 0x02B206u, "sub_2B206" },
-    { 0x02B210u, "sub_2B210" },
-    { 0x02B298u, "sub_2B298" },
+    { 0x02B206u, "AimedShotDefault" },
+    { 0x02B210u, "AimedShot" },
+    { 0x02B298u, "BurstingShot" },
     { 0x02B3E4u, "sub_2B3E4" },
-    { 0x02B49Eu, "sub_2B49E" },
-    { 0x02B4BEu, "sub_2B4BE" },
-    { 0x02B542u, "sub_2B542" },
+    { 0x02B49Eu, "DescribedShotAt" },
+    { 0x02B4BEu, "DescribedShot0" },
+    { 0x02B542u, "SparkShot" },
     { 0x02B60Cu, "sub_2B60C" },
     { 0x02B652u, "sub_2B652" },
     { 0x02B6D4u, "sub_2B6D4" },

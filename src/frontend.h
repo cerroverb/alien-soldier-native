@@ -132,6 +132,17 @@ void BlinkBySlot(uint16_t obj);                                      /* $02A834 
 void FlashingSpark(uint16_t obj);                                    /* $02A80C a5 */
 void FlashingSparkFalling(uint16_t obj);                             /* $02A804 a5 */
 
+/* ---- the enemies' shots (frontend_shots.c) ---- */
+void ReleaseHolders(uint16_t obj);                                   /* $02A8BA a5 */
+void StillPicture(uint16_t obj);                                     /* $02A8EE a5 */
+void StageBlock(uint16_t obj);                                       /* $02A94C a5 */
+void AimedShot(uint16_t shot, uint16_t obj, uint16_t dx, uint16_t dy, uint16_t attr, uint16_t angle, uint16_t speed);/* $02B210 a0, a5, d0.w, d1.w, d2.w, d6.w, d7.w */
+void AimedShotDefault(uint16_t shot, uint16_t obj, uint16_t dx, uint16_t dy, uint16_t attr, uint16_t angle);/* $02B206 a0, a5, d0.w, d1.w, d2.w, d6.w */
+void DescribedShot0(uint16_t shot, uint16_t attr, uint16_t angle);   /* $02B4BE a0, d2.w, d6.w */
+void DescribedShotAt(uint16_t which, uint16_t attr, uint16_t x, uint16_t y, uint16_t angle);/* $02B49E d1.w, d2.w, d3.w, d4.w, d6.w */
+void BurstingShot(uint16_t obj);                                     /* $02B298 a5 */
+void SparkShot(uint16_t obj);                                        /* $02B542 a5 */
+
 /* ---- called, not ported yet (test/stubs_frontend.c has their recorded stand-ins) ---- */
 int sub_10DB2(void);
 void sub_10AE4(uint16_t d0, uint16_t d1);
@@ -157,3 +168,8 @@ void sub_11292(void);
 void sub_11722(void);
 void sub_1B8CA(void);
 int sub_1C050(uint32_t *a0);
+void sub_1A3B2(uint32_t a0);
+void sub_2BCFE(void);
+int sub_145F4(void);                     /* returns !Z */
+uint16_t sub_144CC(void);                /* returns d2.w */
+int sub_1C16A(uint32_t *a0);             /* returns Z, a free slot in *a0 */
