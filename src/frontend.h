@@ -165,6 +165,13 @@ void SetupArrows2(void);                                             /* $01F784 
 void SetupFlash(void);                                               /* $01F7BE */
 void FloorCell(uint16_t at, uint8_t a, uint8_t b);                   /* $01F9C4 d0.w, d1.b, d2.b */
 void SetupFloor(void);                                               /* $01F82E */
+void SetupChoose(void);                                              /* $01F496 */
+void SetupWeapons(void);                                             /* $01F14E */
+void SetupControls(void);                                            /* $01F238 */
+void SetupMore(void);                                                /* $01F356 */
+void SetupClear(void);                                               /* $01F3B8 */
+void SetupConfirm(void);                                             /* $01F3E6 */
+void SetupStart(void);                                               /* $01F464 */
 
 /* ---- called, not ported yet (test/stubs_frontend.c has their recorded stand-ins) ---- */
 int sub_10DB2(void);
@@ -199,3 +206,4 @@ void sub_12B68(void);
 void sub_14F06(void);
 void sub_1319E(void);
 void sub_131AE(uint16_t d0, uint16_t d3);
+void sub_17BFC(void);

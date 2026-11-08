@@ -69,3 +69,4 @@ STUB void sub_131AE(uint16_t d0, uint16_t d3)
     TAKE(sub_131AE); ARG16(R_D0, d0, sub_131AE); ARG16(R_D3, d3, sub_131AE);
     replay_apply(c);
 }
+VOID_STUB(sub_17BFC)
