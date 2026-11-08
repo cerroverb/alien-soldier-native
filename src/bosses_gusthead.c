@@ -391,3 +391,301 @@ void GustheadArms(uint16_t obj)
         wr16(obj + 0x5C, rd16(obj + 0x5C) - 1);
     } while (rd16(obj + 0x5C));
 }
+
+/* ---- the boss (type $1B0), its first states and its movement ---- */
+
+#define JOINT_SWING     0x9418u     /* long, added to the first joint's turn (GustheadSwingIn, Out) */
+#define SWING_STEP      0x941Cu     /* long, added to the second joint's turn, which swings */
+
+/* $03F2B8. State 0, once no job runs, every object cleared but the boss. */
+void GustheadClear(uint16_t obj)
+{
+    if ((int16_t)rd16(v_jobKind) < 0) return;
+    wr16(obj + 4, rd16(obj + 4) + 2);
+    ClearObjectsBut(0x1B0, 0);
+}
+
+/* $03F2D0. State 2, the joints at rest, the player's bucket 4, the boss at ($120, $F0), its box
+ * and kind, its four arms of four segments (type $1BC, 4 rounds of $40 apart, the first of
+ * each at $A8 from the one before, the others $98), and a slot of type $10 after them. */
+void GustheadStart(uint16_t obj)
+{
+    wr16(obj + 4, rd16(obj + 4) + 2);
+    for (uint16_t a = JOINT_ANGLE; a < 0x9424; a += 4) wr32(a, 0);
+    wr16(0x9424, 0);
+    wr8(PLAYER_OBJ + 0x20, 4);
+    wr16(obj + 0x10, 0x120);
+    wr16(obj + 0x14, 0xF0);
+    wr8(obj + 0x20, 0x40);
+    wr16(obj + 2, 0x4C00);
+    wr8(obj + 0x21, 0x10);
+    wr8(obj + 0x23, 0x88);
+    wr32(obj + 0x2C, 0xF808F808);
+    wr32(obj + 0x28, 0xF010F010);
+    wr16(obj + 0x24, 0x16);
+    wr16(obj + 0x26, 0x50);
+    wr16(obj + 0xE, 0x300);
+    wr32(obj + 8, 0xEBFF8);
+    uint16_t seg = (uint16_t)(obj + 0x60);
+    uint8_t turn = 0;
+    for (int arm = 0; arm < 4; arm++) {
+        uint8_t n = 0;
+        for (int k = 0; k < 4; k++) {
+            wr16(seg, 0x1BC);
+            wr16(seg + 2, 0x4C00);
+            wr16(seg + 0xE, 0xB00);
+            wr32(seg + 8, 0xEC022);
+            wr16(seg + 0x48, n ? 0x18 : 0x28);
+            wr16(seg + 0x48, rd16(seg + 0x48) + 0x80);
+            wr8(seg + 0x4B, turn);
+            wr8(seg + 0x4A, n);
+            seg += 0x60;
+            n++;
+        }
+        turn += 0x40;
+    }
+    wr16(seg, 0x10);
+    wr16(seg + 2, 0x6100);
+    wr32(seg + 8, 0xE9680);
+    wr16(seg + 0xE, 0x480);
+}
+
+/* $03F3C8. State 4, $20 frames. */
+void GustheadAppear(uint16_t obj)
+{
+    wr16(obj + 4, rd16(obj + 4) + 2);
+    wr16(obj + 0x48, 0x20);
+}
+
+/* $03F3D4. State 6, blinking every 4 frames for $20 frames. */
+void GustheadBlinkSlow(uint16_t obj)
+{
+    if (!(rd16(v_gameFrames) & 3)) wr16(obj + 2, rd16(obj + 2) ^ 0x8000);
+    wr16(obj + 0x48, rd16(obj + 0x48) - 1);
+    if (rd16(obj + 0x48)) return;
+    wr16(obj + 4, rd16(obj + 4) + 2);
+    wr16(obj + 0x48, 0x20);
+}
+
+/* $03F3F6. State 8, every other frame for $20, then the joints at $40, $80, $180 turning $10 a
+ * frame, the boss bobbing ($2000), $40 frames. */
+void GustheadBlinkFast(uint16_t obj)
+{
+    if (!(rd16(v_gameFrames) & 1)) wr16(obj + 2, rd16(obj + 2) ^ 0x8000);
+    wr16(obj + 0x48, rd16(obj + 0x48) - 1);
+    if (rd16(obj + 0x48)) return;
+    wr16(obj + 4, rd16(obj + 4) + 2);
+    wr16(obj + 0x48, 0x40);
+    wr16(JOINT_TURN1, 0x10);
+    wr16(JOINT_ANGLE, 0x40);
+    wr16(JOINT_BEND2, 0x80);
+    wr16(JOINT_BEND3, 0x180);
+    wr32(obj + 0x1C, 0xFFFF0000);
+    wr32(obj + 0x4C, 0x2000);
+    GustheadJointsTurn();
+    GustheadArms(obj);
+    GustheadBob(obj);
+}
+
+/* $03F44C. State $A, the segments draw in by 2 a frame, blinking, for $40 frames. */
+void GustheadArmsIn(uint16_t obj)
+{
+    uint16_t seg = (uint16_t)(obj + 0x60);
+    for (int k = 0; k < 16; k++) {
+        wr16(seg + 0x48, rd16(seg + 0x48) - 2);
+        seg += 0x60;
+    }
+    GustheadJointsTurn();
+    GustheadArms(obj);
+    GustheadBob(obj);
+    wr16(obj + 2, rd16(obj + 2) ^ 0x8000);
+    wr16(obj + 0x48, rd16(obj + 0x48) - 1);
+    if (rd16(obj + 0x48)) return;
+    wr16(obj + 4, rd16(obj + 4) + 2);
+}
+
+/* $03F48A. State $C, blinking while the first joint slows to a stop, then shown, harmful, and
+ * the message 3. */
+void GustheadSlow(uint16_t obj)
+{
+    GustheadJointsTurn();
+    GustheadArms(obj);
+    GustheadBob(obj);
+    wr16(obj + 2, rd16(obj + 2) ^ 0x8000);
+    wr32(JOINT_TURN1, rd32(JOINT_TURN1) - 0x2000);
+    if (rd32(JOINT_TURN1)) return;
+    wr16(obj + 2, rd16(obj + 2) | 0x8000);
+    wr8(obj + 0x21, 0x50);
+    wr16(obj + 4, rd16(obj + 4) + 2);
+    MessageStart(3);
+}
+
+/* $03F4C2. State $E, until v_stageTimer runs out, then behind (bit 8 of +2), the camera's least
+ * x $A0 less. */
+void GustheadReady(uint16_t obj)
+{
+    GustheadJointsTurn();
+    GustheadArms(obj);
+    GustheadBob(obj);
+    if (rd16(v_stageTimer)) return;
+    wr8(v_flashFlags, 0);
+    wr16(obj + 2, rd16(obj + 2) | 0x100);
+    wr16(v_camMinX, (uint16_t)(rd16(v_camMinX) - 0xA0));
+    wr16(obj + 4, rd16(obj + 4) + 2);
+}
+
+/* $03F564. The wind attack's start, bobbing, the joints' turns stopped, their angles to a
+ * multiple of 8, y toward $F0, then GustheadWindDown. */
+void GustheadWindStart(uint16_t obj)
+{
+    wr16(obj + 4, rd16(obj + 4) + 2);
+    wr32(obj + 0x1C, 0xFFFF0000);
+    wr32(obj + 0x4C, 0x2000);
+    wr32(JOINT_TURN1, 0);
+    wr32(JOINT_TURN2, 0);
+    wr32(JOINT_TURN3, 0);
+    wr32(JOINT_ANGLE, rd32(JOINT_ANGLE) & 0x1F80000);
+    wr32(JOINT_BEND2, rd32(JOINT_BEND2) & 0x1F80000);
+    wr32(JOINT_BEND3, rd32(JOINT_BEND3) & 0x1F80000);
+    wr16(obj + 0x52, 0xF0);
+    GustheadWindDown(obj);
+}
+
+/* $03F5A2. The second joint down 8 a frame to 0, then it swings (-2, $1000 a frame), the first
+ * joint's swing toward the player's side. */
+void GustheadWindDown(uint16_t obj)
+{
+    GustheadJointsTurn();
+    GustheadArms(obj);
+    GustheadFollow(obj);
+    wr16(JOINT_BEND2, (uint16_t)(rd16(JOINT_BEND2) - 8));
+    wr16(JOINT_BEND2, rd16(JOINT_BEND2) & 0x1F8);
+    if (rd16(JOINT_BEND2)) return;
+    wr16(obj + 4, rd16(obj + 4) + 2);
+    wr32(JOINT_TURN2, 0xFFFE0000);
+    wr32(SWING_STEP, 0x1000);
+    wr32(JOINT_SWING, rd16(PLAYER_OBJ + 0x10) >= 0x120 ? 0x1000 : 0xFFFFF000);
+}
+
+/* $03F5EE. The first joint's turn grows by the swing to $C or -$C, then 4 rounds. */
+void GustheadSwingIn(uint16_t obj)
+{
+    GustheadJointsTurn();
+    GustheadArms(obj);
+    GustheadDrift();
+    DebrisWindSpawn();
+    GustheadSwing();
+    GustheadFollow(obj);
+    wr32(JOINT_TURN1, rd32(JOINT_TURN1) + rd32(JOINT_SWING));
+    if (rd32(JOINT_TURN1) != 0xC0000 && rd32(JOINT_TURN1) != 0xFFF40000) return;
+    wr16(obj + 0x48, 4);
+    wr16(obj + 4, rd16(obj + 4) + 2);
+}
+
+/* $03F62C. Out of the player's way, within $10 of the player's x it stays, else it makes for
+ * x $E0 (the player right of $120) or $160, half a pixel a frame (+$50), then GustheadMoveY. */
+void GustheadFollow(uint16_t obj)
+{
+    uint16_t d = (uint16_t)(rd16(obj + 0x10) - rd16(PLAYER_OBJ + 0x10));
+    if ((int16_t)d < 0) d = (uint16_t)-d;
+    if (d <= 0x10) wr16(obj + 0x50, 0);
+    else wr16(obj + 0x50, rd16(PLAYER_OBJ + 0x10) >= 0x120 ? 0xE0 : 0x160);
+    if (rd16(obj + 0x50)) {
+        uint16_t dx = (uint16_t)(rd16(obj + 0x50) - rd16(obj + 0x10));
+        if (!dx) wr16(obj + 0x50, 0);
+        else if ((int16_t)dx >= 0) wr32(obj + 0x10, rd32(obj + 0x10) + 0x8000);
+        else wr32(obj + 0x10, rd32(obj + 0x10) - 0x8000);
+    }
+    GustheadMoveY(obj);
+}
+
+/* $03F686. Toward the y +$52 a pixel a frame (0, none), then GustheadBob. */
+void GustheadMoveY(uint16_t obj)
+{
+    if (rd16(obj + 0x52)) {
+        uint16_t dy = (uint16_t)(rd16(obj + 0x52) - rd16(obj + 0x14));
+        if (!dy) wr16(obj + 0x52, 0);
+        else if ((int16_t)dy >= 0) wr16(obj + 0x14, rd16(obj + 0x14) + 1);
+        else wr16(obj + 0x14, rd16(obj + 0x14) - 1);
+    }
+    GustheadBob(obj);
+}
+
+/* $03F6AE. The bob, +$4C added to the y speed, turned round when the speed reaches 1 either
+ * way. */
+void GustheadBob(uint16_t obj)
+{
+    if (!rd32(obj + 0x4C)) return;
+    wr32(obj + 0x1C, rd32(obj + 0x1C) + rd32(obj + 0x4C));
+    uint32_t v = rd32(obj + 0x1C);
+    if ((int32_t)v < 0) v = (uint32_t)-v;
+    if (v == 0x10000) wr32(obj + 0x4C, (uint32_t)-rd32(obj + 0x4C));
+}
+
+/* $03F6D2. The second joint's swing, its turn grows by SWING_STEP, turned round at 2 either
+ * way. */
+void GustheadSwing(void)
+{
+    wr32(JOINT_TURN2, rd32(JOINT_TURN2) + rd32(SWING_STEP));
+    uint32_t v = rd32(JOINT_TURN2);
+    if ((int32_t)v < 0) v = (uint32_t)-v;
+    if (v == 0x20000) wr32(SWING_STEP, (uint32_t)-rd32(SWING_STEP));
+}
+
+/* $03F6F0. Swinging with the wind's and the edge's debris until the second joint is at 0. */
+void GustheadSwingEdge(uint16_t obj)
+{
+    GustheadJointsTurn();
+    GustheadArms(obj);
+    GustheadDrift();
+    DebrisWindSpawn();
+    GustheadSwing();
+    GustheadFollow(obj);
+    DebrisEdgeSpawn();
+    if (rd16(JOINT_BEND2)) return;
+    wr16(obj + 4, rd16(obj + 4) + 2);
+}
+
+/* $03F718. Then, while the second joint is off 0, back to the state before for +$48 rounds. */
+void GustheadSwingCount(uint16_t obj)
+{
+    GustheadJointsTurn();
+    GustheadArms(obj);
+    GustheadDrift();
+    DebrisWindSpawn();
+    GustheadSwing();
+    GustheadFollow(obj);
+    if (!rd16(JOINT_BEND2)) return;
+    wr16(obj + 0x48, rd16(obj + 0x48) - 1);
+    if (!rd16(obj + 0x48)) {
+        wr16(obj + 4, rd16(obj + 4) + 2);
+        return;
+    }
+    wr16(obj + 4, rd16(obj + 4) - 2);
+}
+
+/* $03F748. The first joint's turn shrinks by the swing to 0, the swing turned round at random. */
+void GustheadSwingOut(uint16_t obj)
+{
+    GustheadJointsTurn();
+    GustheadArms(obj);
+    GustheadDrift();
+    DebrisWindSpawn();
+    GustheadSwing();
+    GustheadFollow(obj);
+    wr32(JOINT_TURN1, rd32(JOINT_TURN1) - rd32(JOINT_SWING));
+    if (rd32(JOINT_TURN1)) return;
+    wr16(obj + 4, rd16(obj + 4) + 2);
+    if (rd8(v_random) & 1) wr32(JOINT_SWING, (uint32_t)-rd32(JOINT_SWING));
+}
+
+/* $03F77E. Then state $10 (the next attack's choice). */
+void GustheadWindEnd(uint16_t obj)
+{
+    GustheadJointsTurn();
+    GustheadArms(obj);
+    GustheadDrift();
+    DebrisWindSpawn();
+    GustheadFollow(obj);
+    wr16(obj + 4, 0x10);
+}
