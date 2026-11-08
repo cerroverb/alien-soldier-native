@@ -32,6 +32,9 @@ ROM_SIZE = 0x200000
 # $19992 reads movea.l $5DC(a0),a0, 295 entries to $A78), the modes ($C7C, GameFrame's), the
 # H-interrupt effects ($1360, HintEffect's), the command lists' ($2650) and the jobs' ($288C)
 CODE_TABLES = [(0x0005DC, 295), (0x000C7C, 37), (0x001360, 23), (0x002650, 8), (0x00288C, 8)]
+# tables of word offsets from a base, (address, entries, base). The messages' states ($A970
+# movea.w table(pc,d0.w),a0, adda.l #$AA02,a0, jmp (a0))
+WORD_TABLES = [(0x00A9A2, 48, 0x00AA02)]
 
 
 def code_table_entries(rom):
@@ -39,6 +42,9 @@ def code_table_entries(rom):
     for at, n in CODE_TABLES:
         for k in range(n):
             out.append(int.from_bytes(rom[at + 4 * k:at + 4 * k + 4], 'big'))
+    for at, n, base in WORD_TABLES:
+        for k in range(n):
+            out.append(base + int.from_bytes(rom[at + 2 * k:at + 2 * k + 2], 'big', signed=True))
     return out
 
 
