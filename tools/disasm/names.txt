@@ -516,6 +516,7 @@
 029F08 ScrollLayout16
 029F24 ScrollLayout18
 029F36 CopyBlocks            # blocks of 64 bytes, work RAM to work RAM
+026B8C RasterEffect          # the stage's raster effect (the words at $26B9C, from $26BA6)
 
 # ---- work RAM
 FFF700 v_dmaCommand          # a DMA's command, written out from here as two words

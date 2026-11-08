@@ -22,6 +22,7 @@ void ScrollLayoutC(void);                                            /* $029ED0 
 void ScrollLayoutE(void);                                            /* $029EDE */
 void ScrollLayout16(void);                                           /* $029F08 */
 void ScrollLayout18(void);                                           /* $029F24 */
+void RasterEffect(void);                                             /* $026B8C */
 
 /* ---- a stage's frame, a new game (frontend_game.c) ---- */
 void StageBcd(void);                                                 /* $01C8B2 */
@@ -158,7 +159,6 @@ void sub_178FE(void);
 void sub_1A280(void);
 void sub_19992(void);
 void sub_2C33A(void);
-void sub_26B8C(void);
 void sub_12B6A(void);
 uint16_t sub_1B404(uint16_t d0);
 void sub_106FE(uint16_t d0, uint16_t d1);
