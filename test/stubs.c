@@ -30,3 +30,9 @@ void call_object_missing(uint32_t addr, uint16_t obj)
 
 /* a routine of an object (a5) not ported yet */
 #define OBJ_STUB(name) STUB void name(uint16_t obj) { TAKE(name); ARG16(R_A5, obj, name); replay_apply(c); }
+
+/* routines the ported ones call, not ported yet */
+STUB void HintEffect(void) { TAKE(HintEffect); replay_apply(c); }
+STUB void SoundDriver(void) { TAKE(SoundDriver); replay_apply(c); }
+STUB void sub_29E2E(void) { TAKE(sub_29E2E); replay_apply(c); }
+STUB void sub_23CBA(void) { TAKE(sub_23CBA); replay_apply(c); }
