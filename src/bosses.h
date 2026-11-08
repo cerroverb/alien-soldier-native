@@ -1,0 +1,68 @@
+/* The routines in $03D0AE-$04912D, the bosses' objects (Caterpillar, Xi-Tiger, Deep Strider,
+ * Gusthead, Snake, the type $1C0 family, Sunset Sting, Viblack, Back Stringer, Epsilon 1,
+ * Sharpsteel) and their parts. Included from game.h, the comments' format is game.h's. */
+#pragma once
+
+#define BOSS_SINES 0x01B514u        /* words, $200 bytes a turn, x's from +0, y's from -$80 */
+
+/* ---- the jumps through the state tables (bosses_common.c) ---- */
+void BossState(uint16_t obj, uint32_t table, uint32_t base);         /* (a helper, word offsets from base) */
+void BossStateRel(uint16_t obj, uint32_t table);                     /* (a helper, each entry from itself) */
+
+/* ---- the Caterpillar (bosses_caterpillar.c) ---- */
+void Caterpillar(uint16_t obj);                                      /* $03D0AE a5 */
+void CaterpillarStart(uint16_t obj);                                 /* $03D0C2 a5 */
+uint16_t CaterpillarSegments(uint16_t slot, uint32_t *list, uint16_t count);   /* $03D16C a0, d7.w -> a0, a1 */
+void CaterpillarWave(uint16_t obj);                                  /* $03D0CA a5 */
+void SegmentOnWave(uint16_t obj);                                    /* $03D450 a5 */
+void SegmentShooter(uint16_t obj);                                   /* $03D1F4 a5 */
+int ShotSlotD280(uint16_t *slot);                                    /* $03D4AC -> Z, a0 */
+void SegmentFour(uint16_t obj);                                      /* $03D2F8 a5 */
+void SegmentTwo(uint16_t obj);                                       /* $03D38A a5 */
+void SegmentShip(uint16_t obj);                                      /* $03D412 a5 */
+void CaterpillarShip(uint16_t obj);                                  /* $03D4B6 a5 */
+void ShipStart(uint16_t obj);                                        /* $03D562 a5 */
+void ShipTurnStart(uint16_t obj);                                    /* $03D630 a5 */
+void ShipTurns(uint16_t obj);                                        /* $03D654 a5 */
+void ShipLeave(uint16_t obj);                                        /* $03D6B4 a5 */
+void ShipFly(uint16_t obj);                                          /* $03D6D4 a5 */
+void ShipDefeat(uint16_t obj);                                       /* $03D6DA a5 */
+void ShipBreakUp(uint16_t obj);                                      /* $03D726 a5 */
+void ShipSteer(uint16_t obj);                                        /* $03D78C a5 */
+
+/* ---- Gusthead (bosses_gusthead.c) ---- */
+void GustheadSegment(uint16_t obj);                                  /* $040070 a5 */
+void SegmentLoose(uint16_t obj);                                     /* $040132 a5 */
+void SegmentLooseFall(uint16_t obj);                                 /* $04016A a5 */
+void SegmentMapping(uint16_t obj);                                   /* $04051C a5 */
+void DebrisWindSpawn(void);                                          /* $04019A */
+void DebrisWind(uint16_t obj);                                       /* $04022E a5 */
+void DebrisEdgeSpawn(void);                                          /* $04028E */
+void DebrisMapping(uint16_t slot);                                   /* $0402F8 a0 */
+void DebrisEdge(uint16_t obj);                                       /* $040328 a5 */
+void DebrisEdgeStart(uint16_t obj);                                  /* $04036A a5 */
+void DebrisEdgeFly(uint16_t obj);                                    /* $040396 a5 */
+void DebrisFlip(uint16_t obj);                                       /* $0403D8 a5 */
+void DebrisBurstSpawn(uint16_t obj);                                 /* $0403F0 a5 */
+void DebrisBurst(uint16_t obj);                                      /* $04046C a5 */
+
+/* ---- Viblack's chain (bosses_viblack.c) ---- */
+void ChainHead(uint16_t obj);                                        /* $0444C2 a5 */
+void ChainLink(uint16_t obj);                                        /* $044628 a5 */
+
+/* ---- Back Stringer (bosses_backstringer.c) ---- */
+void StringerDrop(uint16_t obj);                                     /* $045696 a5 */
+
+/* ---- objects of the range that belong to no boss (bosses_misc.c) ---- */
+void Bouncer(uint16_t obj);                                          /* $03F114 a5 */
+void BouncerLand(uint16_t obj);                                      /* $03F182 a5 */
+
+/* ---- called, not ported yet (test/stubs_bosses.c has their recorded stand-ins) ---- */
+void sub_2A79C(uint16_t obj);
+void sub_2BD00(uint16_t slot);
+void sub_2A418(uint16_t obj);
+void sub_2A79E(uint16_t slot);
+void sub_2B206(uint16_t slot, uint16_t obj, uint16_t dx, uint16_t dy, uint16_t flags, uint16_t angle);
+void sub_2BEF0(uint16_t obj);
+void sub_2BD20(uint16_t slot, uint16_t mask);
+void sub_2BCFE(uint16_t obj);

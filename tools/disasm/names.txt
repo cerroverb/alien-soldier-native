@@ -801,6 +801,54 @@
 0179C2 WeaponChoiceOpen
 017B8A WeaponChoice
 
+# ---- the Caterpillar
+03D0AE Caterpillar           # type $128, the wave's controller (the table at $3D0BE)
+03D0C2 CaterpillarStart
+03D16C CaterpillarSegments   # d7 + 1 segments after a0 from the list a1
+03D0CA CaterpillarWave       # the heights at $9800, plane B's columns
+03D450 SegmentOnWave
+03D1F4 SegmentShooter        # type $13C
+03D4AC ShotSlotD280
+03D2F8 SegmentFour           # type $140
+03D38A SegmentTwo            # type $144
+03D412 SegmentShip           # type $288, becomes the ship after $200 frames
+03D4B6 CaterpillarShip       # type $294 (the table at $3D552)
+03D562 ShipStart
+03D630 ShipTurnStart
+03D654 ShipTurns
+03D6B4 ShipLeave
+03D6D4 ShipFly
+03D6DA ShipDefeat
+03D726 ShipBreakUp
+03D78C ShipSteer             # toward ($9408, $940A), 8 every 16 frames
+
+# ---- Gusthead
+040070 GustheadSegment       # type $1BC, an arm segment, its bends from the one before (the table at $4012C loose)
+040132 SegmentLoose
+04016A SegmentLooseFall
+04051C SegmentMapping
+04019A DebrisWindSpawn
+04022E DebrisWind            # type $1E4
+04028E DebrisEdgeSpawn
+0402F8 DebrisMapping         # a0, one of four mappings
+040328 DebrisEdge            # type $1E8 (the table at $40364)
+04036A DebrisEdgeStart
+040396 DebrisEdgeFly
+0403D8 DebrisFlip
+0403F0 DebrisBurstSpawn
+04046C DebrisBurst           # type $214
+
+# ---- Viblack
+0444C2 ChainHead             # type $2EC, the chain's head, its ten links' slots at +$48
+044628 ChainLink             # type $2F0, a link, at the oldest of the four places it keeps
+
+# ---- Back Stringer
+045696 StringerDrop          # type $320, plane B's y follows it, drops when asked (bit 0 of +$5E)
+
+# ---- objects of the bosses' range that belong to no boss
+03F114 Bouncer               # type $350, falls, bounces from y $14C, thrown off when hit
+03F182 BouncerLand
+
 # ---- work RAM
 FFF700 v_dmaCommand          # a DMA's command, written out from here as two words
 FFF704 v_frameReady          # set at the reset's end
@@ -902,6 +950,8 @@ FF8244 v_playerAction        # the player's action bits, bit 5, the camera does 
 FF8640 v_scrollShift         # word, 2 swaps planes A and B (their VRAM, their scroll words)
 FF8800 v_hscrollLines        # a stage's horizontal scroll values, a word per line
 FF8A00 v_vscrollColumns      # a stage's vertical scroll values, 20 words
+FFA010 v_shakeLevelA         # word, plane A's shake level (set by hits and blasts, it runs down)
+FFA014 v_shakeLevelB         # word, plane B's
 FFA012 v_shakeA              # word, plane A's shake (lines)
 FFA016 v_shakeB              # word, plane B's shake
 FFA900 v_camX                # long, the camera's x, 16.16
