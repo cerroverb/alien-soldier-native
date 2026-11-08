@@ -69,7 +69,7 @@ uint16_t AngleToPlayer(uint16_t obj, uint32_t *d1, uint32_t *a0)
 }
 
 /* abcd, as the oracle's core has it, two BCD bytes and X (gunstars' src/math.c) */
-static uint8_t abcd(uint8_t a, uint8_t b, int *x)
+uint8_t Abcd(uint8_t a, uint8_t b, int *x)
 {
     unsigned r = (a & 0x0F) + (b & 0x0F) + (unsigned)*x;
     if (r > 9) r += 6;
@@ -88,7 +88,7 @@ void AddScore(uint32_t points)
     wr32(0xA006, points);
     int x = 0;
     for (int i = 3; i >= 0; i--)
-        wr8((uint16_t)(v_score + i), abcd(rd8((uint16_t)(v_score + i)), rd8((uint16_t)(0xA006 + i)), &x));
+        wr8((uint16_t)(v_score + i), Abcd(rd8((uint16_t)(v_score + i)), rd8((uint16_t)(0xA006 + i)), &x));
     if (x) wr32(v_score, 0x99999999);
 }
 

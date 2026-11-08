@@ -109,7 +109,7 @@ void ShotKnock(uint16_t obj)
             wr8((uint16_t)(obj + 0x21), 0);
             wr32((uint16_t)(obj + 0x18), (uint32_t)((int32_t)rd32((uint16_t)(obj + 0x18)) >> 1));
             wr32((uint16_t)(obj + 0x1C), (uint32_t)((int32_t)rd32((uint16_t)(obj + 0x1C)) >> 1));
-            sub_2A67E(obj, 0x02AD16);
+            SpawnEffectA4Self(obj, 0x02AD16);
             return;
         }
         if (take_bit((uint16_t)(obj + 0x23), 4)) {
@@ -125,7 +125,7 @@ void ShotKnock(uint16_t obj)
     int32_t vy = (int16_t)rom16(SINE_TABLE - 0x80 + a), vx = (int16_t)rom16(SINE_TABLE + a);
     wr32((uint16_t)(obj + 0x1C), (uint32_t)vy << 4);
     wr32((uint16_t)(obj + 0x18), (uint32_t)vx << 4);
-    sub_2A67E(obj, 0x02AE8A);
+    SpawnEffectA4Self(obj, 0x02AE8A);
     wr16((uint16_t)(obj + 2), 0x8C80);
 }
 
@@ -166,7 +166,7 @@ static void stop_explode(uint16_t obj)
 {
     wr32((uint16_t)(obj + 0x18), 0);
     wr32((uint16_t)(obj + 0x1C), 0);
-    sub_2A67E(obj, 0x02ACA6);
+    SpawnEffectA4Self(obj, 0x02ACA6);
 }
 
 /* $018ACA. Type $124, hit, an explosion, bits 6 and 4 of +$23, a spark, else gone when +$48
@@ -234,7 +234,7 @@ void ShotBurst(uint16_t obj)
     if (take_bit((uint16_t)(obj + 0x23), 6) || take_bit((uint16_t)(obj + 0x22), 7)) {
         uint16_t piece;
         if (!(obj & 0x20) && FindPieceSlot(&piece)) {
-            sub_2A688(piece, (rd8(v_random) & 0x80) ? 0x02AF5A : 0x02AF8C);
+            SpawnEffectA4(piece, (rd8(v_random) & 0x80) ? 0x02AF5A : 0x02AF8C);
             wr16((uint16_t)(piece + 2), 0x8C80);
             wr16((uint16_t)(piece + 0x10), rd16((uint16_t)(obj + 0x10)));
             wr16((uint16_t)(piece + 0x14), rd16((uint16_t)(obj + 0x14)));
@@ -273,7 +273,7 @@ void ShotHoming(uint16_t obj)
         wr32((uint16_t)(obj + 8), 0x0E9680);
         wr32((uint16_t)(obj + 0x18), 0);
         wr32((uint16_t)(obj + 0x1C), 0);
-        sub_2A7A6(obj);
+        Spark188(obj);
         return;
     }
     wr16((uint16_t)(obj + 0x48), (uint16_t)(rd16((uint16_t)(obj + 0x48)) - 1));
@@ -360,7 +360,7 @@ void ShotScatter(uint16_t obj)
 {
     if (!bit8((uint16_t)(obj + 0x23), 6)) {
         if ((int16_t)rd16((uint16_t)(obj + 0x26)) < 0) {
-            sub_2A614(obj, 0x02AECC);
+            SpawnEffectSelf(obj, 0x02AECC);
             wr16((uint16_t)(obj + 2), 0x8080);
             wr32((uint16_t)(obj + 0x18), 0);
             wr32((uint16_t)(obj + 0x1C), 0);
@@ -378,7 +378,7 @@ void ShotScatter(uint16_t obj)
 /* a piece's speed, a random angle's, shifted left by 3 or 4 (2 or 3, shift) at random in x and y */
 static void scatter(uint16_t piece, int shift)
 {
-    sub_2A616(piece, 0x02AF48);
+    SpawnEffect(piece, 0x02AF48);
     wr16((uint16_t)(piece + 2), 0x8C80);
     int sy = (rd8(v_random) & 1) + shift, sx = (rd8(v_random + 1) & 1) + shift;
     uint16_t a = rd16(v_random) & 0x1FE;
@@ -409,7 +409,7 @@ void ShotCarried(uint16_t obj)
         return;
     }
     if ((int16_t)rd16((uint16_t)(obj + 0x26)) < 0) {
-        sub_2A614(obj, 0x02AF1E);
+        SpawnEffectSelf(obj, 0x02AF1E);
         wr16((uint16_t)(obj + 2), 0x8080);
         wr32((uint16_t)(obj + 0x18), 0);
         wr32((uint16_t)(obj + 0x1C), 0);
@@ -424,7 +424,7 @@ void ShotCarried(uint16_t obj)
         wr16((uint16_t)(other + 0x14), rd16((uint16_t)(obj + 0x14)));
         wr32((uint16_t)(other + 0x18), (uint32_t)((int32_t)rd32((uint16_t)(obj + 0x18)) >> 2));
         wr32((uint16_t)(other + 0x1C), (uint32_t)((int32_t)rd32((uint16_t)(obj + 0x1C)) >> 2));
-        sub_2A616(other, 0x02AF48);
+        SpawnEffect(other, 0x02AF48);
         wr16((uint16_t)(other + 2), 0x8C80);
         return;
     }
@@ -493,7 +493,7 @@ void PlayerAura(uint16_t obj)
     uint16_t s = SHOTS;
     if (!FindSlotFrom(11, &s)) return;
     wr32((uint16_t)(s + 8), 0x0E9584);
-    sub_2A7BE(s);
+    Spark160(s);
     wr8((uint16_t)(s + 0x20), rd8((uint16_t)(obj + 0x20)));
     uint16_t a = (uint16_t)(rd16(v_gameFrames) << 5) & 0x1FE;
     uint32_t v = (uint32_t)(int32_t)(int16_t)rom16(SINE_TABLE - 0x80 + a) << 3;

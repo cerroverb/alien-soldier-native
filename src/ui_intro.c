@@ -52,7 +52,7 @@ void IntroInit(void)
 }
 
 /* the opening's end ($005102), a fade to white, a sound, then state $18 */
-static void intro_end(void)
+void IntroEnd(void)
 {
     clr8(v_fadeComponents, 0);
     wr16(v_fadeMode, 2);
@@ -430,12 +430,12 @@ void IntroTitle(void)
     letters_dma();
 }
 
-/* $0050F8. State 11, the timer's end, then intro_end. */
+/* $0050F8. State 11, the timer's end, then IntroEnd. */
 void IntroLast(void)
 {
     wr16(v_introTimer, (uint16_t)(rd16(v_introTimer) - 1));
     if (rd16(v_introTimer)) return;
-    intro_end();
+    IntroEnd();
 }
 
 /* $005130. State 12, when the fade to white is over, the display off and mode $14. */
@@ -610,17 +610,17 @@ void Intro(void)
 {
     if (bit8(v_fadeComponents, 0) && !rd16(v_introLevel) && (int16_t)rd16(v_jobKind) >= 0
         && (rd8(v_padPressed) & 0x80)) {
-        intro_end();
+        IntroEnd();
         return;
     }
-    sub_1C97A();
+    MoveObjects();
     SpritesStart();
-    sub_1C8F2();
+    DrawListStart();
     RunObjects();
     IntroState();
     StoryText();
     IntroCredits();
-    sub_1C902();
+    DrawListEnd();
     BuildSprites();
     FadeStep();
     ScrollTables();

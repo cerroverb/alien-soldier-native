@@ -801,6 +801,186 @@
 0179C2 WeaponChoiceOpen
 017B8A WeaponChoice
 
+# ---- the messages' dispatcher
+00A970 MessageDispatch       # the message's state (the words at $A9A2, from $AA02)
+00AA02 MessageNext
+00AA08 MessageEnd
+00AA0E MessageNext2
+
+# ---- the logos (modes 4, 8)
+01CE7E LogosInit             # mode 4
+01CF16 Logos                 # mode 8, its states are the words at $1CF72 (from $1CF82)
+01CF62 LogosState
+01CF82 SegaLogo
+01D120 CopyPaletteLines
+01D13E SegaLogoState         # the words at $1D14C, each from its own address
+01D152 SegaLogoIn
+01D178 SegaLogoHold
+01D188 SegaLogoOut
+01D1AA SecondLogo
+01D27E SecondLogoState       # the words at $1D28C, each from its own address
+01D29A SecondLogoIn
+01D2C0 SecondLogoHold
+01D2D0 SecondLogoOut
+01D36E ThirdLogoHold
+01D37E ThirdLogoOut
+01D3C8 LogosEnd
+
+# ---- the game's end, the scores, the continue (modes $2C, $30)
+01D628 GameOverInit          # mode $2C
+01D7BE GameOver              # mode $30, its states are the words at $1D7CE (from $1D7E2)
+01D7E2 GameOverAway
+01D81E GameOverWhite
+01D8AC GameOverScroll
+01D8EA GameOverTint
+01D930 TintRow
+01D95A DrawCredits
+01D9A0 DrawContinue
+01D9B4 DrawCountdown
+01D9CA DrawStageReached
+01DA90 ContinueInit
+01DB28 ContinueFadeIn
+01DB5C ContinueCount
+01DC34 ContinueLeave
+01DC4C DrawScoresAll
+01DC52 ScoresIn
+01DCDA Scores
+01DD16 ScoresLeave
+01DDCC DrawScores
+01DEA4 DrawHiScore
+01DECC DrawScore
+01DF0E DrawCount42
+01DF24 DrawCount44
+
+# ---- a stage's modes
+01C3FA StageEnter            # mode $0C, the planes drawn, a fade from white
+01C546 StageEnterLit         # mode $80
+01C65C StageMode             # mode $10, the stage's frame
+01CB30 StageNothing          # an rts
+
+# ---- a stage's frame, a new game
+01C8B2 StageBcd              # the stage's number in BCD
+01C8F2 DrawListStart
+01C902 DrawListEnd
+01C97A MoveObjects           # the player and the drawn objects by their speeds and the camera
+01CA86 MovePlayer
+01CAE4 MoveWithCamera
+01CAF2 KeepPlayerOnScreen
+01CB5A PlaneShake
+01CCF4 NewGame               # a new game's settings
+01CDB4 StageTimeReset
+01CDF4 SaveSplitTime
+01CE04 SaveClearTime
+01CE14 CountVisit
+01CE26 ClearStageTimes
+01CE3A StageTime             # the time a stage starts with (the table at $1CE4C)
+01DFB6 ReadyInit             # mode $3C
+01E024 Ready                 # mode $40
+
+# ---- the demos' playback
+023CBA DemoFrame             # GameFrame's first call, a demo's set-up, its recorded pads, its end
+023E16 DemoNextInput
+023E82 DemoList              # a demo's input list (or the recording's buffer)
+
+# ---- the weapon setup screen (modes $70, $74)
+01EE9E WeaponSetupInit
+01F002 ClearSetupBuffers
+01F02E DrawSetupScreen
+01F05E ResetAmmo
+01F072 FillAmmo
+01F084 WeaponSetup
+01F12C WeaponSetupState      # the states, the words at $1F140, from $1F14E
+01F496 SetupChoose
+01F14E SetupWeapons
+01F238 SetupControls
+01F356 SetupMore
+01F3B8 SetupClear
+01F3E6 SetupConfirm
+01F464 SetupStart
+01F494 SetupDone             # an rts
+01F612 DrawSetupTitle
+01F696 DrawControlsLine
+01F6AC FindControls
+01F70C DrawSetupLine3
+01F720 ScrollToward
+01F73C SetupArrows3
+01F784 SetupArrows2
+01F7BE SetupFlash
+01F9C4 FloorCell
+01F82E SetupFloor
+
+# ---- the stages' times screen's text
+020190 PutEnd
+020196 PutSpace
+02019C PutColon
+0201A2 PutMark
+0201A8 PutBcd2
+0201C8 PutBcd3
+020208 TimeDiff
+0201F4 PutTimeDiff
+
+# ---- the enemies' shared helpers
+02A092 BlinkTimed
+02A128 FlickerFrame
+02A2A2 BigExplosionSelf
+02A2A4 BigExplosion
+02A30E BigExplosionRun
+02A32A BigExplosionStill
+02A390 SpawnDebrisTimed
+02A39C SpawnDebris
+02A3E6 DebrisSound
+02A614 SpawnEffectSelf
+02A616 SpawnEffect
+02A64C SpawnEffect58
+02A67E SpawnEffectA4Self
+02A688 SpawnEffectA4
+02A6B4 AnimateEffectFlip
+02A6D0 AnimateEffectFalling
+02A6D8 AnimateEffect
+02A70A FrameScript
+02A79C Spark88Self
+02A79E Spark88
+02A7A6 Spark188
+02A7AE Spark1A8
+02A7BC Spark160Self
+02A7BE Spark160
+02A7DE DeleteAtAnimEndFalling
+02A7E6 DeleteAtAnimEnd
+02A7F6 DeleteTimed
+02A804 FlashingSparkFalling
+02A80C FlashingSpark
+02A824 FlipWithFrame
+02A834 BlinkBySlot
+
+# ---- the enemies' shots
+02A8BA ReleaseHolders
+02A8EE StillPicture
+02A94C StageBlock
+02B206 AimedShotDefault
+02B210 AimedShot
+02B298 BurstingShot
+02B49E DescribedShotAt
+02B4BE DescribedShot0
+02B542 SparkShot
+
+# ---- the scroll buffers' layouts
+029E2E ScrollLayout          # the vertical blank's, the layout v_scrollLayout names (the words at $29E3E)
+029E58 ScrollLayout2
+029E66 ScrollLayout4
+029E82 ScrollLayout14
+029E9E ScrollLayout10
+029EAC ScrollLayout6
+029EBA ScrollLayout8
+029EC8 ScrollLayoutA
+029ED0 ScrollLayoutC
+029EDE ScrollLayoutE
+029F08 ScrollLayout16
+029F24 ScrollLayout18
+029F36 CopyBlocks            # blocks of 64 bytes, work RAM to work RAM
+029F5A ScrollLayoutNone      # an rts (CopyBlocks')
+026BBA RasterNone            # an rts
+026B8C RasterEffect          # the stage's raster effect (the words at $26B9C, from $26BA6)
+
 # ---- work RAM
 FFF700 v_dmaCommand          # a DMA's command, written out from here as two words
 FFF704 v_frameReady          # set at the reset's end
@@ -1010,3 +1190,21 @@ FFA220 v_weaponSaved         # word, the slot WeaponBack returns to
 FF8238 v_weaponTimer         # word, counts down to -1
 FF8038 v_weaponCooldown      # word, counts down to -1
 FF803A v_orbitStep           # word, the orbit's turn a frame ($10 or -$10)
+FFFF30 v_controls            # the controls' settings (the demos set 0)
+FFFF38 v_soundSettings       # word, the sound's settings (the demos set 0)
+FFFF48 v_demoInput           # word, the demo's pads in this run (held, pressed)
+FFFF4A v_demoRun             # word, frames left in this run (counted up while recording)
+FFFF4C v_demoList            # long, the demo's next run
+FFFF50 v_demoRecordAt        # word, the recording's next run, from $FFFC0000
+FFFF52 v_demoPads            # word, the pads a demo gives this frame (held, pressed)
+FFFF56 v_demoRecord          # word, a demo is being recorded (the demos clear it)
+FFFF58 v_demoTimer           # word, the demo's frames left
+FFFF5C v_demoState           # word, 0 until the demo is set up
+FFFF5E v_savedDifficulty     # word, v_difficulty, kept while a demo plays
+FFFF60 v_savedSoundOff       # word, v_soundOff, kept
+FFFF62 v_demoIndex           # word, the next demo, times 2 (0-6)
+FFFF64 v_demoStage           # word, the demo's stage (v_stage's)
+FFFF66 v_savedControls       # v_controls, kept
+FF8090 v_scrollLayout        # word, the scroll buffers' layout, an index times 2 (ScrollLayout)
+FFFF2C v_hiScore             # long, the high score (BCD)
+FFA228 v_credits             # word, the credits left (BCD)

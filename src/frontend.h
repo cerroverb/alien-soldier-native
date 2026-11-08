@@ -1,0 +1,196 @@
+/* The routines in $01C3FA-$02B6D3 (the game's modes and states, the demos, the screens between
+ * the stages, the scroll buffers' layouts, shared combat helpers, enemy shots) and the message
+ * dispatcher $00A970. Included from game.h, the comments' format is game.h's. */
+#pragma once
+
+/* ---- the demos' playback (frontend_demo.c) ---- */
+uint32_t DemoList(uint16_t i);                                       /* $023E82 d0.w -> a0 */
+void DemoNextInput(void);                                            /* $023E16 */
+void DemoFrame(void);                                                /* $023CBA */
+
+/* ---- the scroll buffers' layouts (frontend_layout.c) ---- */
+void CopyBlocks(uint16_t from, uint16_t to, uint16_t blocks);        /* $029F36 a2, a3, d7 */
+void ScrollLayout(void);                                             /* $029E2E */
+void ScrollLayout2(void);                                            /* $029E58 */
+void ScrollLayout4(void);                                            /* $029E66 */
+void ScrollLayout14(void);                                           /* $029E82 */
+void ScrollLayout10(void);                                           /* $029E9E */
+void ScrollLayout6(void);                                            /* $029EAC */
+void ScrollLayout8(void);                                            /* $029EBA */
+void ScrollLayoutA(void);                                            /* $029EC8 */
+void ScrollLayoutC(void);                                            /* $029ED0 */
+void ScrollLayoutE(void);                                            /* $029EDE */
+void ScrollLayout16(void);                                           /* $029F08 */
+void ScrollLayout18(void);                                           /* $029F24 */
+void RasterEffect(void);                                             /* $026B8C */
+void RasterNone(void);                                               /* $026BBA */
+void ScrollLayoutNone(void);                                         /* $029F5A */
+
+/* ---- a stage's frame, a new game (frontend_game.c) ---- */
+uint16_t StageBcd(void);                                             /* $01C8B2 -> d0.w */
+void DrawListStart(void);                                            /* $01C8F2 */
+void DrawListEnd(void);                                              /* $01C902 */
+void MovePlayer(uint16_t obj, uint8_t flags);                        /* $01CA86 a5, d2.b */
+void MoveWithCamera(uint16_t obj, uint8_t flags, uint16_t dx, uint16_t dy);   /* $01CAE4 a5, d2.b, d0.w, d1.w */
+void KeepPlayerOnScreen(uint16_t obj);                               /* $01CAF2 a5 */
+void MoveObjects(void);                                              /* $01C97A */
+void PlaneShake(void);                                               /* $01CB5A */
+void ClearStageTimes(void);                                          /* $01CE26 */
+void StageTime(void);                                                /* $01CE3A */
+void StageTimeReset(void);                                           /* $01CDB4 */
+void NewGame(void);                                                  /* $01CCF4 */
+void SaveSplitTime(void);                                            /* $01CDF4 */
+void SaveClearTime(void);                                            /* $01CE04 */
+void CountVisit(void);                                               /* $01CE14 */
+void StageReset(void);                                               /* ($01CD3A, in NewGame's routine) */
+void ReadyInit(void);                                                /* $01DFB6 */
+void Ready(void);                                                    /* $01E024 */
+void PaletteBlack(void);                                             /* ($01CDB8, in NewGame's routine) */
+
+/* ---- the messages' dispatcher (frontend_message.c) ---- */
+void MessageDispatch(void);                                          /* $00A970 */
+void MessageNext(void);                                              /* $00AA02 */
+void MessageEnd(void);                                               /* $00AA08 */
+void MessageNext2(void);                                             /* $00AA0E */
+
+/* ---- a stage's modes (frontend_stage.c) ---- */
+void StageEnter(void);                                               /* $01C3FA */
+void StageEnterLit(void);                                            /* $01C546 */
+void StageMode(void);                                                /* $01C65C */
+void StageNothing(void);                                             /* $01CB30 */
+
+/* ---- the logos (frontend_logo.c) ---- */
+void LogosInit(void);                                                /* $01CE7E */
+void Logos(void);                                                    /* $01CF16 */
+void LogosState(void);                                               /* $01CF62 */
+void CopyPaletteLines(void);                                         /* $01D120 */
+void SegaLogo(void);                                                 /* $01CF82 */
+void SegaLogoState(void);                                            /* $01D13E */
+void SegaLogoIn(void);                                               /* $01D152 */
+void SegaLogoHold(void);                                             /* $01D178 */
+void SegaLogoOut(void);                                              /* $01D188 */
+void SecondLogo(void);                                               /* $01D1AA */
+void SecondLogoState(void);                                          /* $01D27E */
+void SecondLogoIn(void);                                             /* $01D29A */
+void SecondLogoHold(void);                                           /* $01D2C0 */
+void SecondLogoOut(void);                                            /* $01D2D0 */
+void ThirdLogoHold(void);                                            /* $01D36E */
+void ThirdLogoOut(void);                                             /* $01D37E */
+void LogosEnd(void);                                                 /* $01D3C8 */
+
+/* ---- the game's end, the scores, the continue (frontend_gameover.c) ---- */
+void GameOverInit(void);                                             /* $01D628 */
+void GameOver(void);                                                 /* $01D7BE */
+void GameOverAway(void);                                             /* $01D7E2 */
+void GameOverWhite(void);                                            /* $01D81E */
+void GameOverScroll(uint32_t step);                                  /* $01D8AC d0 */
+void GameOverTint(void);                                             /* $01D8EA */
+void TintRow(uint16_t from, uint16_t to, uint16_t count);           /* $01D930 a1, a2, d5 */
+void DrawCredits(void);                                              /* $01D95A */
+void DrawContinue(void);                                             /* $01D9A0 */
+void DrawCountdown(void);                                            /* $01D9B4 */
+void DrawStageReached(void);                                         /* $01D9CA */
+void ContinueInit(void);                                             /* $01DA90 */
+void ContinueFadeIn(void);                                           /* $01DB28 */
+void ContinueCount(void);                                            /* $01DB5C */
+void ContinueLeave(void);                                            /* $01DC34 */
+void DrawScoresAll(void);                                            /* $01DC4C */
+void ScoresIn(void);                                                 /* $01DC52 */
+void Scores(void);                                                   /* $01DCDA */
+void ScoresLeave(void);                                              /* $01DD16 */
+void DrawScores(void);                                               /* $01DDCC */
+void DrawHiScore(void);                                              /* $01DEA4 */
+void DrawScore(void);                                                /* $01DECC */
+void DrawCount42(void);                                              /* $01DF0E */
+void DrawCount44(void);                                              /* $01DF24 */
+
+/* ---- the enemies' shared helpers (frontend_combat.c) ---- */
+void BlinkTimed(uint16_t obj);                                       /* $02A092 a5 */
+void FlickerFrame(uint16_t obj);                                     /* $02A128 a0 */
+void BigExplosion(uint16_t obj);                                     /* $02A2A4 a0 */
+void BigExplosionSelf(uint16_t obj);                                 /* $02A2A2 a5 */
+void BigExplosionRun(uint16_t obj);                                  /* $02A30E a5 */
+void BigExplosionStill(uint16_t obj);                                /* $02A32A a5 */
+int SpawnDebris(uint32_t *a0, uint32_t *a1);                         /* $02A39C -> Z, a0, a1 */
+int SpawnDebrisTimed(uint32_t *a0, uint32_t *a1);                    /* $02A390 -> Z, a0, a1 */
+void DebrisSound(void);                                              /* $02A3E6 */
+uint32_t SpawnEffect(uint16_t obj, uint32_t list);                   /* $02A616 a0, a1 -> a1 */
+uint32_t SpawnEffectSelf(uint16_t obj, uint32_t list);               /* $02A614 a5, a1 -> a1 */
+uint32_t SpawnEffect58(uint16_t obj, uint32_t list);                 /* $02A64C a0, a1 -> a1 */
+uint32_t SpawnEffectA4Self(uint16_t obj, uint32_t list);             /* $02A67E a5, a1 -> a1 */
+uint32_t SpawnEffectA4(uint16_t obj, uint32_t list);                 /* $02A688 a0, a1 -> a1 */
+void AnimateEffect(uint16_t obj);                                    /* $02A6D8 a5 */
+void AnimateEffectFalling(uint16_t obj);                             /* $02A6D0 a5 */
+void AnimateEffectFlip(uint16_t obj);                                /* $02A6B4 a5 */
+void FrameScript(uint16_t obj);                                      /* $02A70A a5 */
+void Spark88(uint16_t obj);                                          /* $02A79E a0 */
+void Spark88Self(uint16_t obj);                                      /* $02A79C a5 */
+void Spark188(uint16_t obj);                                         /* $02A7A6 a0 */
+void Spark1A8(uint16_t obj);                                         /* $02A7AE a0 */
+void Spark160(uint16_t obj);                                         /* $02A7BE a0 */
+void Spark160Self(uint16_t obj);                                     /* $02A7BC a5 */
+void DeleteAtAnimEnd(uint16_t obj);                                  /* $02A7E6 a5 */
+void DeleteAtAnimEndFalling(uint16_t obj);                           /* $02A7DE a5 */
+void DeleteTimed(uint16_t obj);                                      /* $02A7F6 a5 */
+void FlipWithFrame(uint16_t obj);                                    /* $02A824 a5 */
+void BlinkBySlot(uint16_t obj);                                      /* $02A834 a5 */
+void FlashingSpark(uint16_t obj);                                    /* $02A80C a5 */
+void FlashingSparkFalling(uint16_t obj);                             /* $02A804 a5 */
+
+/* ---- the enemies' shots (frontend_shots.c) ---- */
+void ReleaseHolders(uint16_t obj);                                   /* $02A8BA a5 */
+void StillPicture(uint16_t obj);                                     /* $02A8EE a5 */
+void StageBlock(uint16_t obj);                                       /* $02A94C a5 */
+void AimedShot(uint16_t shot, uint16_t obj, uint16_t dx, uint16_t dy, uint16_t attr, uint16_t angle, uint16_t speed);/* $02B210 a0, a5, d0.w, d1.w, d2.w, d6.w, d7.w */
+void AimedShotDefault(uint16_t shot, uint16_t obj, uint16_t dx, uint16_t dy, uint16_t attr, uint16_t angle);/* $02B206 a0, a5, d0.w, d1.w, d2.w, d6.w */
+void DescribedShot0(uint16_t shot, uint16_t attr, uint16_t angle);   /* $02B4BE a0, d2.w, d6.w */
+void DescribedShotAt(uint16_t which, uint16_t attr, uint16_t x, uint16_t y, uint16_t angle);/* $02B49E d1.w, d2.w, d3.w, d4.w, d6.w */
+void BurstingShot(uint16_t obj);                                     /* $02B298 a5 */
+void SparkShot(uint16_t obj);                                        /* $02B542 a5 */
+
+/* ---- the weapon setup screen (frontend_setup.c) ---- */
+void ClearSetupBuffers(void);                                        /* $01F002 */
+void FillAmmo(void);                                                 /* $01F072 */
+void ResetAmmo(void);                                                /* $01F05E */
+void DrawSetupScreen(void);                                          /* $01F02E */
+void WeaponSetupInit(void);                                          /* $01EE9E */
+void WeaponSetupState(void);                                         /* $01F12C */
+void WeaponSetup(void);                                              /* $01F084 */
+void DrawSetupTitle(void);                                           /* $01F612 */
+void DrawControlsLineLit(void);                                      /* ($01F68A, in DrawControlsLine's routine) */
+void DrawControlsLine(void);                                         /* $01F696 */
+void FindControls(void);                                             /* $01F6AC */
+void DrawSetupLine3(void);                                           /* $01F70C */
+void DrawSetupLine3Lit(void);                                        /* ($01F700, in DrawSetupLine3's routine) */
+int ScrollToward(void);                                              /* $01F720 -> !Z */
+void SetupArrows3(void);                                             /* $01F73C */
+void SetupArrows2(void);                                             /* $01F784 */
+void SetupFlash(void);                                               /* $01F7BE */
+void FloorCell(uint16_t at, uint8_t a, uint8_t b);                   /* $01F9C4 d0.w, d1.b, d2.b */
+void SetupFloor(void);                                               /* $01F82E */
+void SetupChoose(void);                                              /* $01F496 */
+void SetupWeapons(void);                                             /* $01F14E */
+void SetupControls(void);                                            /* $01F238 */
+void SetupMore(void);                                                /* $01F356 */
+void SetupClear(void);                                               /* $01F3B8 */
+void SetupConfirm(void);                                             /* $01F3E6 */
+void SetupStart(void);                                               /* $01F464 */
+void SetupDone(void);                                                /* $01F494 */
+
+/* ---- the stages' times screen's text (frontend_times.c) ---- */
+uint8_t Sbcd(uint8_t dst, uint8_t src, int *x);                      /* (a helper, the 68k's sbcd) */
+uint32_t PutEnd(uint32_t at);                                        /* $020190 a0 -> a0 */
+uint32_t PutSpace(uint32_t at);                                      /* $020196 a0 -> a0 */
+uint32_t PutColon(uint32_t at);                                      /* $02019C a0 -> a0 */
+uint32_t PutMark(uint32_t at);                                       /* $0201A2 a0 -> a0 */
+uint32_t PutBcd2(uint8_t bcd, uint32_t at);                          /* $0201A8 d0.b, a0 -> a0 */
+uint32_t PutBcd3(uint16_t bcd, uint32_t at);                         /* $0201C8 d0.w, a0 -> a0 */
+uint8_t TimeDiff(uint8_t *seconds);                                  /* $020208 -> d2.b, d3.b */
+uint32_t PutTimeDiff(uint32_t at);                                   /* $0201F4 a0 -> a0 */
+
+/* ---- called, not ported yet (test/stubs_frontend.c has their recorded stand-ins) ---- */
+void sub_2C33A(void);
+void sub_1FBEC(void);
+void sub_2BCFE(void);
+void sub_12B68(void);
+void sub_14F06(void);
