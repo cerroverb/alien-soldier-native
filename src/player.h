@@ -57,6 +57,25 @@ void ScriptFireIfAction6(uint16_t obj);                              /* $019D72 
 int ScriptMoveTo(uint16_t obj, uint16_t x);                          /* $019D82 a5, d0.w -> !Z */
 int ScriptHidden(uint32_t at, uint16_t obj);                         /* (the table's targets past the code) */
 
+/* ---- the player's movement helpers (player_move.c) ---- */
+void PlayerSides(uint16_t obj);                                      /* $016CC8 a5 */
+void PlayerSidesTall(uint16_t obj);                                  /* $016CD8 a5 */
+void PlayerFloor(uint16_t obj);                                      /* $016CE8 a5 */
+void PlayerFloorFalling(uint16_t obj);                               /* $016CFE a5 */
+void PlayerCeiling(uint16_t obj);                                    /* $016D14 a5 */
+void PlayerCeilingRising(uint16_t obj);                              /* $016D2A a5 */
+void PlayerFloorOrCeiling(uint16_t obj);                             /* $016D40 a5 */
+void PlayerSidesUp(uint16_t obj);                                    /* $016D60 a5 */
+void PlayerFaceByPad(uint16_t obj);                                  /* $016C40 a5 */
+int ShotSlot12(uint16_t *slot);                                      /* $016C62 -> Z, a0 */
+void PlayerFaceAim(uint16_t obj);                                    /* $016DF6 a5 */
+void PlayerAccelerate(uint16_t obj);                                 /* $016E34 a5 */
+void PlayerSlow(uint16_t obj, uint32_t step);                        /* $016EAA a5, d1 */
+void PlayerSlowDefault(uint16_t obj);                                /* $016EA4 a5 */
+void PlayerAnimStep(uint16_t obj, uint16_t step);                    /* $0171D6 a5, d1.w */
+void SpriteEntry(uint16_t *at, uint16_t *x);                         /* $017262 -> a1, d1.w */
+void PlayerSprites(uint16_t obj, uint8_t dx, uint8_t dy, uint32_t *list, uint32_t *parts, uint16_t *out);   /* $0174A8 a5, d5.b, d6.b -> a1, a2, a3 */
+
 /* ---- collision (player_collide.c) ---- */
 void CollideFrame(void);                                             /* $013ADE */
 void CollideLists(void);                                             /* $013B2A */
@@ -76,6 +95,7 @@ void TerrainUp(uint16_t obj);                                        /* (loc_147
 void TerrainUpRising(uint16_t obj);                                  /* $01483A a5 */
 void TerrainSides(uint16_t obj);                                     /* $014648 a5 */
 void TerrainSidesTall(uint16_t obj);                                 /* $01468A a5 */
+void TerrainSidesFar(uint16_t obj, int16_t far);                     /* (loc_14694, d6) */
 uint16_t TileAt(uint16_t x, uint16_t y, uint16_t *word);             /* $0144F2 d0.w, d1.w -> d2.w, d3.w */
 uint16_t TileUnder(uint16_t obj, uint16_t *x, uint16_t *y, uint16_t *word);   /* $0144CC a5 -> d2.w, d0.w, d1.w, d3.w */
 uint16_t TileNear(uint16_t obj, uint16_t *x, uint16_t *y, uint16_t *word);    /* $0144EA a5 -> d2.w, d0.w, d1.w, d3.w */

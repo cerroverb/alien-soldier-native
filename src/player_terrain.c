@@ -326,10 +326,9 @@ void TerrainSides(uint16_t obj)
     }
 }
 
-/* $01468A. The same, and 24 toward where it goes (above when going down, below when going up). */
-void TerrainSidesTall(uint16_t obj)
+/* loc_14694, the walls 8 left and right of the middle, and at `far` from it */
+void TerrainSidesFar(uint16_t obj, int16_t far)
 {
-    int16_t far = (int16_t)rd16((uint16_t)(obj + 0x1C)) < 0 ? 24 : -24;
     uint16_t x, y;
     if ((int16_t)(probe(obj, -8, 0, &x, &y) - 0x80) >= 0) {
         set8((uint16_t)(obj + 7), 2);
@@ -343,6 +342,12 @@ void TerrainSidesTall(uint16_t obj)
         return;
     }
     if ((int16_t)(probe(obj, 8, far, &x, &y) - 0x80) >= 0) wall_right(obj, x);
+}
+
+/* $01468A. The same, and 24 toward where it goes (above when going down, below when going up). */
+void TerrainSidesTall(uint16_t obj)
+{
+    TerrainSidesFar(obj, (int16_t)rd16((uint16_t)(obj + 0x1C)) < 0 ? 24 : -24);
 }
 
 /* $0144F2. The kind of the tile at (x, y) on the screen (its flips not counted), *word the
