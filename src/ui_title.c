@@ -104,7 +104,7 @@ void Title(void)
             wr16(v_modeState, 0);
             if (rd16(v_demoMode)) {
                 wr16(v_mode, 0x70);
-                sub_1CCF4();
+                NewGame();
                 wr16(v_stage, rd16(0xFF64));
                 return;
             }
@@ -115,7 +115,7 @@ void Title(void)
             }
             if (!(uint16_t)(choice - 2)) {
                 wr16(v_mode, 0x70);
-                sub_1CCF4();
+                NewGame();
                 return;
             }
             wr16(v_mode, 0x1C);

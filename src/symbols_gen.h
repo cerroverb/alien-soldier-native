@@ -954,23 +954,23 @@
 #define SYM_sub_1C3FA 0x01C3FAu
 #define SYM_sub_1C546 0x01C546u
 #define SYM_sub_1C65C 0x01C65Cu
-#define SYM_sub_1C8B2 0x01C8B2u
-#define SYM_sub_1C8F2 0x01C8F2u
-#define SYM_sub_1C902 0x01C902u
-#define SYM_sub_1C97A 0x01C97Au
-#define SYM_sub_1CA86 0x01CA86u
-#define SYM_sub_1CAE4 0x01CAE4u
-#define SYM_sub_1CAF2 0x01CAF2u
+#define SYM_StageBcd 0x01C8B2u
+#define SYM_DrawListStart 0x01C8F2u
+#define SYM_DrawListEnd 0x01C902u
+#define SYM_MoveObjects 0x01C97Au
+#define SYM_MovePlayer 0x01CA86u
+#define SYM_MoveWithCamera 0x01CAE4u
+#define SYM_KeepPlayerOnScreen 0x01CAF2u
 #define SYM_sub_1CB30 0x01CB30u
-#define SYM_sub_1CB5A 0x01CB5Au
-#define SYM_sub_1CCF4 0x01CCF4u
+#define SYM_PlaneShake 0x01CB5Au
+#define SYM_NewGame 0x01CCF4u
 #define SYM_sub_1CDA8 0x01CDA8u
-#define SYM_sub_1CDB4 0x01CDB4u
-#define SYM_sub_1CDF4 0x01CDF4u
-#define SYM_sub_1CE04 0x01CE04u
-#define SYM_sub_1CE14 0x01CE14u
-#define SYM_sub_1CE26 0x01CE26u
-#define SYM_sub_1CE3A 0x01CE3Au
+#define SYM_StageTimeReset 0x01CDB4u
+#define SYM_SaveSplitTime 0x01CDF4u
+#define SYM_SaveClearTime 0x01CE04u
+#define SYM_CountVisit 0x01CE14u
+#define SYM_ClearStageTimes 0x01CE26u
+#define SYM_StageTime 0x01CE3Au
 #define SYM_sub_1CE7E 0x01CE7Eu
 #define SYM_sub_1CF16 0x01CF16u
 #define SYM_sub_1CF62 0x01CF62u
@@ -4627,23 +4627,23 @@ static const struct sym rom_syms[] = {
     { 0x01C3FAu, "sub_1C3FA" },
     { 0x01C546u, "sub_1C546" },
     { 0x01C65Cu, "sub_1C65C" },
-    { 0x01C8B2u, "sub_1C8B2" },
-    { 0x01C8F2u, "sub_1C8F2" },
-    { 0x01C902u, "sub_1C902" },
-    { 0x01C97Au, "sub_1C97A" },
-    { 0x01CA86u, "sub_1CA86" },
-    { 0x01CAE4u, "sub_1CAE4" },
-    { 0x01CAF2u, "sub_1CAF2" },
+    { 0x01C8B2u, "StageBcd" },
+    { 0x01C8F2u, "DrawListStart" },
+    { 0x01C902u, "DrawListEnd" },
+    { 0x01C97Au, "MoveObjects" },
+    { 0x01CA86u, "MovePlayer" },
+    { 0x01CAE4u, "MoveWithCamera" },
+    { 0x01CAF2u, "KeepPlayerOnScreen" },
     { 0x01CB30u, "sub_1CB30" },
-    { 0x01CB5Au, "sub_1CB5A" },
-    { 0x01CCF4u, "sub_1CCF4" },
+    { 0x01CB5Au, "PlaneShake" },
+    { 0x01CCF4u, "NewGame" },
     { 0x01CDA8u, "sub_1CDA8" },
-    { 0x01CDB4u, "sub_1CDB4" },
-    { 0x01CDF4u, "sub_1CDF4" },
-    { 0x01CE04u, "sub_1CE04" },
-    { 0x01CE14u, "sub_1CE14" },
-    { 0x01CE26u, "sub_1CE26" },
-    { 0x01CE3Au, "sub_1CE3A" },
+    { 0x01CDB4u, "StageTimeReset" },
+    { 0x01CDF4u, "SaveSplitTime" },
+    { 0x01CE04u, "SaveClearTime" },
+    { 0x01CE14u, "CountVisit" },
+    { 0x01CE26u, "ClearStageTimes" },
+    { 0x01CE3Au, "StageTime" },
     { 0x01CE7Eu, "sub_1CE7E" },
     { 0x01CF16u, "sub_1CF16" },
     { 0x01CF62u, "sub_1CF62" },

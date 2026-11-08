@@ -613,14 +613,14 @@ void Intro(void)
         intro_end();
         return;
     }
-    sub_1C97A();
+    MoveObjects();
     SpritesStart();
-    sub_1C8F2();
+    DrawListStart();
     sub_1A29C();
     IntroState();
     StoryText();
     IntroCredits();
-    sub_1C902();
+    DrawListEnd();
     BuildSprites();
     FadeStep();
     sub_103FA();
