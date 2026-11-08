@@ -292,3 +292,141 @@ void HintHalf(void)
     vdp_ctrl16(rd16(REG(17)));
     vdp_ctrl16(rd16(REG(18)));
 }
+
+/* ---- the handlers, the code the effects copy to v_hintCode ($FFEE00), which the 68k runs at
+ * each H-interrupt. Natively the runtime calls HintHandler (native/hal_native.c), which runs the
+ * one whose bytes are there (by the ROM they were copied from), the tests replay the 68k's (an
+ * interrupt is a recorded block). Their runs of nops (to reach the line's blank) are cpu_spin,
+ * 4 cycles a nop (10 a spin loop turn). ---- */
+
+/* $001424 (HintLines0, HintLines1Regs, HintLines7, HintLines7b, HintLines1, HintLines1c)
+ * plane A's vertical scroll for this line, from the table at a6 */
+static void handler_vscroll_a(void)
+{
+    vdp_ctrl(0x40000010);
+    vdp_data(rd16((uint16_t)reg_a6));
+    reg_a6 += 2;
+}
+
+/* $001534 (HintBands0, HintBands1, HintBands3, HintBands7), plane B's */
+static void handler_vscroll_b(void)
+{
+    vdp_ctrl(0x40020010);
+    vdp_data(rd16((uint16_t)reg_a6));
+    reg_a6 += 2;
+}
+
+/* $0015A0 (HintScroll), plane B's vertical scroll from $FF9E00, then the counter off */
+static void handler_scroll_once(void)
+{
+    vdp_ctrl(0x40020010);
+    vdp_data(rd16(0x9E00));
+    vdp_ctrl16(0x8AFF);
+}
+
+/* $0016F2 (HintSplit, a6 the control port), plane A's name table at $4000, plane A's vertical
+ * scroll 0 and horizontal scroll from $FF0180, a wait of 16 turns, the name table at $A000 */
+static void handler_split(void)
+{
+    vdp_ctrl16(0x8210);
+    vdp_ctrl(0x40000010);
+    vdp_data(0);
+    vdp_ctrl(0x70000003);
+    vdp_data(rd16(0x0180));
+    wr16(0x0186, 0x10);
+    do wr16(0x0186, (uint16_t)(rd16(0x0186) - 1)); while (rd16(0x0186));
+    cpu_spin(16 * 30 / 10);                                  /* (subq.w to memory and bne.s, ~30 cycles a turn) */
+    vdp_ctrl16(0x8228);
+}
+
+/* $001770 (HintRows1), both planes' vertical scroll for this line, a long from the table at a6 */
+static void handler_vscroll_both(void)
+{
+    vdp_ctrl(0x40000010);
+    vdp_data32(rd32((uint16_t)reg_a6));
+    reg_a6 += 4;
+}
+
+/* $001848 (HintPlanes), plane B's and plane A's vertical scroll, plane B's horizontal scroll from
+ * the table at a6, plane A's 0, 48 nops, then registers 2, 4 and 7 */
+static void handler_planes(void)
+{
+    vdp_ctrl(0x40020010);
+    vdp_data(rd16((uint16_t)reg_a6));
+    vdp_ctrl(0x40000010);
+    vdp_data(rd16((uint16_t)(reg_a6 + 2)));
+    vdp_ctrl(0x70020003);
+    vdp_data(rd16((uint16_t)(reg_a6 + 4)));
+    reg_a6 += 6;
+    vdp_ctrl(0x70000003);
+    vdp_data(0);
+    cpu_spin(48 * 4 / 10);
+    vdp_ctrl16(0x8238);
+    vdp_ctrl16(0x8406);
+    vdp_ctrl16(0x8718);
+}
+
+/* $00194A (HintLine3), colour 5 for this line, from the table at a6 */
+static void handler_colour(void)
+{
+    vdp_ctrl(0xC00A0000);
+    vdp_data(rd16((uint16_t)reg_a6));
+    reg_a6 += 2;
+}
+
+/* $0019D8 (HintWater), plane B's vertical scroll from $FF8134, 73 nops, registers 11 and 4 */
+static void handler_water(void)
+{
+    vdp_ctrl(0x40020010);
+    vdp_data(rd16(0x8134));
+    cpu_spin(73 * 4 / 10);
+    vdp_ctrl16(0x8B00);
+    vdp_ctrl16(0x8402);
+}
+
+/* $001AD4 (HintLine3b), one register write from the table at a6 */
+static void handler_register(void)
+{
+    vdp_ctrl16(rd16((uint16_t)reg_a6));
+    reg_a6 += 2;
+}
+
+/* $001B7A (HintRows0), a register write, plane A's vertical scroll and a register write from the
+ * table at a6, 67 nops, one more register write */
+static void handler_rows(void)
+{
+    vdp_ctrl16(rd16((uint16_t)reg_a6));
+    vdp_ctrl(0x40000010);
+    vdp_data(rd16((uint16_t)(reg_a6 + 2)));
+    vdp_ctrl16(rd16((uint16_t)(reg_a6 + 4)));
+    cpu_spin(67 * 4 / 10);
+    vdp_ctrl16(rd16((uint16_t)(reg_a6 + 6)));
+    reg_a6 += 8;
+}
+
+/* $001C78 (HintHalf), 64 nops, then the window's registers 17 and 18 */
+static void handler_half(void)
+{
+    cpu_spin(64 * 4 / 10);
+    vdp_ctrl16(0x910A);
+    vdp_ctrl16(0x9200);
+}
+
+/* the H-interrupt, the handler whose code was copied to v_hintCode (an rte there, none) */
+void HintHandler(void)
+{
+    static const struct { uint32_t rom; void (*run)(void); } handlers[] = {
+        { 0x001424, handler_vscroll_a }, { 0x001534, handler_vscroll_b }, { 0x0015A0, handler_scroll_once },
+        { 0x0016F2, handler_split }, { 0x001770, handler_vscroll_both }, { 0x001848, handler_planes },
+        { 0x00194A, handler_colour }, { 0x0019D8, handler_water }, { 0x001AD4, handler_register },
+        { 0x001B7A, handler_rows }, { 0x001C78, handler_half },
+    };
+    for (unsigned k = 0; k < sizeof handlers / sizeof *handlers; k++) {
+        int same = 1;
+        for (uint32_t i = 0; i < 16 && same; i++) same = rd8((uint16_t)(v_hintCode + i)) == rom8(handlers[k].rom + i);
+        if (same) {
+            handlers[k].run();
+            return;
+        }
+    }
+}

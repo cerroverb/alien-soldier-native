@@ -4,7 +4,7 @@
 
 /* ROM, routines and named addresses */
 #define SYM_Start 0x000200u
-#define SYM_sub_004BA 0x0004BAu
+#define SYM_Mode0 0x0004BAu
 #define SYM_sub_00A78 0x000A78u
 #define SYM_VBlank 0x000A7Au
 #define SYM_CheckPause 0x000B82u
@@ -3910,7 +3910,7 @@ enum {
 struct sym { uint32_t addr; const char *name; };
 static const struct sym rom_syms[] = {
     { 0x000200u, "Start" },
-    { 0x0004BAu, "sub_004BA" },
+    { 0x0004BAu, "Mode0" },
     { 0x000A78u, "sub_00A78" },
     { 0x000A7Au, "VBlank" },
     { 0x000B82u, "CheckPause" },

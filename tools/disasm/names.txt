@@ -51,6 +51,9 @@
 00348C CopyBit
 00349A PadId                 # the device on a port (a 3-button pad answers $D)
 
+# ---- mode 0, the region check
+0004BA Mode0                 # a Japanese NTSC console to the logos, else the region screen
+
 # ---- the vertical blank
 000A7A VBlank                # the vertical-blank interrupt, the whole frame's logic
 000B82 CheckPause            # Start on a pad that may pause pauses or resumes the game
