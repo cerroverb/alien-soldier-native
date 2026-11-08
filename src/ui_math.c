@@ -314,3 +314,12 @@ uint16_t AngleToPlayerFrom(uint16_t obj, uint32_t *d1)
     uint32_t a0;
     return AngleToPlayer(obj, d1, &a0);
 }
+
+/* $008618. The sine table's (at $1B494) value at the angle (times 2) in *d1, and its value a
+ * quarter turn on returned. */
+uint16_t SinCos(uint16_t angle, uint16_t *d1)
+{
+    *d1 = rom16(0x01B494 + (uint32_t)(int32_t)(int16_t)angle);
+    angle = (uint16_t)(angle + 0x80) & 0x1FE;
+    return rom16(0x01B494 + angle);
+}

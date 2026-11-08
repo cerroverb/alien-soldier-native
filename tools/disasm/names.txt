@@ -269,6 +269,16 @@
 00B2EA ResultDigits
 00B1E0 ResultText
 00B1F8 ResultTextDigits
+00B44E MessageStart
+00B4E4 MessageStart2
+00AEB8 MessageDarkType
+00AE9A MessageDark
+00AF94 MessageSoundType
+00AF82 MessageSound
+00B018 MessageWait
+00B00E MessageWaitStart
+00B026 MessageText3
+008618 SinCos
 
 # ---- work RAM
 FFF700 v_dmaCommand          # a DMA's command, written out from here as two words

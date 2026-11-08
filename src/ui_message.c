@@ -215,3 +215,106 @@ void ResultTextDigits(void)
     ResultSprites();
     DrawSpriteList(0xFFFFA100);
 }
+
+/* the message's text and its letters' VRAM */
+static void message_text(uint32_t text)
+{
+    wr32(MSG_POS, text);
+    wr16(MSG_VRAM, 0x5400);
+}
+
+/* $00B44E. A message for event d0, with bit 1 of $FFA209 (or $FFFF2A at 4 or more) the one at
+ * $B544 (state $1E), else bit 0 of $FF80A8 cleared, state $10 and a speed from the table at
+ * $B49C (by $FFFF2A at 2, the second of the pair). */
+void MessageStart(uint16_t event)
+{
+    if (!bit8(0xA209, 1)) {
+        clr8(0x80A8, 0);
+        if ((int16_t)(uint16_t)(rd16(0xFF2A) - 4) < 0) {
+            event = (uint16_t)(event << 3);
+            if (rd16(0xFF2A) == 2) event = (uint16_t)(event + 4);
+            wr16(MSG_STATE, 0x10);
+            wr32(MSG_SPEED, rom32(0x00B49C + (uint32_t)(int32_t)(int16_t)event));
+            return;
+        }
+    } else {
+        clr8(0xA209, 1);
+    }
+    wr16(MSG_STATE, 0x1E);
+    message_text(0x00B544);
+    wr8((uint16_t)(v_vdpRegs + 0x25), 4);
+}
+
+/* $00B4E4. Bit 0 of $FF80A8 set, state 2, a speed from the table at $B506 (as MessageStart). */
+void MessageStart2(uint16_t event)
+{
+    set8(0x80A8, 0);
+    event = (uint16_t)(event << 3);
+    if (rd16(0xFF2A) == 2) event = (uint16_t)(event + 4);
+    wr16(MSG_STATE, 2);
+    wr32(MSG_SPEED, rom32(0x00B506 + (uint32_t)(int32_t)(int16_t)event));
+}
+
+/* $00AEB8. A letter of the message, after the last (unless the state is then $52) its timers
+ * and a darkening (TintByLevel's level $E0, all three components, 2 a frame). */
+void MessageDarkType(void)
+{
+    MessageLetter();
+    if (rd16(MSG_STATE) == 0x52) return;
+    wr16(MSG_TIMER, 0xEC);
+    wr16(0x80D4, 0x80);
+    wr16(v_tintLevel, 0xE0);
+    wr8(v_tintFlags, 0xE0);
+    wr8(v_tintSpeed, 2);
+}
+
+/* $00AE9A. The message at $B534, then MessageDarkType. */
+void MessageDark(void)
+{
+    wr16(MSG_STATE, (uint16_t)(rd16(MSG_STATE) + 2));
+    sub_1CE3A();
+    clr8(0xA272, 0);
+    message_text(0x00B534);
+    MessageDarkType();
+}
+
+/* $00AF94. A letter of the message, after the last (unless the state is then $58) its timers
+ * and a sound. */
+void MessageSoundType(void)
+{
+    MessageLetter();
+    if (rd16(MSG_STATE) == 0x58) return;
+    wr16(MSG_TIMER, 0xF0);
+    wr16(0x80D4, 0x100);
+    QueueSoundUnless2(0xD2);
+}
+
+/* $00AF82. The message at $B56A, then MessageSoundType. */
+void MessageSound(void)
+{
+    wr16(MSG_STATE, (uint16_t)(rd16(MSG_STATE) + 2));
+    message_text(0x00B56A);
+    MessageSoundType();
+}
+
+/* $00B018. $50 frames (MSG_POS's high word), then state $2E. */
+void MessageWait(void)
+{
+    wr16(MSG_POS, (uint16_t)(rd16(MSG_POS) - 1));
+    if ((int16_t)rd16(MSG_POS) < 0) wr16(MSG_STATE, 0x2E);
+}
+
+/* $00B00E. The wait's start, then MessageWait. */
+void MessageWaitStart(void)
+{
+    wr16(MSG_STATE, (uint16_t)(rd16(MSG_STATE) + 2));
+    wr16(MSG_POS, 0x50);
+    MessageWait();
+}
+
+/* $00B026. The message at $B552. */
+void MessageText3(void)
+{
+    wr16(MSG_STATE, (uint16_t)(rd16(MSG_STATE) + 2));
+    message_text(0x00B552);
+}
