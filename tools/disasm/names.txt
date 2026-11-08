@@ -429,6 +429,63 @@
 014190 StrikersHitTargets
 0144A6 CountKill             # v_kills up one (BCD)
 
+# ---- the terrain and the platforms
+01459A TerrainAt             # the tile's kind at the object's place + (d0, d1), d2 (flips add 8, $40), d3 the map word
+01458A TerrainAtFrom
+0146FC TerrainDown           # the feet and the floor, slopes, ledges, walls
+014760 TerrainDownFalling
+01483A TerrainUpRising
+014648 TerrainSides
+01468A TerrainSidesTall
+0144F2 TileAt
+0144CC TileUnder
+0144EA TileNear
+0145F4 WallUnder
+014534 AlignUp
+014548 AlignDown
+014304 PlatformLand
+014386 PlatformStand
+014416 PlatformUnder
+0142EC PlatformContact       # by the platform's +$46 (the table at $142FC)
+0142D8 PlatformsCheck
+01490A .FeetLeft
+01497C .FeetRight
+014AF8 .HeadLeft
+014B5A .HeadRight
+014C72 .SnapDown
+014C86 .SnapUp
+014CAA .Slope14CAA           # a slope target (the tables at $148DA-$14C38), reached through a4
+014CB2 .Slope14CB2           # a slope target (the tables at $148DA-$14C38), reached through a4
+014CC4 .Slope14CC4           # a slope target (the tables at $148DA-$14C38), reached through a4
+014CCE .Slope14CCE           # a slope target (the tables at $148DA-$14C38), reached through a4
+014CD6 .Slope14CD6           # a slope target (the tables at $148DA-$14C38), reached through a4
+014CE8 .SlopeHalf8
+014CEC .SlopeHalf4
+014D08 .Slope14D08           # a slope target (the tables at $148DA-$14C38), reached through a4
+014D1A .Slope14D1A           # a slope target (the tables at $148DA-$14C38), reached through a4
+014D2C .Slope14D2C           # a slope target (the tables at $148DA-$14C38), reached through a4
+014D3E .Slope14D3E           # a slope target (the tables at $148DA-$14C38), reached through a4
+014D50 .SlopeEven4
+014D54 .SlopeEven0
+014D7A .Slope14D7A           # a slope target (the tables at $148DA-$14C38), reached through a4
+014D8A .Slope14D8A           # a slope target (the tables at $148DA-$14C38), reached through a4
+014D9C .Slope14D9C           # a slope target (the tables at $148DA-$14C38), reached through a4
+014DD6 .Slope14DD6           # a slope target (the tables at $148DA-$14C38), reached through a4
+014DF8 .SlopeQuarter8
+014DFC .SlopeQuarter6
+014E00 .SlopeQuarter4
+014E04 .SlopeQuarter2
+014E20 .Slope14E20           # a slope target (the tables at $148DA-$14C38), reached through a4
+014E34 .Slope14E34           # a slope target (the tables at $148DA-$14C38), reached through a4
+014E44 .Slope14E44           # a slope target (the tables at $148DA-$14C38), reached through a4
+014E88 .Slope14E88           # a slope target (the tables at $148DA-$14C38), reached through a4
+014EAA .SlopeQuarterUp5
+014EAE .SlopeQuarterUp3
+014EB2 .SlopeQuarterUp1
+014EB6 .SlopeQuarterUpM1
+014ED2 .WallRight
+014EEA .WallLeft
+
 # ---- work RAM
 FFF700 v_dmaCommand          # a DMA's command, written out from here as two words
 FFF704 v_frameReady          # set at the reset's end

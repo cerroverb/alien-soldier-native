@@ -27,6 +27,27 @@ void SpecialHitsTargets(void);                                       /* $01400C 
 void StrikersHitTargets(void);                                       /* $014190 */
 void CountKill(void);                                                /* $0144A6 */
 
+/* ---- the terrain and the platforms (player_terrain.c) ---- */
+uint16_t TerrainAt(uint16_t obj, uint16_t less, uint16_t *x, uint16_t *y, uint16_t *word);   /* $01459A a5, d7.w -> d2.w, d0.w, d1.w, d3.w */
+uint16_t TerrainAtFrom(uint16_t obj, uint16_t *x, uint16_t *y, uint16_t *word);   /* $01458A a5 -> d2.w, d0.w, d1.w, d3.w */
+void TerrainDown(uint16_t obj);                                      /* $0146FC a5 */
+void TerrainDownFalling(uint16_t obj);                               /* $014760 a5 */
+void TerrainUp(uint16_t obj);                                        /* (loc_147D6, reached by jmp) */
+void TerrainUpRising(uint16_t obj);                                  /* $01483A a5 */
+void TerrainSides(uint16_t obj);                                     /* $014648 a5 */
+void TerrainSidesTall(uint16_t obj);                                 /* $01468A a5 */
+uint16_t TileAt(uint16_t x, uint16_t y, uint16_t *word);             /* $0144F2 d0.w, d1.w -> d2.w, d3.w */
+uint16_t TileUnder(uint16_t obj, uint16_t *x, uint16_t *y, uint16_t *word);   /* $0144CC a5 -> d2.w, d0.w, d1.w, d3.w */
+uint16_t TileNear(uint16_t obj, uint16_t *x, uint16_t *y, uint16_t *word);    /* $0144EA a5 -> d2.w, d0.w, d1.w, d3.w */
+uint16_t WallUnder(uint16_t obj, uint16_t *x, uint16_t *y, uint16_t *word);   /* $0145F4 a5 -> d2.w, d0.w, d1.w, d3.w */
+void AlignUp(uint16_t obj, uint16_t y);                              /* $014534 a5, d1.w */
+void AlignDown(uint16_t obj, uint16_t y);                            /* $014548 a5, d1.w */
+void PlatformLand(uint16_t obj, uint16_t p);                         /* $014304 a5, a2 */
+void PlatformStand(uint16_t obj, uint16_t p);                        /* $014386 a5, a2 */
+void PlatformUnder(uint16_t obj, uint16_t p);                        /* $014416 a5, a2 */
+void PlatformContact(uint16_t obj, uint16_t p);                      /* $0142EC a5, a2 */
+void PlatformsCheck(uint16_t obj);                                   /* $0142D8 a5 */
+
 /* ---- the shots and their pieces (player_shots.c) ---- */
 void DashTrail(uint16_t obj);                                        /* $017884 a5 */
 void ShotFlipAnim(uint16_t obj);                                     /* $0178BC a5 */
