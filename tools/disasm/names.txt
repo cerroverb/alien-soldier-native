@@ -988,6 +988,46 @@
 02DE70 BirdDrop              # a type $2BC every $20 frames
 02DEFE BirdFall              # type $1DC
 
+# ---- stage 10's and 12's small enemies
+02DF7E Dropping              # type $2BC (the table at $2DF8A)
+02DF8E DroppingStart
+02DFD4 DroppingFall
+02E048 HopperInit
+02E09A HopperArt
+02E0BE Hopper                # type $2C0
+02E11E HopperState           # the table at $2E12E by +4
+02E13A HopperStart
+02E16E HopperAir
+02E1B0 HopperLanded
+02E1DA HopperCrouch
+02E1EC HopperHop
+02E22C HopperRest
+02E282 HopperFall            # type $2C4
+02E2BE JumperInit
+02E328 Jumper                # type $2CC
+02E358 JumperState           # the table at $2E368 by +4
+02E376 JumperStart
+02E386 JumperWait
+02E3A2 JumperRise
+02E3B0 JumperSpring
+02E3F4 JumperFall
+02E490 JumperEnd             # type $2D0
+02E4DC RiderSpawner          # type $2E0, riders on the object at $DB20
+02E4FE RiderSpawnerState     # the table at $2E50A by +4
+02E518 RiderSpawnerStart
+02E524 RiderSpawnerWait
+02E540 RiderSpawnerDelay
+02E54C RiderSpawnerKeep
+02E562 RiderSpawnerSend
+02E58E RiderSpawnerPause
+02E59A RiderSpawnerNext
+02E5EA Rider                 # type $2E4
+02E61A RiderState            # the table at $2E62A by +4
+02E634 RiderStart
+02E65C RiderClimb
+02E672 RiderOnCarrier
+02E690 RiderRide
+
 # ---- work RAM
 FFF700 v_dmaCommand          # a DMA's command, written out from here as two words
 FFF704 v_frameReady          # set at the reset's end
