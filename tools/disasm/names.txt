@@ -378,6 +378,17 @@
 00AEE4 MessageNumber
 00AFB8 MessageBlinkWord
 
+# ---- the objects' loops and spawns
+019992 RunShots              # the shots' slots ($BFC0-$C620), each one's routine, freed or drawn
+01A280 ObjectsFrame          # the spawns the camera reached, then RunObjects
+01A29C RunObjects            # the objects' slots ($C620-$DCA0)
+01A2FA SpawnObjects          # the spawn list's entries up to the camera's x + $140
+01A324 SpawnObject           # one entry (a4), a slot in its range, the type, x and y
+01A38A FindFreeSlot          # a free slot from a5 below a0, Z
+01A39C FindSpareSlot         # a slot from a5 below a0 whose object may give way (bit 6 of +3), Z clear
+01A3B0 DeleteObject          # the object's (a5) $60 bytes cleared
+01A3B2 ClearSlot             # a0's $60 bytes cleared (a0 past them, d0 0)
+
 # ---- work RAM
 FFF700 v_dmaCommand          # a DMA's command, written out from here as two words
 FFF704 v_frameReady          # set at the reset's end
@@ -475,3 +486,10 @@ FFA286 v_modeState           # word, the mode's state, an index times 2
 FF0106 v_introTimer          # word, the opening's timer, down one each frame
 FF0176 v_introLevel          # word, the opening's palette level (0, its colours)
 FFFF5A v_demoMode            # word, a demo plays (the title sets it after $700 frames)
+FFF758 v_drawCursor          # word, the draw list's end (the loops add their objects there)
+FF808C v_spawnDelay          # word, counts down to -1, a frame at a time
+FFA20E v_spawnList           # long, the spawn list's next entry, negative, no spawns
+FFA900 v_camX                # long, the camera's x, 16.16
+FFA904 v_camY                # long, the camera's y (up is more), 16.16
+FFA910 v_camDX               # word, the camera's last move in x
+FFFF0E v_difficulty          # word, the options' difficulty (0 the easiest)

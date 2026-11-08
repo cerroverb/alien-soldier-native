@@ -160,7 +160,6 @@ void MessageBlinkWord(void);                                         /* $00AFB8 
 void sub_103FA(void);
 void sub_1C97A(void);
 void sub_1C8F2(void);
-void sub_1A29C(void);
 void sub_1C902(void);
 void sub_10C18(void);
 void sub_10E14(void);
