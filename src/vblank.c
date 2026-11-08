@@ -22,6 +22,7 @@ static void z80_dma_flag(uint8_t v)
  * the game lags. On a PAL console (v_consoleVersion bit 6) the 68k waits a while first. */
 void VBlank(void)
 {
+    uint32_t d2 = reg_d2;                /* the interrupt keeps the registers (movem) */
     cpu_set_sr(0x2700);
     z80_dma_flag(1);
     while (!(vdp_status() & 8)) {}
@@ -42,6 +43,7 @@ void VBlank(void)
         z80_dma_flag(0);
         cpu_set_sr(0x2300);
         UpdateSound();
+        reg_d2 = d2;
         return;
     }
     wr8(v_frameReady, 0);
@@ -56,6 +58,7 @@ void VBlank(void)
     Random();
     GameFrame();
     wr8(v_frameReady, 1);
+    reg_d2 = d2;
 }
 
 /* $000B82. Start pressed on a pad that may pause, while pausing is allowed, pauses the game, or

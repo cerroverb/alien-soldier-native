@@ -52,6 +52,7 @@ static void console_start(void)
     for (int i = 0; i < 20; i++) vdp_data32(0);
     for (int i = 0; i < 4; i++) psg_write(rom8(BOOT_PSG + (uint32_t)i));
     z80_reset(0);
+    reg_d2 = 0;                                                  /* d0-d7 from the cleared RAM */
     cpu_set_sr(0x2700);
 }
 
