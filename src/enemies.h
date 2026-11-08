@@ -298,6 +298,16 @@ void TigerFigure2Crouch(uint16_t obj);                               /* $02F132 
 void TigerFigure2Pose(uint16_t obj);                                 /* $02F162 a5 */
 void TigerFigure2Stay(uint16_t obj);                                 /* $02F19C a5 */
 
+/* ---- the hatches (enemies_hatch.c) ---- */
+void HatchEven(uint16_t obj);                                        /* $02F396 a5 */
+void HatchOdd(uint16_t obj);                                         /* $02F39A a5 */
+void HatchStart(uint16_t obj);                                       /* $02F3E6 a5 */
+void HatchWait(uint16_t obj);                                        /* $02F42A a5 */
+void HatchOpen(uint16_t obj);                                        /* $02F46C a5 */
+void HatchOpenWait(uint16_t obj);                                    /* $02F48E a5 */
+void HatchClose(uint16_t obj);                                       /* $02F49A a5 */
+void HatchShut(uint16_t obj);                                        /* $02F4C8 a5 */
+
 /* ---- called, not ported yet (test/stubs_enemies.c has their recorded stand-ins) ---- */
 void sub_2A2A2(uint16_t obj);
 void sub_2A32A(uint16_t obj);

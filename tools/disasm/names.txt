@@ -1089,6 +1089,16 @@
 02F162 TigerFigure2Pose
 02F19C TigerFigure2Stay
 
+# ---- the hatches
+02F396 HatchEven             # types $78, $AC, ..., the table at $2F3DA from $2F3E6
+02F39A HatchOdd              # type $100
+02F3E6 HatchStart
+02F42A HatchWait
+02F46C HatchOpen
+02F48E HatchOpenWait
+02F49A HatchClose
+02F4C8 HatchShut
+
 # ---- work RAM
 FFF700 v_dmaCommand          # a DMA's command, written out from here as two words
 FFF704 v_frameReady          # set at the reset's end
