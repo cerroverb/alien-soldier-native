@@ -3039,74 +3039,74 @@
 #define SYM_DestroyerFrame 0x04BD52u
 #define SYM_DestroyerScrollTop 0x04BDFEu
 #define SYM_DestroyerSparks 0x04BE16u
-#define SYM_sub_4BEBC 0x04BEBCu
-#define SYM_sub_4BEF0 0x04BEF0u
-#define SYM_sub_4C008 0x04C008u
-#define SYM_sub_4C09A 0x04C09Au
-#define SYM_sub_4C0FC 0x04C0FCu
-#define SYM_sub_4C43C 0x04C43Cu
-#define SYM_sub_4C5E6 0x04C5E6u
-#define SYM_sub_4C602 0x04C602u
-#define SYM_sub_4C614 0x04C614u
-#define SYM_sub_4C644 0x04C644u
-#define SYM_sub_4C65E 0x04C65Eu
-#define SYM_sub_4C682 0x04C682u
-#define SYM_sub_4C6BE 0x04C6BEu
-#define SYM_sub_4C734 0x04C734u
-#define SYM_sub_4C778 0x04C778u
-#define SYM_sub_4C794 0x04C794u
-#define SYM_sub_4C7DC 0x04C7DCu
-#define SYM_sub_4C806 0x04C806u
-#define SYM_sub_4C82C 0x04C82Cu
-#define SYM_sub_4C884 0x04C884u
-#define SYM_sub_4C8C4 0x04C8C4u
-#define SYM_sub_4C8DE 0x04C8DEu
-#define SYM_sub_4C90C 0x04C90Cu
-#define SYM_sub_4C938 0x04C938u
-#define SYM_sub_4C954 0x04C954u
-#define SYM_sub_4CB4E 0x04CB4Eu
-#define SYM_sub_4CB72 0x04CB72u
-#define SYM_sub_4CBFE 0x04CBFEu
-#define SYM_sub_4CC2A 0x04CC2Au
-#define SYM_sub_4CC54 0x04CC54u
-#define SYM_sub_4CC72 0x04CC72u
-#define SYM_sub_4CCAA 0x04CCAAu
+#define SYM_Bugmax 0x04BEBCu
+#define SYM_BugmaxWalk 0x04BEF0u
+#define SYM_BugmaxCurl 0x04C008u
+#define SYM_BugmaxLaunch 0x04C09Au
+#define SYM_BugmaxFly 0x04C0FCu
+#define SYM_BugmaxState00 0x04C43Cu
+#define SYM_BugmaxChunksWhole 0x04C5E6u
+#define SYM_BugmaxState02 0x04C602u
+#define SYM_BugmaxState04 0x04C614u
+#define SYM_BugmaxState06 0x04C644u
+#define SYM_BugmaxState08 0x04C65Eu
+#define SYM_BugmaxState0A 0x04C682u
+#define SYM_BugmaxDebris 0x04C6BEu
+#define SYM_BugmaxState0C 0x04C734u
+#define SYM_BugmaxState0E 0x04C778u
+#define SYM_BugmaxState10 0x04C794u
+#define SYM_BugmaxLegsSpread 0x04C7DCu
+#define SYM_BugmaxLegsAlign 0x04C806u
+#define SYM_BugmaxHeadPicture 0x04C82Cu
+#define SYM_BugmaxState12 0x04C884u
+#define SYM_BugmaxState14 0x04C8C4u
+#define SYM_BugmaxState16 0x04C8DEu
+#define SYM_BugmaxJitterX 0x04C90Cu
+#define SYM_BugmaxChunksGone 0x04C938u
+#define SYM_BugmaxState18 0x04C954u
+#define SYM_BugmaxState1A 0x04CB4Eu
+#define SYM_BugmaxState1C 0x04CB72u
+#define SYM_BugmaxState1E 0x04CBFEu
+#define SYM_BugmaxState20 0x04CC2Au
+#define SYM_BugmaxState22 0x04CC54u
+#define SYM_BugmaxState24 0x04CC72u
+#define SYM_BugmaxPattern 0x04CCAAu
 #define SYM_sub_4CCC0 0x04CCC0u
-#define SYM_sub_4CCDC 0x04CCDCu
-#define SYM_sub_4CCFC 0x04CCFCu
-#define SYM_sub_4CD68 0x04CD68u
-#define SYM_sub_4CD9C 0x04CD9Cu
-#define SYM_sub_4CDAC 0x04CDACu
-#define SYM_sub_4CDE2 0x04CDE2u
-#define SYM_sub_4CDFE 0x04CDFEu
-#define SYM_sub_4CE1E 0x04CE1Eu
-#define SYM_sub_4CE4A 0x04CE4Au
-#define SYM_sub_4CE62 0x04CE62u
-#define SYM_sub_4CE92 0x04CE92u
-#define SYM_sub_4CEB8 0x04CEB8u
-#define SYM_sub_4CECE 0x04CECEu
-#define SYM_sub_4CF80 0x04CF80u
-#define SYM_sub_4CFA2 0x04CFA2u
-#define SYM_sub_4CFB6 0x04CFB6u
-#define SYM_sub_4CFD4 0x04CFD4u
-#define SYM_sub_4CFE4 0x04CFE4u
-#define SYM_sub_4D04C 0x04D04Cu
-#define SYM_sub_4D0AE 0x04D0AEu
-#define SYM_sub_4D0BE 0x04D0BEu
-#define SYM_sub_4D0D4 0x04D0D4u
-#define SYM_sub_4D14E 0x04D14Eu
-#define SYM_sub_4D186 0x04D186u
-#define SYM_sub_4D19C 0x04D19Cu
-#define SYM_sub_4D1BC 0x04D1BCu
-#define SYM_sub_4D1DC 0x04D1DCu
-#define SYM_sub_4D1F2 0x04D1F2u
-#define SYM_sub_4D1FE 0x04D1FEu
-#define SYM_sub_4D228 0x04D228u
-#define SYM_sub_4D27E 0x04D27Eu
-#define SYM_sub_4D304 0x04D304u
-#define SYM_sub_4D374 0x04D374u
-#define SYM_sub_4D380 0x04D380u
-#define SYM_sub_4D39E 0x04D39Eu
+#define SYM_BugmaxPatternBombs 0x04CCDCu
+#define SYM_BugmaxPatternHatch 0x04CCFCu
+#define SYM_BugmaxPatternHover 0x04CD68u
+#define SYM_BugmaxState26 0x04CD9Cu
+#define SYM_BugmaxState28 0x04CDACu
+#define SYM_BugmaxState2A 0x04CDE2u
+#define SYM_BugmaxState2C 0x04CDFEu
+#define SYM_BugmaxState2E 0x04CE1Eu
+#define SYM_BugmaxState30 0x04CE4Au
+#define SYM_BugmaxState32 0x04CE62u
+#define SYM_BugmaxState34 0x04CE92u
+#define SYM_BugmaxState36 0x04CEB8u
+#define SYM_BugmaxState38 0x04CECEu
+#define SYM_BugmaxState3A 0x04CF80u
+#define SYM_BugmaxState3C 0x04CFA2u
+#define SYM_BugmaxState3E 0x04CFB6u
+#define SYM_BugmaxState40 0x04CFD4u
+#define SYM_BugmaxState42 0x04CFE4u
+#define SYM_BugmaxTailSpread 0x04D04Cu
+#define SYM_BugmaxState44 0x04D0AEu
+#define SYM_BugmaxState46 0x04D0BEu
+#define SYM_BugmaxState48 0x04D0D4u
+#define SYM_BugmaxState4A 0x04D14Eu
+#define SYM_BugmaxState4C 0x04D186u
+#define SYM_BugmaxState4E 0x04D19Cu
+#define SYM_BugmaxState50 0x04D1BCu
+#define SYM_BugmaxState52 0x04D1DCu
+#define SYM_BugmaxState54 0x04D1F2u
+#define SYM_BugmaxState56 0x04D1FEu
+#define SYM_BugmaxState58 0x04D228u
+#define SYM_BugmaxState5A 0x04D27Eu
+#define SYM_BugmaxState5C 0x04D304u
+#define SYM_BugmaxState5E 0x04D374u
+#define SYM_BugmaxState60 0x04D380u
+#define SYM_BugmaxState62 0x04D39Eu
 #define SYM_BugmaxWreck 0x04D3C4u
 #define SYM_BugmaxPod 0x04D444u
 #define SYM_BugmaxPodInit 0x04D462u
@@ -3126,20 +3126,20 @@
 #define SYM_BugmaxBomb 0x04D79Cu
 #define SYM_BugmaxBombInit 0x04D7DAu
 #define SYM_BugmaxBombBounce 0x04D7E4u
-#define SYM_sub_4D85E 0x04D85Eu
-#define SYM_sub_4D876 0x04D876u
-#define SYM_sub_4D8C2 0x04D8C2u
-#define SYM_sub_4D8D4 0x04D8D4u
-#define SYM_sub_4D8FA 0x04D8FAu
-#define SYM_sub_4DA8C 0x04DA8Cu
-#define SYM_sub_4DAEE 0x04DAEEu
-#define SYM_sub_4DB50 0x04DB50u
-#define SYM_sub_4DB7C 0x04DB7Cu
-#define SYM_sub_4DB88 0x04DB88u
-#define SYM_sub_4DBA4 0x04DBA4u
-#define SYM_sub_4DBB0 0x04DBB0u
-#define SYM_sub_4DBDE 0x04DBDEu
-#define SYM_sub_4DCDC 0x04DCDCu
+#define SYM_BugmaxTailArm 0x04D85Eu
+#define SYM_BugmaxGrab 0x04D876u
+#define SYM_BugmaxGrabEnd 0x04D8C2u
+#define SYM_BugmaxHits 0x04D8D4u
+#define SYM_BugmaxHit 0x04D8FAu
+#define SYM_BugmaxKeepOn 0x04DA8Cu
+#define SYM_BugmaxTint 0x04DAEEu
+#define SYM_BugmaxHeadFlap 0x04DB50u
+#define SYM_BugmaxPolar 0x04DB7Cu
+#define SYM_BugmaxPolarAt 0x04DB88u
+#define SYM_BugmaxFlyStep 0x04DBA4u
+#define SYM_BugmaxBob 0x04DBB0u
+#define SYM_BugmaxChaseX 0x04DBDEu
+#define SYM_BugmaxChaseY 0x04DCDCu
 #define SYM_sub_4DDD2 0x04DDD2u
 #define SYM_sub_4E060 0x04E060u
 #define SYM_sub_4E2A0 0x04E2A0u
@@ -6945,74 +6945,74 @@ static const struct sym rom_syms[] = {
     { 0x04BD52u, "DestroyerFrame" },
     { 0x04BDFEu, "DestroyerScrollTop" },
     { 0x04BE16u, "DestroyerSparks" },
-    { 0x04BEBCu, "sub_4BEBC" },
-    { 0x04BEF0u, "sub_4BEF0" },
-    { 0x04C008u, "sub_4C008" },
-    { 0x04C09Au, "sub_4C09A" },
-    { 0x04C0FCu, "sub_4C0FC" },
-    { 0x04C43Cu, "sub_4C43C" },
-    { 0x04C5E6u, "sub_4C5E6" },
-    { 0x04C602u, "sub_4C602" },
-    { 0x04C614u, "sub_4C614" },
-    { 0x04C644u, "sub_4C644" },
-    { 0x04C65Eu, "sub_4C65E" },
-    { 0x04C682u, "sub_4C682" },
-    { 0x04C6BEu, "sub_4C6BE" },
-    { 0x04C734u, "sub_4C734" },
-    { 0x04C778u, "sub_4C778" },
-    { 0x04C794u, "sub_4C794" },
-    { 0x04C7DCu, "sub_4C7DC" },
-    { 0x04C806u, "sub_4C806" },
-    { 0x04C82Cu, "sub_4C82C" },
-    { 0x04C884u, "sub_4C884" },
-    { 0x04C8C4u, "sub_4C8C4" },
-    { 0x04C8DEu, "sub_4C8DE" },
-    { 0x04C90Cu, "sub_4C90C" },
-    { 0x04C938u, "sub_4C938" },
-    { 0x04C954u, "sub_4C954" },
-    { 0x04CB4Eu, "sub_4CB4E" },
-    { 0x04CB72u, "sub_4CB72" },
-    { 0x04CBFEu, "sub_4CBFE" },
-    { 0x04CC2Au, "sub_4CC2A" },
-    { 0x04CC54u, "sub_4CC54" },
-    { 0x04CC72u, "sub_4CC72" },
-    { 0x04CCAAu, "sub_4CCAA" },
+    { 0x04BEBCu, "Bugmax" },
+    { 0x04BEF0u, "BugmaxWalk" },
+    { 0x04C008u, "BugmaxCurl" },
+    { 0x04C09Au, "BugmaxLaunch" },
+    { 0x04C0FCu, "BugmaxFly" },
+    { 0x04C43Cu, "BugmaxState00" },
+    { 0x04C5E6u, "BugmaxChunksWhole" },
+    { 0x04C602u, "BugmaxState02" },
+    { 0x04C614u, "BugmaxState04" },
+    { 0x04C644u, "BugmaxState06" },
+    { 0x04C65Eu, "BugmaxState08" },
+    { 0x04C682u, "BugmaxState0A" },
+    { 0x04C6BEu, "BugmaxDebris" },
+    { 0x04C734u, "BugmaxState0C" },
+    { 0x04C778u, "BugmaxState0E" },
+    { 0x04C794u, "BugmaxState10" },
+    { 0x04C7DCu, "BugmaxLegsSpread" },
+    { 0x04C806u, "BugmaxLegsAlign" },
+    { 0x04C82Cu, "BugmaxHeadPicture" },
+    { 0x04C884u, "BugmaxState12" },
+    { 0x04C8C4u, "BugmaxState14" },
+    { 0x04C8DEu, "BugmaxState16" },
+    { 0x04C90Cu, "BugmaxJitterX" },
+    { 0x04C938u, "BugmaxChunksGone" },
+    { 0x04C954u, "BugmaxState18" },
+    { 0x04CB4Eu, "BugmaxState1A" },
+    { 0x04CB72u, "BugmaxState1C" },
+    { 0x04CBFEu, "BugmaxState1E" },
+    { 0x04CC2Au, "BugmaxState20" },
+    { 0x04CC54u, "BugmaxState22" },
+    { 0x04CC72u, "BugmaxState24" },
+    { 0x04CCAAu, "BugmaxPattern" },
     { 0x04CCC0u, "sub_4CCC0" },
-    { 0x04CCDCu, "sub_4CCDC" },
-    { 0x04CCFCu, "sub_4CCFC" },
-    { 0x04CD68u, "sub_4CD68" },
-    { 0x04CD9Cu, "sub_4CD9C" },
-    { 0x04CDACu, "sub_4CDAC" },
-    { 0x04CDE2u, "sub_4CDE2" },
-    { 0x04CDFEu, "sub_4CDFE" },
-    { 0x04CE1Eu, "sub_4CE1E" },
-    { 0x04CE4Au, "sub_4CE4A" },
-    { 0x04CE62u, "sub_4CE62" },
-    { 0x04CE92u, "sub_4CE92" },
-    { 0x04CEB8u, "sub_4CEB8" },
-    { 0x04CECEu, "sub_4CECE" },
-    { 0x04CF80u, "sub_4CF80" },
-    { 0x04CFA2u, "sub_4CFA2" },
-    { 0x04CFB6u, "sub_4CFB6" },
-    { 0x04CFD4u, "sub_4CFD4" },
-    { 0x04CFE4u, "sub_4CFE4" },
-    { 0x04D04Cu, "sub_4D04C" },
-    { 0x04D0AEu, "sub_4D0AE" },
-    { 0x04D0BEu, "sub_4D0BE" },
-    { 0x04D0D4u, "sub_4D0D4" },
-    { 0x04D14Eu, "sub_4D14E" },
-    { 0x04D186u, "sub_4D186" },
-    { 0x04D19Cu, "sub_4D19C" },
-    { 0x04D1BCu, "sub_4D1BC" },
-    { 0x04D1DCu, "sub_4D1DC" },
-    { 0x04D1F2u, "sub_4D1F2" },
-    { 0x04D1FEu, "sub_4D1FE" },
-    { 0x04D228u, "sub_4D228" },
-    { 0x04D27Eu, "sub_4D27E" },
-    { 0x04D304u, "sub_4D304" },
-    { 0x04D374u, "sub_4D374" },
-    { 0x04D380u, "sub_4D380" },
-    { 0x04D39Eu, "sub_4D39E" },
+    { 0x04CCDCu, "BugmaxPatternBombs" },
+    { 0x04CCFCu, "BugmaxPatternHatch" },
+    { 0x04CD68u, "BugmaxPatternHover" },
+    { 0x04CD9Cu, "BugmaxState26" },
+    { 0x04CDACu, "BugmaxState28" },
+    { 0x04CDE2u, "BugmaxState2A" },
+    { 0x04CDFEu, "BugmaxState2C" },
+    { 0x04CE1Eu, "BugmaxState2E" },
+    { 0x04CE4Au, "BugmaxState30" },
+    { 0x04CE62u, "BugmaxState32" },
+    { 0x04CE92u, "BugmaxState34" },
+    { 0x04CEB8u, "BugmaxState36" },
+    { 0x04CECEu, "BugmaxState38" },
+    { 0x04CF80u, "BugmaxState3A" },
+    { 0x04CFA2u, "BugmaxState3C" },
+    { 0x04CFB6u, "BugmaxState3E" },
+    { 0x04CFD4u, "BugmaxState40" },
+    { 0x04CFE4u, "BugmaxState42" },
+    { 0x04D04Cu, "BugmaxTailSpread" },
+    { 0x04D0AEu, "BugmaxState44" },
+    { 0x04D0BEu, "BugmaxState46" },
+    { 0x04D0D4u, "BugmaxState48" },
+    { 0x04D14Eu, "BugmaxState4A" },
+    { 0x04D186u, "BugmaxState4C" },
+    { 0x04D19Cu, "BugmaxState4E" },
+    { 0x04D1BCu, "BugmaxState50" },
+    { 0x04D1DCu, "BugmaxState52" },
+    { 0x04D1F2u, "BugmaxState54" },
+    { 0x04D1FEu, "BugmaxState56" },
+    { 0x04D228u, "BugmaxState58" },
+    { 0x04D27Eu, "BugmaxState5A" },
+    { 0x04D304u, "BugmaxState5C" },
+    { 0x04D374u, "BugmaxState5E" },
+    { 0x04D380u, "BugmaxState60" },
+    { 0x04D39Eu, "BugmaxState62" },
     { 0x04D3C4u, "BugmaxWreck" },
     { 0x04D444u, "BugmaxPod" },
     { 0x04D462u, "BugmaxPodInit" },
@@ -7032,20 +7032,20 @@ static const struct sym rom_syms[] = {
     { 0x04D79Cu, "BugmaxBomb" },
     { 0x04D7DAu, "BugmaxBombInit" },
     { 0x04D7E4u, "BugmaxBombBounce" },
-    { 0x04D85Eu, "sub_4D85E" },
-    { 0x04D876u, "sub_4D876" },
-    { 0x04D8C2u, "sub_4D8C2" },
-    { 0x04D8D4u, "sub_4D8D4" },
-    { 0x04D8FAu, "sub_4D8FA" },
-    { 0x04DA8Cu, "sub_4DA8C" },
-    { 0x04DAEEu, "sub_4DAEE" },
-    { 0x04DB50u, "sub_4DB50" },
-    { 0x04DB7Cu, "sub_4DB7C" },
-    { 0x04DB88u, "sub_4DB88" },
-    { 0x04DBA4u, "sub_4DBA4" },
-    { 0x04DBB0u, "sub_4DBB0" },
-    { 0x04DBDEu, "sub_4DBDE" },
-    { 0x04DCDCu, "sub_4DCDC" },
+    { 0x04D85Eu, "BugmaxTailArm" },
+    { 0x04D876u, "BugmaxGrab" },
+    { 0x04D8C2u, "BugmaxGrabEnd" },
+    { 0x04D8D4u, "BugmaxHits" },
+    { 0x04D8FAu, "BugmaxHit" },
+    { 0x04DA8Cu, "BugmaxKeepOn" },
+    { 0x04DAEEu, "BugmaxTint" },
+    { 0x04DB50u, "BugmaxHeadFlap" },
+    { 0x04DB7Cu, "BugmaxPolar" },
+    { 0x04DB88u, "BugmaxPolarAt" },
+    { 0x04DBA4u, "BugmaxFlyStep" },
+    { 0x04DBB0u, "BugmaxBob" },
+    { 0x04DBDEu, "BugmaxChaseX" },
+    { 0x04DCDCu, "BugmaxChaseY" },
     { 0x04DDD2u, "sub_4DDD2" },
     { 0x04E060u, "sub_4E060" },
     { 0x04E2A0u, "sub_4E2A0" },

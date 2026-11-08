@@ -220,7 +220,88 @@ void DestroyerFrame(uint16_t a0, uint16_t angle);                     /* $04BD52
 void DestroyerScrollTop(void);                                        /* $04BDFE */
 void DestroyerSparks(uint16_t obj);                                   /* $04BE16 a5 */
 
-/* ---- Bugmax's pieces, stage 12 (bosses2_bugmax.c) ---- */
+/* ---- Bugmax, stage 12's boss, and its pieces (bosses2_bugmax.c) ---- */
+void Bugmax(uint16_t obj);                                            /* $04BEBC a5 */
+void BugmaxWalk(uint16_t obj);                                        /* $04BEF0 a5 */
+void BugmaxCurl(uint16_t obj);                                        /* $04C008 a5 */
+void BugmaxLaunch(uint16_t obj);                                      /* $04C09A a5 */
+void BugmaxFly(uint16_t obj);                                         /* $04C0FC a5 */
+void BugmaxState00(uint16_t obj);                                     /* $04C43C a5 */
+void BugmaxState02(uint16_t obj);                                     /* $04C602 a5 */
+void BugmaxState04(uint16_t obj);                                     /* $04C614 a5 */
+void BugmaxState06(uint16_t obj);                                     /* $04C644 a5 */
+void BugmaxState08(uint16_t obj);                                     /* $04C65E a5 */
+void BugmaxState0A(uint16_t obj);                                     /* $04C682 a5 */
+void BugmaxState0C(uint16_t obj);                                     /* $04C734 a5 */
+void BugmaxState0E(uint16_t obj);                                     /* $04C778 a5 */
+void BugmaxState10(uint16_t obj);                                     /* $04C794 a5 */
+void BugmaxState12(uint16_t obj);                                     /* $04C884 a5 */
+void BugmaxState14(uint16_t obj);                                     /* $04C8C4 a5 */
+void BugmaxState16(uint16_t obj);                                     /* $04C8DE a5 */
+void BugmaxState18(uint16_t obj);                                     /* $04C954 a5 */
+void BugmaxState1A(uint16_t obj);                                     /* $04CB4E a5 */
+void BugmaxState1C(uint16_t obj);                                     /* $04CB72 a5 */
+void BugmaxState1E(uint16_t obj);                                     /* $04CBFE a5 */
+void BugmaxState20(uint16_t obj);                                     /* $04CC2A a5 */
+void BugmaxState22(uint16_t obj);                                     /* $04CC54 a5 */
+void BugmaxState24(uint16_t obj);                                     /* $04CC72 a5 */
+void BugmaxState26(uint16_t obj);                                     /* $04CD9C a5 */
+void BugmaxState28(uint16_t obj);                                     /* $04CDAC a5 */
+void BugmaxState2A(uint16_t obj);                                     /* $04CDE2 a5 */
+void BugmaxState2C(uint16_t obj);                                     /* $04CDFE a5 */
+void BugmaxState2E(uint16_t obj);                                     /* $04CE1E a5 */
+void BugmaxState30(uint16_t obj);                                     /* $04CE4A a5 */
+void BugmaxState32(uint16_t obj);                                     /* $04CE62 a5 */
+void BugmaxState34(uint16_t obj);                                     /* $04CE92 a5 */
+void BugmaxState36(uint16_t obj);                                     /* $04CEB8 a5 */
+void BugmaxState38(uint16_t obj);                                     /* $04CECE a5 */
+void BugmaxState3A(uint16_t obj);                                     /* $04CF80 a5 */
+void BugmaxState3C(uint16_t obj);                                     /* $04CFA2 a5 */
+void BugmaxState3E(uint16_t obj);                                     /* $04CFB6 a5 */
+void BugmaxState40(uint16_t obj);                                     /* $04CFD4 a5 */
+void BugmaxState42(uint16_t obj);                                     /* $04CFE4 a5 */
+void BugmaxState44(uint16_t obj);                                     /* $04D0AE a5 */
+void BugmaxState46(uint16_t obj);                                     /* $04D0BE a5 */
+void BugmaxState48(uint16_t obj);                                     /* $04D0D4 a5 */
+void BugmaxState4A(uint16_t obj);                                     /* $04D14E a5 */
+void BugmaxState4C(uint16_t obj);                                     /* $04D186 a5 */
+void BugmaxState4E(uint16_t obj);                                     /* $04D19C a5 */
+void BugmaxState50(uint16_t obj);                                     /* $04D1BC a5 */
+void BugmaxState52(uint16_t obj);                                     /* $04D1DC a5 */
+void BugmaxState54(uint16_t obj);                                     /* $04D1F2 a5 */
+void BugmaxState56(uint16_t obj);                                     /* $04D1FE a5 */
+void BugmaxState58(uint16_t obj);                                     /* $04D228 a5 */
+void BugmaxState5A(uint16_t obj);                                     /* $04D27E a5 */
+void BugmaxState5C(uint16_t obj);                                     /* $04D304 a5 */
+void BugmaxState5E(uint16_t obj);                                     /* $04D374 a5 */
+void BugmaxState60(uint16_t obj);                                     /* $04D380 a5 */
+void BugmaxState62(uint16_t obj);                                     /* $04D39E a5 */
+void BugmaxChunksWhole(void);                                         /* $04C5E6 */
+void BugmaxChunksGone(void);                                          /* $04C938 */
+void BugmaxDebris(uint16_t count);                                    /* $04C6BE d0.w */
+void BugmaxLegsSpread(uint16_t step);                                 /* $04C7DC d0.w */
+void BugmaxLegsAlign(void);                                           /* $04C806 */
+void BugmaxHeadPicture(uint16_t a0);                                  /* $04C82C a0 */
+void BugmaxJitterX(uint16_t obj);                                     /* $04C90C a5 */
+void BugmaxPattern(uint16_t obj);                                     /* $04CCAA a5 */
+void BugmaxPatternHover(uint16_t obj);                                /* $04CD68 a5 */
+void BugmaxPatternBombs(uint16_t obj);                                /* $04CCDC a5 */
+void BugmaxPatternHatch(uint16_t obj);                                /* $04CCFC a5 */
+void BugmaxTailSpread(void);                                          /* $04D04C */
+void BugmaxTailArm(void);                                             /* $04D85E */
+void BugmaxGrab(void);                                                /* $04D876 */
+void BugmaxGrabEnd(void);                                             /* $04D8C2 */
+void BugmaxHits(uint16_t obj);                                        /* $04D8D4 a5 */
+void BugmaxHit(uint16_t obj);                                         /* $04D8FA a5 */
+void BugmaxKeepOn(void);                                              /* $04DA8C */
+void BugmaxTint(void);                                                /* $04DAEE */
+void BugmaxHeadFlap(void);                                            /* $04DB50 */
+uint32_t BugmaxPolar(uint16_t a0, uint32_t x, uint32_t y, uint32_t *py);/* $04DB7C a0, d3, d4 -> d0, d1 */
+uint32_t BugmaxPolarAt(uint16_t angle, uint16_t radius, uint32_t x, uint32_t y, uint32_t *py);/* $04DB88 d0.w, d2.w, d3, d4 -> d0, d1 */
+uint32_t BugmaxFlyStep(uint16_t obj);                                 /* $04DBA4 a5 -> a0 */
+uint32_t BugmaxBob(void);                                             /* $04DBB0 -> a0 */
+void BugmaxChaseX(uint32_t a0, uint16_t obj);                         /* $04DBDE a0, a5 */
+void BugmaxChaseY(uint16_t obj);                                      /* $04DCDC a5 */
 void BugmaxWreck(uint16_t obj);                                       /* $04D3C4 a5 */
 void BugmaxPod(uint16_t obj);                                         /* $04D444 a5 */
 void BugmaxPodInit(uint16_t obj);                                     /* $04D462 a5 */
