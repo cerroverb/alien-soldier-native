@@ -43,3 +43,11 @@ VOID_STUB(sub_1FBEC)
 VOID_STUB(sub_11292)
 VOID_STUB(sub_11722)
 VOID_STUB(sub_1B8CA)
+/* a free object slot, Z set when found, a0 the slot */
+STUB int sub_1C050(uint32_t *a0)
+{
+    TAKE_RET(sub_1C050, 0);
+    replay_apply(c);
+    *a0 = c->regs_out[R_A0];
+    return CCR_Z(c);
+}
