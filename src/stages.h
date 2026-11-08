@@ -54,6 +54,7 @@ void BeginTransition(uint32_t data);                                 /* $0116A8 
 
 void StageJobs(uint32_t list);                                       /* $012734 a0 */
 void LoadCommonGraphics(void);                                       /* $01176A */
+int16_t FontRowDma(void);                                            /* $0111DA -> d0.w */
 void LoadStageGraphics(void);                                        /* $011722 */
 void StageGraphics0(void);                                           /* $011780 */
 void StageGraphics3(void);                                           /* $0117E2 */

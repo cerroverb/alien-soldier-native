@@ -81,7 +81,7 @@ void DrawTextTall(uint16_t tile, uint16_t vram, uint32_t text)
 
 /* $004614. DrawTextTall, the second row wrapping back $1000 when it is past $5000 (bit 13 of
  * the command aside). */
-void DrawText(uint16_t tile, uint16_t vram, uint32_t text)
+uint16_t DrawText(uint16_t tile, uint16_t vram, uint32_t text)
 {
     uint16_t n = text_row(tile, text);
     bottom_row(n);
@@ -89,6 +89,7 @@ void DrawText(uint16_t tile, uint16_t vram, uint32_t text)
     vram = (uint16_t)(vram + 0x80);
     if ((int16_t)(uint16_t)((vram & 0xDFFF) - 0x5000) >= 0) vram = (uint16_t)(vram - 0x1000);
     QueueRowDma(n, vram);
+    return (uint16_t)(n * 2);                      /* (d3 as QueueRowDma leaves it, the length doubled) */
 }
 
 /* $004386. The last `digits` digits of a BCD number (1 to 8, another count, all 8), its leading

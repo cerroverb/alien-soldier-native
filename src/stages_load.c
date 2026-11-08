@@ -1,6 +1,8 @@
 /* Stage loading, the game's tiles sent straight to VRAM, the start of a transition. */
 #include "game.h"
 
+#define FONT_TILES 0x0ED7A4u          /* the font's tiles in ROM (the stage messages') */
+
 #define REG(n) (v_vdpRegs + 2 * (n))
 #define GAME_TILES 0x0ED7A4          /* the game's tiles in the cartridge */
 #define PLAYER 0xA400
@@ -78,6 +80,35 @@ void StageJobs(uint32_t list)
 
 /* $01176A. The graphics every stage has (a command list). */
 void LoadCommonGraphics(void) { RunCommands(0x11776); }
+
+/* $0111DA. A row of the font's tiles ($80 bytes from FONT_TILES + the row's offset) into the DMA
+ * queue, to the font's VRAM address, both move on $400, the rows to go one less. Returns the
+ * rows left as the 68k's N flag sees them (negative, done, nothing queued then). */
+int16_t FontRowDma(void)
+{
+    if ((int16_t)rd16(0x8148) < 0) return (int16_t)rd16(0x8148);
+    uint16_t q = rd16(v_dmaQueue), vram = rd16(0x8146);
+    uint16_t cmd = (uint16_t)((vram & 0x3FFE) + 0x4000), high = (uint16_t)(((vram & 0xC000) >> 14) + 0x80);
+    q -= 2; wr16(q, high);
+    q -= 2; wr16(q, cmd);
+    uint32_t src = (FONT_TILES + rd16(0x814A)) >> 1;
+    wr32(v_scratch, src);
+    uint8_t s2 = rd8((uint16_t)(v_scratch + 2)), s3 = rd8((uint16_t)(v_scratch + 1)) & 0x7F;
+    q -= 1; wr8(q, (uint8_t)src);
+    q -= 1; wr8(q, 0x95);
+    q -= 1; wr8(q, s2);
+    q -= 1; wr8(q, 0x96);
+    q -= 1; wr8(q, s3);
+    q -= 1; wr8(q, 0x97);
+    q -= 2; wr16(q, 0x8F02);
+    q -= 4; wr32(q, 0x94029300);
+    wr16(v_dmaQueue, q);
+    wr16(0x8146, (uint16_t)(vram + 0x400));
+    wr16(0x814A, (uint16_t)(rd16(0x814A) + 0x400));
+    wr16(0x8148, (uint16_t)(rd16(0x8148) - 1));
+    reg_d2 = (reg_d2 & 0xFFFFFF00u) | s2;                    /* (d2, the source's middle byte) */
+    return (int16_t)rd16(0x8148);
+}
 
 /* $011722. The common graphics, then the stage's (the table at $11736). */
 void LoadStageGraphics(void)
