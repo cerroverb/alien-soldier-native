@@ -690,62 +690,62 @@
 #define SYM_PlayerHitHostiles 0x013E9Au
 #define SYM_SpecialHitsTargets 0x01400Cu
 #define SYM_StrikersHitTargets 0x014190u
-#define SYM_sub_142D8 0x0142D8u
-#define SYM_sub_142EC 0x0142ECu
-#define SYM_sub_14304 0x014304u
-#define SYM_sub_14386 0x014386u
-#define SYM_sub_14416 0x014416u
+#define SYM_PlatformsCheck 0x0142D8u
+#define SYM_PlatformContact 0x0142ECu
+#define SYM_PlatformLand 0x014304u
+#define SYM_PlatformStand 0x014386u
+#define SYM_PlatformUnder 0x014416u
 #define SYM_CountKill 0x0144A6u
-#define SYM_sub_144CC 0x0144CCu
-#define SYM_sub_144EA 0x0144EAu
-#define SYM_sub_144F2 0x0144F2u
-#define SYM_sub_14534 0x014534u
-#define SYM_sub_14548 0x014548u
-#define SYM_sub_1458A 0x01458Au
-#define SYM_sub_1459A 0x01459Au
-#define SYM_sub_145F4 0x0145F4u
-#define SYM_sub_14648 0x014648u
-#define SYM_sub_1468A 0x01468Au
-#define SYM_sub_146FC 0x0146FCu
-#define SYM_sub_14760 0x014760u
-#define SYM_sub_1483A 0x01483Au
-#define SYM_sub_1490A 0x01490Au
-#define SYM_sub_1497C 0x01497Cu
-#define SYM_sub_14AF8 0x014AF8u
-#define SYM_sub_14B5A 0x014B5Au
-#define SYM_sub_14C72 0x014C72u
-#define SYM_sub_14C86 0x014C86u
-#define SYM_sub_14CAA 0x014CAAu
-#define SYM_sub_14CB2 0x014CB2u
-#define SYM_sub_14CC4 0x014CC4u
-#define SYM_sub_14CCE 0x014CCEu
-#define SYM_sub_14CD6 0x014CD6u
-#define SYM_sub_14CE8 0x014CE8u
-#define SYM_sub_14CEC 0x014CECu
-#define SYM_sub_14D08 0x014D08u
-#define SYM_sub_14D1A 0x014D1Au
-#define SYM_sub_14D2C 0x014D2Cu
-#define SYM_sub_14D3E 0x014D3Eu
-#define SYM_sub_14D50 0x014D50u
-#define SYM_sub_14D54 0x014D54u
-#define SYM_sub_14D7A 0x014D7Au
-#define SYM_sub_14D8A 0x014D8Au
-#define SYM_sub_14D9C 0x014D9Cu
-#define SYM_sub_14DD6 0x014DD6u
-#define SYM_sub_14DF8 0x014DF8u
-#define SYM_sub_14DFC 0x014DFCu
-#define SYM_sub_14E00 0x014E00u
-#define SYM_sub_14E04 0x014E04u
-#define SYM_sub_14E20 0x014E20u
-#define SYM_sub_14E34 0x014E34u
-#define SYM_sub_14E44 0x014E44u
-#define SYM_sub_14E88 0x014E88u
-#define SYM_sub_14EAA 0x014EAAu
-#define SYM_sub_14EAE 0x014EAEu
-#define SYM_sub_14EB2 0x014EB2u
-#define SYM_sub_14EB6 0x014EB6u
-#define SYM_sub_14ED2 0x014ED2u
-#define SYM_sub_14EEA 0x014EEAu
+#define SYM_TileUnder 0x0144CCu
+#define SYM_TileNear 0x0144EAu
+#define SYM_TileAt 0x0144F2u
+#define SYM_AlignUp 0x014534u
+#define SYM_AlignDown 0x014548u
+#define SYM_TerrainAtFrom 0x01458Au
+#define SYM_TerrainAt 0x01459Au
+#define SYM_WallUnder 0x0145F4u
+#define SYM_TerrainSides 0x014648u
+#define SYM_TerrainSidesTall 0x01468Au
+#define SYM_TerrainDown 0x0146FCu
+#define SYM_TerrainDownFalling 0x014760u
+#define SYM_TerrainUpRising 0x01483Au
+#define SYM_FeetLeft 0x01490Au
+#define SYM_FeetRight 0x01497Cu
+#define SYM_HeadLeft 0x014AF8u
+#define SYM_HeadRight 0x014B5Au
+#define SYM_SnapDown 0x014C72u
+#define SYM_SnapUp 0x014C86u
+#define SYM_Slope14CAA 0x014CAAu
+#define SYM_Slope14CB2 0x014CB2u
+#define SYM_Slope14CC4 0x014CC4u
+#define SYM_Slope14CCE 0x014CCEu
+#define SYM_Slope14CD6 0x014CD6u
+#define SYM_SlopeHalf8 0x014CE8u
+#define SYM_SlopeHalf4 0x014CECu
+#define SYM_Slope14D08 0x014D08u
+#define SYM_Slope14D1A 0x014D1Au
+#define SYM_Slope14D2C 0x014D2Cu
+#define SYM_Slope14D3E 0x014D3Eu
+#define SYM_SlopeEven4 0x014D50u
+#define SYM_SlopeEven0 0x014D54u
+#define SYM_Slope14D7A 0x014D7Au
+#define SYM_Slope14D8A 0x014D8Au
+#define SYM_Slope14D9C 0x014D9Cu
+#define SYM_Slope14DD6 0x014DD6u
+#define SYM_SlopeQuarter8 0x014DF8u
+#define SYM_SlopeQuarter6 0x014DFCu
+#define SYM_SlopeQuarter4 0x014E00u
+#define SYM_SlopeQuarter2 0x014E04u
+#define SYM_Slope14E20 0x014E20u
+#define SYM_Slope14E34 0x014E34u
+#define SYM_Slope14E44 0x014E44u
+#define SYM_Slope14E88 0x014E88u
+#define SYM_SlopeQuarterUp5 0x014EAAu
+#define SYM_SlopeQuarterUp3 0x014EAEu
+#define SYM_SlopeQuarterUp1 0x014EB2u
+#define SYM_SlopeQuarterUpM1 0x014EB6u
+#define SYM_WallRight 0x014ED2u
+#define SYM_WallLeft 0x014EEAu
 #define SYM_sub_14F06 0x014F06u
 #define SYM_sub_14F98 0x014F98u
 #define SYM_sub_15052 0x015052u
@@ -4397,62 +4397,62 @@ static const struct sym rom_syms[] = {
     { 0x013E9Au, "PlayerHitHostiles" },
     { 0x01400Cu, "SpecialHitsTargets" },
     { 0x014190u, "StrikersHitTargets" },
-    { 0x0142D8u, "sub_142D8" },
-    { 0x0142ECu, "sub_142EC" },
-    { 0x014304u, "sub_14304" },
-    { 0x014386u, "sub_14386" },
-    { 0x014416u, "sub_14416" },
+    { 0x0142D8u, "PlatformsCheck" },
+    { 0x0142ECu, "PlatformContact" },
+    { 0x014304u, "PlatformLand" },
+    { 0x014386u, "PlatformStand" },
+    { 0x014416u, "PlatformUnder" },
     { 0x0144A6u, "CountKill" },
-    { 0x0144CCu, "sub_144CC" },
-    { 0x0144EAu, "sub_144EA" },
-    { 0x0144F2u, "sub_144F2" },
-    { 0x014534u, "sub_14534" },
-    { 0x014548u, "sub_14548" },
-    { 0x01458Au, "sub_1458A" },
-    { 0x01459Au, "sub_1459A" },
-    { 0x0145F4u, "sub_145F4" },
-    { 0x014648u, "sub_14648" },
-    { 0x01468Au, "sub_1468A" },
-    { 0x0146FCu, "sub_146FC" },
-    { 0x014760u, "sub_14760" },
-    { 0x01483Au, "sub_1483A" },
-    { 0x01490Au, "sub_1490A" },
-    { 0x01497Cu, "sub_1497C" },
-    { 0x014AF8u, "sub_14AF8" },
-    { 0x014B5Au, "sub_14B5A" },
-    { 0x014C72u, "sub_14C72" },
-    { 0x014C86u, "sub_14C86" },
-    { 0x014CAAu, "sub_14CAA" },
-    { 0x014CB2u, "sub_14CB2" },
-    { 0x014CC4u, "sub_14CC4" },
-    { 0x014CCEu, "sub_14CCE" },
-    { 0x014CD6u, "sub_14CD6" },
-    { 0x014CE8u, "sub_14CE8" },
-    { 0x014CECu, "sub_14CEC" },
-    { 0x014D08u, "sub_14D08" },
-    { 0x014D1Au, "sub_14D1A" },
-    { 0x014D2Cu, "sub_14D2C" },
-    { 0x014D3Eu, "sub_14D3E" },
-    { 0x014D50u, "sub_14D50" },
-    { 0x014D54u, "sub_14D54" },
-    { 0x014D7Au, "sub_14D7A" },
-    { 0x014D8Au, "sub_14D8A" },
-    { 0x014D9Cu, "sub_14D9C" },
-    { 0x014DD6u, "sub_14DD6" },
-    { 0x014DF8u, "sub_14DF8" },
-    { 0x014DFCu, "sub_14DFC" },
-    { 0x014E00u, "sub_14E00" },
-    { 0x014E04u, "sub_14E04" },
-    { 0x014E20u, "sub_14E20" },
-    { 0x014E34u, "sub_14E34" },
-    { 0x014E44u, "sub_14E44" },
-    { 0x014E88u, "sub_14E88" },
-    { 0x014EAAu, "sub_14EAA" },
-    { 0x014EAEu, "sub_14EAE" },
-    { 0x014EB2u, "sub_14EB2" },
-    { 0x014EB6u, "sub_14EB6" },
-    { 0x014ED2u, "sub_14ED2" },
-    { 0x014EEAu, "sub_14EEA" },
+    { 0x0144CCu, "TileUnder" },
+    { 0x0144EAu, "TileNear" },
+    { 0x0144F2u, "TileAt" },
+    { 0x014534u, "AlignUp" },
+    { 0x014548u, "AlignDown" },
+    { 0x01458Au, "TerrainAtFrom" },
+    { 0x01459Au, "TerrainAt" },
+    { 0x0145F4u, "WallUnder" },
+    { 0x014648u, "TerrainSides" },
+    { 0x01468Au, "TerrainSidesTall" },
+    { 0x0146FCu, "TerrainDown" },
+    { 0x014760u, "TerrainDownFalling" },
+    { 0x01483Au, "TerrainUpRising" },
+    { 0x01490Au, "FeetLeft" },
+    { 0x01497Cu, "FeetRight" },
+    { 0x014AF8u, "HeadLeft" },
+    { 0x014B5Au, "HeadRight" },
+    { 0x014C72u, "SnapDown" },
+    { 0x014C86u, "SnapUp" },
+    { 0x014CAAu, "Slope14CAA" },
+    { 0x014CB2u, "Slope14CB2" },
+    { 0x014CC4u, "Slope14CC4" },
+    { 0x014CCEu, "Slope14CCE" },
+    { 0x014CD6u, "Slope14CD6" },
+    { 0x014CE8u, "SlopeHalf8" },
+    { 0x014CECu, "SlopeHalf4" },
+    { 0x014D08u, "Slope14D08" },
+    { 0x014D1Au, "Slope14D1A" },
+    { 0x014D2Cu, "Slope14D2C" },
+    { 0x014D3Eu, "Slope14D3E" },
+    { 0x014D50u, "SlopeEven4" },
+    { 0x014D54u, "SlopeEven0" },
+    { 0x014D7Au, "Slope14D7A" },
+    { 0x014D8Au, "Slope14D8A" },
+    { 0x014D9Cu, "Slope14D9C" },
+    { 0x014DD6u, "Slope14DD6" },
+    { 0x014DF8u, "SlopeQuarter8" },
+    { 0x014DFCu, "SlopeQuarter6" },
+    { 0x014E00u, "SlopeQuarter4" },
+    { 0x014E04u, "SlopeQuarter2" },
+    { 0x014E20u, "Slope14E20" },
+    { 0x014E34u, "Slope14E34" },
+    { 0x014E44u, "Slope14E44" },
+    { 0x014E88u, "Slope14E88" },
+    { 0x014EAAu, "SlopeQuarterUp5" },
+    { 0x014EAEu, "SlopeQuarterUp3" },
+    { 0x014EB2u, "SlopeQuarterUp1" },
+    { 0x014EB6u, "SlopeQuarterUpM1" },
+    { 0x014ED2u, "WallRight" },
+    { 0x014EEAu, "WallLeft" },
     { 0x014F06u, "sub_14F06" },
     { 0x014F98u, "sub_14F98" },
     { 0x015052u, "sub_15052" },
