@@ -287,6 +287,8 @@
 00B156 ResultBonusWait
 00B16C ResultBonusApart
 00B18C ResultBonusAdd        # the time bonus added to the score
+00AEE4 MessageNumber
+00AFB8 MessageBlinkWord
 
 # ---- work RAM
 FFF700 v_dmaCommand          # a DMA's command, written out from here as two words
