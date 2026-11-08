@@ -30,6 +30,76 @@ void ShipDefeat(uint16_t obj);                                       /* $03D6DA 
 void ShipBreakUp(uint16_t obj);                                      /* $03D726 a5 */
 void ShipSteer(uint16_t obj);                                        /* $03D78C a5 */
 
+/* ---- Xi-Tiger (bosses_tiger.c) ---- */
+void XiTiger(uint16_t obj);                                          /* $03D814 a5 */
+void TigerClear(uint16_t obj);                                       /* $03D8B2 a5 */
+void TigerStart(uint16_t obj);                                       /* $03D8CE a5 */
+void TigerDrop(uint16_t obj);                                        /* $03D9D0 a5 */
+void TigerLand(uint16_t obj);                                        /* $03DA3E a5 */
+void TigerRoar(uint16_t obj);                                        /* $03DA72 a5 */
+void TigerWaitTimer(uint16_t obj);                                   /* $03DA94 a5 */
+void TigerIdle(uint16_t obj);                                        /* $03DB48 a5 */
+void TigerChargeWind(uint16_t obj);                                  /* $03DBE6 a5 */
+void TigerCharge(uint16_t obj);                                      /* $03DC32 a5 */
+void TigerPounceWait(uint16_t obj);                                  /* $03DCA8 a5 */
+void TigerSwipe(uint16_t obj);                                       /* $03DCE6 a5 */
+void TigerLeapCrouch(uint16_t obj);                                  /* $03DD8C a5 */
+void TigerLeapUp(uint16_t obj);                                      /* $03DDC4 a5 */
+void TigerLeapFall(uint16_t obj);                                    /* $03DE08 a5 */
+void TigerLeapLand(uint16_t obj);                                    /* $03DE70 a5 */
+void TigerDefeatStart(uint16_t obj);                                 /* (loc_3DEBA, in XiTiger) */
+void TigerDefeatFly(uint16_t obj);                                   /* $03DF12 a5 */
+void TigerDefeatShake(uint16_t obj);                                 /* $03DF7C a5 */
+void TigerDefeatTint(uint16_t obj);                                  /* $03DFD2 a5 */
+void TigerDefeatHold(uint16_t obj);                                  /* $03E014 a5 */
+void TigerDefeatFade(uint16_t obj);                                  /* $03E02E a5 */
+void TigerDefeatGone(uint16_t obj);                                  /* $03E042 a5 */
+void TigerPlace(uint16_t obj);                                       /* $03E050 a5 */
+uint16_t TigerFace(uint16_t obj);                                    /* $03E062 a5 -> d0.w */
+void TigerSides(uint16_t obj);                                       /* $03E076 a5 */
+void TigerMapByFrame(uint16_t obj);                                  /* $03E0DC a5 */
+void TigerFlanks(uint16_t obj);                                      /* $03E0F6 a5 */
+void TigerFlank(uint16_t which, uint16_t slot, uint16_t obj);        /* $03E134 d1.w, a0, a5 */
+void TigerCameraB(uint16_t obj);                                     /* $03E18C a5 */
+void TigerCameraBY(uint16_t obj);                                    /* $03E198 a5 */
+void TigerTint(uint16_t obj);                                        /* $03E1AA a5 */
+void TigerAnimate(uint32_t script, uint16_t obj);                    /* $03E21C a1, a5 */
+void TigerPoseSet(uint16_t frames, uint32_t pose, uint16_t obj);     /* $03E3B0 d3.w, a0, a5 */
+void TigerLayout(uint32_t layout);                                   /* $03E3C6 a0 */
+
+/* ---- Deep Strider (bosses_strider.c) ---- */
+void DeepStrider(uint16_t obj);                                      /* $03E582 a5 */
+void StriderClear(uint16_t obj);                                     /* $03E5F4 a5 */
+void StriderClearObjects(void);                                      /* $03E5FC */
+void StriderStart(uint16_t obj);                                     /* $03E60A a5 */
+void StriderDescend(uint16_t obj);                                   /* $03E6A0 a5 */
+void StriderLandWait(uint16_t obj);                                  /* $03E6E4 a5 */
+void StriderJumpIn(uint16_t obj);                                    /* $03E700 a5 */
+void StriderJumpRest(uint16_t obj);                                  /* $03E71A a5 */
+void StriderHop(uint16_t obj);                                       /* $03E776 a5 */
+void StriderTurnIn(uint16_t obj);                                    /* $03E7B6 a5 */
+void StriderStance(uint16_t obj);                                    /* $03E7E8 a5 */
+void StriderWaitTimer(uint16_t obj);                                 /* $03E7F2 a5 */
+void StriderCrouch(uint16_t obj);                                    /* $03E8A6 a5 */
+void StriderCrouchWait(uint16_t obj);                                /* $03E8CE a5 */
+void StriderLeap(uint16_t obj);                                      /* $03E90A a5 */
+void StriderStand(uint16_t obj);                                     /* $03E99A a5 */
+void StriderFly(uint16_t obj);                                       /* $03EA20 a5 */
+void StriderFlyDown(uint16_t obj);                                   /* $03EAF2 a5 */
+void StriderJumpOver(uint16_t obj);                                  /* $03EB5A a5 */
+void StriderDefeatStart(uint16_t obj);                               /* (loc_3EBCA, in DeepStrider) */
+void StriderDefeatRise(uint16_t obj);                                /* $03EC2E a5 */
+void StriderDefeatFall(uint16_t obj);                                /* $03EC7A a5 */
+void StriderDefeatWait(uint16_t obj);                                /* $03ECB6 a5 */
+void StriderDefeatGone(uint16_t obj);                                /* $03ED18 a5 */
+void StriderDefeatSparks(uint16_t obj);                              /* $03ED26 a5 */
+void StriderDust(uint16_t obj);                                      /* $03ED9C a5 */
+void StriderJumpSet(uint16_t obj);                                   /* $03EDAA a5 */
+uint16_t StriderGoalX(uint16_t obj);                                 /* $03EDFC a5 -> d0.w */
+int StriderFlight(uint16_t obj);                                     /* $03EE1A a5 -> N */
+void StriderParts(uint16_t obj);                                     /* $03EED8 a5 */
+void StriderShot(uint16_t obj);                                      /* $03F062 a5 */
+
 /* ---- Gusthead (bosses_gusthead.c) ---- */
 void GustheadSegment(uint16_t obj);                                  /* $040070 a5 */
 void SegmentLoose(uint16_t obj);                                     /* $040132 a5 */
@@ -67,6 +137,51 @@ void GustheadSwingEdge(uint16_t obj);                                /* $03F6F0 
 void GustheadSwingCount(uint16_t obj);                               /* $03F718 a5 */
 void GustheadSwingOut(uint16_t obj);                                 /* $03F748 a5 */
 void GustheadWindEnd(uint16_t obj);                                  /* $03F77E a5 */
+void Gusthead(uint16_t obj);                                         /* $03F1A0 a5 */
+void GustheadFrame(uint16_t obj);                                    /* $03F1A4 a5 */
+void GustheadChoose(uint16_t obj);                                   /* $03F4EA a5 */
+void GustheadSweepStart(uint16_t obj);                               /* $03F79A a5 */
+void GustheadSweepTurn(uint16_t obj);                                /* $03F7E2 a5 */
+void GustheadSweep(uint16_t obj);                                    /* $03F854 a5 */
+void GustheadSweepGoal(uint16_t obj);                                /* $03F898 a5 */
+void GustheadSlamSparks(uint16_t obj);                               /* $03F8BC a5 */
+void GustheadSweepSpeed(uint16_t obj);                               /* $03F93E a5 */
+void GustheadSweepEnd(uint16_t obj);                                 /* $03F97A a5 */
+void GustheadSweepRest(uint16_t obj);                                /* $03F9DE a5 */
+void GustheadDiveStart(uint16_t obj);                                /* $03FA2A a5 */
+void GustheadDiveSpin(uint16_t obj);                                 /* $03FA42 a5 */
+void GustheadDiveWarn(uint16_t obj);                                 /* $03FA7C a5 */
+void GustheadDiveBlink(uint16_t obj);                                /* $03FAB2 a5 */
+void GustheadDiveOff(uint16_t obj);                                  /* $03FAEE a5 */
+void GustheadDiveSlow(uint16_t obj);                                 /* $03FB2E a5 */
+void GustheadDiveShow(uint16_t obj);                                 /* $03FB70 a5 */
+void GustheadDiveEnd(uint16_t obj);                                  /* $03FBA2 a5 */
+void GustheadHalfStart(uint16_t obj);                                /* $03FBCA a5 */
+void GustheadHalfWait(uint16_t obj);                                 /* $03FBEC a5 */
+void GustheadRetreatStart(uint16_t obj);                             /* $03FC1A a5 */
+void GustheadRetreatSpin(uint16_t obj);                              /* $03FC32 a5 */
+void GustheadRetreatBlink(uint16_t obj);                             /* $03FC6E a5 */
+void GustheadRetreatOff(uint16_t obj);                               /* $03FCAA a5 */
+void GustheadRetreatSlow(uint16_t obj);                              /* $03FCD6 a5 */
+void GustheadRetreatShow(uint16_t obj);                              /* $03FD18 a5 */
+void GustheadRetreatEnd(uint16_t obj);                               /* $03FD4A a5 */
+void GustheadFinalChoose(uint16_t obj);                              /* $03FD76 a5 */
+void GustheadFinalStart(uint16_t obj);                               /* $03FD86 a5 */
+void GustheadFinalTurn(uint16_t obj);                                /* $03FDCE a5 */
+void GustheadFinalBlow(uint16_t obj);                                /* $03FDF4 a5 */
+void GustheadFinalWait(uint16_t obj);                                /* $03FE3C a5 */
+void GustheadFinalMarker(uint16_t obj);                              /* $03FE6C a5 */
+void GustheadFinalBack(uint16_t obj);                                /* $03FECE a5 */
+void GustheadDefeat(uint16_t obj);                                   /* $03FEF2 a5 */
+void GustheadDefeatSlow(uint16_t obj);                               /* $03FF00 a5 */
+void GustheadDefeatFall(uint16_t obj);                               /* $03FF1E a5 */
+void GustheadDefeatSparks(uint16_t obj);                             /* $03FF46 a5 */
+void GustheadDefeatTint(uint16_t obj);                               /* $03FFE4 a5 */
+void GustheadTint(void);                                             /* $03FFFE */
+void GustheadDefeatHold(uint16_t obj);                               /* $040018 a5 */
+void GustheadDefeatFade(uint16_t obj);                               /* $040026 a5 */
+void GustheadDefeatStop(uint16_t obj);                               /* $040040 a5 */
+void GustheadDefeatGone(uint16_t obj);                               /* $040060 a5 */
 
 /* ---- the Snake (bosses_snake.c) ---- */
 void Snake(uint16_t obj);                                            /* $04079E a5 */
@@ -139,6 +254,39 @@ void PillarGone(uint16_t obj);                                       /* $0477CE 
 /* ---- Viblack's chain (bosses_viblack.c) ---- */
 void ChainHead(uint16_t obj);                                        /* $0444C2 a5 */
 void ChainLink(uint16_t obj);                                        /* $044628 a5 */
+void Viblack(uint16_t obj);                                          /* $04398C a5 */
+void ViblackSetup(uint16_t obj);                                     /* $0439FC a5 */
+void ViblackStart(uint16_t obj);                                     /* $043A30 a5 */
+void ViblackDescend(uint16_t obj);                                   /* $043B28 a5 */
+void ViblackLand(uint16_t obj);                                      /* $043B84 a5 */
+void ViblackHover(uint16_t obj);                                     /* $043BE2 a5 */
+void ViblackChainWait(uint16_t obj);                                 /* $043C46 a5 */
+void ViblackAttackGo(uint16_t obj);                                  /* $043C60 a5 */
+void ViblackAttack(uint16_t obj);                                    /* $043C76 a5 */
+void ViblackDefeatStart(uint16_t obj);                               /* (loc_43D62, in Viblack) */
+void ViblackDefeatSteer(uint16_t obj);                               /* $043D90 a5 */
+void ViblackDefeatWait(uint16_t obj);                                /* $043DAA a5 */
+void ViblackDefeatRise(uint16_t obj);                                /* $043DC0 a5 */
+void ViblackDefeatFall(uint16_t obj);                                /* $043DDE a5 */
+void ViblackTilt(uint16_t obj);                                      /* $043E44 a5 */
+void ViblackTiltRows(uint16_t tilt, uint16_t obj);                   /* $043EB4 d1.w, a5 */
+void ViblackSink(uint16_t obj);                                      /* $043EF0 a5 */
+void ViblackTiltBack(uint16_t obj);                                  /* $043F66 a5 */
+void ViblackGone(uint16_t obj);                                      /* $043F74 a5 */
+void ViblackSceneFx(uint16_t obj);                                   /* $043FBC a5 */
+void ViblackSceneSparks(uint16_t obj);                               /* $043FC4 a5 */
+void ViblackSceneDebris(uint16_t obj);                               /* $043FD4 a5 */
+void ViblackSceneFlash(uint16_t obj);                                /* $043FD8 a5 */
+uint16_t ViblackScene(uint16_t obj);                                 /* $043FE4 a5 -> d1.w */
+uint16_t ViblackColumns(uint16_t obj);                               /* $043FEA a5 -> d1.w */
+void ViblackDebris(uint16_t obj);                                    /* $04418E a5 */
+void ViblackDebrisFall(uint16_t obj);                                /* $0441EC a5 */
+void ViblackPuff(void);                                              /* $04427C */
+uint16_t ViblackSteer(uint16_t obj);                                 /* $0442C2 a5 -> d0.w */
+void ViblackHum(void);                                               /* $044354 */
+void ViblackDivers(void);                                            /* $044368 */
+void ViblackChainSpawn(uint16_t obj);                                /* $0443A4 a5 */
+void ViblackChainPart(uint16_t slot, uint16_t obj);                  /* $044484 a0, a5 */
 
 /* ---- Back Stringer (bosses_backstringer.c) ---- */
 void StringerDrop(uint16_t obj);                                     /* $045696 a5 */
@@ -149,3 +297,11 @@ void BouncerLand(uint16_t obj);                                      /* $03F182 
 
 /* ---- called, not ported yet (test/stubs_bosses.c has their recorded stand-ins) ---- */
 void sub_2A418(uint16_t obj);
+void sub_343CE(uint16_t count, uint16_t obj);                                 /* d7.w, a5 */
+void sub_343EE(uint16_t count, uint32_t l0, uint32_t l1, uint32_t l2, uint16_t obj);   /* d7.w, a0, a1, a2, a5 */
+void sub_348DC(uint16_t count, uint16_t joints);                             /* d7.w, a0 */
+void sub_0E288(uint16_t x, uint16_t y);                                      /* d5.w, d6.w */
+uint16_t sub_34698(uint16_t count, uint16_t obj);                            /* d7.w, a5 -> a3 */
+void sub_3483E(uint16_t count, uint16_t first, uint16_t obj);               /* d7.w, a3, a5 */
+void sub_2A85E(uint16_t slot);                                               /* a0 */
+uint16_t sub_30670(uint16_t kind, uint16_t side, uint16_t x, uint16_t y, uint16_t obj);   /* d3.w, d4.w, d5.w, d6.w, a5 -> a0 */

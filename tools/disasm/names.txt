@@ -1287,6 +1287,74 @@
 03D726 ShipBreakUp
 03D78C ShipSteer             # toward ($9408, $940A), 8 every 16 frames
 
+# ---- Xi-Tiger
+03D814 XiTiger               # type $114, the boss of stage 6 (the table at $3D888)
+03D8B2 TigerClear
+03D8CE TigerStart            # the 24 parts (sub_343EE), the joints from $3E502
+03D9D0 TigerDrop
+03DA3E TigerLand
+03DA72 TigerRoar
+03DA94 TigerWaitTimer
+03DB48 TigerIdle             # the next attack by the player's distance and v_random
+03DBE6 TigerChargeWind
+03DC32 TigerCharge
+03DCA8 TigerPounceWait
+03DCE6 TigerSwipe            # state $28
+03DD8C TigerLeapCrouch
+03DDC4 TigerLeapUp
+03DE08 TigerLeapFall
+03DE70 TigerLeapLand
+03DF12 TigerDefeatFly
+03DF7C TigerDefeatShake
+03DFD2 TigerDefeatTint
+03E014 TigerDefeatHold
+03E02E TigerDefeatFade
+03E042 TigerDefeatGone
+03E050 TigerPlace            # the parts (sub_343CE), plane B's camera, the flanks
+03E062 TigerFace             # -> d0 the player's distance
+03E076 TigerSides
+03E0DC TigerMapByFrame
+03E0F6 TigerFlanks
+03E134 TigerFlank            # d1 the mapping set, a0 the flank
+03E18C TigerCameraB
+03E198 TigerCameraBY
+03E1AA TigerTint
+03E21C TigerAnimate          # a1 a script of poses into $3E492, the parts' angles from $9400
+03E3B0 TigerPoseSet          # d3 frames, a0 the pose
+03E3C6 TigerLayout
+
+# ---- Deep Strider
+03E582 DeepStrider           # type $19C, the boss of stage 8 (the table at $3E5CA)
+03E5F4 StriderClear
+03E5FC StriderClearObjects
+03E60A StriderStart          # the 13 parts (sub_343EE)
+03E6A0 StriderDescend
+03E6E4 StriderLandWait
+03E700 StriderJumpIn
+03E71A StriderJumpRest
+03E776 StriderHop
+03E7B6 StriderTurnIn
+03E7E8 StriderStance         # state $12
+03E7F2 StriderWaitTimer      # state $10
+03E8A6 StriderCrouch
+03E8CE StriderCrouchWait
+03E90A StriderLeap
+03E99A StriderStand          # the next, the jump over the player or the flight
+03EA20 StriderFly            # state $26
+03EAF2 StriderFlyDown        # state $28
+03EB5A StriderJumpOver       # state $1C, the hold asked of the player ($825C)
+03EC2E StriderDefeatRise
+03EC7A StriderDefeatFall
+03ECB6 StriderDefeatWait
+03ED18 StriderDefeatGone
+03ED26 StriderDefeatSparks
+03ED9C StriderDust           # sub_0E288 at +$D0's x
+03EDAA StriderJumpSet
+03EDFC StriderGoalX          # -> d0 the goal at $3EE14 on the screen
+03EE1A StriderFlight         # -> N while in the air
+03EED8 StriderParts          # the legs' angles at $9400, the parts (loc_343DE)
+03F062 StriderShot           # a bouncer (type $350)
+
 # ---- Gusthead
 040070 GustheadSegment       # type $1BC, an arm segment, its bends from the one before (the table at $4012C loose)
 040132 SegmentLoose
@@ -1324,6 +1392,51 @@
 03F718 GustheadSwingCount
 03F748 GustheadSwingOut
 03F77E GustheadWindEnd
+03F1A0 Gusthead              # type $1B0, the boss (the table at $3F24C)
+03F1A4 GustheadFrame
+03F4EA GustheadChoose        # state $10, the next attack at random, or the retreat under $3200 health
+03F79A GustheadSweepStart
+03F7E2 GustheadSweepTurn
+03F854 GustheadSweep
+03F898 GustheadSweepGoal     # the third joint's goals at $3F8B4
+03F8BC GustheadSlamSparks
+03F93E GustheadSweepSpeed
+03F97A GustheadSweepEnd
+03F9DE GustheadSweepRest
+03FA2A GustheadDiveStart
+03FA42 GustheadDiveSpin
+03FA7C GustheadDiveWarn      # a marker (sub_30670) past the easiest setting
+03FAB2 GustheadDiveBlink
+03FAEE GustheadDiveOff
+03FB2E GustheadDiveSlow
+03FB70 GustheadDiveShow
+03FBA2 GustheadDiveEnd
+03FBCA GustheadHalfStart
+03FBEC GustheadHalfWait      # states $3A-$3E, the boss counter up to full
+03FC1A GustheadRetreatStart
+03FC32 GustheadRetreatSpin
+03FC6E GustheadRetreatBlink
+03FCAA GustheadRetreatOff
+03FCD6 GustheadRetreatSlow
+03FD18 GustheadRetreatShow
+03FD4A GustheadRetreatEnd
+03FD76 GustheadFinalChoose
+03FD86 GustheadFinalStart
+03FDCE GustheadFinalTurn
+03FDF4 GustheadFinalBlow
+03FE3C GustheadFinalWait
+03FE6C GustheadFinalMarker
+03FECE GustheadFinalBack
+03FEF2 GustheadDefeat        # state $5C
+03FF00 GustheadDefeatSlow
+03FF1E GustheadDefeatFall
+03FF46 GustheadDefeatSparks
+03FFE4 GustheadDefeatTint
+03FFFE GustheadTint          # the palette's $3F colours by $9424
+040018 GustheadDefeatHold
+040026 GustheadDefeatFade
+040040 GustheadDefeatStop
+040060 GustheadDefeatGone
 
 # ---- the Snake
 04079E Snake                 # type $298, the head (the table at $40844)
@@ -1346,6 +1459,38 @@
 # ---- Viblack
 0444C2 ChainHead             # type $2EC, the chain's head, its ten links' slots at +$48
 044628 ChainLink             # type $2F0, a link, at the oldest of the four places it keeps
+04398C Viblack               # type $2B8, the boss of stage 15 (the table at $439DC)
+0439FC ViblackSetup
+043A30 ViblackStart
+043B28 ViblackDescend
+043B84 ViblackLand
+043BE2 ViblackHover
+043C46 ViblackChainWait
+043C60 ViblackAttackGo       # state $10
+043C76 ViblackAttack         # state $12, the angles at $43D52
+043D90 ViblackDefeatSteer    # state $C
+043DAA ViblackDefeatWait
+043DC0 ViblackDefeatRise     # state $14
+043DDE ViblackDefeatFall
+043E44 ViblackTilt           # state $18, the tilt +$52 toward +$54
+043EB4 ViblackTiltRows       # d1 the tilt, the rows' scroll at $EC24
+043EF0 ViblackSink
+043F66 ViblackTiltBack
+043F74 ViblackGone
+043FBC ViblackSceneFx
+043FC4 ViblackSceneSparks
+043FD4 ViblackSceneDebris
+043FD8 ViblackSceneFlash
+043FE4 ViblackScene          # -> d1 as the columns leave it
+043FEA ViblackColumns        # plane B's columns at $9480 from the heights at $9400, by $440B0
+04418E ViblackDebris
+0441EC ViblackDebrisFall
+04427C ViblackPuff
+0442C2 ViblackSteer          # -> d0 0 at the goal (+$52, +$54)
+044354 ViblackHum
+044368 ViblackDivers
+0443A4 ViblackChainSpawn     # a chain (ChainHead, ten ChainLink) in $C6E0 or $C740
+044484 ViblackChainPart
 
 # ---- Epsilon 1
 0477D8 EpsilonShotCheck      # the shot a piece when the boss ($C620) is hit or beaten
