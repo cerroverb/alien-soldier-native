@@ -48,7 +48,7 @@ void VBlank(void)
     ReadPads();
     VBlankDma();
     VdpWriteRegs();
-    sub_29E2E();
+    ScrollLayout();
     z80_dma_flag(0);
     cpu_set_sr(0x2300);
     UpdateSound();
@@ -82,6 +82,6 @@ void GameFrame(void)
 {
     if (rd16(v_modeTimer)) wr16(v_modeTimer, (uint16_t)(rd16(v_modeTimer) - 1));
     wr16(v_vblankCount, (uint16_t)(rd16(v_vblankCount) + 1));
-    sub_23CBA();
+    DemoFrame();
     call68k(rom32(MODE_TABLE + rd16(v_mode)));
 }

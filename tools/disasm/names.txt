@@ -378,6 +378,26 @@
 00AEE4 MessageNumber
 00AFB8 MessageBlinkWord
 
+# ---- the demos' playback
+023CBA DemoFrame             # GameFrame's first call, a demo's set-up, its recorded pads, its end
+023E16 DemoNextInput
+023E82 DemoList              # a demo's input list (or the recording's buffer)
+
+# ---- the scroll buffers' layouts
+029E2E ScrollLayout          # the vertical blank's, the layout v_scrollLayout names (the words at $29E3E)
+029E58 ScrollLayout2
+029E66 ScrollLayout4
+029E82 ScrollLayout14
+029E9E ScrollLayout10
+029EAC ScrollLayout6
+029EBA ScrollLayout8
+029EC8 ScrollLayoutA
+029ED0 ScrollLayoutC
+029EDE ScrollLayoutE
+029F08 ScrollLayout16
+029F24 ScrollLayout18
+029F36 CopyBlocks            # blocks of 64 bytes, work RAM to work RAM
+
 # ---- work RAM
 FFF700 v_dmaCommand          # a DMA's command, written out from here as two words
 FFF704 v_frameReady          # set at the reset's end
@@ -475,3 +495,20 @@ FFA286 v_modeState           # word, the mode's state, an index times 2
 FF0106 v_introTimer          # word, the opening's timer, down one each frame
 FF0176 v_introLevel          # word, the opening's palette level (0, its colours)
 FFFF5A v_demoMode            # word, a demo plays (the title sets it after $700 frames)
+FFFF0E v_difficulty          # word, the difficulty
+FFFF30 v_controls            # the controls' settings (the demos set 0)
+FFFF38 v_soundOff            # word, the sound's settings (the demos set 0)
+FFFF48 v_demoInput           # word, the demo's pads in this run (held, pressed)
+FFFF4A v_demoRun             # word, frames left in this run (counted up while recording)
+FFFF4C v_demoList            # long, the demo's next run
+FFFF50 v_demoRecordAt        # word, the recording's next run, from $FFFC0000
+FFFF52 v_demoPads            # word, the pads a demo gives this frame (held, pressed)
+FFFF56 v_demoRecord          # word, a demo is being recorded (the demos clear it)
+FFFF58 v_demoTimer           # word, the demo's frames left
+FFFF5C v_demoState           # word, 0 until the demo is set up
+FFFF5E v_savedDifficulty     # word, v_difficulty, kept while a demo plays
+FFFF60 v_savedSoundOff       # word, v_soundOff, kept
+FFFF62 v_demoIndex           # word, the next demo, times 2 (0-6)
+FFFF64 v_demoStage           # word, the demo's stage (v_stage's)
+FFFF66 v_savedControls       # v_controls, kept
+FF8090 v_scrollLayout        # word, the scroll buffers' layout, an index times 2 (ScrollLayout)
