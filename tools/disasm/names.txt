@@ -224,6 +224,160 @@
 # ---- arithmetic
 003980 Random                # the next random number (v_random)
 
+# ---- angles and the score
+003580 Atan2                 # the angle of (d0, d1), $10000 a turn
+00355A AngleIndex            # Atan2 as one of 256 directions, times 2
+00354A AngleToPlayer         # the direction from the object (a5) to the player's centre
+003954 AddScore              # BCD points to v_score
+
+# ---- the palette's fades and flashes
+003B9A TintColour            # a colour's components moved by levels, kept within 0-14
+003B66 TintLevels
+0039AA FadeStep              # a fade's step (v_fadeMode), the palette from its copy at $FFE380
+003AE4 FlashLevel
+003B32 TintColours           # colours from their copies $80 bytes on, tinted
+003B28 TintPalette
+003ABA FlashLine1
+003ADE FlashList
+003C0E FlashReset
+003C26 FlashColours          # a hit's flash on the colours a list names
+003C20 FlashColoursDefault
+003C08 FlashResetList
+003564 AngleToPlayerFrom     # AngleToPlayer for the object a0
+
+# ---- the palette's cycles and effects in a stage
+003E5A TintList              # the colours a list names, from their copies, tinted
+003F3E FadeListTowards       # the colours a list names a step nearer a colour
+004030 TintByLevel
+00410A CycleNone
+0040E8 CycleLight
+0040C0 CycleBlink
+00411C CycleAlternate
+004132 CycleTimed
+00415E CycleSets
+0041A8 CycleFlames
+004258 CycleFixed
+0042A4 CycleGreen
+004094 PaletteCycle          # the stage's palette cycle (v_paletteCycle, the table at $40AC)
+004336 EffectPulse
+004360 EffectDarken
+004368 EffectBrighten
+004316 PaletteEffect         # the stage's palette effect (v_paletteEffect, the table at $432E)
+
+# ---- text drawn by DMA
+004594 QueueRowDma           # a DMA of d3 words from the DMA buffer's free end to VRAM (command d4)
+0045D2 DrawTextTall          # a string (a0, until $FF) in two rows of tiles d0 + 2c, at d4
+004614 DrawText              # the same, the second row wrapped back $1000 past $5000
+004386 DrawNumber            # d7 BCD digits of d0, leading zeros left out, tiles d1 + 2d
+
+0075C4 QueueRowDma82         # QueueRowDma, the command's low word $82
+00758C DrawTextTall82
+00755A QueueDmaFrom          # a DMA of $40 words from ROM d0 to VRAM (command d4) into the queue
+
+# ---- the opening (modes $24, $28)
+004840 IntroInit
+0048FC Intro                 # the opening's frame
+00495E IntroState            # its state's routine (the table at $4970)
+00498A IntroStart
+004998 IntroSound
+0049B4 IntroWait
+0049CE IntroDarken
+004A16 IntroJobs
+004A5C IntroPicture
+004ACE IntroBrighten
+004B08 IntroSound2
+004B24 IntroTitle            # the screen for the title's letters
+004D02 ZoomShade
+004D42 ZoomIn                # a letter of the title zoomed in
+004FD6 ZoomOut               # the whole title zoomed out
+0050F8 IntroLast
+005130 IntroLeave
+00588C StoryText             # the story's text scrolling (the table at $58A4)
+0058A8 StoryTextStart
+005904 StoryTextColours
+005936 StoryTextScroll
+007484 IntroCredits          # the opening's credits line (the table at $74A6)
+0074AC CreditsStart
+0074E6 CreditsType
+007558 CreditsDone
+00BA00 LoadColours           # colours from a list (offset, count, colours) into the palette and its copy
+00B9EA LoadColoursKeep
+00B900 PaletteFromList       # a screen's palette from a list of colour lists
+
+# ---- pieces of the screens between the stages
+00769A DrawSpriteGrid        # a grid of 32x32 sprites centred on ($FF00D4, $FF00D6)
+0077BA MaskFill
+007988 MaskBit
+0078C0 MaskHide              # a bit of the mask at $FF0000 set again, its tile by DMA
+007924 MaskShow              # a bit of it cleared
+0081B4 SetObjectScript       # the object's script, entry d1 of the table at $8630
+
+# ---- the title (modes $14, $18)
+009322 TitleInit
+009478 Title                 # the title's frame, the choice, Start, the demo
+00959A TitleItem1
+0095AA TitleItem2
+0095BA TitleItem3
+00A190 TitleBlink
+
+# ---- the options (modes $1C, $20)
+0095CA OptionsInit
+009774 Options               # the options' frame
+0097EE OptionsInput          # the cursor, up and down, the line's routine (the table at $98D4)
+0098E0 OptionsLine0
+0098F8 OptionsLine1
+009C4C OptionsMusic          # the sound test's music
+009CFC OptionsEffect         # the sound test's effects
+009DA0 OptionsLine2
+009DB8 OptionsLine3
+00A00E QueueRowDmaTo         # QueueRowDma, the command's high word in d0
+00A168 OptionsFlash
+00A346 OptionsCursor
+00A368 OptionsNone
+
+# ---- the password screen (modes $44, $48)
+00A3A0 PasswordInit
+00A4B6 Password              # the password screen's frame
+00A550 PasswordInput         # the digits, the end, a password of the table at $A82A starts its stage
+00A7FC PasswordLine1
+00A802 PasswordLine2
+
+# ---- the messages over a stage, the results' sprites
+00B40A MessageRow            # a row of sprites from a list into the ready list at $FFA100
+00B3E6 MessageSpritesAt
+00B3F0 MessageSprites
+00B38C MessageLetter         # the message's next letter from the font, by DMA
+00AAA2 MessageType
+00AAC6 MessageBlink
+00AADC MessageDrop
+00AB14 MessageFall
+00B326 SpriteLetters         # a word of letters as the ready list's tiles
+00B268 ResultRays
+00B22C ResultSprites
+00B2EA ResultDigits
+00B1E0 ResultText
+00B1F8 ResultTextDigits
+00B44E MessageStart
+00B4E4 MessageStart2
+00AEB8 MessageDarkType
+00AE9A MessageDark
+00AF94 MessageSoundType
+00AF82 MessageSound
+00B018 MessageWait
+00B00E MessageWaitStart
+00B026 MessageText3
+008618 SinCos
+00B03A ResultType
+00B088 ResultClose
+00B0B6 ResultOpen
+00B0D8 ResultBonus           # the time bonus shown (v_scoreOn)
+00B136 ResultBonusIn
+00B156 ResultBonusWait
+00B16C ResultBonusApart
+00B18C ResultBonusAdd        # the time bonus added to the score
+00AEE4 MessageNumber
+00AFB8 MessageBlinkWord
+
 # ---- work RAM
 FFF700 v_dmaCommand          # a DMA's command, written out from here as two words
 FFF704 v_frameReady          # set at the reset's end
@@ -297,3 +451,27 @@ FFA284 v_mode                # word, the mode, an index times 4 into the table a
 FFA204 v_stage               # word, the stage, times 2 (0-$30, the 25 stages)
 FFA216 v_health              # word, the player's health
 FFA218 v_healthMax           # word, its most ($200 at a new game)
+FFA000 v_gameFrames          # word, the frames the modes ran (each adds one)
+FFA212 v_score               # long, the score, 8 BCD digits
+FFA270 v_scoreOn             # word, AddScore adds nothing while it is 0 (the results' time bonus)
+FF8248 v_playerX             # word, the player's centre, x
+FF824A v_playerY             # word, the player's centre, y
+FF80EC v_flashFlags          # bit 0, a flash asked for (bit 3, a long one)
+FF80EE v_flashTimer          # word, the flash's level, 5 less each frame
+FF80F0 v_fadeLevel           # word, the fade's level, signed (added to each component)
+FF80F2 v_fadeMode            # word, the fade running (0, none), bit 15 up, bit 1 white
+FF80F4 v_fadeComponents      # word, the components the fade's next step moves ($E000, $8000, $C000)
+FF80F8 v_fadeFlags           # bit 0, bit 1, end the fade, bit 2, white fades every 4 frames
+FF813E v_paletteOff          # bit 7, no palette cycle or effect
+FF8220 v_paletteCycle        # word, the palette cycle, an index times 2 (the table at $40AC)
+FF8222 v_paletteEffect       # word, the palette effect, an index times 2 (the table at $432E)
+FF8218 v_paletteTimer        # word, the cycles' and effects' counter
+FF821A v_paletteList         # long, EffectPulse's two colour lists
+FF8068 v_paletteLevel        # word, EffectBrighten's level
+FF8140 v_tintLevel           # word, TintByLevel's level, times 16
+FF8142 v_tintFlags           # bits 5-7, the components TintByLevel darkens by its level
+FF8143 v_tintSpeed           # v_tintLevel's decrease each frame
+FFA286 v_modeState           # word, the mode's state, an index times 2
+FF0106 v_introTimer          # word, the opening's timer, down one each frame
+FF0176 v_introLevel          # word, the opening's palette level (0, its colours)
+FFFF5A v_demoMode            # word, a demo plays (the title sets it after $700 frames)

@@ -1,0 +1,673 @@
+/* The opening (modes $24 and $28), the story's text scrolling up, then the title's letters one
+ * by one, each zoomed out of the middle of the screen and back. Alien Soldier's own code. */
+#include "game.h"
+
+#define FONT 0x0ED7A4u                   /* the letters' pictures, 64 bytes each (4 bits a pixel) */
+
+/* the opening's RAM, at $FF0100 */
+#define LETTER_TEXT 0x0100u              /* long, the next letter of the title */
+#define ZOOM 0x0108u                     /* word, the letter's size (from $21, down by 4) */
+#define LETTERS 0x010Au                  /* word, the title's letters left */
+#define ZOOM_SHADE 0x010Cu               /* word, the backdrop's shade, an index times 2 */
+#define LETTER 0x2380u                   /* the letter being zoomed, 8 bits a pixel ($80 bytes) */
+#define TEXT_DELAY 0x00FCu               /* word, frames (in fours) before the next line */
+#define TEXT_VRAM 0x00F6u                /* word, the next line's VRAM command */
+#define TEXT_LINE 0x00F8u                /* long, the next line of the story */
+#define TEXT_LINE2 0x0172u               /* long, the next line of the story's second layer */
+#define TEXT_STATE 0x0178u               /* word, the story text's routine, an index times 2 */
+#define CREDIT_STATE 0x0126u             /* word, IntroCredits' routine, an index times 2 */
+#define CREDIT_TIME 0x0180u              /* word, down 1, or 2 on even frames, each frame */
+#define CREDIT_DONE 0x0182u
+#define CREDIT_LIST 0x0120u              /* long, the credits' next character (a word) */
+#define CREDIT_VRAM 0x0184u              /* word, their next VRAM command */
+
+/* `words` zero words to VRAM from the command, the interrupts masked */
+static void clear_vram(uint32_t command, uint16_t words)
+{
+    uint16_t sr = cpu_get_sr();
+    cpu_set_sr(0x2700);
+    vdp_ctrl16(0x8F02);
+    vdp_ctrl(command);
+    for (uint16_t i = 0; i < words; i++) vdp_data(0);
+    cpu_set_sr(sr);
+}
+
+/* $004840. Mode $24, VRAM's planes cleared, the opening's state, then mode $28. */
+void IntroInit(void)
+{
+    clear_vram(0x40000001, 0x800);
+    clear_vram(0x60000002, 0x800);
+    wr16(0x00EC, 0);
+    wr16(TEXT_STATE, 0);
+    wr8((uint16_t)(v_vdpRegs + 0x25), 4);
+    wr16(v_hintEffect, 0x44);
+    wr16(v_hintState, 0);
+    wr16(v_introLevel, 0);
+    wr16(0xA904, 0);
+    wr16(0xA900, 0);
+    wr16(0xA90C, 0);
+    sub_103FA();
+    wr16(v_mode, (uint16_t)(rd16(v_mode) + 4));
+    wr16(v_modeState, 0);
+}
+
+/* the opening's end ($005102), a fade to white, a sound, then state $18 */
+static void intro_end(void)
+{
+    clr8(v_fadeComponents, 0);
+    wr16(v_fadeMode, 2);
+    wr16(v_fadeLevel, 0);
+    wr16(v_fadeComponents, 0xE000);
+    FadeStep();
+    QueueSound(1);
+    wr16(v_modeState, 0x18);
+}
+
+/* a letter's 64 bytes from the font (4 bits a pixel) as 128 (8 bits, each nibble twice) */
+static void expand_letter(uint32_t src, uint16_t to)
+{
+    for (int i = 0; i < 64; i++) {
+        uint8_t b = bus_rd8(src++);
+        uint8_t hi = b & 0xF0, lo = b & 0x0F;
+        wr8(to++, (uint8_t)(hi >> 4 | hi));
+        wr8(to++, (uint8_t)(lo << 4 | lo));
+    }
+}
+
+/* the title's next letter into LETTER */
+static void next_letter(void)
+{
+    uint32_t text = rd32(LETTER_TEXT);
+    uint8_t c = bus_rd8(text);
+    wr32(LETTER_TEXT, text + 1);
+    expand_letter(FONT + (uint16_t)(c << 6), LETTER);
+}
+
+static void clear_ram_longs(uint16_t at, uint16_t longs)
+{
+    do {
+        wr32(at, 0);
+        at += 4;
+    } while (longs-- != 0);
+}
+
+/* the letters' tiles ($1000 bytes from $FF2080) to VRAM by a DMA now, the Z80 off the bus, the
+ * display on, the next state */
+static void letters_dma(void)
+{
+    uint16_t sr = cpu_get_sr();
+    cpu_set_sr(0x2700);
+    while (z80_busreq_bset()) {}
+    vdp_ctrl16((uint16_t)(rd16((uint16_t)(v_vdpRegs + 2)) | 0x10));
+    vdp_ctrl16(0x8F02);
+    vdp_ctrl(0x93009405);
+    vdp_ctrl16(0x9500);
+    vdp_ctrl16(0x9688);
+    vdp_ctrl16(0x977F);
+    wr32(v_dmaCommand, 0x60000081);
+    vdp_ctrl16(rd16(v_dmaCommand));
+    vdp_ctrl16(rd16((uint16_t)(v_dmaCommand + 2)));
+    vdp_ctrl16((uint16_t)(rd16((uint16_t)(v_vdpRegs + 2)) & ~0x10));
+    while (!z80_busreq_bclr()) {}
+    cpu_set_sr(sr);
+    cpu_set_sr(0x2300);
+    set8((uint16_t)(v_vdpRegs + 3), 6);
+    wr8(v_displayOn, 0x80);
+    wr16(v_modeState, (uint16_t)(rd16(v_modeState) + 2));
+}
+
+/* $004D02. The backdrop's colours 1-5 of line 0 by ZOOM_SHADE. */
+void ZoomShade(void)
+{
+    uint16_t i = rd16(ZOOM_SHADE);
+    wr16((uint16_t)(v_palette + 2), rom16(0x004D30 + i));
+    uint16_t c = rom16(0x004D1E + i);
+    for (int k = 0; k < 4; k++) wr16((uint16_t)(v_palette + 4 + 2 * k), c);
+}
+
+/* the zoom's line scroll table ($FF9CE0 on both sides of its middle) for the size ZOOM, and its
+ * DMA into the queue ($004E20) */
+static void zoom_lines(void)
+{
+    uint16_t at = 0x9CE0, d0 = 0x70, d1 = 0x70, n;
+    for (;;) {
+        n = rd16(ZOOM);
+        do {
+            wr16(at, (uint16_t)(d0 - d1));
+            at += 2;
+            if (++d1 == 0xE0) goto up;
+        } while (n-- != 0);
+        d0++;
+    }
+up:
+    at = 0x9CE0;
+    d0 = 0x6F;
+    d1 = 0x6F;
+    for (;;) {
+        n = rd16(ZOOM);
+        do {
+            at -= 2;
+            wr16(at, (uint16_t)(d0 - d1));
+            if ((int16_t)--d1 < 0) goto queue;
+        } while (n-- != 0);
+        d0--;
+    }
+queue:;
+    uint16_t q = (uint16_t)(rd16(v_dmaQueue) - 0x10);
+    wr16(v_dmaQueue, q);
+    wr32(q, 0x94059300);
+    wr32((uint16_t)(q + 4), 0x8F02977F);
+    wr32((uint16_t)(q + 8), 0x96889500);
+    wr32((uint16_t)(q + 12), 0x60000081);
+}
+
+/* the size's step, each pixel of the letter repeated */
+static uint16_t zoom_repeat(void)
+{
+    return (uint16_t)((uint16_t)((uint16_t)(rd16(ZOOM) + 1) >> 1) - 1);
+}
+
+/* the next state of $004D42 and $004FD6, the shade a step on, the size 4 less, $A00 bytes of
+ * the letters' tiles cleared */
+static void zoom_step(void)
+{
+    wr16(ZOOM_SHADE, (uint16_t)(rd16(ZOOM_SHADE) + 2));
+    ZoomShade();
+    wr16(ZOOM, (uint16_t)(rd16(ZOOM) - 4));
+    clear_ram_longs(0x1000, 0x27F);
+}
+
+/* $004D42. State 9, the letter drawn at its size into the tiles (its left half mirrored to the
+ * left from $FF14C3, its right half from $FF1500), until the size is 1, then the next letter,
+ * or after the last the title's letters to VRAM. */
+void ZoomIn(void)
+{
+    if (rd16(ZOOM) == 1) {
+        QueueSoundUnless2(0x12);
+        wr16(ZOOM, 0x21);
+        wr16(ZOOM_SHADE, 0);
+        clear_ram_longs(0x1000, 0x27F);
+        wr16(LETTERS, (uint16_t)(rd16(LETTERS) - 1));
+        if (rd16(LETTERS)) {
+            next_letter();
+            return;
+        }
+        uint32_t title = 0x004FC8;
+        uint16_t to = 0x2080;
+        for (int i = 0; i < 13; i++, to += 0x80) expand_letter(FONT + (uint16_t)(bus_rd8(title++) << 6), to);
+        letters_dma();
+        return;
+    }
+    zoom_step();
+    uint16_t a0 = 0x2384, a1 = 0x14C3, a2 = 0x14C3, rep = zoom_repeat(), n;
+    for (int row = 0; row < 16; row++) {
+        for (int x = 0; x < 4; x++) {
+            uint8_t c = rd8(--a0);
+            n = rep;
+            do {
+                wr8(a1, c);
+                if (!(a1 & 3)) {
+                    a1 -= 0x3C;
+                    if (a1 < 0x1000) goto next_row;
+                }
+                a1--;
+            } while (n-- != 0);
+        }
+    next_row:
+        a0 += 0xC;
+        a2 += 4;
+        a1 = a2;
+    }
+    a0 = 0x2384;
+    a1 = a2 = 0x1500;
+    for (int row = 0; row < 16; row++) {
+        for (int x = 0; x < 4; x++) {
+            uint8_t c = rd8(a0++);
+            n = rep;
+            do {
+                wr8(a1++, c);
+                if (!(a1 & 3)) {
+                    a1 += 0x3C;
+                    if (a1 >= 0x1A00) goto next_row2;
+                }
+            } while (n-- != 0);
+        }
+    next_row2:
+        a0 += 4;
+        a2 += 4;
+        a1 = a2;
+    }
+    zoom_lines();
+}
+
+/* $004FD6. State 10, the whole title drawn at its size the same way, until the size is 1, then
+ * a sound, and $1C0 frames. */
+void ZoomOut(void)
+{
+    if (rd16(ZOOM) == 1) {
+        QueueSoundUnless2(0x38);
+        wr16(v_introTimer, 0x1C0);
+        wr16(v_modeState, (uint16_t)(rd16(v_modeState) + 2));
+        return;
+    }
+    zoom_step();
+    uint16_t a0 = 0x2384, a2 = 0x2384, a1 = 0x14C3, a3 = 0x14C3, rep = zoom_repeat(), n;
+    for (int row = 0; row < 16; row++) {
+        for (int x = 0; x < 0x34; x++) {
+            uint8_t c = rd8(--a0);
+            n = rep;
+            do {
+                wr8(a1, c);
+                if (!(a1 & 3)) {
+                    a1 -= 0x3C;
+                    if (a1 < 0x1000) goto next_row;
+                }
+                a1--;
+            } while (n-- != 0);
+            if (!(a0 & 7)) {
+                a0 -= 0x78;
+                if (a0 < 0x1A00) goto next_row;
+            }
+        }
+    next_row:
+        a2 += 8;
+        a0 = a2;
+        a3 += 4;
+        a1 = a3;
+    }
+    a0 = a2 = 0x2384;
+    a1 = a3 = 0x1500;
+    for (int row = 0; row < 16; row++) {
+        for (int x = 0; x < 0x34; x++) {
+            uint8_t c = rd8(a0++);
+            n = rep;
+            do {
+                wr8(a1++, c);
+                if (!(a1 & 3)) {
+                    a1 += 0x3C;
+                    if (a1 >= 0x1A00) goto next_row2;
+                }
+            } while (n-- != 0);
+            if (!(a0 & 7)) {
+                a0 += 0x78;
+                if (a0 >= 0x2E00) goto next_row2;
+            }
+        }
+    next_row2:
+        a2 += 8;
+        a0 = a2;
+        a3 += 4;
+        a1 = a3;
+    }
+    zoom_lines();
+}
+
+/* the opening's palette from its copy, at the level v_introLevel (one less than 64 colours) */
+static void intro_tint(uint16_t level)
+{
+    TintColours(level, 0x3E, 0xE000, (uint16_t)(v_palette + 2));
+}
+
+/* $00498A. State 0, the opening's timer. */
+void IntroStart(void)
+{
+    wr16(v_introTimer, 0x2900);
+    wr16(v_modeState, (uint16_t)(rd16(v_modeState) + 2));
+}
+
+/* $004998. State 1, a sound at $18C0. */
+void IntroSound(void)
+{
+    if (rd16(v_introTimer) != 0x18C0) return;
+    QueueSound(1);
+    wr16(v_modeState, (uint16_t)(rd16(v_modeState) + 2));
+}
+
+/* $0049B4. State 2, at $1880, the level 0. */
+void IntroWait(void)
+{
+    if (rd16(v_introTimer) != 0x1880) return;
+    wr16(v_introLevel, 0);
+    wr16(v_modeState, (uint16_t)(rd16(v_modeState) + 2));
+}
+
+/* $0049CE. State 3, darker a level every 4 frames down to -14, then the letters' tiles' jobs. */
+void IntroDarken(void)
+{
+    if (rd16(v_vblankCount) & 3) return;
+    wr16(v_introLevel, (uint16_t)(rd16(v_introLevel) - 2));
+    intro_tint(rd16(v_introLevel));
+    if (rd16(v_introLevel) != 0xFFF2) return;
+    uint32_t list = 0x0048DA;
+    NextJob(&list);
+    wr16(v_modeState, (uint16_t)(rd16(v_modeState) + 2));
+}
+
+/* $004A16. State 4, dark until the jobs are done, then the picture's set-up. */
+void IntroJobs(void)
+{
+    intro_tint(0xFFF2);
+    if ((int16_t)rd16(v_jobKind) < 0) return;
+    wr32(0xA940, 0x011346);
+    wr16(0xA946, 0);
+    wr16(0xA908, 0);
+    wr16(0xA90C, 0);
+    wr16(0xA948, 0);
+    wr16(0xA944, 0x1F);
+    wr16(v_modeState, (uint16_t)(rd16(v_modeState) + 2));
+}
+
+/* $004A5C. State 5, the picture drawn four steps a frame, when done its palette, a sound. */
+void IntroPicture(void)
+{
+    intro_tint(0xFFF2);
+    sub_10C18();
+    sub_10C18();
+    sub_10C18();
+    sub_10C18();
+    if ((int16_t)rd16(0xA944) >= 0) return;
+    PaletteFromList(0x00B944);
+    wr16(v_introLevel, 0xFFF2);
+    intro_tint(rd16(v_introLevel));
+    QueueSound(0x88);
+    wr16(v_modeState, (uint16_t)(rd16(v_modeState) + 2));
+}
+
+/* $004ACE. State 6, brighter a level every 4 frames up to 0. */
+void IntroBrighten(void)
+{
+    if (rd16(v_vblankCount) & 3) return;
+    wr16(v_introLevel, (uint16_t)(rd16(v_introLevel) + 2));
+    intro_tint(rd16(v_introLevel));
+    if (rd16(v_introLevel)) return;
+    wr16(v_modeState, (uint16_t)(rd16(v_modeState) + 2));
+}
+
+/* $004B08. State 7, a sound at $80. */
+void IntroSound2(void)
+{
+    if (rd16(v_introTimer) != 0x80) return;
+    QueueSound(1);
+    wr16(v_modeState, (uint16_t)(rd16(v_modeState) + 2));
+}
+
+/* $004B24. State 8, at 0, the screen for the title's letters (the planes' first tiles cleared,
+ * the palette, a line of text, the zoom's H-interrupt), the first letter, its DMA. */
+void IntroTitle(void)
+{
+    if (rd16(v_introTimer)) return;
+    QueueSound(4);
+    clr8((uint16_t)(v_vdpRegs + 3), 6);
+    wr8(v_displayOn, 0);
+    wr8((uint16_t)(v_vdpRegs + 0x25), 0);
+    wr16(v_hintEffect, 0);
+    wr16(v_hintState, 0);
+    wr8((uint16_t)(v_vdpRegs + 0x17), 0);
+    wr16(0xA940, 0x4000);
+    wr16(0xA946, 0);
+    sub_10E14();
+    wr16(0xA940, 0x6000);
+    wr16(0xA946, 0);
+    sub_10E14();
+    vdp_ctrl16(0x8F02);
+    vdp_ctrl(0x40000000);
+    for (int i = 0; i < 0x20; i++) vdp_data(0);
+    uint32_t copy;
+    LoadColours(0x00BA4A, &copy);
+    DrawText(0x8300, 0x4680, 0x004CCC);
+    wr16(v_hintEffect, 0x3C);
+    wr16(v_hintState, 0);
+    wr16(ZOOM, 0x21);
+    wr16(ZOOM_SHADE, 0);
+    ZoomShade();
+    wr16(0x8090, 0x10);
+    wr16(LETTERS, 0x0C);
+    clear_ram_longs(0x1000, 0x77F);
+    wr32(LETTER_TEXT, 0x004CF5);
+    next_letter();
+    wr16((uint16_t)(v_palette + 0x82), 2);
+    for (int k = 0; k < 4; k++) wr16((uint16_t)(v_palette + 0x84 + 2 * k), 0xA);
+    letters_dma();
+}
+
+/* $0050F8. State 11, the timer's end, then intro_end. */
+void IntroLast(void)
+{
+    wr16(v_introTimer, (uint16_t)(rd16(v_introTimer) - 1));
+    if (rd16(v_introTimer)) return;
+    intro_end();
+}
+
+/* $005130. State 12, when the fade to white is over, the display off and mode $14. */
+void IntroLeave(void)
+{
+    if (!bit8(v_fadeComponents, 1)) return;
+    clr8(v_fadeComponents, 1);
+    clr8((uint16_t)(v_vdpRegs + 3), 6);
+    wr8(v_displayOn, 0);
+    wr16(v_mode, 0x14);
+    wr16(v_modeState, 0);
+}
+
+/* $00495E. The opening's timer down one, then its state's routine (the table at $4970). */
+void IntroState(void)
+{
+    wr16(v_introTimer, (uint16_t)(rd16(v_introTimer) - 1));
+    uint16_t i = rd16(v_modeState);
+    uint32_t at = 0x004970 + (uint32_t)(int32_t)(int16_t)i;
+    uint32_t to = at + (uint32_t)(int32_t)(int16_t)rom16(at);
+    switch (to & 0xFFFF) {
+    case 0x498A: IntroStart(); break;
+    case 0x4998: IntroSound(); break;
+    case 0x49B4: IntroWait(); break;
+    case 0x49CE: IntroDarken(); break;
+    case 0x4A16: IntroJobs(); break;
+    case 0x4A5C: IntroPicture(); break;
+    case 0x4ACE: IntroBrighten(); break;
+    case 0x4B08: IntroSound2(); break;
+    case 0x4B24: IntroTitle(); break;
+    case 0x4D42: ZoomIn(); break;
+    case 0x4FD6: ZoomOut(); break;
+    case 0x50F8: IntroLast(); break;
+    case 0x5130: IntroLeave(); break;
+    default: call68k(to); break;
+    }
+}
+
+/* $0058A8. The story's text, its colours, its first lines. */
+void StoryTextStart(void)
+{
+    wr16((uint16_t)(v_palette + 0x42), 0x200);
+    wr16((uint16_t)(v_palette + 0x62), 2);
+    wr16((uint16_t)(v_palette + 0x44), 0xEEE);
+    wr16((uint16_t)(v_palette + 0x64), 0xEE);
+    wr16((uint16_t)(v_palette + 0xC2), 0x200);
+    wr16((uint16_t)(v_palette + 0xE2), 2);
+    wr16((uint16_t)(v_palette + 0xC4), 0xEEE);
+    wr16((uint16_t)(v_palette + 0xE4), 0xEE);
+    wr32(TEXT_LINE, 0x005A36);
+    wr32(TEXT_LINE2, 0x00675D);
+    wr16(TEXT_VRAM, 0x4C88);
+    wr16(TEXT_DELAY, 1);
+    wr16(TEXT_STATE, (uint16_t)(rd16(TEXT_STATE) + 2));
+}
+
+/* $005904. The story's text colours, the second flickering on odd frames. */
+void StoryTextColours(void)
+{
+    wr16((uint16_t)(v_palette + 0x42), 0x200);
+    wr16((uint16_t)(v_palette + 0x62), 2);
+    if (rd16(v_vblankCount) & 1) {
+        wr16((uint16_t)(v_palette + 0x44), 0xEEA);
+        wr16((uint16_t)(v_palette + 0x64), 0xEA);
+        return;
+    }
+    wr16((uint16_t)(v_palette + 0x44), 0xEEE);
+    wr16((uint16_t)(v_palette + 0x64), 0xEE);
+}
+
+/* $005936. The story scrolling up a line every 4 frames, every $18 of those its next line ($FE
+ * a blank one), with the second layer's (its leading blanks skipped), and a blank line under. */
+void StoryTextScroll(void)
+{
+    StoryTextColours();
+    if (rd16(v_vblankCount) & 3) return;
+    wr16(0xA904, (uint16_t)(rd16(0xA904) - 1));
+    wr16(TEXT_DELAY, (uint16_t)(rd16(TEXT_DELAY) - 1));
+    if (rd16(TEXT_DELAY)) return;
+    wr16(TEXT_DELAY, 0x18);
+    uint32_t line = rd32(TEXT_LINE);
+    if (bus_rd8(line) == 0xFE) {
+        DrawText(0xC300, rd16(TEXT_VRAM), 0x005A14);
+    } else {
+        uint16_t vram = rd16(TEXT_VRAM), n = 0x1F;
+        uint32_t line2 = rd32(TEXT_LINE2);
+        do {
+            if (bus_rd8(line2)) {
+                DrawText(0xE300, vram, line2);
+                break;
+            }
+            line2++;
+            vram = (uint16_t)(vram + 2);
+        } while (n-- != 0);
+        wr32(TEXT_LINE2, rd32(TEXT_LINE2) + 0x22);
+        DrawText(0xC300, rd16(TEXT_VRAM), rd32(TEXT_LINE));
+        wr32(TEXT_LINE, rd32(TEXT_LINE) + 0x22);
+    }
+    uint16_t vram = (uint16_t)(rd16(TEXT_VRAM) + 0x80);
+    if (vram >= 0x5000) vram = (uint16_t)(vram - 0x1000);
+    DrawText(0xC300, vram, 0x005A14);
+    wr16(TEXT_VRAM, (uint16_t)(rd16(TEXT_VRAM) + 0x180));
+    if (rd16(TEXT_VRAM) < 0x5000) return;
+    wr16(TEXT_VRAM, (uint16_t)(rd16(TEXT_VRAM) - 0x1000));
+}
+
+/* $00588C. The story's text (TEXT_STATE, the table at $58A4), but in state $18. */
+void StoryText(void)
+{
+    if (rd16(v_modeState) == 0x18) return;
+    uint16_t i = rd16(TEXT_STATE);
+    uint32_t at = 0x0058A4 + (uint32_t)(int32_t)(int16_t)i;
+    uint32_t to = at + (uint32_t)(int32_t)(int16_t)rom16(at);
+    switch (to & 0xFFFF) {
+    case 0x58A8: StoryTextStart(); break;
+    case 0x5936: StoryTextScroll(); break;
+    default: call68k(to); break;
+    }
+}
+
+/* $0074AC. The credits' line, its title, then the characters to DMA one by one. */
+void CreditsStart(void)
+{
+    DrawTextTall82(0xC580, 0x6C80, 0x007602);
+    wr32(CREDIT_LIST, 0x14A636);
+    wr16(CREDIT_VRAM, 0x7C00);
+    wr16(CREDIT_TIME, 0);
+    wr16(CREDIT_DONE, 0);
+    wr16(CREDIT_STATE, (uint16_t)(rd16(CREDIT_STATE) + 2));
+}
+
+/* $0074E6. Each $10 frames (by CREDIT_TIME), the next character's tiles ($40 words of the font
+ * at $1412B6, the character less $20) by DMA, until a negative word. */
+void CreditsType(void)
+{
+    if ((uint16_t)(rd16(CREDIT_DONE) - rd16(CREDIT_TIME)) < 0x10) return;
+    wr16(CREDIT_DONE, (uint16_t)(rd16(CREDIT_DONE) - 0x10));
+    uint16_t c = (uint16_t)(bus_rd16(rd32(CREDIT_LIST)) - 0x20);
+    QueueDmaFrom(((uint32_t)(int32_t)(int16_t)c << 7) + 0x1412B6, rd16(CREDIT_VRAM));
+    uint16_t vram = (uint16_t)(rd16(CREDIT_VRAM) + 0x80);
+    if (vram == 0x8000) vram = 0x7000;
+    wr16(CREDIT_VRAM, vram);
+    wr32(CREDIT_LIST, rd32(CREDIT_LIST) + 2);
+    if ((int16_t)bus_rd16(rd32(CREDIT_LIST)) >= 0) return;
+    wr16(CREDIT_STATE, (uint16_t)(rd16(CREDIT_STATE) + 2));
+}
+
+/* $007558. The credits' line done. */
+void CreditsDone(void)
+{
+}
+
+/* $007484. The opening's credits line (CREDIT_STATE, the table at $74A6). */
+void IntroCredits(void)
+{
+    wr16(CREDIT_TIME, (uint16_t)(rd16(CREDIT_TIME) - 1));
+    if (!(rd8((uint16_t)(v_gameFrames + 1)) & 1)) wr16(CREDIT_TIME, (uint16_t)(rd16(CREDIT_TIME) - 1));
+    uint16_t i = rd16(CREDIT_STATE);
+    uint32_t at = 0x0074A6 + (uint32_t)(int32_t)(int16_t)i;
+    uint32_t to = at + (uint32_t)(int32_t)(int16_t)rom16(at);
+    switch (to & 0xFFFF) {
+    case 0x74AC: CreditsStart(); break;
+    case 0x74E6: CreditsType(); break;
+    case 0x7558: CreditsDone(); break;
+    default: call68k(to); break;
+    }
+}
+
+/* $0048FC. Mode $28, the opening's frame, Start (once the fade in is over, the jobs done)
+ * ends it. */
+void Intro(void)
+{
+    if (bit8(v_fadeComponents, 0) && !rd16(v_introLevel) && (int16_t)rd16(v_jobKind) >= 0
+        && (rd8(v_padPressed) & 0x80)) {
+        intro_end();
+        return;
+    }
+    sub_1C97A();
+    SpritesStart();
+    sub_1C8F2();
+    sub_1A29C();
+    IntroState();
+    StoryText();
+    IntroCredits();
+    sub_1C902();
+    BuildSprites();
+    FadeStep();
+    sub_103FA();
+    wr16(v_gameFrames, (uint16_t)(rd16(v_gameFrames) + 1));
+}
+
+/* $00BA00. Colours from a list (a byte offset into the palette, a count less one, the colours)
+ * into the palette and its copy, the list's end, and (*copy) the copy's. */
+uint32_t LoadColours(uint32_t list, uint32_t *copy)
+{
+    uint16_t at = (uint16_t)(v_palette + bus_rd8(list));
+    uint16_t n = bus_rd8(list + 1);
+    list += 2;
+    do {
+        wr16(at, bus_rd16(list));
+        wr16((uint16_t)(at + 0x80), bus_rd16(list));
+        at += 2;
+        list += 2;
+    } while (n-- != 0);
+    *copy = 0xFFFF0000u | (uint16_t)(at + 0x80);
+    return list;
+}
+
+/* $00B9EA. LoadColours, colour 6 of lines 1 and 3 ($FFE36C, $FFE3EC) then as line 3's was. */
+void LoadColoursKeep(uint32_t list)
+{
+    wr16(0x8040, rd16((uint16_t)(v_palette + 0xEC)));
+    uint32_t copy;
+    LoadColours(list, &copy);
+    wr16((uint16_t)(v_palette + 0x6C), rd16(0x8040));
+    wr16((uint16_t)(v_palette + 0xEC), rd16(0x8040));
+}
+
+/* $00B900. A screen's palette, each line's colour 0 black, the colours of $BA2A, then of each
+ * list a word list names ($B9EA plus the word, until 0). */
+void PaletteFromList(uint32_t lists)
+{
+    for (int line = 0; line < 4; line++) {
+        wr16((uint16_t)(v_palette + 0x20 * line), 0);
+        wr16((uint16_t)(v_palette + 0x80 + 0x20 * line), 0);
+    }
+    uint32_t copy;
+    LoadColours(0x00BA2A, &copy);
+    for (;;) {
+        uint16_t w = bus_rd16(lists);
+        lists += 2;
+        if (!w) return;
+        LoadColours(0x00B9EA + (uint32_t)(int32_t)(int16_t)w, &copy);
+    }
+}
