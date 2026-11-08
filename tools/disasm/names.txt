@@ -466,6 +466,16 @@
 01F072 FillAmmo
 01F084 WeaponSetup
 01F12C WeaponSetupState
+01F612 DrawSetupTitle
+01F696 DrawControlsLine
+01F6AC FindControls
+01F70C DrawSetupLine3
+01F720 ScrollToward
+01F73C SetupArrows3
+01F784 SetupArrows2
+01F7BE SetupFlash
+01F9C4 FloorCell
+01F82E SetupFloor
 
 # ---- the enemies' shared helpers
 02A092 BlinkTimed

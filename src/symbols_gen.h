@@ -1065,16 +1065,16 @@
 #define SYM_sub_1F464 0x01F464u
 #define SYM_sub_1F494 0x01F494u
 #define SYM_sub_1F496 0x01F496u
-#define SYM_sub_1F612 0x01F612u
-#define SYM_sub_1F696 0x01F696u
-#define SYM_sub_1F6AC 0x01F6ACu
-#define SYM_sub_1F70C 0x01F70Cu
-#define SYM_sub_1F720 0x01F720u
-#define SYM_sub_1F73C 0x01F73Cu
-#define SYM_sub_1F784 0x01F784u
-#define SYM_sub_1F7BE 0x01F7BEu
-#define SYM_sub_1F82E 0x01F82Eu
-#define SYM_sub_1F9C4 0x01F9C4u
+#define SYM_DrawSetupTitle 0x01F612u
+#define SYM_DrawControlsLine 0x01F696u
+#define SYM_FindControls 0x01F6ACu
+#define SYM_DrawSetupLine3 0x01F70Cu
+#define SYM_ScrollToward 0x01F720u
+#define SYM_SetupArrows3 0x01F73Cu
+#define SYM_SetupArrows2 0x01F784u
+#define SYM_SetupFlash 0x01F7BEu
+#define SYM_SetupFloor 0x01F82Eu
+#define SYM_FloorCell 0x01F9C4u
 #define SYM_sub_1FBEC 0x01FBECu
 #define SYM_sub_1FC0E 0x01FC0Eu
 #define SYM_sub_1FC26 0x01FC26u
@@ -4740,16 +4740,16 @@ static const struct sym rom_syms[] = {
     { 0x01F464u, "sub_1F464" },
     { 0x01F494u, "sub_1F494" },
     { 0x01F496u, "sub_1F496" },
-    { 0x01F612u, "sub_1F612" },
-    { 0x01F696u, "sub_1F696" },
-    { 0x01F6ACu, "sub_1F6AC" },
-    { 0x01F70Cu, "sub_1F70C" },
-    { 0x01F720u, "sub_1F720" },
-    { 0x01F73Cu, "sub_1F73C" },
-    { 0x01F784u, "sub_1F784" },
-    { 0x01F7BEu, "sub_1F7BE" },
-    { 0x01F82Eu, "sub_1F82E" },
-    { 0x01F9C4u, "sub_1F9C4" },
+    { 0x01F612u, "DrawSetupTitle" },
+    { 0x01F696u, "DrawControlsLine" },
+    { 0x01F6ACu, "FindControls" },
+    { 0x01F70Cu, "DrawSetupLine3" },
+    { 0x01F720u, "ScrollToward" },
+    { 0x01F73Cu, "SetupArrows3" },
+    { 0x01F784u, "SetupArrows2" },
+    { 0x01F7BEu, "SetupFlash" },
+    { 0x01F82Eu, "SetupFloor" },
+    { 0x01F9C4u, "FloorCell" },
     { 0x01FBECu, "sub_1FBEC" },
     { 0x01FC0Eu, "sub_1FC0E" },
     { 0x01FC26u, "sub_1FC26" },
