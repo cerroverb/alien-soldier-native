@@ -561,6 +561,18 @@
 017262 SpriteEntry
 0174A8 PlayerSprites         # the player's sprites built at $8780 from two lists
 
+# ---- the weapons' state
+0178FE WeaponsFrame          # the state's routine, then the gauges
+017952 WeaponState           # the table at $17984 by v_weaponState
+01799A WeaponInUse
+017B5E WeaponClear
+017C4E WeaponSlotFromOrbit
+017BFC WeaponTake
+017C1A WeaponBack
+017AAC OrbitTurn
+0179C2 WeaponChoiceOpen
+017B8A WeaponChoice
+
 # ---- work RAM
 FFF700 v_dmaCommand          # a DMA's command, written out from here as two words
 FFF704 v_frameReady          # set at the reset's end
@@ -728,3 +740,11 @@ FF8648 v_scriptCount         # word, a script's jump or rise, in frames
 FF8240 v_scriptEndSpeed      # long, -$12000 when the fly-in script ends
 FFF70E v_tileStage           # word, the staging buffer's cursor (tiles queued for DMA)
 FFFF39 v_soundOff            # bit 1, no music, bit 2, no effects (the options)
+FFA21C v_weaponState         # word, the weapons' state (an index times 2, the table at $17984)
+FFA21E v_weaponState2        # word, the state times 2 (another table's index)
+FFA220 v_weaponSaved         # word, the slot WeaponBack returns to
+FFA24E v_weaponSlot          # word, the slot in use (0-6, times 2)
+FFA250 v_weaponSlots         # 4 words, the slots' weapons, +8 their gauges' timers, +$10 the gauges, +$18 their most
+FF8238 v_weaponTimer         # word, counts down to -1
+FF8038 v_weaponCooldown      # word, counts down to -1
+FF803A v_orbitStep           # word, the orbit's turn a frame ($10 or -$10)

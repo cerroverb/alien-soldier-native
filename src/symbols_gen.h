@@ -834,16 +834,16 @@
 #define SYM_sub_176A0 0x0176A0u
 #define SYM_DashTrail 0x017884u
 #define SYM_ShotFlipAnim 0x0178BCu
-#define SYM_sub_178FE 0x0178FEu
-#define SYM_sub_17952 0x017952u
-#define SYM_sub_1799A 0x01799Au
-#define SYM_sub_179C2 0x0179C2u
-#define SYM_sub_17AAC 0x017AACu
-#define SYM_sub_17B5E 0x017B5Eu
-#define SYM_sub_17B8A 0x017B8Au
-#define SYM_sub_17BFC 0x017BFCu
-#define SYM_sub_17C1A 0x017C1Au
-#define SYM_sub_17C4E 0x017C4Eu
+#define SYM_WeaponsFrame 0x0178FEu
+#define SYM_WeaponState 0x017952u
+#define SYM_WeaponInUse 0x01799Au
+#define SYM_WeaponChoiceOpen 0x0179C2u
+#define SYM_OrbitTurn 0x017AACu
+#define SYM_WeaponClear 0x017B5Eu
+#define SYM_WeaponChoice 0x017B8Au
+#define SYM_WeaponTake 0x017BFCu
+#define SYM_WeaponBack 0x017C1Au
+#define SYM_WeaponSlotFromOrbit 0x017C4Eu
 #define SYM_sub_17C56 0x017C56u
 #define SYM_sub_17C7C 0x017C7Cu
 #define SYM_sub_17CB4 0x017CB4u
@@ -3570,6 +3570,8 @@ enum {
     v_orbitDX = 0x8032,
     v_orbitDY = 0x8034,
     v_orbitAngle = 0x8036,
+    v_weaponCooldown = 0x8038,
+    v_orbitStep = 0x803A,
     v_orbitLead = 0x803C,
     v_scratch = 0x8040,
     v_bcdOne = 0x8048,
@@ -3608,6 +3610,7 @@ enum {
     v_gameOver = 0x8230,
     v_bossTimer = 0x8234,
     v_bossTimerReload = 0x8236,
+    v_weaponTimer = 0x8238,
     v_scriptEndSpeed = 0x8240,
     v_playerAction = 0x8244,
     v_playerX = 0x8248,
@@ -3646,7 +3649,12 @@ enum {
     v_score = 0xA212,
     v_health = 0xA216,
     v_healthMax = 0xA218,
+    v_weaponState = 0xA21C,
+    v_weaponState2 = 0xA21E,
+    v_weaponSaved = 0xA220,
     v_shotMode = 0xA22A,
+    v_weaponSlot = 0xA24E,
+    v_weaponSlots = 0xA250,
     v_scoreOn = 0xA270,
     v_vblankCount = 0xA280,
     v_modeTimer = 0xA282,
@@ -4560,16 +4568,16 @@ static const struct sym rom_syms[] = {
     { 0x0176A0u, "sub_176A0" },
     { 0x017884u, "DashTrail" },
     { 0x0178BCu, "ShotFlipAnim" },
-    { 0x0178FEu, "sub_178FE" },
-    { 0x017952u, "sub_17952" },
-    { 0x01799Au, "sub_1799A" },
-    { 0x0179C2u, "sub_179C2" },
-    { 0x017AACu, "sub_17AAC" },
-    { 0x017B5Eu, "sub_17B5E" },
-    { 0x017B8Au, "sub_17B8A" },
-    { 0x017BFCu, "sub_17BFC" },
-    { 0x017C1Au, "sub_17C1A" },
-    { 0x017C4Eu, "sub_17C4E" },
+    { 0x0178FEu, "WeaponsFrame" },
+    { 0x017952u, "WeaponState" },
+    { 0x01799Au, "WeaponInUse" },
+    { 0x0179C2u, "WeaponChoiceOpen" },
+    { 0x017AACu, "OrbitTurn" },
+    { 0x017B5Eu, "WeaponClear" },
+    { 0x017B8Au, "WeaponChoice" },
+    { 0x017BFCu, "WeaponTake" },
+    { 0x017C1Au, "WeaponBack" },
+    { 0x017C4Eu, "WeaponSlotFromOrbit" },
     { 0x017C56u, "sub_17C56" },
     { 0x017C7Cu, "sub_17C7C" },
     { 0x017CB4u, "sub_17CB4" },
@@ -7295,6 +7303,8 @@ static const struct sym ram_syms[] = {
     { 0x8032u, "v_orbitDX" },
     { 0x8034u, "v_orbitDY" },
     { 0x8036u, "v_orbitAngle" },
+    { 0x8038u, "v_weaponCooldown" },
+    { 0x803Au, "v_orbitStep" },
     { 0x803Cu, "v_orbitLead" },
     { 0x8040u, "v_scratch" },
     { 0x8048u, "v_bcdOne" },
@@ -7333,6 +7343,7 @@ static const struct sym ram_syms[] = {
     { 0x8230u, "v_gameOver" },
     { 0x8234u, "v_bossTimer" },
     { 0x8236u, "v_bossTimerReload" },
+    { 0x8238u, "v_weaponTimer" },
     { 0x8240u, "v_scriptEndSpeed" },
     { 0x8244u, "v_playerAction" },
     { 0x8248u, "v_playerX" },
@@ -7371,7 +7382,12 @@ static const struct sym ram_syms[] = {
     { 0xA212u, "v_score" },
     { 0xA216u, "v_health" },
     { 0xA218u, "v_healthMax" },
+    { 0xA21Cu, "v_weaponState" },
+    { 0xA21Eu, "v_weaponState2" },
+    { 0xA220u, "v_weaponSaved" },
     { 0xA22Au, "v_shotMode" },
+    { 0xA24Eu, "v_weaponSlot" },
+    { 0xA250u, "v_weaponSlots" },
     { 0xA270u, "v_scoreOn" },
     { 0xA280u, "v_vblankCount" },
     { 0xA282u, "v_modeTimer" },

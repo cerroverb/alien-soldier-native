@@ -76,6 +76,18 @@ void PlayerAnimStep(uint16_t obj, uint16_t step);                    /* $0171D6 
 void SpriteEntry(uint16_t *at, uint16_t *x);                         /* $017262 -> a1, d1.w */
 void PlayerSprites(uint16_t obj, uint8_t dx, uint8_t dy, uint32_t *list, uint32_t *parts, uint16_t *out);   /* $0174A8 a5, d5.b, d6.b -> a1, a2, a3 */
 
+/* ---- the weapons' state (player_weapons.c) ---- */
+void WeaponsFrame(uint16_t obj);                                     /* $0178FE a5 */
+void WeaponState(uint16_t obj);                                      /* $017952 a5 */
+uint16_t WeaponInUse(uint16_t *slot);                                /* $01799A -> d0.w, a0 */
+void WeaponClear(void);                                              /* $017B5E */
+void WeaponSlotFromOrbit(void);                                      /* $017C4E */
+void WeaponTake(void);                                               /* $017BFC */
+void WeaponBack(void);                                               /* $017C1A */
+void OrbitTurn(void);                                                /* $017AAC */
+void WeaponChoiceOpen(uint16_t obj);                                 /* $0179C2 a5 */
+void WeaponChoice(uint16_t obj);                                     /* $017B8A a5 */
+
 /* ---- collision (player_collide.c) ---- */
 void CollideFrame(void);                                             /* $013ADE */
 void CollideLists(void);                                             /* $013B2A */
