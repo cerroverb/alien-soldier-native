@@ -8,12 +8,16 @@ usage, sndtrace.py ROM --out FILE.sndtrace [--state STATE] [--frames N] [--skip 
                                                        that chip in the recorded audio)
                    [--ym2612 mame|nuked]              (the oracle's FM core, MAME's, the default, or
                                                        Nuked-OPN2, pulseman's)
+                   [--poke P] [--hold H]              (RAM words, as tools/hybrid/capture.py's)
+                   [--dma]                            (the VDP's DMAs as the Z80 sees them, for
+                                                       make z80test, a version 4 trace)
 """
 import argparse, ctypes as C, os, sys
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..', 'hybrid'))
 from oracle import Oracle  # noqa, E402
 sys.path.insert(0, os.path.dirname(__file__))
 from script import Player  # noqa, E402
+from run import parse_pokes, parse_hold  # noqa, E402
 
 
 def main():
@@ -27,6 +31,9 @@ def main():
     ap.add_argument('--fm-preamp', type=int, default=100)
     ap.add_argument('--psg-preamp', type=int, default=150)
     ap.add_argument('--ym2612', choices=['mame', 'nuked'], default='mame')
+    ap.add_argument('--poke', default='', help='RAM words to write: "FRAME:ADDR=VAL,...;FRAME:..." (hex)')
+    ap.add_argument('--dma', action='store_true')
+    ap.add_argument('--hold', default='', help='RAM words written before every frame: "ADDR=VAL,..." (hex)')
     a = ap.parse_args()
     o = Oracle(options={'genesis_plus_gx_fm_preamp': str(a.fm_preamp), 'genesis_plus_gx_psg_preamp': str(a.psg_preamp),
                         'genesis_plus_gx_ym2612': 'nuked (ym2612)' if a.ym2612 == 'nuked' else 'mame (ym2612)'})
@@ -36,14 +43,18 @@ def main():
     rate = int(round(o.av.timing.sample_rate))
     o.lib.oracle_sndtrace_frame.argtypes = [C.c_char_p, C.c_uint32]
     script = Player(a.script)
+    pokes = parse_pokes(a.poke)
+    hold = parse_hold(a.hold)
     for f in range(a.skip + a.frames):
         if f == a.skip:
             power_on = not a.state and a.skip == 0         # every chip write is in the trace
-            flags = int(power_on) | (2 if a.ym2612 == 'nuked' else 0)
+            flags = int(power_on) | (2 if a.ym2612 == 'nuked' else 0) | (8 if a.dma else 0)
             if not o.lib.oracle_sndtrace_open(a.out.encode(), rate, a.fm_preamp, a.psg_preamp, flags):
                 sys.exit(f'cannot write {a.out}')
             o.audio_keep = bytearray()
         script.at(o, f)
+        for ad, v in list(pokes.get(f, ())) + list(hold):
+            o.poke_w(ad, v)
         o.run()
         if f >= a.skip:
             buf = bytes(o.audio_keep); o.audio_keep = bytearray()

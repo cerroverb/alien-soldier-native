@@ -337,7 +337,9 @@ static FILE *vt;
 static FILE *pt;
 static void padtrace_access(int write, int width, uint32_t a, uint32_t value);
 static FILE *st;
-static void sndtrace_access(uint32_t a, uint32_t value);
+static void sndtrace_access(int width, uint32_t a, uint32_t value);
+static int st_dma;
+static void sndtrace_dma(uint32_t t);
 
 /* ---- the sound chips' registers as written since the shim was installed (at power on, for a
  * snapshot), the YM2612's two parts and the PSG's eight registers, for the native runtime ------ */
@@ -500,7 +502,11 @@ static void ev_read(int width, uint32_t a) {
 
 static void hook(hook_type_t type, int width, unsigned int address, unsigned int value) {
   if (ev_on) {
-    if (type == HOOK_Z80_E) { ev_z80_cov[address & 0x1FFF]++; return; }
+    if (type == HOOK_Z80_E) {
+      ev_z80_cov[address & 0x1FFF]++;
+      if (st_dma) sndtrace_dma(Z80.cycles);
+      return;
+    }
     if (type == HOOK_M68K_E) ev_exec(address);
     else if (type == HOOK_M68K_R) ev_read(width, address & 0xFFFFFF);
     else if (type == HOOK_M68K_W) {
@@ -511,7 +517,11 @@ static void hook(hook_type_t type, int width, unsigned int address, unsigned int
         else ev_command(width == 1 ? (uint16_t)((value & 0xFF) << 8 | (value & 0xFF)) : (uint16_t)value);
       } else if ((a & 0xFFFFE0) == 0xC00000 && (a & 0x1E) < 4) ev_pending = 0;
     }
-  } else if (type == HOOK_Z80_E) return;
+  } else if (type == HOOK_Z80_E) {
+    if (st_dma) sndtrace_dma(Z80.cycles);
+    return;
+  }
+  if (st_dma && type == HOOK_M68K_E) sndtrace_dma(m68k.cycles);
   if (fm_write != chip_fm && fm_write != st_fm) {          /* GPGX set its chip up again, follow it */
     chip_fm_orig = fm_write;
     fm_write = chip_fm;
@@ -533,7 +543,7 @@ static void hook(hook_type_t type, int width, unsigned int address, unsigned int
   if (st && type == HOOK_M68K_W) {
     uint32_t a = address & 0xFFFFFF;
     if ((a >= 0xC00010 && a < 0xC00018) || (a >= 0xA00000 && a < 0xA02000) || (a & ~1u) == 0xA11100 || (a & ~1u) == 0xA11200)
-      sndtrace_access(a, value);
+      sndtrace_access(width, a, value);
   }
   if (pt && (type == HOOK_M68K_R || type == HOOK_M68K_W)) {
     uint32_t a = address & 0xFFFFFF;
@@ -906,10 +916,10 @@ void oracle_padtrace_frame(uint32_t b1, uint32_t b2) {
 void oracle_padtrace_close(void) { if (pt) { pt_u8(4); fclose(pt); pt = NULL; } }
 
 /* ---- sound test vectors for pulseman and the Z80 relay (.sndtrace) -----------------------
- * "MDST", version u32 = 3, the oracle's audio rate u32 (Hz), its FM and PSG preamps u16 each (in
+ * "MDST", version u32 = 3 (4 with DMA events), the oracle's audio rate u32 (Hz), its FM and PSG preamps u16 each (in
  * percent, GPGX's defaults are 100 and 150, 0 leaves that chip out of the audio), flags u32 (bit 0
  * recorded from power on, so every write the chips had is in the trace, otherwise they start in a
- * state the trace does not hold, bit 1, the oracle's FM core was Nuked-OPN2, not MAME's YM2612,
+ * state the trace does not hold, bit 3, with DMA events (tag 8), bit 1, the oracle's FM core was Nuked-OPN2, not MAME's YM2612,
  * which also gives the Z80 a different busy flag to poll), Z80 RAM at the start [8192], the Z80 at the start, PC u16, HL u16,
  * C u8, bank u16 (68k address >> 15), state u8 (bit 0 running, bit 1 bus taken by the 68k), time
  * u32 (master clocks from the trace's start to where the Z80 is, the oracle runs it whole
@@ -919,10 +929,21 @@ void oracle_padtrace_close(void) { if (pt) { pt_u8(4); fclose(pt); pt = NULL; } 
  * hundred clocks, so a reader unwraps it), and
  *   1 YM     address u8 (0 / 1 address / data of part I, 2 / 3 of part II), value u8
  *   2 PSG    value u8                     (68k writes to $C00011)
- *   3 Z80RAM address u16, value u8        (68k byte writes to $A00000-$A01FFF)
- *   4 BUSREQ value u16 | 5 Z80RESET value u16
+ *   3 Z80RAM address u16, value u8        (68k writes to $A00000-$A01FFF, as GPGX makes them
+ *                                          a word's high byte to its address, a long as two words)
+ *   4 BUSREQ value u16 | 5 Z80RESET value u16   (bit 8 the line as GPGX takes it, a word's bit 8,
+ *                                          a byte's bit 0, a byte to the odd address is not logged)
  *   6 AUDIO  n u32, n stereo frames of s16 (the oracle's output for the frame just run)
  *   7 END
+ *   8 DMA    end u32, more u8  (version 4 only, recorded when flags bit 3 is given, the VDP's DMA
+ *            as a Z80 access to the bank window sees it. GPGX makes such an access wait until
+ *            dma_endCycles while dma_type < 2 (a DMA from the 68k's bus), and a Z80 that waited
+ *            with the DMA not done (dma_length, "more") wait on to each later chunk's end. Logged
+ *            when it changes, at the next instruction of either CPU (time, that CPU's), end in
+ *            the trace's master clocks, 0 for none)
+ * The events come in the order the oracle made them, it runs the 68k a line at a time, then the
+ * Z80 to the line's end (and to the vertical interrupt's clock, 788 in H40, in the frame's first
+ * line), and the Z80 up to the 68k's time when the 68k writes the bus request or the reset.
  */
 static void (*st_fm_orig)(unsigned int, unsigned int, unsigned int);
 static uint32_t st_base;
@@ -936,12 +957,38 @@ static void st_fm(unsigned int cycles, unsigned int address, unsigned int data) 
   st_fm_orig(cycles, address, data);
 }
 
-static void sndtrace_access(uint32_t a, uint32_t value) {
+static void st_z80ram(uint32_t t, uint32_t a, uint32_t value) {
+  st_u8(3); st_u32(t); st_u16((uint16_t)(a & 0x1FFF)); st_u8((uint8_t)value);
+}
+
+static uint32_t st_dma_end;
+static uint8_t st_dma_more;
+static void sndtrace_dma(uint32_t t) {
+  uint32_t end = dma_type < 2 && dma_endCycles ? st_base + dma_endCycles : 0;
+  uint8_t more = dma_length != 0;
+  if (!st || (end == st_dma_end && more == st_dma_more)) return;
+  st_dma_end = end;
+  st_dma_more = more;
+  st_u8(8); st_u32(st_base + t); st_u32(st_dma_end); st_u8(more);
+}
+
+static void sndtrace_access(int width, uint32_t a, uint32_t value) {
   uint32_t t = st_base + m68k.cycles;
   if (a >= 0xC00010 && a < 0xC00018) { st_u8(2); st_u32(t); st_u8((uint8_t)value); }
-  else if (a < 0xA02000) { st_u8(3); st_u32(t); st_u16((uint16_t)(a & 0x1FFF)); st_u8((uint8_t)value); }
-  else if ((a & ~1u) == 0xA11100) { st_u8(4); st_u32(t); st_u16((uint16_t)value); }
-  else { st_u8(5); st_u32(t); st_u16((uint16_t)value); }
+  else if (a < 0xA02000) {
+    if (width == 1) st_z80ram(t, a, value);
+    else if (width == 2) st_z80ram(t, a, value >> 8);
+    else { st_z80ram(t, a, value >> 24); st_z80ram(t, a + 2, value >> 8); }
+  } else {
+    uint16_t v;
+    if (width == 1) {
+      if (a & 1) return;                                 /* (GPGX ignores the odd byte) */
+      v = (uint16_t)((value & 1) << 8);
+    } else {
+      v = (uint16_t)(width == 4 ? value >> 16 : value);
+    }
+    st_u8((a & ~1u) == 0xA11100 ? 4 : 5); st_u32(t); st_u16(v);
+  }
 }
 
 /* the I/O chip's 16 registers ($A10001-$A1001F, odd addresses) */
@@ -961,7 +1008,9 @@ int oracle_sndtrace_open(const char *path, uint32_t rate, uint32_t fm_preamp, ui
   if (st) fclose(st);
   st = fopen(path, "wb");
   if (!st) return 0;
-  fwrite("MDST", 1, 4, st); st_u32(3); st_u32(rate); st_u16((uint16_t)fm_preamp); st_u16((uint16_t)psg_preamp); st_u32(flags);
+  st_dma = (flags & 8) != 0;
+  st_dma_more = 0; st_dma_end = 0;
+  fwrite("MDST", 1, 4, st); st_u32(st_dma ? 4 : 3); st_u32(rate); st_u16((uint16_t)fm_preamp); st_u16((uint16_t)psg_preamp); st_u32(flags);
   fwrite(zram, 1, 0x2000, st);
   st_u16((uint16_t)Z80.pc.w.l); st_u16((uint16_t)Z80.hl.w.l); st_u8((uint8_t)Z80.bc.b.l);
   st_u16((uint16_t)(zbank >> 15)); st_u8(zstate); st_u32(Z80.cycles);
@@ -979,6 +1028,7 @@ void oracle_sndtrace_frame(const int16_t *samples, uint32_t frames) {
 }
 void oracle_sndtrace_close(void) {
   if (!st) return;
+  st_dma = 0;
   st_u8(7);
   fclose(st);
   st = NULL;

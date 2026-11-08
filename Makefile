@@ -110,8 +110,8 @@ test: build/captest
 	@test -n "$(CAPS)" || { echo "no captures in out/captures (tools/hybrid/capture_all.sh records them)"; exit 1; }
 	./build/captest $(CAPS)
 
-# the Z80's sample player (src/z80.c) against the oracle's sound traces (tools/oracle/sndtrace.py,
-# from power on, into out/snd)
+# the Z80's sample player (src/z80.c) against the oracle's sound traces (tools/oracle/sndtrace.py
+# --dma, from power on, into out/snd)
 SNDS    := $(wildcard out/snd/*.sndtrace)
 build/z80test: test/z80test.c src/z80.c src/z80.h src/mem.c src/mem.h
 	@mkdir -p build
