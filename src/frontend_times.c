@@ -89,6 +89,7 @@ uint8_t TimeDiff(uint8_t *seconds)
     }
     x = 0;
     *seconds = Sbcd(s, from, &x);
+    reg_d2 = (reg_d2 & 0xFFFFFF00u) | minutes;
     return minutes;
 }
 
