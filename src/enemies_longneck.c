@@ -35,6 +35,7 @@ void LongneckScroll(uint16_t obj)
     wr16(0x9E02, (uint16_t)(23 - rd16(O(obj, 0x74))));
     uint32_t shift = (uint16_t)(rd16(O(obj, 0x70)) - 0xA8);
     uint16_t at = (uint16_t)(((rd16(O(obj, 0x74)) - 0x80) << 2) + HSCROLL + 2);
+    reg_d2 = (reg_d2 & 0xFFFF0000u) | at;   /* d2, the first entry's address */
     for (int i = 0; i < 51; i++) {
         wr16(at, (uint16_t)shift);
         at = O(at, -4);
