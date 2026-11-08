@@ -10,6 +10,23 @@
 #include "hal.h"
 #include "symbols_gen.h"
 
+/* ---- the reset's set-up (boot.c) ---- */
+void VdpInitRegs(void);                                              /* $002E08 */
+void IoInit(void);                                                   /* $002E7E */
+void FrameInit(void);                                                /* $002DD0 */
+void ClearDmaArea(void);                                             /* $003134 */
+void ClearRamF000(void);                                             /* $00311C */
+void ClearRamB800(void);                                             /* $003054 */
+
+/* ---- the pads (pads.c) ---- */
+void ResetPads(void);                                                /* $0033A4 */
+void ReadPads(void);                                                 /* $0033BA */
+void ReadPad1(void);                                                 /* $0033D8 */
+void ReadPad2(void);                                                 /* $0033FA */
+uint8_t RemapButtons(uint8_t buttons, uint16_t map);                 /* $003462 d0.b, a3 -> d0.b */
+uint8_t CopyBit(uint8_t buttons, uint8_t raw, uint8_t to, uint8_t from);   /* $00348C d0.b, d1.b, d2.b, d3.b -> d0.b */
+uint8_t PadId(uint32_t port);                                        /* $00349A a2 -> d0.b */
+
 /* ---- calls through computed addresses (dispatch.c) ---- */
 void call68k(uint32_t addr);
 void call68k_missing(uint32_t addr);     /* the tests' recorded call, natively a fatal error */

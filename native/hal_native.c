@@ -126,6 +126,8 @@ void z80_ram_write32(uint16_t off, uint32_t v)
 }
 void z80_busreq(uint16_t v) { z80_now(); z80_player_busreq(v); }
 uint8_t z80_busack(void) { z80_now(); return zp.bus_taken ? 0 : 1; }    /* granted at once */
+uint8_t z80_busreq_bset(void) { z80_now(); z80_player_busreq(0x100); return 0; }   /* granted at once */
+uint8_t z80_busreq_bclr(void) { z80_now(); z80_player_busreq(0); return 1; }
 void z80_reset(uint16_t v)
 {
     z80_now();
