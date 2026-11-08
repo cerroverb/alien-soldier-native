@@ -2279,8 +2279,8 @@
 #define SYM_sub_3F062 0x03F062u
 #define SYM_Bouncer 0x03F114u
 #define SYM_BouncerLand 0x03F182u
-#define SYM_sub_3F1A0 0x03F1A0u
-#define SYM_sub_3F1A4 0x03F1A4u
+#define SYM_Gusthead 0x03F1A0u
+#define SYM_GustheadFrame 0x03F1A4u
 #define SYM_GustheadClear 0x03F2B8u
 #define SYM_GustheadStart 0x03F2D0u
 #define SYM_GustheadAppear 0x03F3C8u
@@ -2289,7 +2289,7 @@
 #define SYM_GustheadArmsIn 0x03F44Cu
 #define SYM_GustheadSlow 0x03F48Au
 #define SYM_GustheadReady 0x03F4C2u
-#define SYM_sub_3F4EA 0x03F4EAu
+#define SYM_GustheadChoose 0x03F4EAu
 #define SYM_GustheadWindStart 0x03F564u
 #define SYM_GustheadWindDown 0x03F5A2u
 #define SYM_GustheadSwingIn 0x03F5EEu
@@ -2301,48 +2301,48 @@
 #define SYM_GustheadSwingCount 0x03F718u
 #define SYM_GustheadSwingOut 0x03F748u
 #define SYM_GustheadWindEnd 0x03F77Eu
-#define SYM_sub_3F79A 0x03F79Au
-#define SYM_sub_3F7E2 0x03F7E2u
-#define SYM_sub_3F854 0x03F854u
-#define SYM_sub_3F898 0x03F898u
-#define SYM_sub_3F8BC 0x03F8BCu
-#define SYM_sub_3F93E 0x03F93Eu
-#define SYM_sub_3F97A 0x03F97Au
-#define SYM_sub_3F9DE 0x03F9DEu
-#define SYM_sub_3FA2A 0x03FA2Au
-#define SYM_sub_3FA42 0x03FA42u
-#define SYM_sub_3FA7C 0x03FA7Cu
-#define SYM_sub_3FAB2 0x03FAB2u
-#define SYM_sub_3FAEE 0x03FAEEu
-#define SYM_sub_3FB2E 0x03FB2Eu
-#define SYM_sub_3FB70 0x03FB70u
-#define SYM_sub_3FBA2 0x03FBA2u
-#define SYM_sub_3FBCA 0x03FBCAu
-#define SYM_sub_3FBEC 0x03FBECu
-#define SYM_sub_3FC1A 0x03FC1Au
-#define SYM_sub_3FC32 0x03FC32u
-#define SYM_sub_3FC6E 0x03FC6Eu
-#define SYM_sub_3FCAA 0x03FCAAu
-#define SYM_sub_3FCD6 0x03FCD6u
-#define SYM_sub_3FD18 0x03FD18u
-#define SYM_sub_3FD4A 0x03FD4Au
-#define SYM_sub_3FD76 0x03FD76u
-#define SYM_sub_3FD86 0x03FD86u
-#define SYM_sub_3FDCE 0x03FDCEu
-#define SYM_sub_3FDF4 0x03FDF4u
-#define SYM_sub_3FE3C 0x03FE3Cu
-#define SYM_sub_3FE6C 0x03FE6Cu
-#define SYM_sub_3FECE 0x03FECEu
-#define SYM_sub_3FEF2 0x03FEF2u
-#define SYM_sub_3FF00 0x03FF00u
-#define SYM_sub_3FF1E 0x03FF1Eu
-#define SYM_sub_3FF46 0x03FF46u
-#define SYM_sub_3FFE4 0x03FFE4u
-#define SYM_sub_3FFFE 0x03FFFEu
-#define SYM_sub_40018 0x040018u
-#define SYM_sub_40026 0x040026u
-#define SYM_sub_40040 0x040040u
-#define SYM_sub_40060 0x040060u
+#define SYM_GustheadSweepStart 0x03F79Au
+#define SYM_GustheadSweepTurn 0x03F7E2u
+#define SYM_GustheadSweep 0x03F854u
+#define SYM_GustheadSweepGoal 0x03F898u
+#define SYM_GustheadSlamSparks 0x03F8BCu
+#define SYM_GustheadSweepSpeed 0x03F93Eu
+#define SYM_GustheadSweepEnd 0x03F97Au
+#define SYM_GustheadSweepRest 0x03F9DEu
+#define SYM_GustheadDiveStart 0x03FA2Au
+#define SYM_GustheadDiveSpin 0x03FA42u
+#define SYM_GustheadDiveWarn 0x03FA7Cu
+#define SYM_GustheadDiveBlink 0x03FAB2u
+#define SYM_GustheadDiveOff 0x03FAEEu
+#define SYM_GustheadDiveSlow 0x03FB2Eu
+#define SYM_GustheadDiveShow 0x03FB70u
+#define SYM_GustheadDiveEnd 0x03FBA2u
+#define SYM_GustheadHalfStart 0x03FBCAu
+#define SYM_GustheadHalfWait 0x03FBECu
+#define SYM_GustheadRetreatStart 0x03FC1Au
+#define SYM_GustheadRetreatSpin 0x03FC32u
+#define SYM_GustheadRetreatBlink 0x03FC6Eu
+#define SYM_GustheadRetreatOff 0x03FCAAu
+#define SYM_GustheadRetreatSlow 0x03FCD6u
+#define SYM_GustheadRetreatShow 0x03FD18u
+#define SYM_GustheadRetreatEnd 0x03FD4Au
+#define SYM_GustheadFinalChoose 0x03FD76u
+#define SYM_GustheadFinalStart 0x03FD86u
+#define SYM_GustheadFinalTurn 0x03FDCEu
+#define SYM_GustheadFinalBlow 0x03FDF4u
+#define SYM_GustheadFinalWait 0x03FE3Cu
+#define SYM_GustheadFinalMarker 0x03FE6Cu
+#define SYM_GustheadFinalBack 0x03FECEu
+#define SYM_GustheadDefeat 0x03FEF2u
+#define SYM_GustheadDefeatSlow 0x03FF00u
+#define SYM_GustheadDefeatFall 0x03FF1Eu
+#define SYM_GustheadDefeatSparks 0x03FF46u
+#define SYM_GustheadDefeatTint 0x03FFE4u
+#define SYM_GustheadTint 0x03FFFEu
+#define SYM_GustheadDefeatHold 0x040018u
+#define SYM_GustheadDefeatFade 0x040026u
+#define SYM_GustheadDefeatStop 0x040040u
+#define SYM_GustheadDefeatGone 0x040060u
 #define SYM_GustheadSegment 0x040070u
 #define SYM_SegmentLoose 0x040132u
 #define SYM_SegmentLooseFall 0x04016Au
@@ -6185,8 +6185,8 @@ static const struct sym rom_syms[] = {
     { 0x03F062u, "sub_3F062" },
     { 0x03F114u, "Bouncer" },
     { 0x03F182u, "BouncerLand" },
-    { 0x03F1A0u, "sub_3F1A0" },
-    { 0x03F1A4u, "sub_3F1A4" },
+    { 0x03F1A0u, "Gusthead" },
+    { 0x03F1A4u, "GustheadFrame" },
     { 0x03F2B8u, "GustheadClear" },
     { 0x03F2D0u, "GustheadStart" },
     { 0x03F3C8u, "GustheadAppear" },
@@ -6195,7 +6195,7 @@ static const struct sym rom_syms[] = {
     { 0x03F44Cu, "GustheadArmsIn" },
     { 0x03F48Au, "GustheadSlow" },
     { 0x03F4C2u, "GustheadReady" },
-    { 0x03F4EAu, "sub_3F4EA" },
+    { 0x03F4EAu, "GustheadChoose" },
     { 0x03F564u, "GustheadWindStart" },
     { 0x03F5A2u, "GustheadWindDown" },
     { 0x03F5EEu, "GustheadSwingIn" },
@@ -6207,48 +6207,48 @@ static const struct sym rom_syms[] = {
     { 0x03F718u, "GustheadSwingCount" },
     { 0x03F748u, "GustheadSwingOut" },
     { 0x03F77Eu, "GustheadWindEnd" },
-    { 0x03F79Au, "sub_3F79A" },
-    { 0x03F7E2u, "sub_3F7E2" },
-    { 0x03F854u, "sub_3F854" },
-    { 0x03F898u, "sub_3F898" },
-    { 0x03F8BCu, "sub_3F8BC" },
-    { 0x03F93Eu, "sub_3F93E" },
-    { 0x03F97Au, "sub_3F97A" },
-    { 0x03F9DEu, "sub_3F9DE" },
-    { 0x03FA2Au, "sub_3FA2A" },
-    { 0x03FA42u, "sub_3FA42" },
-    { 0x03FA7Cu, "sub_3FA7C" },
-    { 0x03FAB2u, "sub_3FAB2" },
-    { 0x03FAEEu, "sub_3FAEE" },
-    { 0x03FB2Eu, "sub_3FB2E" },
-    { 0x03FB70u, "sub_3FB70" },
-    { 0x03FBA2u, "sub_3FBA2" },
-    { 0x03FBCAu, "sub_3FBCA" },
-    { 0x03FBECu, "sub_3FBEC" },
-    { 0x03FC1Au, "sub_3FC1A" },
-    { 0x03FC32u, "sub_3FC32" },
-    { 0x03FC6Eu, "sub_3FC6E" },
-    { 0x03FCAAu, "sub_3FCAA" },
-    { 0x03FCD6u, "sub_3FCD6" },
-    { 0x03FD18u, "sub_3FD18" },
-    { 0x03FD4Au, "sub_3FD4A" },
-    { 0x03FD76u, "sub_3FD76" },
-    { 0x03FD86u, "sub_3FD86" },
-    { 0x03FDCEu, "sub_3FDCE" },
-    { 0x03FDF4u, "sub_3FDF4" },
-    { 0x03FE3Cu, "sub_3FE3C" },
-    { 0x03FE6Cu, "sub_3FE6C" },
-    { 0x03FECEu, "sub_3FECE" },
-    { 0x03FEF2u, "sub_3FEF2" },
-    { 0x03FF00u, "sub_3FF00" },
-    { 0x03FF1Eu, "sub_3FF1E" },
-    { 0x03FF46u, "sub_3FF46" },
-    { 0x03FFE4u, "sub_3FFE4" },
-    { 0x03FFFEu, "sub_3FFFE" },
-    { 0x040018u, "sub_40018" },
-    { 0x040026u, "sub_40026" },
-    { 0x040040u, "sub_40040" },
-    { 0x040060u, "sub_40060" },
+    { 0x03F79Au, "GustheadSweepStart" },
+    { 0x03F7E2u, "GustheadSweepTurn" },
+    { 0x03F854u, "GustheadSweep" },
+    { 0x03F898u, "GustheadSweepGoal" },
+    { 0x03F8BCu, "GustheadSlamSparks" },
+    { 0x03F93Eu, "GustheadSweepSpeed" },
+    { 0x03F97Au, "GustheadSweepEnd" },
+    { 0x03F9DEu, "GustheadSweepRest" },
+    { 0x03FA2Au, "GustheadDiveStart" },
+    { 0x03FA42u, "GustheadDiveSpin" },
+    { 0x03FA7Cu, "GustheadDiveWarn" },
+    { 0x03FAB2u, "GustheadDiveBlink" },
+    { 0x03FAEEu, "GustheadDiveOff" },
+    { 0x03FB2Eu, "GustheadDiveSlow" },
+    { 0x03FB70u, "GustheadDiveShow" },
+    { 0x03FBA2u, "GustheadDiveEnd" },
+    { 0x03FBCAu, "GustheadHalfStart" },
+    { 0x03FBECu, "GustheadHalfWait" },
+    { 0x03FC1Au, "GustheadRetreatStart" },
+    { 0x03FC32u, "GustheadRetreatSpin" },
+    { 0x03FC6Eu, "GustheadRetreatBlink" },
+    { 0x03FCAAu, "GustheadRetreatOff" },
+    { 0x03FCD6u, "GustheadRetreatSlow" },
+    { 0x03FD18u, "GustheadRetreatShow" },
+    { 0x03FD4Au, "GustheadRetreatEnd" },
+    { 0x03FD76u, "GustheadFinalChoose" },
+    { 0x03FD86u, "GustheadFinalStart" },
+    { 0x03FDCEu, "GustheadFinalTurn" },
+    { 0x03FDF4u, "GustheadFinalBlow" },
+    { 0x03FE3Cu, "GustheadFinalWait" },
+    { 0x03FE6Cu, "GustheadFinalMarker" },
+    { 0x03FECEu, "GustheadFinalBack" },
+    { 0x03FEF2u, "GustheadDefeat" },
+    { 0x03FF00u, "GustheadDefeatSlow" },
+    { 0x03FF1Eu, "GustheadDefeatFall" },
+    { 0x03FF46u, "GustheadDefeatSparks" },
+    { 0x03FFE4u, "GustheadDefeatTint" },
+    { 0x03FFFEu, "GustheadTint" },
+    { 0x040018u, "GustheadDefeatHold" },
+    { 0x040026u, "GustheadDefeatFade" },
+    { 0x040040u, "GustheadDefeatStop" },
+    { 0x040060u, "GustheadDefeatGone" },
     { 0x040070u, "GustheadSegment" },
     { 0x040132u, "SegmentLoose" },
     { 0x04016Au, "SegmentLooseFall" },

@@ -6,7 +6,6 @@
 /* a routine of an object (a5) */
 #define OBJ_STUB(name) STUB void name(uint16_t obj) { TAKE(name); ARG16(R_A5, obj, name); replay_apply(c); }
 
-OBJ_STUB(sub_3FF46)
 OBJ_STUB(sub_269E6)
 
 STUB void sub_0F752(void) { TAKE(sub_0F752); replay_apply(c); }

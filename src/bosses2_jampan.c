@@ -784,7 +784,7 @@ void JampanState54(uint16_t obj)
     wr32((uint16_t)(obj + 0x1C), rd32((uint16_t)(obj + 0x1C)) + 0x200);
     JampanTail(jampan_a2, obj);
     JampanTurn(obj);
-    sub_3FF46(obj);
+    GustheadDefeatSparks(obj);
     if (w(obj, 0x14) < 0x110) return;
     JampanTailOff();
     wr32((uint16_t)(obj + 0x1C), 0);
@@ -798,7 +798,7 @@ void JampanState54(uint16_t obj)
 void JampanState56(uint16_t obj)
 {
     JampanTurn(obj);
-    sub_3FF46(obj);
+    GustheadDefeatSparks(obj);
     addw((uint16_t)(obj + 0x48), -1);
     if (w(obj, 0x48)) return;
     setw(obj, 0x48, 0x40);
@@ -812,7 +812,7 @@ void JampanState56(uint16_t obj)
 /* $049E9A. State $58, sparks until the remains are above y $60, then they stop. */
 void JampanState58(uint16_t obj)
 {
-    sub_3FF46(obj);
+    GustheadDefeatSparks(obj);
     if (rd16(REMAINS + 0x14) >= 0x60) return;
     wr32(REMAINS + 0x1C, 0);
     next_state(obj);
