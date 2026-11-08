@@ -1144,9 +1144,9 @@
 #define SYM_sub_22084 0x022084u
 #define SYM_sub_220A6 0x0220A6u
 #define SYM_sub_220C6 0x0220C6u
-#define SYM_sub_23CBA 0x023CBAu
-#define SYM_sub_23E16 0x023E16u
-#define SYM_sub_23E82 0x023E82u
+#define SYM_DemoFrame 0x023CBAu
+#define SYM_DemoNextInput 0x023E16u
+#define SYM_DemoList 0x023E82u
 #define SYM_sub_26700 0x026700u
 #define SYM_sub_267CA 0x0267CAu
 #define SYM_sub_268D8 0x0268D8u
@@ -1181,19 +1181,19 @@
 #define SYM_sub_27778 0x027778u
 #define SYM_sub_277FA 0x0277FAu
 #define SYM_sub_27934 0x027934u
-#define SYM_sub_29E2E 0x029E2Eu
-#define SYM_sub_29E58 0x029E58u
-#define SYM_sub_29E66 0x029E66u
-#define SYM_sub_29E82 0x029E82u
-#define SYM_sub_29E9E 0x029E9Eu
-#define SYM_sub_29EAC 0x029EACu
-#define SYM_sub_29EBA 0x029EBAu
-#define SYM_sub_29EC8 0x029EC8u
-#define SYM_sub_29ED0 0x029ED0u
-#define SYM_sub_29EDE 0x029EDEu
-#define SYM_sub_29F08 0x029F08u
-#define SYM_sub_29F24 0x029F24u
-#define SYM_sub_29F36 0x029F36u
+#define SYM_ScrollLayout 0x029E2Eu
+#define SYM_ScrollLayout2 0x029E58u
+#define SYM_ScrollLayout4 0x029E66u
+#define SYM_ScrollLayout14 0x029E82u
+#define SYM_ScrollLayout10 0x029E9Eu
+#define SYM_ScrollLayout6 0x029EACu
+#define SYM_ScrollLayout8 0x029EBAu
+#define SYM_ScrollLayoutA 0x029EC8u
+#define SYM_ScrollLayoutC 0x029ED0u
+#define SYM_ScrollLayoutE 0x029EDEu
+#define SYM_ScrollLayout16 0x029F08u
+#define SYM_ScrollLayout18 0x029F24u
+#define SYM_CopyBlocks 0x029F36u
 #define SYM_sub_29F5A 0x029F5Au
 #define SYM_sub_2A092 0x02A092u
 #define SYM_sub_2A0BE 0x02A0BEu
@@ -3563,6 +3563,7 @@ enum {
     v_introLevel = 0x0176,
     v_paletteLevel = 0x8068,
     v_cameraY = 0x8086,
+    v_scrollLayout = 0x8090,
     v_frameDivider = 0x8096,
     v_flashFlags = 0x80EC,
     v_flashTimer = 0x80EE,
@@ -3650,11 +3651,27 @@ enum {
     v_sndTotalLevels = 0xFBA0,
     v_padId = 0xFF06,
     v_random = 0xFF08,
+    v_difficulty = 0xFF0E,
     v_buttonMap = 0xFF20,
     v_consoleVersion = 0xFF26,
     v_fadeColor = 0xFF28,
+    v_controls = 0xFF30,
+    v_soundOff = 0xFF38,
     v_slowdown = 0xFF3E,
+    v_demoInput = 0xFF48,
+    v_demoRun = 0xFF4A,
+    v_demoList = 0xFF4C,
+    v_demoRecordAt = 0xFF50,
+    v_demoPads = 0xFF52,
+    v_demoRecord = 0xFF56,
+    v_demoTimer = 0xFF58,
     v_demoMode = 0xFF5A,
+    v_demoState = 0xFF5C,
+    v_savedDifficulty = 0xFF5E,
+    v_savedSoundOff = 0xFF60,
+    v_demoIndex = 0xFF62,
+    v_demoStage = 0xFF64,
+    v_savedControls = 0xFF66,
 };
 
 struct sym { uint32_t addr; const char *name; };
@@ -4800,9 +4817,9 @@ static const struct sym rom_syms[] = {
     { 0x022084u, "sub_22084" },
     { 0x0220A6u, "sub_220A6" },
     { 0x0220C6u, "sub_220C6" },
-    { 0x023CBAu, "sub_23CBA" },
-    { 0x023E16u, "sub_23E16" },
-    { 0x023E82u, "sub_23E82" },
+    { 0x023CBAu, "DemoFrame" },
+    { 0x023E16u, "DemoNextInput" },
+    { 0x023E82u, "DemoList" },
     { 0x026700u, "sub_26700" },
     { 0x0267CAu, "sub_267CA" },
     { 0x0268D8u, "sub_268D8" },
@@ -4837,19 +4854,19 @@ static const struct sym rom_syms[] = {
     { 0x027778u, "sub_27778" },
     { 0x0277FAu, "sub_277FA" },
     { 0x027934u, "sub_27934" },
-    { 0x029E2Eu, "sub_29E2E" },
-    { 0x029E58u, "sub_29E58" },
-    { 0x029E66u, "sub_29E66" },
-    { 0x029E82u, "sub_29E82" },
-    { 0x029E9Eu, "sub_29E9E" },
-    { 0x029EACu, "sub_29EAC" },
-    { 0x029EBAu, "sub_29EBA" },
-    { 0x029EC8u, "sub_29EC8" },
-    { 0x029ED0u, "sub_29ED0" },
-    { 0x029EDEu, "sub_29EDE" },
-    { 0x029F08u, "sub_29F08" },
-    { 0x029F24u, "sub_29F24" },
-    { 0x029F36u, "sub_29F36" },
+    { 0x029E2Eu, "ScrollLayout" },
+    { 0x029E58u, "ScrollLayout2" },
+    { 0x029E66u, "ScrollLayout4" },
+    { 0x029E82u, "ScrollLayout14" },
+    { 0x029E9Eu, "ScrollLayout10" },
+    { 0x029EACu, "ScrollLayout6" },
+    { 0x029EBAu, "ScrollLayout8" },
+    { 0x029EC8u, "ScrollLayoutA" },
+    { 0x029ED0u, "ScrollLayoutC" },
+    { 0x029EDEu, "ScrollLayoutE" },
+    { 0x029F08u, "ScrollLayout16" },
+    { 0x029F24u, "ScrollLayout18" },
+    { 0x029F36u, "CopyBlocks" },
     { 0x029F5Au, "sub_29F5A" },
     { 0x02A092u, "sub_2A092" },
     { 0x02A0BEu, "sub_2A0BE" },
@@ -7218,6 +7235,7 @@ static const struct sym ram_syms[] = {
     { 0x0176u, "v_introLevel" },
     { 0x8068u, "v_paletteLevel" },
     { 0x8086u, "v_cameraY" },
+    { 0x8090u, "v_scrollLayout" },
     { 0x8096u, "v_frameDivider" },
     { 0x80ECu, "v_flashFlags" },
     { 0x80EEu, "v_flashTimer" },
@@ -7305,11 +7323,27 @@ static const struct sym ram_syms[] = {
     { 0xFBA0u, "v_sndTotalLevels" },
     { 0xFF06u, "v_padId" },
     { 0xFF08u, "v_random" },
+    { 0xFF0Eu, "v_difficulty" },
     { 0xFF20u, "v_buttonMap" },
     { 0xFF26u, "v_consoleVersion" },
     { 0xFF28u, "v_fadeColor" },
+    { 0xFF30u, "v_controls" },
+    { 0xFF38u, "v_soundOff" },
     { 0xFF3Eu, "v_slowdown" },
+    { 0xFF48u, "v_demoInput" },
+    { 0xFF4Au, "v_demoRun" },
+    { 0xFF4Cu, "v_demoList" },
+    { 0xFF50u, "v_demoRecordAt" },
+    { 0xFF52u, "v_demoPads" },
+    { 0xFF56u, "v_demoRecord" },
+    { 0xFF58u, "v_demoTimer" },
     { 0xFF5Au, "v_demoMode" },
+    { 0xFF5Cu, "v_demoState" },
+    { 0xFF5Eu, "v_savedDifficulty" },
+    { 0xFF60u, "v_savedSoundOff" },
+    { 0xFF62u, "v_demoIndex" },
+    { 0xFF64u, "v_demoStage" },
+    { 0xFF66u, "v_savedControls" },
 };
 /* routines of one instruction (a shared rts, a jump), their recorded calls need no port */
 static const uint32_t trivial_syms[] = {
