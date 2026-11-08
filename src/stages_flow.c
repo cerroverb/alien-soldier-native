@@ -85,6 +85,7 @@ void StageProcess(void)
     uint16_t step = rd16(v_stageStep);
     switch (rom32(0xFF36 + rd16(v_stageGroup))) {
     case 0xC83E: StageFlowA(step, PLAYER); return;
+    case 0xD90E: StageFlowB(PLAYER); return;
     default: call68k_missing(rom32(0xFF36 + rd16(v_stageGroup))); return;
     }
 }
@@ -940,4 +941,134 @@ void FlowA74(uint16_t obj)
     wr8(0xA230, 0x86);
     wr32(0xA22C, 0x1E4E5);
     if (!rd16(v_stageTimer)) EndStage();
+}
+
+/* ---- group B (the stages of v_stageGroup 4) ---- */
+
+/* $00D90E. Before step $40, on even frames, two sprites (at y $148) through $FFA100, then the
+ * state (the table at $D95C). */
+void StageFlowB(uint16_t obj)
+{
+    if ((int16_t)(rd16(v_stageStep) - 0x40) < 0 && !bit8(0xA001, 0)) {
+        static const uint16_t sprites[] = { 0x148, 0x300, 0, 1, 0x148, 0x300, 0, 0 };
+        for (int k = 0; k < 8; k++) wr16((uint16_t)(0xA100 + 2 * k), sprites[k]);
+        wr16(0xA110, 0xFFFF);
+        DrawSpriteList(0xFFFFA100u);
+    }
+    call_object(0xD9D2 + (uint32_t)(int16_t)rom16(0xD95C + rd16(v_stageStep)), obj);
+}
+
+/* $00DE2E. The H-interrupt effect $30, sub_2F504, the next step. */
+void StartEffect30(void)
+{
+    wr16(v_hintEffect, 0x30);
+    wr16(v_hintState, 0);
+    sub_2F504();
+    next_step();
+}
+
+/* the camera after the player, plane B by the camera's move, the boss at x */
+static void scroll_b_to_boss(uint16_t obj, uint16_t x)
+{
+    ScrollRight(obj);
+    ParallaxDelta();
+    if (!cam_before(x)) BossApproach();
+}
+
+/* a pixel a frame until past x (cmp, x - the camera's x negative), then held there and the
+ * transition begun, whether it did */
+static int scroll_b_to_hold(uint16_t x, uint32_t data)
+{
+    ScrollStep();
+    ParallaxDelta();
+    if ((int16_t)(x - rd16(v_camX)) >= 0) return 0;
+    next_step();
+    wr32(v_camDX, 0);
+    wr16(v_camX, x);
+    wr16(v_camMinX, x);
+    wr16(v_camMaxX, x);
+    BeginTransition(data);
+    return 1;
+}
+
+void FlowB02(uint16_t obj) { scroll_b_to_boss(obj, 0x730); }                  /* $00D9DC */
+void FlowB0C(uint16_t obj) { scroll_b_to_boss(obj, 0x1040); }                 /* $00DA44 */
+void FlowB04(uint16_t obj) { (void)obj; scroll_b_to_hold(0x7B0, 0x11440); }  /* $00D9F2 */
+
+/* $00D9D2. $50 frames, the effect, then FlowB02. */
+void FlowB00(uint16_t obj)
+{
+    wr16(v_stageTimer, 0x50);
+    StartEffect30();
+    FlowB02(obj);
+}
+
+/* $00DA40. */
+void FlowB0A(uint16_t obj)
+{
+    StartEffect30();
+    FlowB0C(obj);
+}
+
+/* $00DA22. The next stage's art once the transition is over. */
+void FlowB06(uint16_t obj)
+{
+    if (!rd16(TRANSITION)) PreloadNextStage();
+    CameraFollowX(obj);
+    ParallaxDelta();
+}
+
+/* $00DA5A. Held at x $10C0, the drift ($FFA960) and its flag ($FFA968) cleared. */
+void FlowB0E(uint16_t obj)
+{
+    (void)obj;
+    if (!scroll_b_to_hold(0x10C0, 0x11454)) return;
+    wr32(0xA960, 0);
+    wr16(0xA968, 0);
+}
+
+/* $00DAEA. The camera moved by the drift. */
+void CameraDrift(void)
+{
+    wr32(v_camX, rd32(v_camX) + rd32(0xA960));
+}
+
+/* $00DA94. The next stage's art once the transition is over, with the drift flag the camera
+ * drifts, wrapped within $1000-$10FF (not in stage 10). */
+void FlowB10(uint16_t obj)
+{
+    if (!rd16(TRANSITION)) PreloadNextStage();
+    if (!rd16(0xA968)) {
+        CameraFollowX(obj);
+        ParallaxDelta();
+        return;
+    }
+    CameraDrift();
+    ParallaxDelta();
+    if (rd16(v_stage) == 0x14 || !rd16(0xA968)) return;
+    uint16_t x = rd16(v_camX);
+    x = (uint16_t)((x & 0xFF) + 0x1000 - (x & 0x100));
+    wr16(v_camX, x);
+    wr16(v_camLastX, x);
+}
+
+/* $00DB04. The camera after the player to x $1580, $80 frames, the sound's countdown. */
+void FlowB16(uint16_t obj)
+{
+    ScrollRight(obj);
+    ParallaxDelta();
+    if (cam_before(0x1580)) return;
+    next_step();
+    wr16(0x806E, 0x80);
+    wr16(0x808A, 0x8000);
+    wr8(v_soundCountdown, 1);
+}
+
+/* $00DAF4. The player's +$20 $40, the effect $30, then FlowB16. */
+void FlowB14(uint16_t obj)
+{
+    wr8(PLAYER + 0x20, 0x40);
+    wr16(v_hintEffect, 0x30);
+    wr16(v_hintState, 0);
+    FlowB16(obj);
 }

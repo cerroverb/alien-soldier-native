@@ -18,3 +18,4 @@ STUB int sub_1C11C(uint16_t from, uint16_t *slot)
     *slot = (uint16_t)c->regs_out[R_A0];
     return !CCR_Z(c);
 }
+STUB void sub_2F504(void) { TAKE(sub_2F504); replay_apply(c); }
