@@ -657,6 +657,51 @@ void HoneyviperPiece(uint16_t obj);                                  /* $0361EE 
 void HoneyviperSpit(uint16_t obj);                                   /* $0362CE a5 */
 void Venom(uint16_t obj);                                            /* $036368 a5 */
 
+/* ---- stage 3's long-necked boss, its bubbles and shards (enemies_longneck.c) ---- */
+void Longneck(uint16_t obj);                                         /* $03641A a5 */
+void LongneckInit(uint16_t obj);                                     /* $0364C2 a5 */
+void LongneckRows(uint16_t obj);                                     /* $036504 a5 */
+void LongneckMap(uint16_t obj);                                      /* $036544 a5 */
+void LongneckSetup(uint16_t obj);                                    /* $036578 a5 */
+void LongneckRest(uint16_t obj);                                     /* $0366FC a5 */
+void LongneckIdle(uint16_t obj);                                     /* $03671E a5 */
+void LongneckRetreatStart(uint16_t obj);                             /* $0367B6 a5 */
+void LongneckRetreat(uint16_t obj);                                  /* $0367CC a5 */
+void LongneckStepLeft(uint16_t obj);                                 /* $036804 a5 */
+void LongneckStepLeftEnd(uint16_t obj);                              /* $036826 a5 */
+void LongneckStepRight(uint16_t obj);                                /* $036874 a5 */
+void LongneckStepRightEnd(uint16_t obj);                             /* $036896 a5 */
+void LongneckArrive(uint16_t obj);                                   /* $0368CC a5 */
+void LongneckRoar(uint16_t obj);                                     /* $0368E8 a5 */
+void LongneckStart(uint16_t obj);                                    /* $036900 a5 */
+void LongneckDying(uint16_t obj);                                    /* $03694C a5 */
+void LongneckDeathFrame(uint16_t obj);                               /* $036982 a5 */
+void LongneckDeath(uint16_t obj);                                    /* $036990 a5 */
+void LongneckFade(uint16_t obj);                                     /* $0369F6 a5 */
+void LongneckFrame(uint16_t obj);                                    /* $036A1A a5 */
+void LongneckDrift(uint16_t obj);                                    /* $036A2A a5 */
+void LongneckDriftTurn(uint16_t obj);                                /* $036A44 a5 */
+void LongneckDriftRight(uint16_t obj);                               /* $036A5A a5 */
+void LongneckDriftLeft(uint16_t obj);                                /* $036A84 a5 */
+void LongneckDriftNone(uint16_t obj);                                /* $036AAC a5 */
+void LongneckNeckStart(uint16_t obj);                                /* $036AE2 a5 */
+void LongneckNeckSway(uint16_t obj);                                 /* $036AF2 a5 */
+void LongneckNeckRaiseStart(uint16_t obj);                           /* $036B6E a5 */
+void LongneckNeckRaise(uint16_t obj);                                /* $036B7A a5 */
+void LongneckNeckPeck(uint16_t obj);                                 /* $036BB0 a5 */
+void LongneckNeckThrashStart(uint16_t obj);                          /* $036C0A a5 */
+void LongneckNeckThrash(uint16_t obj);                               /* $036C16 a5 */
+void LongneckNeckSwingStart(uint16_t obj);                           /* $036C4C a5 */
+void LongneckNeckSwing(uint16_t obj);                                /* $036C54 a5 */
+void LongneckBody(uint16_t obj);                                     /* $036CB0 a5 */
+void LongneckArms(uint16_t obj);                                     /* $036DD0 a5 */
+void LongneckDebris(uint16_t obj);                                   /* $036FEE a5 */
+void LongneckScroll(uint16_t obj);                                   /* $037048 a5 */
+void LongneckBubbles(uint16_t obj);                                  /* $0371E8 a5 */
+void Bubble(uint16_t obj);                                           /* $037276 a5 */
+void LongneckShards(uint16_t obj);                                   /* $037370 a5 */
+void Shard(uint16_t obj);                                            /* $037436 a5 */
+
 /* ---- the metasprites, a root and its parts (enemies_meta.c) ---- */
 extern uint32_t reg_a3;    /* a3 as the last routine to write it left it, MetaBuild reads it */
 void MetaBuildRoot(uint16_t root, uint16_t n, uint32_t arts, uint32_t radii, uint32_t links, uint16_t first);   /* $0343EE a5, d7.w, a0, a1, a2, a4, a3=reg_a3 -> a3=reg_a3 */
@@ -679,3 +724,4 @@ void AnglesStep(uint16_t angles, uint16_t n);                        /* $0348DC 
 
 /* ---- called, not ported yet (test/stubs_enemies.c has their recorded stand-ins) ---- */
 void sub_0E2F6(uint16_t angle, uint16_t x, uint16_t y);             /* d4.w, d5.w, d6.w, a spark off at an angle */
+void sub_2690E(uint16_t obj);                                        /* a5, a type $354 object at $C680 */

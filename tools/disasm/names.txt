@@ -2041,6 +2041,51 @@
 0362CE HoneyviperSpit
 036368 Venom                 # type $1FC
 
+# ---- stage 3's long-necked boss, its bubbles and shards
+03641A Longneck              # types $24, $F0, the table at $3649A from $364C2, the drifts at $36A3A, the neck at $36AD0
+0364C2 LongneckInit
+036504 LongneckRows
+036544 LongneckMap
+036578 LongneckSetup
+0366FC LongneckRest
+03671E LongneckIdle
+0367B6 LongneckRetreatStart
+0367CC LongneckRetreat
+036804 LongneckStepLeft
+036826 LongneckStepLeftEnd
+036874 LongneckStepRight
+036896 LongneckStepRightEnd
+0368CC LongneckArrive
+0368E8 LongneckRoar
+036900 LongneckStart
+03694C LongneckDying
+036982 LongneckDeathFrame
+036990 LongneckDeath
+0369F6 LongneckFade
+036A1A LongneckFrame
+036A2A LongneckDrift
+036A44 LongneckDriftTurn
+036A5A LongneckDriftRight
+036A84 LongneckDriftLeft
+036AAC LongneckDriftNone
+036AE2 LongneckNeckStart
+036AF2 LongneckNeckSway
+036B6E LongneckNeckRaiseStart
+036B7A LongneckNeckRaise
+036BB0 LongneckNeckPeck
+036C0A LongneckNeckThrashStart
+036C16 LongneckNeckThrash
+036C4C LongneckNeckSwingStart
+036C54 LongneckNeckSwing
+036CB0 LongneckBody
+036DD0 LongneckArms
+036FEE LongneckDebris
+037048 LongneckScroll
+0371E8 LongneckBubbles
+037276 Bubble                # type $98
+037370 LongneckShards
+037436 Shard                 # type $35C
+
 # ---- the metasprites, a root and its parts
 0343CE MetaUpdate            # MetaPlace, then the root and the parts on screen
 0343D6 MetaUpdateFrom        # from a4, the n+2 objects from a3 on screen, n from v_scratch
