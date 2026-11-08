@@ -54,7 +54,58 @@ void ExplosionBurstRings3(uint16_t obj);                             /* $02C17A 
 void ExplosionBurstRings2(uint16_t obj);                             /* $02C1D6 a5 */
 void ExplosionBurstRing(uint16_t obj);                               /* $02C224 a5 */
 
+/* ---- the walking soldiers, the mine thrower, the debris (enemies_walkers.c) ---- */
+void SpawnDebris(uint16_t slot, uint16_t time, uint16_t w, uint16_t h);   /* $02C256 a0, d0.w, d1.w, d2.w */
+void Debris(uint16_t obj);                                           /* $02C280 a5 */
+void DebrisWait(uint16_t obj);                                       /* $02C2A0 a5 */
+void DebrisPuff(uint16_t obj);                                       /* $02C2AC a5 */
+void DebrisPuffWait(uint16_t obj);                                   /* $02C32C a5 */
+void WalkerSpawner(void);                                            /* $02C33A */
+void WalkerSpawnerStart(void);                                       /* $02C360 */
+void WalkerSpawnerWait(void);                                        /* $02C36A */
+void WalkerSpawnDelay(void);                                         /* $02C3BC */
+uint16_t WalkerSpawnX(void);                                         /* $02C3CE -> d0.w */
+int WalkerSlot(uint16_t *slot);                                      /* $02C3F8 -> Z, a0 */
+int GroundSpot(uint16_t x, uint16_t y, uint16_t *y_found);           /* $02C41C d0.w, d1.w -> Z, d5.w */
+uint16_t MapIndex(uint16_t x, uint16_t y, uint16_t off, uint16_t *row);   /* $02C4A2 d2.w, d1.w, d7.w -> d2.w, d4.w */
+void WalkerInit(uint16_t obj, uint16_t kind);                        /* $02C4DC a5, d0.w */
+void WalkerAccelerate(uint16_t obj);                                 /* $02C564 a5 */
+void WalkerSlow(uint16_t obj);                                       /* $02C5B4 a5 */
+void WalkerHit(uint16_t obj);                                        /* $02C622 a5 */
+void WalkerFall(uint16_t obj);                                       /* $02C666 a5 */
+void Walker(uint16_t obj);                                           /* $02C6A8 a5 */
+void WalkerState(uint16_t obj);                                      /* $02C6FE a5 */
+void WalkerStart(uint16_t obj);                                      /* $02C71E a5 */
+void WalkerWalk(uint16_t obj);                                       /* $02C74A a5 */
+void WalkerRun(uint16_t obj);                                        /* $02C7C6 a5 */
+void WalkerAir(uint16_t obj);                                        /* $02C850 a5 */
+void WalkerLand(uint16_t obj);                                       /* $02C886 a5 */
+void WalkerFireStart(uint16_t obj);                                  /* (loc_2C8A0) */
+void WalkerFire(uint16_t obj);                                       /* $02C8B2 a5 */
+void WalkerArrive(uint16_t obj);                                     /* $02C8E4 a5 */
+void WalkerArriveState(uint16_t obj);                                /* $02C8EA a5 */
+void WalkerArriveStart(uint16_t obj);                                /* $02C902 a5 */
+void WalkerArriveWait(uint16_t obj);                                 /* $02C928 a5 */
+void ThrowerInit(uint16_t obj);                                      /* $02C93A a5 */
+void Thrower(uint16_t obj);                                          /* $02C990 a5 */
+void ThrowerState(uint16_t obj);                                     /* $02C9B4 a5 */
+void ThrowerStart(uint16_t obj);                                     /* $02C9D0 a5 */
+void ThrowerWait(uint16_t obj);                                      /* $02C9EA a5 */
+void ThrowerRise(uint16_t obj);                                      /* $02CA02 a5 */
+void ThrowerThrow(uint16_t obj);                                     /* $02CA1A a5 */
+void TrooperInit(uint16_t obj);                                      /* $02CA40 a5 */
+void TrooperArt(uint16_t obj);                                       /* (loc_2CA7C) */
+void TrooperRun(uint16_t obj);                                       /* $02CAB8 a5 */
+void TrooperSlow(uint16_t obj);                                      /* $02CAD4 a5 */
+void TrooperAim(uint16_t obj, uint16_t *dx, uint16_t *dy);           /* $02CB0A a5 -> d3.w, d4.w */
+void FacePlayer(uint16_t obj);                                       /* $02CF18 a5 */
+void SpeedFacing(uint16_t obj);                                      /* $02CF32 a5 */
+int FallGravity(uint16_t obj);                                       /* $02CF40 a5 -> N */
+void TerrainSidesDown(uint16_t obj);                                 /* $02CF64 a5 */
+
 /* ---- called, not ported yet (test/stubs_enemies.c has their recorded stand-ins) ---- */
 void sub_2A2A2(uint16_t obj);
 void sub_2A32A(uint16_t obj);
 void sub_2A79C(uint16_t obj);
+void sub_2A79E(uint16_t slot);
+void sub_2B210(uint16_t slot, uint16_t obj, uint16_t dx, uint16_t dy, uint16_t look, uint16_t angle, uint16_t speed);
