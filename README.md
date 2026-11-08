@@ -218,20 +218,25 @@ European release (slower).
   object loop at `$19992`), the modes at `$C7C` (37), the H-interrupt effects at `$1360` (23),
   the command lists' at `$2650` and the jobs' at `$288C`. The engine is Treasure's, the same
   family as Gunstar's, where Alien Soldier's code matches, gunstars' C is the template.
-- **Ported (step 3, in progress).** The engine below `$354A`, Start and the main loop, the
-  vertical blank, the pads, the VDP's registers and DMAs, the H-interrupt effects, the jobs and
-  command lists with their decoders (tiles, RLE), the clears and screen resets, the sprite
-  builder, the palette loader, Random, the 68k's sound queue. `make test` passes every record.
-  Effects no recorded run reached yet, HintBands0, HintBands3, HintBands7, HintLines1,
-  HintLine3, HintLine3b, HintLines1c, HintScroll, HintRows1, HintHalf. Not ported in that range
-  the mode 0 routine `$4BA` (the region screen). Ranges being ported in separate local copies,
-  each on its own branch, merged here when they pass, the 68k sound driver and the Z80 program
-  (`$82324`-`$84A6F`, `area/sound`), `$354A`-`$C83D` (`area/ui`, text, palettes, the title,
-  options, password, story and credits), `$C83E`-`$13ADD` (`area/stages`, scrolling, tilemaps,
-  stage loading, the HUD, the stage flows). These copies live in the container only, if it is
-  wiped before a merge, that work is lost and must be redone. Each part keeps its prototypes in
-  its own header (`src/sound.h`, `src/ui.h`, `src/stages.h`) and its stubs in
-  `test/stubs_PART.c`, `tools/gen_ports.py` reads every header in `src/`.
+- **Ported (step 3, in progress).** `make test`, 11,685 / 11,685 records pass (74 captures).
+  - The engine below `$354A`, Start and the main loop, the vertical blank, the pads, the VDP's
+    registers and DMAs, the H-interrupt effects, the jobs and command lists with their decoders,
+    the clears and screen resets, the sprite builder, the palette loader, Random, the sound queue.
+    Not ported there, the mode 0 routine `$4BA` (the region screen). Effects no record reaches
+    yet, HintBands0/3/7, HintLines1, HintLine3, HintLine3b, HintLines1c, HintScroll, HintRows1,
+    HintHalf.
+  - The 68k sound driver (`src/sound.c`, `src/sound.h`), its 90 routines. Inferred where no record
+    reaches, FM 4 taken by the special effect while effects stop (a stale a3 on the 68k), a song
+    with no DAC track, command `$E9`'s branch, the extended commands `$FF 0-4`.
+  - `$354A`-`$C83D` (`src/ui_*.c`, `src/ui.h`), 133 of 185 routines (angles, the score, palette
+    fades, flashes and cycles, text by DMA, the opening, the title, options, password, the
+    messages over a stage, the results). Left, the message dispatcher `$A970` (its states, now
+    found through `WORD_TABLES`), the mode pair `$9DD0`/`$9E88`/`$9EF6`, the barely run group
+    `$86F0`-`$911A` and `$9274`-`$9320`.
+  - In separate local copies, each on a branch pushed to origin as a backup (`area/NAME`) and
+    merged here when it passes, `area/stages` (`$C83E`-`$13ADD`), `area/z80` (the Z80 program
+    `$83E70`-`$84A6F`, against `make z80test`), `area/player` (`$13ADE`-`$1C3F9`). Each part keeps
+    its prototypes in its own header in `src/` and its stubs in `test/stubs_PART.c`.
 - **Not done yet.** Step 2 (every capture session), step 3 (the port), step 4 (the native game
   `native/` still calls Gunstar's routines and Z80 player and does not build, `tools/golden.py`,
   `tools/native_sweep.sh`, `tools/netplay_check.py` and `test/z80test.c` still describe
