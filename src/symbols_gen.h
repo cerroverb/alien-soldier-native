@@ -3316,51 +3316,71 @@
 #define SYM_sub_50FA6 0x050FA6u
 #define SYM_sub_515AE 0x0515AEu
 #define SYM_sub_51842 0x051842u
-#define SYM_sub_51AD6 0x051AD6u
-#define SYM_sub_51B72 0x051B72u
-#define SYM_sub_51BBE 0x051BBEu
-#define SYM_sub_51C32 0x051C32u
-#define SYM_sub_51EB6 0x051EB6u
-#define SYM_sub_51EFE 0x051EFEu
-#define SYM_sub_51F76 0x051F76u
-#define SYM_sub_51FAA 0x051FAAu
-#define SYM_sub_51FE8 0x051FE8u
-#define SYM_sub_5200C 0x05200Cu
-#define SYM_sub_52028 0x052028u
-#define SYM_sub_521D6 0x0521D6u
-#define SYM_sub_5222A 0x05222Au
-#define SYM_sub_5228A 0x05228Au
-#define SYM_sub_5229E 0x05229Eu
-#define SYM_sub_522C4 0x0522C4u
-#define SYM_sub_52512 0x052512u
-#define SYM_sub_52682 0x052682u
-#define SYM_sub_52766 0x052766u
-#define SYM_sub_5279E 0x05279Eu
-#define SYM_sub_527DE 0x0527DEu
-#define SYM_sub_527F2 0x0527F2u
-#define SYM_sub_52806 0x052806u
-#define SYM_sub_5287A 0x05287Au
-#define SYM_sub_528B2 0x0528B2u
-#define SYM_sub_528D8 0x0528D8u
-#define SYM_sub_528FE 0x0528FEu
-#define SYM_sub_5293C 0x05293Cu
-#define SYM_sub_5294E 0x05294Eu
-#define SYM_sub_52990 0x052990u
-#define SYM_sub_529CE 0x0529CEu
-#define SYM_sub_52A54 0x052A54u
-#define SYM_sub_52A80 0x052A80u
-#define SYM_sub_52C34 0x052C34u
-#define SYM_sub_52EE2 0x052EE2u
-#define SYM_sub_52EE4 0x052EE4u
-#define SYM_sub_52F32 0x052F32u
-#define SYM_sub_5305A 0x05305Au
-#define SYM_sub_530EE 0x0530EEu
-#define SYM_sub_53182 0x053182u
-#define SYM_sub_53282 0x053282u
-#define SYM_sub_53318 0x053318u
-#define SYM_sub_533BE 0x0533BEu
-#define SYM_sub_533D6 0x0533D6u
-#define SYM_sub_534AC 0x0534ACu
+#define SYM_ZLeo 0x051AD6u
+#define SYM_ZLeoState 0x051B72u
+#define SYM_ZLeoStateNone 0x051BBCu
+#define SYM_ZLeoState00 0x051BBEu
+#define SYM_ZLeoState02 0x051C32u
+#define SYM_ZLeoState04 0x051E0Eu
+#define SYM_ZLeoState10 0x051EB6u
+#define SYM_ZLeoState12 0x051EFEu
+#define SYM_ZLeoState14 0x051F76u
+#define SYM_ZLeoState16 0x051FAAu
+#define SYM_ZLeoState18 0x051FE8u
+#define SYM_ZLeoState1A 0x05200Cu
+#define SYM_ZLeoState1C 0x052028u
+#define SYM_ZLeoDeathStart 0x052046u
+#define SYM_ZLeoState06 0x052096u
+#define SYM_ZLeoState08 0x0520C8u
+#define SYM_ZLeoState0A 0x052138u
+#define SYM_ZLeoState0C 0x05218Cu
+#define SYM_ZLeoState0E 0x0521C0u
+#define SYM_ZLeoState1E 0x0521D6u
+#define SYM_ZLeoState38 0x05222Au
+#define SYM_ZLeoState20 0x05228Au
+#define SYM_ZLeoState22 0x05229Eu
+#define SYM_ZLeoState24 0x0522C4u
+#define SYM_ZLeoRiseStart 0x0522F6u
+#define SYM_ZLeoState26 0x05231Au
+#define SYM_ZLeoState28 0x052368u
+#define SYM_ZLeoState2A 0x0523AAu
+#define SYM_ZLeoState2C 0x052400u
+#define SYM_ZLeoState2E 0x052450u
+#define SYM_ZLeoState30 0x05248Eu
+#define SYM_ZLeoState32 0x0524EEu
+#define SYM_ZLeoPaletteCycle 0x052512u
+#define SYM_ZLeoState34 0x05257Eu
+#define SYM_ZLeoState36 0x05260Au
+#define SYM_ZLeoFloorBody 0x052624u
+#define SYM_ZLeoBody 0x05262Eu
+#define SYM_ZLeoRows 0x052682u
+#define SYM_ZLeoFlamesShow 0x052766u
+#define SYM_ZLeoFloorSpawn 0x05279Eu
+#define SYM_ZLeoMouthChunks 0x0527DEu
+#define SYM_ZLeoRoarChunks 0x0527F2u
+#define SYM_ZLeoHintTable 0x052806u
+#define SYM_ZLeoChunks 0x05287Au
+#define SYM_ZLeoClawPicture 0x0528B2u
+#define SYM_ZLeoFlames 0x0528D8u
+#define SYM_ZLeoFlameColumn 0x0528FEu
+#define SYM_ZLeoClaws 0x05293Cu
+#define SYM_ZLeoClaw 0x05294Eu
+#define SYM_ZLeoDeathTint 0x052990u
+#define SYM_ZLeoDebris 0x0529CEu
+#define SYM_ZLeoFloorFall 0x052A54u
+#define SYM_ZLeoScript 0x052A80u
+#define SYM_ZLeoFrame 0x052C34u
+#define SYM_ZLeoFloor 0x052EE2u
+#define SYM_ZLeoPlaneB 0x052EE4u
+#define SYM_ZLeoFire 0x052F32u
+#define SYM_ZLeoShot 0x05305Au
+#define SYM_ZLeoSpawnOrbiter 0x0530EEu
+#define SYM_ZLeoOrbiter 0x053182u
+#define SYM_ZLeoShard 0x053282u
+#define SYM_ZLeoClawThrow 0x053318u
+#define SYM_ZLeoThrownClaw 0x0533BEu
+#define SYM_ZLeoSpawnPickup 0x0533D6u
+#define SYM_ZLeoCarrier 0x0534ACu
 #define SYM_sub_53500 0x053500u
 #define SYM_sub_537B8 0x0537B8u
 #define SYM_sub_538E6 0x0538E6u
@@ -7252,51 +7272,71 @@ static const struct sym rom_syms[] = {
     { 0x050FA6u, "sub_50FA6" },
     { 0x0515AEu, "sub_515AE" },
     { 0x051842u, "sub_51842" },
-    { 0x051AD6u, "sub_51AD6" },
-    { 0x051B72u, "sub_51B72" },
-    { 0x051BBEu, "sub_51BBE" },
-    { 0x051C32u, "sub_51C32" },
-    { 0x051EB6u, "sub_51EB6" },
-    { 0x051EFEu, "sub_51EFE" },
-    { 0x051F76u, "sub_51F76" },
-    { 0x051FAAu, "sub_51FAA" },
-    { 0x051FE8u, "sub_51FE8" },
-    { 0x05200Cu, "sub_5200C" },
-    { 0x052028u, "sub_52028" },
-    { 0x0521D6u, "sub_521D6" },
-    { 0x05222Au, "sub_5222A" },
-    { 0x05228Au, "sub_5228A" },
-    { 0x05229Eu, "sub_5229E" },
-    { 0x0522C4u, "sub_522C4" },
-    { 0x052512u, "sub_52512" },
-    { 0x052682u, "sub_52682" },
-    { 0x052766u, "sub_52766" },
-    { 0x05279Eu, "sub_5279E" },
-    { 0x0527DEu, "sub_527DE" },
-    { 0x0527F2u, "sub_527F2" },
-    { 0x052806u, "sub_52806" },
-    { 0x05287Au, "sub_5287A" },
-    { 0x0528B2u, "sub_528B2" },
-    { 0x0528D8u, "sub_528D8" },
-    { 0x0528FEu, "sub_528FE" },
-    { 0x05293Cu, "sub_5293C" },
-    { 0x05294Eu, "sub_5294E" },
-    { 0x052990u, "sub_52990" },
-    { 0x0529CEu, "sub_529CE" },
-    { 0x052A54u, "sub_52A54" },
-    { 0x052A80u, "sub_52A80" },
-    { 0x052C34u, "sub_52C34" },
-    { 0x052EE2u, "sub_52EE2" },
-    { 0x052EE4u, "sub_52EE4" },
-    { 0x052F32u, "sub_52F32" },
-    { 0x05305Au, "sub_5305A" },
-    { 0x0530EEu, "sub_530EE" },
-    { 0x053182u, "sub_53182" },
-    { 0x053282u, "sub_53282" },
-    { 0x053318u, "sub_53318" },
-    { 0x0533BEu, "sub_533BE" },
-    { 0x0533D6u, "sub_533D6" },
-    { 0x0534ACu, "sub_534AC" },
+    { 0x051AD6u, "ZLeo" },
+    { 0x051B72u, "ZLeoState" },
+    { 0x051BBCu, "ZLeoStateNone" },
+    { 0x051BBEu, "ZLeoState00" },
+    { 0x051C32u, "ZLeoState02" },
+    { 0x051E0Eu, "ZLeoState04" },
+    { 0x051EB6u, "ZLeoState10" },
+    { 0x051EFEu, "ZLeoState12" },
+    { 0x051F76u, "ZLeoState14" },
+    { 0x051FAAu, "ZLeoState16" },
+    { 0x051FE8u, "ZLeoState18" },
+    { 0x05200Cu, "ZLeoState1A" },
+    { 0x052028u, "ZLeoState1C" },
+    { 0x052046u, "ZLeoDeathStart" },
+    { 0x052096u, "ZLeoState06" },
+    { 0x0520C8u, "ZLeoState08" },
+    { 0x052138u, "ZLeoState0A" },
+    { 0x05218Cu, "ZLeoState0C" },
+    { 0x0521C0u, "ZLeoState0E" },
+    { 0x0521D6u, "ZLeoState1E" },
+    { 0x05222Au, "ZLeoState38" },
+    { 0x05228Au, "ZLeoState20" },
+    { 0x05229Eu, "ZLeoState22" },
+    { 0x0522C4u, "ZLeoState24" },
+    { 0x0522F6u, "ZLeoRiseStart" },
+    { 0x05231Au, "ZLeoState26" },
+    { 0x052368u, "ZLeoState28" },
+    { 0x0523AAu, "ZLeoState2A" },
+    { 0x052400u, "ZLeoState2C" },
+    { 0x052450u, "ZLeoState2E" },
+    { 0x05248Eu, "ZLeoState30" },
+    { 0x0524EEu, "ZLeoState32" },
+    { 0x052512u, "ZLeoPaletteCycle" },
+    { 0x05257Eu, "ZLeoState34" },
+    { 0x05260Au, "ZLeoState36" },
+    { 0x052624u, "ZLeoFloorBody" },
+    { 0x05262Eu, "ZLeoBody" },
+    { 0x052682u, "ZLeoRows" },
+    { 0x052766u, "ZLeoFlamesShow" },
+    { 0x05279Eu, "ZLeoFloorSpawn" },
+    { 0x0527DEu, "ZLeoMouthChunks" },
+    { 0x0527F2u, "ZLeoRoarChunks" },
+    { 0x052806u, "ZLeoHintTable" },
+    { 0x05287Au, "ZLeoChunks" },
+    { 0x0528B2u, "ZLeoClawPicture" },
+    { 0x0528D8u, "ZLeoFlames" },
+    { 0x0528FEu, "ZLeoFlameColumn" },
+    { 0x05293Cu, "ZLeoClaws" },
+    { 0x05294Eu, "ZLeoClaw" },
+    { 0x052990u, "ZLeoDeathTint" },
+    { 0x0529CEu, "ZLeoDebris" },
+    { 0x052A54u, "ZLeoFloorFall" },
+    { 0x052A80u, "ZLeoScript" },
+    { 0x052C34u, "ZLeoFrame" },
+    { 0x052EE2u, "ZLeoFloor" },
+    { 0x052EE4u, "ZLeoPlaneB" },
+    { 0x052F32u, "ZLeoFire" },
+    { 0x05305Au, "ZLeoShot" },
+    { 0x0530EEu, "ZLeoSpawnOrbiter" },
+    { 0x053182u, "ZLeoOrbiter" },
+    { 0x053282u, "ZLeoShard" },
+    { 0x053318u, "ZLeoClawThrow" },
+    { 0x0533BEu, "ZLeoThrownClaw" },
+    { 0x0533D6u, "ZLeoSpawnPickup" },
+    { 0x0534ACu, "ZLeoCarrier" },
     { 0x053500u, "sub_53500" },
     { 0x0537B8u, "sub_537B8" },
     { 0x0538E6u, "sub_538E6" },
