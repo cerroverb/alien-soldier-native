@@ -17,6 +17,23 @@ int FindSpareSlot(uint32_t end, uint16_t *slot);                     /* $01A39C 
 void DeleteObject(uint16_t obj);                                     /* $01A3B0 a5 */
 uint16_t ClearSlot(uint16_t slot);                                   /* $01A3B2 a0 -> a0 */
 
+/* ---- the player (player.c) ---- */
+void PlayerFrame(uint16_t obj);                                      /* $014F98 a5 */
+void PlayerState(uint16_t obj);                                      /* $015052 a5 */
+void PlayerFellOff(uint16_t obj);                                    /* (loc_150C2) */
+void PlayerFallStart(uint16_t obj);                                  /* (loc_16AA8) */
+void PlayerSparksOut(uint16_t obj);                                  /* (loc_16ACE) */
+void PlayerInput(uint16_t obj);                                      /* $0199F4 a5 */
+void PlayerScript(uint16_t obj);                                     /* $019A10 a5 */
+void PlayerPad(uint16_t obj);                                        /* $016B04 a5 */
+void PlayerFireButton(uint16_t obj);                                 /* $016B24 a5 */
+void PlayerPriority(uint16_t obj);                                   /* $016B5C a5 */
+void PlayerBlink(uint16_t obj);                                      /* $016C00 a5 */
+void PlayerBox(uint16_t obj);                                        /* $016B74 a5 */
+void PlayerCentre(uint16_t obj);                                     /* (loc_16BCE) */
+void PlayerPalette(void);                                            /* $016C6E */
+void PlayerAim(uint16_t obj);                                        /* $016D80 a5 */
+
 /* ---- collision (player_collide.c) ---- */
 void CollideFrame(void);                                             /* $013ADE */
 void CollideLists(void);                                             /* $013B2A */
@@ -79,6 +96,10 @@ int FindSlotFrom(uint16_t count, uint16_t *slot);                    /* $01C042 
 int FindPieceSlot(uint16_t *slot);                                   /* $01C03C -> Z, a0 */
 
 /* ---- called, not ported yet (test/stubs_player.c has their recorded stand-ins) ---- */
+void sub_15134(uint16_t obj);
+void sub_16210(uint16_t obj);
+void sub_162A8(uint16_t obj);
+void sub_19DAE(uint16_t obj);
 void sub_2A614(uint16_t obj, uint32_t data);
 void sub_2A616(uint16_t piece, uint32_t data);
 void sub_2A67E(uint16_t obj, uint32_t data);
