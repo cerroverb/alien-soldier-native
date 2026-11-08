@@ -44,6 +44,7 @@ def main():
     ap.add_argument('--watch', default='')
     ap.add_argument('--poke', default='', help='RAM words to write: "FRAME:ADDR=VAL,ADDR=VAL;FRAME:..." (hex)')
     ap.add_argument('--hold', default='', help='RAM words written before every frame: "ADDR=VAL,..." (hex)')
+    ap.add_argument('--trace', default='', help='a line a frame: the frame and a 64-bit FNV-1a hash of work RAM before it (as tools/mame/run.lua)')
     a = ap.parse_args()
 
     core = Core(a.core)
@@ -57,7 +58,13 @@ def main():
     watch = [(kv.split('=')[0], int(kv.split('=')[1], 16)) for kv in filter(None, a.watch.split(','))]
     if a.shots:
         os.makedirs(a.shots, exist_ok=True)
+    trace = open(a.trace, 'w') if a.trace else None
     for f in range(a.frames):
+        if trace:
+            h = 0xcbf29ce484222325
+            for b in core.ram():
+                h = ((h ^ b) * 0x100000001b3) & 0xFFFFFFFFFFFFFFFF
+            trace.write(f'{f} {h:016x}\n')
         script.at(core, f)
         for ad, v in pokes.get(f, ()):
             core.poke_w(ad, v)
@@ -69,6 +76,8 @@ def main():
         if f % a.every == 0 or f == a.frames - 1:
             vals = ' '.join(f'{n}={core.ram_w(ad):04X}' for n, ad in watch)
             print(f'frame {f:5d}: {vals}')
+    if trace:
+        trace.close()
     if a.save:
         open(a.save, 'wb').write(core.serialize())
     if a.ramdump:
