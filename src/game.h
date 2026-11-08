@@ -10,7 +10,10 @@
 #include "hal.h"
 #include "symbols_gen.h"
 
-/* ---- the reset's set-up (boot.c) ---- */
+/* ---- the reset and the main loop (boot.c) ---- */
+extern int checksum_check;
+void Start(void);                                                    /* $000200 */
+void MainLoop(void);                                                 /* ($000462, the reset's end) */
 void VdpInitRegs(void);                                              /* $002E08 */
 void IoInit(void);                                                   /* $002E7E */
 void FrameInit(void);                                                /* $002DD0 */
@@ -124,6 +127,7 @@ uint32_t Random(void);                                               /* $003980 
 
 /* ---- called, not ported yet (test/stubs.c has their recorded stand-ins) ---- */
 void SoundDriver(void);
+void SoundInit(void);
 void sub_29E2E(void);
 void sub_23CBA(void);
 

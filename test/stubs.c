@@ -33,5 +33,6 @@ void call_object_missing(uint32_t addr, uint16_t obj)
 
 /* routines the ported ones call, not ported yet */
 STUB void SoundDriver(void) { TAKE(SoundDriver); replay_apply(c); }
+STUB void SoundInit(void) { TAKE(SoundInit); replay_apply(c); }
 STUB void sub_29E2E(void) { TAKE(sub_29E2E); replay_apply(c); }
 STUB void sub_23CBA(void) { TAKE(sub_23CBA); replay_apply(c); }
