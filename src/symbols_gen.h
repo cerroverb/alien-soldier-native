@@ -3213,13 +3213,13 @@
 #define SYM_sub_507C6 0x0507C6u
 #define SYM_sub_509B0 0x0509B0u
 #define SYM_sub_509D2 0x0509D2u
-#define SYM_sub_50AF0 0x050AF0u
+#define SYM_GaropaRock 0x050AF0u
 #define SYM_sub_50BEC 0x050BECu
 #define SYM_sub_50C5C 0x050C5Cu
 #define SYM_sub_50C88 0x050C88u
 #define SYM_sub_50CD4 0x050CD4u
-#define SYM_sub_50D50 0x050D50u
-#define SYM_sub_50E0C 0x050E0Cu
+#define SYM_GaropaDoor 0x050D50u
+#define SYM_GaropaPiece 0x050E0Cu
 #define SYM_sub_50E5E 0x050E5Eu
 #define SYM_sub_50F3E 0x050F3Eu
 #define SYM_sub_50F54 0x050F54u
@@ -7046,13 +7046,13 @@ static const struct sym rom_syms[] = {
     { 0x0507C6u, "sub_507C6" },
     { 0x0509B0u, "sub_509B0" },
     { 0x0509D2u, "sub_509D2" },
-    { 0x050AF0u, "sub_50AF0" },
+    { 0x050AF0u, "GaropaRock" },
     { 0x050BECu, "sub_50BEC" },
     { 0x050C5Cu, "sub_50C5C" },
     { 0x050C88u, "sub_50C88" },
     { 0x050CD4u, "sub_50CD4" },
-    { 0x050D50u, "sub_50D50" },
-    { 0x050E0Cu, "sub_50E0C" },
+    { 0x050D50u, "GaropaDoor" },
+    { 0x050E0Cu, "GaropaPiece" },
     { 0x050E5Eu, "sub_50E5E" },
     { 0x050F3Eu, "sub_50F3E" },
     { 0x050F54u, "sub_50F54" },

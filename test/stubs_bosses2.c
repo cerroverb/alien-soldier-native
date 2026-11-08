@@ -14,3 +14,5 @@ STUB void sub_2BD1E(uint16_t mask, uint16_t obj)
     TAKE(sub_2BD1E); ARG16(R_D0, mask, sub_2BD1E); ARG16(R_A5, obj, sub_2BD1E);
     replay_apply(c);
 }
+OBJ_STUB(sub_2BDB0)
+STUB void sub_0F752(void) { TAKE(sub_0F752); replay_apply(c); }
