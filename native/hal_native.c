@@ -313,6 +313,7 @@ static void vblank_interrupt(void)
     fifo_at = 0;
     z80_player_frame();
     native_frame_done(native_frames());
+    native_load_now();                                    /* (--load-state, at the first frame) */
     static int trace = -1;
     if (trace < 0) trace = getenv("ALIENSOLDIER_TRACE") != NULL;
     if (trace > 1 || (trace && getenv("ALIENSOLDIER_TRACE_CYCLES"))) { trace = 2; fprintf(stderr, "frame %ld: %llu cycles charged\n", native_frames(), (unsigned long long)charged); }
