@@ -95,6 +95,9 @@ class Model:
             syms['SoundPsgEnvelope']: lambda ram, regs: 143 if ram[(regs[13] + TR_VOICE) & 0xFFFF] else 0,
             syms['ShotShadow']: self.shadow,
             syms['DrawSpriteList']: self.sprite_list,
+            syms['HScrollPlane']: lambda ram, regs: (13 * (28 if regs[3] & 0xFF == 2 else 224) if regs[5] & 4
+                                                     else 31 * (24 if regs[3] & 0xFF == 2 else 0xC0 + 1 + (regs[1] & 0xFFFF if regs[1] & 0x8000 else 0)) if regs[5] & 0x10 else 0),
+            syms['VScrollPlane']: lambda ram, regs: 9 * 20 if regs[5] & 8 else 30 * 20 if regs[5] & 0x20 else 0,
             syms['SoundPlayRequest']: self.sound_request,
         }
 
@@ -368,7 +371,7 @@ def main():
                 continue
             ready = ram[v_frameReady] | ram[v_frameReady + 1]
             if not ready:                                 # the short path, the last frame's logic still runs (its record spans the frame)
-                if rows and rows[-1][1] <= FRAME:
+                if rows and rows[-1][1] <= FRAME and rows[-1][0][1] >= frame - 1:   # (not in a sampled capture, --stride)
                     rows[-1] = rows[-1][:1] + (FRAME + 1,) + rows[-1][2:]
                 continue
             act, pred = frame_cost(rec, costs, model)
@@ -394,11 +397,9 @@ def main():
             if a.residuals and (lag or plag or abs(pa - FRAME) < a.near):
                 d = {}
                 frame_cost(rec, costs, model, d)
+                for cpc, (t, n) in d.pop('uncosted', {}).items():
+                    u = uncosted.setdefault(cpc, [0, 0]); u[0] += t; u[1] += n
                 for k, (own, mod, n) in d.items():
-                    if k == 'uncosted':
-                        for cpc, (t, n) in own.items():
-                            u = uncosted.setdefault(cpc, [0, 0]); u[0] += t; u[1] += n
-                        continue
                     h = heavy.setdefault(k, [0, 0, 0, 0])
                     h[0] += abs(own - mod); h[1] += own; h[2] += mod; h[3] += n
     errs.sort()

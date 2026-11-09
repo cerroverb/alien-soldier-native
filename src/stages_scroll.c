@@ -663,14 +663,15 @@ void HScrollPlane(uint16_t v, uint16_t shake, uint8_t mode, uint8_t flags, uint1
 {
     if (flags & 4) {
         if (mode == 2) {
-            for (int k = 0; k < 28; k++) wr16((uint16_t)(at + 0x20 * k), v);
+            for (int k = 0; k < 28; k++) { cpu_charge(13); wr16((uint16_t)(at + 0x20 * k), v); }
         } else {
-            for (int k = 0; k < 224; k++) wr16((uint16_t)(at + 4 * k), v);
+            for (int k = 0; k < 224; k++) { cpu_charge(13); wr16((uint16_t)(at + 4 * k), v); }   /* a line (the oracle, 612 + 19,668 master clocks the 224) */
         }
     } else if (flags & 0x10) {
         uint32_t from = 0xFFFF8800u;
         if (mode == 2) {
             for (int k = 0; k < 24; k++) {
+                cpu_charge(31);
                 wr16(lines, bus_rd16(from));
                 from += 2;
                 lines = (uint16_t)(lines + 0x20);
@@ -682,6 +683,7 @@ void HScrollPlane(uint16_t v, uint16_t shake, uint8_t mode, uint8_t flags, uint1
         uint16_t extra = (int16_t)shake < 0 ? shake : 0;
         from += (uint16_t)(shake << 1);
         for (int k = 0; k < 0xC0; k++) {
+            cpu_charge(31);                               /* a line copied (the oracle, 612 + 41,857 master clocks the table) */
             wr16(lines, bus_rd16(from));
             from += 2;
             lines = (uint16_t)(lines + 4);
@@ -689,6 +691,7 @@ void HScrollPlane(uint16_t v, uint16_t shake, uint8_t mode, uint8_t flags, uint1
         uint16_t last = bus_rd16(from - 2);
         uint16_t n = extra;
         do {
+            cpu_charge(31);
             wr16(lines, last);
             lines = (uint16_t)(lines + 4);
         } while (n-- != 0);
@@ -702,9 +705,9 @@ void HScrollPlane(uint16_t v, uint16_t shake, uint8_t mode, uint8_t flags, uint1
 void VScrollPlane(uint16_t v, uint8_t flags, uint16_t at)
 {
     if (flags & 8) {
-        for (int k = 0; k < 20; k++) wr16((uint16_t)(at + 4 * k), v);
+        for (int k = 0; k < 20; k++) { cpu_charge(9); wr16((uint16_t)(at + 4 * k), v); }   /* (the oracle, 612 + 1,320 master clocks the 20) */
     } else if (flags & 0x20) {
-        for (int k = 0; k < 20; k++) wr16((uint16_t)(at + 4 * k), rd16((uint16_t)(v_vscrollColumns + 2 * k)));
+        for (int k = 0; k < 20; k++) { cpu_charge(30); wr16((uint16_t)(at + 4 * k), rd16((uint16_t)(v_vscrollColumns + 2 * k))); }   /* (612 + 4,225) */
     } else if (!(flags & 2)) {
         wr16(at, v);
     }
