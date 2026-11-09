@@ -13,12 +13,13 @@
 00258C 0    DrawSpriteList   all of it in the C by instruction (the 68000's times, 148 a sprite, the fit of 1,638 + 525 a sprite was half the truth)
 002700 0    CmdDecodeToVram  all of it in the C by instruction (the 68000's times, 98 and ClearTilePixels' bsr.w, 46 a tile, the median was 3,670, a command's)
 0026D4 0    CmdDecodeToRam   as CmdDecodeToVram
-002972 40   JobRleToVram     x = chunks (60 cycles each, an estimate from the listing, its records' own time is the wait for the buffer's DMA, hal_wait_vblank in the native)
+002972 0    JobRleToVram     all of it in the C by instruction (the wait for the buffer's DMA is the vertical blank's, hal_wait_vblank)
 00317C 202  ClearTilesVram  x = words ($6000), 128 master clocks each in clear_vram (3,147,144 with the display off), the VDP's slots when it runs (cpu_vdp_wait)
 00320C 145  ClearPlaneA     x = words ($800), as ClearTilesVram (263,158 with the display off)
 00326C 145  ClearPlaneB     x = words ($800), as ClearTilesVram
 00329C 144  ClearHScrollVram x = words ($200), as ClearTilesVram (66,542 with the display off)
 0032CC 143  ClearSpritesVram x = words ($140), as ClearTilesVram (41,958 with the display off)
+00295C 0    JobRleToRam      all of it in the C by instruction (48, 34 a chunk, the median, 134, was a short job's)
 0029B6 128  RleChunk         x = runs, 50 cycles each in the C (the 68000's times), movem.l, the limit, rts here
 0029D4 0    RleRun           all of it in the C by path, from the 68000's instruction times
 0039AA 0    FadeStep         all of it in the C by instruction (the 68000's times, the median was 38, a fading frame about 3,170)

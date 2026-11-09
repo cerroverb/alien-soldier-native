@@ -135,8 +135,7 @@ uint16_t vdp_read(void) { return mdrt_vdp_read16(vdp()); }
 /* A DMA from the 68k's bus holds the 68k, a command long with CD5 set, while register 1 enables
  * DMA and register 23 names the bus, costs by the length in registers 19 and 20, charged when the
  * command is written (one written as two words completes on the second). The oracle's VBlankDma
- * records, from the command's write to the 68k's next, to VRAM 277 + 33.42 master clocks a word,
- * to CRAM or VSRAM 23.4 a word (the vertical blank's rates, the game's DMAs run there). */
+ * time is the transfer's, line by line (dma_command). */
 
 /* the length registers as they stand before the command (the transfer counts them down) */
 static uint32_t dma_words(void) { return mdrt_vdp_reg(vdp(), 19) | (uint32_t)mdrt_vdp_reg(vdp(), 20) << 8; }
@@ -146,13 +145,23 @@ static void dma_command(uint32_t cmd, uint32_t words)
     if (!(cmd & 0x80) || !(mdrt_vdp_reg(vdp(), 1) & 0x10) || (mdrt_vdp_reg(vdp(), 23) & 0x80)) return;
     if (!words) words = 0x10000;
     unsigned cd = (cmd >> 30 & 3) | (cmd >> 2 & 0x3C);
-    /* a word to VRAM takes 33.53 master clocks in the blank (the display off too), 67.5 while
-     * the display runs (LoadGameTiles' $2000 words, 274,682 in the blank, 553,056 in the game), a
-     * word to CRAM or VSRAM 16.97 (VBlankDma's own time less its instructions over 400 frames
-     * of rush0, 33.53 and 16.97 a word, nothing a DMA, out/cycles/fitdma2.py) */
-    int active = (mdrt_vdp_reg(vdp(), 1) & 0x40) && mdrt_now(native_m) >= 38 * 3420;
-    uint32_t mclk = (cd & 7) == 1 ? words * (active ? 6750 : 3353) / 100 : words * 1697 / 100;
-    cpu_charge(mclk / 7);
+    /* As the oracle's core times it (ref/gpgx/core/vdp_ctrl.c, vdp_dma_update), the transfer goes
+     * on line by line at the line's rate, and the 68k is held to its end. Words a line, H40 (H32)
+     * to VRAM 102 (83) in the blank or with the display off, 9 (8) while the display runs, to CRAM
+     * or VSRAM 198 (161) and 18 (16). The blank, lines 224-261, the frame starts 788 (770) master
+     * clocks into line 224, at the vertical interrupt. */
+    int h40 = mdrt_vdp_reg(vdp(), 12) & 1, on = mdrt_vdp_reg(vdp(), 1) & 0x40, vram = (cd & 7) == 1;
+    uint32_t vint = h40 ? 788 : 770;
+    uint32_t t0 = mdrt_now(native_m), t = t0;
+    while (words) {
+        uint32_t line = (t + vint) / 3420, start = line * 3420 - vint;
+        int blank = !on || line % 262 < 38;
+        uint32_t rate = blank ? (vram ? (h40 ? 102 : 83) : (h40 ? 198 : 161)) : (vram ? (h40 ? 9 : 8) : (h40 ? 18 : 16));
+        uint32_t can = (start + 3420 - t) * rate / 3420;
+        if (can >= words) { t += words * 3420 / rate; words = 0; }
+        else { words -= can; t = start + 3420; }
+    }
+    cpu_charge((t - t0) / 7);
 }
 
 void vdp_ctrl(uint32_t v)
