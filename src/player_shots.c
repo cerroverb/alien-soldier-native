@@ -556,9 +556,15 @@ void ClearShots16(void) { ClearSlots(SHOTS, 15); }
 /* $01925A. count + 1 slots from slot cleared. */
 void ClearSlots(uint16_t slot, uint16_t count)
 {
+    /* the slots cleared inline (the 68000's times, 24 move.l d0,(a0)+ and dbf, 298 a slot), not by
+     * ClearSlot's call, ClearSlot's cost on top of this routine's median doubled the time */
+    uint32_t c = 4 + 16 + 4;
     do {
-        slot = ClearSlot(slot);
+        for (int k = 0; k < 0x60; k += 4) wr32((uint16_t)(slot + k), 0);
+        slot = (uint16_t)(slot + 0x60);
+        c += 24 * 12 + 10;
     } while (count-- != 0);
+    cpu_charge_insn(c);
 }
 
 /* $01C042. The first free slot of count + 1 from *slot, 1 and *slot it, 0 and *slot past them. */
