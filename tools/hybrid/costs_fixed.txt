@@ -18,6 +18,7 @@
 0032CC 143  ClearSpritesVram x = words ($140), as ClearTilesVram (41,958 with the display off)
 0029B6 128  RleChunk         x = runs, 50 cycles each in the C (the 68000's times), movem.l, the limit, rts here
 0029D4 0    RleRun           all of it in the C by path, from the 68000's instruction times
+0039AA 0    FadeStep         all of it in the C by instruction (the 68000's times, the median was 38, a fading frame about 3,170)
 003C26 96   FlashColours     x = the list's colours when a flash runs (675 + 1,320 each), 189 cycles each
 013B2A 0    CollideLists     all of it in the C by instruction (the 68000's times, the fit was 16,431 and 913 an object, 1,326 more a hostile, 1,471 a target)
 013CCA 0    ShotsHitTargets  all of it in the C by instruction (the 68000's times, was 261 and 63 a target checked)
@@ -38,6 +39,7 @@
 082552 0    SoundFmTrack     all of it in the C by instruction (the 68000's times, the median was 302, the paths 58, 128, 178, 300)
 0835B0 211  SoundYm1         the instructions (the records' least, 1,477 master clocks), the YM2612's busy waits charged as the flag is polled (hal_native.c ym_read8)
 083618 211  SoundYm2         as SoundYm1
+084A70 0    SoundPsgTrack    all of it in the C by instruction (the 68000's times, the median was 286, the paths 58, 128, 288)
 084B46 38   SoundPsgEnvelope x = a track with a volume envelope (269 + 1,003), 143 cycles
 010AFA 6300 DrawScreen      x = chunks (512, 426 cycles each in screen_row, 122 more with the RAM copy, the 68000's times, the oracle, 1,649,135 and 2,099,535 master clocks), the rows' DMAs charged by the VDP
 010C18 366 DrawNextRow     x = chunks (16, as DrawScreen), the median 7182 less them

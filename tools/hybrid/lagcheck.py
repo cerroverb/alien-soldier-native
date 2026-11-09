@@ -78,6 +78,7 @@ class Model:
         self.rom = rom
         self.syms = syms
         self.ported = set(ported)
+        self.costs = {}                                   # (set by main, the routines' own costs, for a callee reached by bra)
         self.terms = {
             syms['CollideLists']: self.collide,
             syms['RunObjects']: self.run_objects,
@@ -114,6 +115,7 @@ class Model:
             # the YM2612's busy waits, which the native charges as the flag is polled (hal_native.c), their mean here, the records' mean less the instructions
             syms['SoundYm1']: lambda ram, regs: 36,
             syms['SoundFmTrack']: self.fm_track,
+            syms['SoundPsgTrack']: self.psg_track,
             syms['SoundYm2']: lambda ram, regs: 42,
         }
 
@@ -170,7 +172,7 @@ class Model:
             if attr & 0x800:
                 c += 4 + 12 + 4 + 8 + 4
             c += 4 + 8 + 8 + 10 + 4
-            if a4 >= len(self.rom) or self.rom[a4] & 0x80:
+            if self.bus8(ram, a4) & 0x80:
                 c += 10 + 8 + 4 + 4 + 8 + 8
                 break
             c += 8 + 4 + 4 + 8 + 8
@@ -227,15 +229,34 @@ class Model:
         """the 68000's instruction times of BuildSprites' own code (sprites.c), the refresh added,
         the sprite count is taken as under the limit, a plain sprite as on screen"""
         c = 12 + (12 + 18 if not ram[self.syms['v_spritesStarted']] else 10) + 12 + 24 + 12 + 12 + 8 + 18 + 12
-        flags = self.draw_flags(ram)
-        n = len(flags)
+        n = min(w16(ram, v_drawCount), 0x80)
         c += 10 if not n else 12 + 4 + 8
-        for i, f in enumerate(flags):
+        for i in range(n):
+            obj = w16(ram, v_drawList + 2 * i)
+            f = ram[(obj + 2) & 0xFFFF]
             c += 8 + 12 + (10 if i + 1 < n else 14)
             if not f & 0x80:
-                c += 10 + (10 if not f else 8 + 4 + 10 if not f & 0x40 else 8 + 4 + 8 + 4 + 10 if not f & 0x20 else 8 + 4 + 8 + 4 + 8 + 16 + 16 + 10)
-            elif not f & 0x40:
-                c += 8 + 4 + 10 + 8 + 8 + 12 + 4 + 12 + 12 + 10 + 8 + 8 + 12 + 4 + 12 + 8 + 8 + 8 + 12 + 8 + 4 + 12 + 12 + 8 + 12 + 4 + 4 + 8 + 16 + 8 + 12 + 10
+                c += 10 + (10 if not f else 8 + 4 + 10 if not f & 0x40 else 8 + 4 + 8 + 4 + 10 if not f & 0x20 else 8 + 4 + 8 + 4 + 8 + 16 + 16 + 10 + self.costs.get(self.syms['Animate'], 0))   # (Animate by bra, its time is this routine's in the records)
+            elif not f & 0x40:                            # a plain sprite (sprites.c draw_sprite), the count taken as under the limit
+                c += 8 + 4 + 10 + 8 + 8 + 12 + 4 + 12 + 12
+                y = (self.sx8(ram[(obj + 0xB) & 0xFFFF]) + w16(ram, (obj + 0x14) & 0xFFFF)) & 0xFFFF
+                if ram[(obj + 3) & 0xFFFF] & 0x80:
+                    c += 10
+                else:
+                    c += 8 + 12
+                    y = (y - w16(ram, self.syms['v_cameraY'])) & 0xFFFF
+                c += 8
+                if y >= 0x200:
+                    c += 10 + 10
+                else:
+                    c += 8 + 12 + 4 + 12
+                    x = (self.sx8(ram[(obj + 0xA) & 0xFFFF]) + w16(ram, (obj + 0x10) & 0xFFFF)) & 0xFFFF
+                    if not x:
+                        c += 10 + 10
+                    elif x >= 0x220:
+                        c += 8 + 8 + 10 + 10
+                    else:
+                        c += 8 + 8 + 8 + 12 + 8 + 4 + 12 + 12 + 8 + 12 + 4 + 4 + 8 + 16 + 8 + 12 + 10
             else:
                 c += 8 + 4 + 12 + 16 + 4 + (8 + 18 if f & 0x20 else 10) + 4 + 18 + 4
         c += 12 + 12 + 10 + 8 + 12 + 12 + 4 + 8 + 12 + (10 if w16(ram, self.syms['v_reservedSprites']) else 12 + 4) + 12 + 8 + 4
@@ -292,7 +313,7 @@ class Model:
             if attr & 0x800:
                 c += 4 + 12 + 4 + 8 + 4
             c += 4 + 8 + 8 + 10 + 8 + 4
-            if a4 >= len(self.rom) or self.rom[a4] & 0x80:
+            if self.bus8(ram, a4) & 0x80:                 # (the player's mappings are in RAM)
                 c += 8
                 break
             c += 10
@@ -342,6 +363,30 @@ class Model:
         c += 8 + 16 + 8 + 16 + 8 + 60 + 24 if t == 1 else 8 + 16 + 10 if t else 10
         c += 12 + 14 + 8 + 16 + 16 + 16
         return c + c // 64
+
+    def psg_track(self, ram, regs):
+        """the 68000's instruction times of SoundPsgTrack (sound.c) from the track's bytes (a5) at
+        the frame's start, a note's end is taken as a plain volume (the envelope's walk is not
+        followed here)"""
+        t = regs[13] & 0xFFFF
+        f = ram[t]
+        if ram[t + 0x0E] == 1:
+            c = 16 + 8 + 16 + 18 + 18 + 10 + 12 + 4 + 12 + (10 if not ram[t + 0x0B] else 8 + 8 + 4 + 10 + 18 + 4 + 12 + 16 + 14 + 10 + 4 + 8 + 10)
+        else:
+            c = 16 + 10 + 18 * 3 + 10 + 12
+            if not ram[t + 0x0A]:
+                c += 10 + 16
+            elif f & 2:
+                c += 8 + 12 + 10 + 16
+            elif f & 4:
+                c += 8 + 12 + 8 + 12 + 10 + 16
+            else:
+                c += 8 + 12 + 8 + 12 + 8 + 18 + 12 + 8 + (8 + 8 if ram[t + 1] == 0xE0 else 10) + 4 + 8 + 4 + 14 + 8 + 32 + 16
+        return c + c // 64
+
+    @staticmethod
+    def sx8(v):
+        return v - 0x100 if v & 0x80 else v
 
     def draw_flags(self, ram):
         """the flags (+2) of the objects in the draw list"""
@@ -728,7 +773,7 @@ class Vdp:
             return 0
         words = (self.regs.get(19, 0) | self.regs.get(20, 0) << 8) or 0x10000
         cd = (cmd >> 30 & 3) | (cmd >> 2 & 0x3C)
-        mclk = 277 + words * 3342 // 100 if (cd & 7) == 1 else words * 234 // 10
+        mclk = words * 3353 // 100 if (cd & 7) == 1 else words * 1697 // 100
         return mclk // 7
 
     def setreg(self, v):
@@ -838,6 +883,7 @@ def main():
     ported = protos.load(*sorted(glob.glob(os.path.join(ROOT, 'src', '*.h'))))
     costs = load_costs(ported, a.costs)
     model = Model(open(a.rom, 'rb').read(), syms, ported)
+    model.costs = costs
     NEED_REGS.update(pc for pc, t in model.terms.items())
     lo, hi = (int(x) for x in a.frames.split('-')) if a.frames else (0, 1 << 30)
     errs, missed, false, hit, heavy, lag_actual, nrec, uncosted = [], [], [], 0, {}, 0, 0, {}

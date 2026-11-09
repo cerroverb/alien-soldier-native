@@ -153,10 +153,12 @@ static void dma_command(uint32_t cmd, uint32_t words)
     if (!(cmd & 0x80) || !(mdrt_vdp_reg(vdp(), 1) & 0x10) || (mdrt_vdp_reg(vdp(), 23) & 0x80)) return;
     if (!words) words = 0x10000;
     unsigned cd = (cmd >> 30 & 3) | (cmd >> 2 & 0x3C);
-    /* a word to VRAM takes 33.42 master clocks in the blank (the display off too), 67.5 while
-     * the display runs (LoadGameTiles' $2000 words, 274,682 in the blank, 553,056 in the game) */
+    /* a word to VRAM takes 33.53 master clocks in the blank (the display off too), 67.5 while
+     * the display runs (LoadGameTiles' $2000 words, 274,682 in the blank, 553,056 in the game), a
+     * word to CRAM or VSRAM 16.97 (VBlankDma's own time less its instructions over 400 frames
+     * of rush0, 33.53 and 16.97 a word, nothing a DMA, out/cycles/fitdma2.py) */
     int active = (mdrt_vdp_reg(vdp(), 1) & 0x40) && mdrt_now(native_m) >= 38 * 3420;
-    uint32_t mclk = (cd & 7) == 1 ? 277 + words * (active ? 6750 : 3342) / 100 : words * 234 / 10;
+    uint32_t mclk = (cd & 7) == 1 ? words * (active ? 6750 : 3353) / 100 : words * 1697 / 100;
     cpu_charge(mclk / 7);
 }
 
