@@ -473,7 +473,7 @@ uint32_t DecodeTile(uint32_t src)
             n++;
             length = (uint16_t)(length << 1);
             int last = b.left == 1;
-            cpu_charge(last ? 24 : 26);
+            cpu_charge(last ? 32 : 26);
             int bit = read_bit(&b);
             if (last) cpu_charge(bit ? 30 : 28);
             else cpu_charge(bit ? 10 : 8);
