@@ -278,6 +278,7 @@ void DrawSpriteList(uint32_t list)
     uint16_t at = rd16(S_NEXT);
     if (!count) return;
     while ((int8_t)count < SPRITES_MAX) {
+        cpu_charge(75);                                   /* a sprite (the oracle, 1,638 + 525 master clocks each) */
         uint32_t first = bus_rd32(list), second = bus_rd32(list + 4);
         list += 8;
         wr32(at, first);

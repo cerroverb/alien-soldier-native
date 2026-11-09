@@ -94,6 +94,7 @@ class Model:
             syms['SoundTempo']: lambda ram, regs: 533 if ram[self.syms['v_sndTempo']] and ram[self.syms['v_sndTempoCount']] == 1 else 0,
             syms['SoundPsgEnvelope']: lambda ram, regs: 143 if ram[(regs[13] + TR_VOICE) & 0xFFFF] else 0,
             syms['ShotShadow']: self.shadow,
+            syms['DrawSpriteList']: self.sprite_list,
             syms['SoundPlayRequest']: self.sound_request,
         }
 
@@ -153,6 +154,17 @@ class Model:
         if not ram[t + TR_ENVELOPE] & 0x80 or ram[t + TR_MOD_WAIT]:
             return 0
         return 24 + (123 if ram[t + TR_MOD_SPEED] == 1 else 0)
+
+    def sprite_list(self, ram, regs):
+        """75 a sprite of the list at a0 (8 bytes each, to a word $FFFF), up to the table's $50"""
+        count = ram[0xBE00]
+        if not count:
+            return 0
+        a, n = regs[8] & 0xFFFFFF, 0
+        while n < 0x50 - count and self.bus16(ram, a) != 0xFFFF:
+            n += 1
+            a += 8
+        return 75 * n
 
     def shadow(self, ram, regs):
         """130 when the shot $300 slots below ($360 on odd frames) is the shadow's"""
