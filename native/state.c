@@ -71,7 +71,7 @@ static int z80_load(void *user, const uint8_t *in, size_t size)
     return 0;
 }
 
-#define GSTR_PORT 8                     /* reg_a6, reg_d2 */
+#define GSTR_PORT 12                    /* reg_a6, reg_d2, reg_a3 */
 
 static size_t gstr_save(void *user, uint8_t *out)
 {
@@ -79,6 +79,7 @@ static size_t gstr_save(void *user, uint8_t *out)
     if (out) {
         memcpy(out, &reg_a6, 4);
         memcpy(out + 4, &reg_d2, 4);
+        memcpy(out + 8, &reg_a3, 4);
     }
     return GSTR_PORT + native_hal_save(out ? out + GSTR_PORT : NULL);
 }
@@ -89,6 +90,7 @@ static int gstr_load(void *user, const uint8_t *in, size_t size)
     if (size < GSTR_PORT || native_hal_load(in + GSTR_PORT, size - GSTR_PORT)) return -1;
     memcpy(&reg_a6, in, 4);
     memcpy(&reg_d2, in + 4, 4);
+    memcpy(&reg_a3, in + 8, 4);
     return 0;
 }
 

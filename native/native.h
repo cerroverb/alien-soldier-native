@@ -21,6 +21,7 @@ void native_script_reset(void);
 /* after each frame's handshake, the frame count, for the run's stop and its pictures (main.c) */
 void native_frame_done(long frame);
 void native_ram_dump(long frame);
+void native_cycles_reset(void);
 /* the HAL from power on (hal_native.c), the frames are the console's (mdrt_frame_count) */
 void native_hal_start(mdrt *m);
 long native_frames(void);

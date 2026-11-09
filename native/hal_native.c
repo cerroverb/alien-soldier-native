@@ -78,31 +78,54 @@ void native_hal_start(mdrt *m)
 long native_frames(void) { return (long)mdrt_frame_count(native_m); }   /* (the console's, on through the host's reset, a state sets it) */
 long native_handshakes(void) { return handshakes; }
 
+static int vblank_pending;              /* the frame ended while level 6 was masked */
+static int vblank_depth;                /* vertical blanks being served (one inside another, a lag frame) */
+static uint64_t ym_busy_until;          /* the YM2612 busy to this master clock (ym_write8) */
+static uint64_t refresh_next;           /* the player's master clock of the next bus refresh (cpu_charge_insn) */
+static uint32_t mclk_carry;             /* master clocks charged below a cycle, kept for the next (cpu_charge_mclk) */
+static uint32_t fifo_at;                /* when the VDP's FIFO takes its last word (cpu_vdp_wait) */
+static uint16_t ctrl_first;             /* the first word of a VDP command written in two, else 0 */
+
 /* a state's, the status register, the frame count (the console's own state has it too, the one
- * a load goes by), the clock */
-#define HAL_STATE (2 + 8 + 8 + 4)
+ * a load goes by), the clock, the clock model's (the chip's busy time, the next refresh, the
+ * master clocks below a cycle, the FIFO, a half-written command, a vertical blank deferred) */
+#define HAL_STATE (2 + 8 + 8 + 4 + 8 + 8 + 4 + 4 + 2 + 1)
 size_t native_hal_save(uint8_t *out)
 {
     if (out) {
         int64_t f = native_frames();
+        uint8_t pending = (uint8_t)vblank_pending;
         memcpy(out, &sr, 2);
         memcpy(out + 2, &f, 8);
         memcpy(out + 10, &frame_base, 8);
         memcpy(out + 18, &t_bus, 4);
+        memcpy(out + 22, &ym_busy_until, 8);
+        memcpy(out + 30, &refresh_next, 8);
+        memcpy(out + 38, &mclk_carry, 4);
+        memcpy(out + 42, &fifo_at, 4);
+        memcpy(out + 46, &ctrl_first, 2);
+        memcpy(out + 48, &pending, 1);
     }
     return HAL_STATE;
 }
 int native_hal_load(const uint8_t *in, size_t size)
 {
     if (size != HAL_STATE) return -1;
+    uint8_t pending;
     memcpy(&sr, in, 2);
     memcpy(&frame_base, in + 10, 8);
     memcpy(&t_bus, in + 18, 4);
+    memcpy(&ym_busy_until, in + 22, 8);
+    memcpy(&refresh_next, in + 30, 8);
+    memcpy(&mclk_carry, in + 38, 4);
+    memcpy(&fifo_at, in + 42, 4);
+    memcpy(&ctrl_first, in + 46, 2);
+    memcpy(&pending, in + 48, 1);
+    vblank_pending = pending;
+    vblank_depth = 0;
+    native_cycles_reset();                                /* (the load goes on from MainLoop's wait, the routines' stack is empty there) */
     return 0;
 }
-
-static int vblank_pending;              /* the frame ended while level 6 was masked */
-static int vblank_depth;                /* vertical blanks being served (one inside another, a lag frame) */
 /* The status' vertical blank bit follows the beam, the frame's first 38 lines here (the runtime
  * sets its own flag at the frame's handshake and clears it after the handler, which is not the
  * blank's span once a handler is served late or inside another). A poll outside the blank costs
@@ -121,7 +144,6 @@ uint16_t vdp_read(void) { return mdrt_vdp_read16(vdp()); }
  * command is written (one written as two words completes on the second). The oracle's VBlankDma
  * records, from the command's write to the 68k's next, to VRAM 277 + 33.42 master clocks a word,
  * to CRAM or VSRAM 23.4 a word (the vertical blank's rates, the game's DMAs run there). */
-static uint16_t ctrl_first;             /* the first word of a command written in two, else 0 */
 
 /* the length registers as they stand before the command (the transfer counts them down) */
 static uint32_t dma_words(void) { return mdrt_vdp_reg(vdp(), 19) | (uint32_t)mdrt_vdp_reg(vdp(), 20) << 8; }
@@ -160,7 +182,6 @@ void psg_write(uint8_t v) { mdrt_psg_port(native_m, now(), v); }
  * write rounded up to its cycle (the oracle's sound.c). The driver polls the flag before each
  * write (tst.b (a0), bmi.s), a poll while busy takes the 68k to the flag's clearing. */
 #define YM_CYCLE 42
-static uint64_t ym_busy_until;
 uint8_t ym_read8(uint16_t off)
 {
     (void)off;
@@ -212,7 +233,6 @@ void tmss_write(uint32_t v) { (void)v; }                                 /* (no 
  * words), 3,147,144 master clocks with the display off, 7,279,510 on. */
 #define VDP_SLOT 200
 #define ACTIVE_FROM (38 * 3420)
-static uint32_t fifo_at;                /* when the FIFO's last word is taken (the frame's clock) */
 void cpu_vdp_wait(uint32_t words)
 {
     if (!(mdrt_vdp_reg(vdp(), 1) & 0x40)) return;
@@ -245,7 +265,6 @@ void cpu_spin(uint32_t loops) { cpu_charge(loops * 10); }
  * cost measured on the oracle has them, one counted from the instructions' times gets them here,
  * from the clock. After time charged otherwise (a measured cost, a DMA) the next refresh is taken
  * half a period on, the expectation. */
-static uint64_t refresh_next;           /* the player's master clock of the next refresh */
 void cpu_charge_insn(uint32_t cycles)
 {
     uint64_t t = frame_base + mdrt_now(native_m), end = t + (uint64_t)cycles * 7;
@@ -255,7 +274,6 @@ void cpu_charge_insn(uint32_t cycles)
     cpu_charge(cycles + extra);
 }
 
-static uint32_t mclk_carry;             /* master clocks charged below a cycle, kept for the next */
 void cpu_charge_mclk(uint32_t mclk)
 {
     mclk += mclk_carry;
