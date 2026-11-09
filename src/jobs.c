@@ -180,7 +180,7 @@ uint32_t CmdRleToVram(uint32_t list)
         vdp_ctrl16(0x8F02);
         vdp_ctrl(vram_write(vram));
         for (uint16_t i = 0; i < RLE_CHUNK / 4; i++) {
-            cpu_charge_insn(22); cpu_vdp_wait(2);         /* move.l (a2)+,(a5) 12, dbf 10, the VDP's slots (20 a long measured with the display on) */
+            cpu_charge_insn(30); cpu_vdp_wait(2);         /* move.l (a2)+,(a5) 20, dbf 10, the VDP's slots (the oracle, 55,524 master clocks a chunk, 7,932 cycles) */
             vdp_data32(rd32((uint16_t)(v_tilePixels + 4 * i)));
         }
         cpu_set_sr(sr);
