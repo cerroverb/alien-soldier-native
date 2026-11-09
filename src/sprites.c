@@ -165,7 +165,7 @@ void DrawMapping(uint16_t obj, uint32_t map, uint16_t *count, uint16_t *at)
     if (flags & FLIP_H) x0 = (uint16_t)(x0 - 7);
     for (;;) {
         if ((int8_t)*count >= SPRITES_MAX) return;
-        cpu_charge(225);                                  /* a piece (the oracle, 1,298 + 1,573 master clocks each) */
+        cpu_charge_mclk(1311 + (flags & FLIP_H ? 241 : 0) + (flags & FLIP_V ? 236 : 0));   /* a piece (the oracle, 3,238 calls, 1,751 + 1,311 a piece, 241 more flipped across, 236 flipped down) */
         uint16_t tile = bus_rd16(map), size = bus_rd16(map + 2);
         int16_t y = (int8_t)bus_rd8(map + 4);
         if (flags & FLIP_V) y = (int16_t)(-y - (((size >> 5) & 0x18) + 8));
