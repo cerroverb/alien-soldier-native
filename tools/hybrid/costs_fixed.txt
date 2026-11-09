@@ -7,6 +7,7 @@
 000D12 1214 VBlankDma        its DMAs charged as the VDP takes their commands (hal_native.c dma_command), 8,498 master clocks left
 002016 3218 BuildSprites     x = objects in the draw list (22,529 + 1,752 each, 250 cycles, 975 less one drawn by its mapping, 111)
 0022C4 185  DrawMapping      x = the mapping's pieces (1,298 + 1,573 each), 225 cycles each
+00258C 234  DrawSpriteList   x = sprites added, up to the table's $50 (1,638 + 525 each), 75 cycles each
 003C26 96   FlashColours     x = the list's colours when a flash runs (675 + 1,320 each), 189 cycles each
 013B2A 2347 CollideLists     x = objects in the slots (16,431 + 913 each, 130 cycles), the hostiles listed this frame (1,326 more, 189), the targets (1,471, 210)
 013CCA 261  ShotsHitTargets  x = targets checked, a shot's run down the list (1,832 + 438 each), 63 cycles each

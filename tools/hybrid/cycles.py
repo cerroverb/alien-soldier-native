@@ -64,7 +64,9 @@ def main():
             o += size
             if r.time is None:
                 continue
-            calls = sorted((c for c in r.calls if c.time and c.pc < 0x20000000), key=lambda c: c.seq)
+            # the routines and the interrupts (a vertical blank's handler, pc | 0x20000000, with
+            # the frame's logic inside it, its time is not the interrupted routine's own)
+            calls = sorted((c for c in r.calls if c.time and not c.pc & 0xC0000000), key=lambda c: c.seq)
             # a block's children, the blocks of depth + 1 that start inside it (entry order)
             kids = {id(c): 0 for c in calls}
             stack = []
@@ -75,6 +77,8 @@ def main():
                     kids[id(stack[-1])] += span(c.time)
                 stack.append(c)
             for c in calls:
+                if c.pc & 0x20000000:
+                    continue
                 t = span(c.time)
                 own.setdefault(c.pc, []).append(t - kids[id(c)])
                 total.setdefault(c.pc, []).append(t)
@@ -82,7 +86,7 @@ def main():
             if not r.calls:
                 alone.setdefault(r.pc, []).append(span(r.time))
                 continue
-            if calls:
+            if any(not c.pc & 0x20000000 for c in calls):
                 with_kids.add(r.pc)
             own.setdefault(r.pc, []).append(span(r.time) - top)
             total.setdefault(r.pc, []).append(span(r.time))
