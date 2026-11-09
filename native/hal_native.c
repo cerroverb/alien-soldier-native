@@ -119,15 +119,21 @@ int native_hal_load(const uint8_t *in, size_t size)
     native_cycles_reset();                                /* (the load goes on from MainLoop's wait, the routines' stack is empty there) */
     return 0;
 }
-/* The status' vertical blank bit follows the beam, the frame's first 38 lines here (the runtime
+/* The status' vertical blank bit follows the beam, set at line 224's start, cleared at line 261's
+ * (the oracle's core, system.c), the frame here starting at the interrupt 788 master clocks into
+ * line 224 (770 in H32), its first 37 lines less that, and its last 788 (the runtime
  * sets its own flag at the frame's handshake and clears it after the handler, which is not the
  * blank's span once a handler is served late or inside another). A poll outside the blank costs
  * the polling instructions, so a handler waiting on it reaches the frame's end. */
-#define BLANK_MCLKS (38 * 3420)
+static int in_blank(uint32_t t)
+{
+    uint32_t vint = (mdrt_vdp_reg(vdp(), 12) & 1) ? 788 : 770;
+    return (t + vint) % (262 * 3420) < 37 * 3420;
+}
 uint16_t vdp_status(void)
 {
     uint16_t st = mdrt_vdp_status(vdp());
-    if (mdrt_now(native_m) < BLANK_MCLKS || !(mdrt_vdp_reg(vdp(), 1) & 0x40)) st |= 8;
+    if (in_blank(mdrt_now(native_m)) || !(mdrt_vdp_reg(vdp(), 1) & 0x40)) st |= 8;
     else { st &= (uint16_t)~8; cpu_charge(30); }          /* move.w (xxx).l,d0 16, btst 10, bne.s taken 10 */
     return st;
 }
@@ -148,14 +154,14 @@ static void dma_command(uint32_t cmd, uint32_t words)
     /* As the oracle's core times it (ref/gpgx/core/vdp_ctrl.c, vdp_dma_update), the transfer goes
      * on line by line at the line's rate, and the 68k is held to its end. Words a line, H40 (H32)
      * to VRAM 102 (83) in the blank or with the display off, 9 (8) while the display runs, to CRAM
-     * or VSRAM 198 (161) and 18 (16). The blank, lines 224-261, the frame starts 788 (770) master
+     * or VSRAM 198 (161) and 18 (16). The blank, lines 224-260, the frame starts 788 (770) master
      * clocks into line 224, at the vertical interrupt. */
     int h40 = mdrt_vdp_reg(vdp(), 12) & 1, on = mdrt_vdp_reg(vdp(), 1) & 0x40, vram = (cd & 7) == 1;
     uint32_t vint = h40 ? 788 : 770;
     uint32_t t0 = mdrt_now(native_m), t = t0;
     while (words) {
         uint32_t line = (t + vint) / 3420, start = line * 3420 - vint;
-        int blank = !on || line % 262 < 38;
+        int blank = !on || line % 262 < 37;
         uint32_t rate = blank ? (vram ? (h40 ? 102 : 83) : (h40 ? 198 : 161)) : (vram ? (h40 ? 9 : 8) : (h40 ? 18 : 16));
         uint32_t can = (start + 3420 - t) * rate / 3420;
         if (can >= words) { t += words * 3420 / rate; words = 0; }
@@ -255,7 +261,7 @@ void cpu_vdp_wait(uint32_t words)
     uint32_t vint = h40 ? 788 : 770;
     while (words--) {
         uint32_t now = mdrt_now(native_m);
-        if (now + vint < 38 * 3420) continue;             /* (the vertical blank, lines 224-261) */
+        if ((now + vint) % (262 * 3420) < 37 * 3420) continue;   /* (the vertical blank, lines 224-260) */
         uint32_t cycles = now;
         uint32_t last = fifo[(fifo_idx + 3) & 3];
         if (cycles < last) {

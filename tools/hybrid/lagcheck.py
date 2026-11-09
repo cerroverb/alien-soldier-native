@@ -1038,7 +1038,7 @@ class Vdp:
         while words:
             line = (t + vint) // 3420
             start = line * 3420 - vint
-            blank = not on or line % 262 < 38
+            blank = not on or line % 262 < 37
             rate = (102 if h40 else 83) if blank and vram else (198 if h40 else 161) if blank else (9 if h40 else 8) if vram else (18 if h40 else 16)
             can = (start + 3420 - t) * rate // 3420
             if can >= words:
