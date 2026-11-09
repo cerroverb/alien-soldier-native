@@ -218,8 +218,11 @@ European release (slower).
   object loop at `$19992`), the modes at `$C7C` (37), the H-interrupt effects at `$1360` (23),
   the command lists' at `$2650` and the jobs' at `$288C`. The engine is Treasure's, the same
   family as Gunstar's, where Alien Soldier's code matches, gunstars' C is the template.
-- **Ported (step 3, in progress).** `make test`, 52,531 / 52,531 records pass (394 captures),
-  2,586 of the disassembly's 3,630 routines have C (2,274 of the 2,973 that ran).
+- **Ported (step 3, in progress).** `make test`, 57,082 / 57,082 records pass (417 captures),
+  3,312 of the disassembly's 3,719 routines have C, of the 2,982 that ran, 233 are left, the
+  stage flows C and D and stage 3's resampling (`$CD0A`-`$F0F0`), the cutscenes (`$1E76C`-`$1ED7C`,
+  `$26700`-`$274CA`), the stage-times screen (`$1FBEC`-`$205AE`) and a few helpers
+  (`$E288`, `$E2F6`, `$119C8`, `$125EE`, `$269E6`, `$2690E`, `$2A85E`), being ported.
   - The engine below `$354A`, Start and the main loop, the vertical blank, the pads, the VDP's
     registers and DMAs, the H-interrupt effects, the jobs and command lists with their decoders,
     the clears and screen resets, the sprite builder, the palette loader, Random, the sound queue.
@@ -260,17 +263,18 @@ European release (slower).
     Xi-Tiger's entrance, the shared metasprite code `$343CE`-`$348DC`, the stars and the yacht,
     the raiders, the cluster bombs and rocks, the spitters and tentacles, stage 13's two bosses,
     the asteroids and Missiray's shots, the worms, Sniper Honeyviper, stage 3's long-necked boss).
-    Left, being ported, type `$30` (`$374C6`, the attract demo's and stage 0's walking boss, where
-    the native game stops), the stage 2-7 enemies `$33F30` and `$38518`-`$3D0AD`, two types that
-    never ran (`$2FC26`, `$2FCF6`).
+    Then the walking boss of stage 0 and the demo (`$374C6`), the stage 2-7 bosses (`$33F30`,
+    `$38518`-`$3D0AD`, the stomper, the flail, the orb ring, Madam Barbar, Joker, Flying Neo),
+    and two types that never ran (`$2FC26`, `$2FCF6`), every routine of `$2B6D4`-`$3D0AD`.
   - The bosses, `$3D0AE`-`$4912D` (`src/bosses_*.c`), 454 routines (the Caterpillar, Gusthead,
     Xi-Tiger, Deep Strider, Viblack, the Snake, Sharpsteel, Epsilon 1, Back Stringer's shells).
-    Left, being ported, Back Stringer's main (`$446AE`), Sunset Sting (`$42A10`-`$43930`), the
-    `$1C0` family (`$40CEE`-`$418FC`), `$45A90` (reads a d3 the previous object's routine leaves).
+    Then Back Stringer, Sunset Sting, the five- and four-limbed bosses (`$40CEE`-`$42770`, never
+    reached by the scripted runs, ported from the listing). `$45A90`'s pieces read a d3 left by
+    StringerPieces or the flash (kept in a file-local, as Force1Blade's `seven_d3`).
   - The bosses, `$4912E`-`$5A43B` (`src/bosses2_*.c`), 507 routines (Jampan, Destroyer-Mk2,
-    Bugmax, Shield Viper, Wolf Garopa, Z-Leo). Left, being ported, Missiray (`$537B8`-`$54B83`)
-    and Seven Force (`$54B84`-`$5A43B`). Dead variants kept as bytes (`$50FA6`, `$515AE`,
-    `$51842`, `$53500`) are not ported.
+    Bugmax, Shield Viper, Wolf Garopa, Z-Leo). Then Missiray and Seven Force (`$537B8`-`$5A43B`)
+    every routine of the range. Dead variants kept as bytes (`$50FA6`, `$515AE`, `$51842`,
+    `$53500`) are not ported.
   - Boss states the scripted player never reaches (deaths, the last phases) are ported from the
     disassembly alone, each file's comments say which.
   - d2 carried from one object's routine to the next, BirdFall (`$2DEFE`) starts its ring of sparks
@@ -296,7 +300,16 @@ European release (slower).
   picture the host does not decode). MAME and BlastEm reach Start two frames before Genesis Plus
   GX, over 3,000 frames of the game script the three count the same game frames and vertical
   blanks (`$FFA000`, `$FFA280`) within that offset. The native game is checked against these counts.
-- **Step 5, the lag frames (measured, not built yet).** Every record of the oracle now carries the
+- **Step 5, the lag frames (built, being refined).** `native/cycles.c`, every ported routine
+  charges the 68k cycles the cartridge's takes (`tools/hybrid/costs.txt`, the median of its own
+  time over the oracle's timed records, by GCC's `-finstrument-functions`), the DMAs where the VDP
+  takes their command (33.4 master clocks a word to VRAM), the loops of CollideLists, RunObjects,
+  BuildSprites, DrawMapping and the reset a fitted cost a count (`costs_fixed.txt` holds their
+  fixed parts), `cpu_charge` (hal_native.c) serves the vertical blank the moment the clock reaches
+  the frame's end, inside the logic, the next VBlank finds `v_frameReady` 0, a lag frame. On rush0
+  the native lag frames match the oracle's at the boot (43-94 vs 47-95), the stage's loading
+  (931-979 vs 930-976, 1023-1057, 1470-1499) but not yet in play (frames 4700-6200, 1 vs 15), the
+  routines whose time varies with their data are being fitted by their counts. Measured first, Every record of the oracle now carries the
   68k's master clocks at its entry and return (`tools/hybrid/oracle_shim.c`, flags bit 5), and
   `tools/hybrid/cycles.py` gives each routine's own cost from them. On the cartridge a frame's
   vertical-blank code (the game's logic) costs about 720,000 of the frame's 896,040 master clocks
@@ -319,9 +332,9 @@ European release (slower).
   core at full speed, a fallback for whole runs (the same inputs, the lag frames compared from
   its video). Genesis Plus GX stays the everyday oracle.
 - **Step 4, begun.** `make aliensoldier` builds `build/aliensoldier` on pulseman,
-  `tools/native_sweep.sh game stage0 stage1 attract` plays the attract mode to its stage 0 demo
-  (frame 15,939) and the game script into stage 2 (frame 21,206), where every run stops at the
-  type `$30` boss (`$374C6`, being ported). `native/missing.c`
+  `tools/native_sweep.sh` plays the 52 evidence runs, stage0 plays its 30,000 frames, the attract
+  mode reaches its stage 14 demo (frame 27,320), the game script frame 29,618 (stage 1's flow),
+  every other run stops at a stage-flow, cutscene or helper routine of the list above. `native/missing.c`
   stops the game at a routine not ported yet. Differences from the oracle so far, all timing
   the oracle's Start takes 45 frames before the first vertical blank is served (the checksum of
   `$60000` words, the clears) and each logo step a few frames more (the screen reset's VRAM clear
