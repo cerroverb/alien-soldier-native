@@ -388,7 +388,12 @@ uint16_t TileNear(uint16_t obj, uint16_t *x, uint16_t *y, uint16_t *word)
 /* $0145F4. The tile at the object's place, when it is a wall ($80 and up), else 0. */
 uint16_t WallUnder(uint16_t obj, uint16_t *x, uint16_t *y, uint16_t *word)
 {
-    uint16_t k = TileUnder(obj, x, y, word);
+    /* TileUnder's and TileAt's code over again in its own (no call, their time is its) */
+    *x = rd16((uint16_t)(obj + 0x10));
+    *y = rd16((uint16_t)(obj + 0x14));
+    *word = map_word(*x, *y, 0x80);
+    uint16_t k = kind_of(*word);
+    d2_word(k);
     if (k && (int16_t)(k - 0x80) < 0) { k = 0; reg_d2 = 0; }
     return k;
 }

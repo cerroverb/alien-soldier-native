@@ -333,7 +333,10 @@ void FloorFarRows(void)
  * negated, times $80) with the words at $9E40 picked by the row. */
 void FloorNearRows(void)
 {
+    /* charged by instruction (the 68000's times, divu as the oracle counts it) */
+    cpu_charge_insn(18);
     FloorFarRows();
+    uint32_t c = 16 + 4 + 7 * (8 * 20) + 6 * 10 + 14 + 32 + 146;
     uint16_t a0 = 0x9A00, a1 = 0x9B00;
     for (int k = 6; k >= 0; k--)
         for (int b = 0; b < 32; b += 4) {
@@ -353,7 +356,10 @@ void FloorNearRows(void)
     a1 = 0x981E;
     for (int k = 23; k >= 0; k--) {
         d0 = d3;
-        if ((int16_t)d2 < 0 || (int16_t)(d2 - 0x80) >= 0) d0 = d6;
+        if ((int16_t)d2 < 0) { d0 = d6; c += 22; }
+        else if ((int16_t)(d2 - 0x80) >= 0) { d0 = d6; c += 32; }
+        else c += 30;
+        c += 64 + 4 + 4 + (k ? 10 : 14);
         for (int w = 0; w < 4; w++) { wr16(a0, d0); a0 += 2; }
         for (int w = 0; w < 4; w++) { wr16(a1, d1); a1 += 2; }
         d2 += 8;
@@ -362,6 +368,7 @@ void FloorNearRows(void)
     uint32_t step;
     if ((int16_t)(rd16(FLOOR_TOP) - 0x60) >= 0) {
         uint32_t top = rd32(FLOOR_TOP);
+        c += 16 + 10 + 16 + 4 + divu_cycles(top, 0x3000) + 8 + 4 + 4 + 22;
         uint32_t q = top / 0x3000;       /* divu, the dividend stays when the quotient overflows */
         uint16_t w = q > 0xFFFF ? (uint16_t)top : (uint16_t)q;
         w = (uint16_t)(0 - (uint16_t)(w - 0x200));
@@ -369,8 +376,10 @@ void FloorNearRows(void)
     } else {
         uint16_t top = rd16(FLOOR_TOP);
         if (top == 0) {
+            c += 16 + 8 + 12 + 8 + 12 + 10;
             step = 0xFFFE0000u;
         } else {
+            c += 16 + 8 + 12 + 10 + 12 + divu_cycles(0x6000, top) + 8 + 4 + 24 + 10 + 10;
             uint16_t w = (uint16_t)(0x6000 / top);
             w -= 0x100;
             step = (uint32_t)((int32_t)(int16_t)w << 9);
@@ -383,16 +392,20 @@ void FloorNearRows(void)
     reg_d2 = (reg_d2 & 0xFFFF0000u) | a2;   /* d2, the last address computed */
     a1 = 0x9E0E;
     d3 = (uint16_t)(0 - cut);
+    c += 132;
     for (int k = 8; k >= 0; k--) {
-        if (a0 >= 0x9C00) return;
+        if (a0 >= 0x9C00) { cpu_charge_insn(c + 10 + 10 + 16); return; }
         wr16(a0, d3); a0 += 2;
         wr16(a2, rd16(a1)); a1 += 2; a2 += 2;
+        c += 10 + 8 + 8 + 8 + 8 + (k ? 10 : 14);
     }
+    c += 32;
     a1 = 0x9E40;
     d2 = (uint16_t)(0 - cut);
     reg_d2 = (reg_d2 & 0xFFFF0000u) | d2;
     for (;;) {
-        if (a0 >= 0x9C00) return;
+        if (a0 >= 0x9C00) { cpu_charge_insn(c + 6 + 10 + 16); return; }
+        c += 86;
         uint16_t w = (uint16_t)(pos >> 16);
         wr16(a0, w); a0 += 2;
         pos += step;

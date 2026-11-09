@@ -339,13 +339,20 @@ void FloorCell(uint16_t at, uint8_t a, uint8_t b)
  * cells' colours replace (as the 68k's word writes do). */
 void SetupFloor(void)
 {
+    /* charged by instruction (the 68000's times), its loops run by the zoom at $8130 */
+    uint32_t cy = 16;
     if ((int16_t)(rd16(0xA29C) - 0xA) >= 0) {
         wr32(0x8130, rd32(0x8130) + 0x18000);
-        if ((int32_t)(rd32(0x8130) - 0x1500000) >= 0) wr32(0x8130, 0xB00000);
+        cy += 10 + 32 + 24;
+        if ((int32_t)(rd32(0x8130) - 0x1500000) >= 0) { wr32(0x8130, 0xB00000); cy += 8 + 24; }
+        else cy += 10;
     } else {
         wr32(0x8130, rd32(0x8130) - 0x18000);
-        if ((int32_t)(rd32(0x8130) - 0xB00000) < 0) wr32(0x8130, 0x1500000);
+        cy += 8 + 32 + 24;
+        if ((int32_t)(rd32(0x8130) - 0xB00000) < 0) { wr32(0x8130, 0x1500000); cy += 8 + 24 + 10; }
+        else cy += 10;
     }
+    cy += 104 + 97 * 22 + 4 + 70;
     uint16_t c = (uint16_t)((uint16_t)((int16_t)rd16(0x8130) >> 3) - 0x16) & 0x1E;
     wr16(0xE37C, rom16(0x01F81A + c));
     wr16(0xE37E, rom16(0x01F806 + c));
@@ -361,7 +368,9 @@ void SetupFloor(void)
         wr16((uint16_t)(0x9C80 + (int16_t)(h & 0xFFFE)), (uint16_t)-(uint16_t)(h + 6));
         wr16((uint16_t)(0x9C80 + (int16_t)((uint16_t)-(uint16_t)(h + 2) & 0xFFFE)), (uint16_t)(h + 4));
         d0 += d1;
+        cy += 120;
     } while ((int32_t)(d0 - 0x600000) < 0);
+    cy += -2 + 42;
     d0 = rd32(0x8130);
     d1 = d0;
     d0 -= d0 >> 1;
@@ -370,7 +379,9 @@ void SetupFloor(void)
         wr16((uint16_t)(0x9C80 + (int16_t)(h & 0xFFFE)), (uint16_t)-(uint16_t)(h + 2));
         wr16((uint16_t)(0x9C80 + (int16_t)((uint16_t)-(uint16_t)(h + 2) & 0xFFFE)), (uint16_t)(h - 8));
         d0 += d1;
+        cy += 120;
     } while ((int32_t)(d0 - 0x600000) < 0);
+    cy += -2 + 32 + 20 * 106 + 4 + 58;
     for (uint16_t a = 0x9400; a < 0x9400 + 20 * 0x20; a += 0x20) {
         wr32(a, 0xEEEEEEEE);
         wr32((uint16_t)(a + 4), 0);
@@ -396,9 +407,13 @@ void SetupFloor(void)
             a = 0xF0;
             b = 0xFF;
         }
+        cy += 58 + (h & 1 ? 34 : 26) + 10;
+        cpu_charge_insn(cy);
+        cy = 0;
         FloorCell(h, a, b);
         d0 += d1;
     } while ((int32_t)(d0 - 0xA00000) < 0);
+    cy += -2 + 42;
     d0 = rd32(0x8130);
     d1 = d0;
     d0 -= d0 >> 1;
@@ -414,9 +429,13 @@ void SetupFloor(void)
             a = 0xE0;
             b = 0xEF;
         }
+        cy += 58 + (h & 1 ? 34 : 26) + 10;
+        cpu_charge_insn(cy);
+        cy = 0;
         FloorCell(h, a, b);
         d0 += d1;
     } while ((int32_t)(d0 - 0xA00000) < 0);
+    cpu_charge_insn(-2 + 48);
     QueueVramDma(0x7000, 0xFFFF9400, 0x8F02, 0x94019340);
 }
 

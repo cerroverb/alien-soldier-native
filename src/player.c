@@ -12,51 +12,86 @@
  * its look, its blinking, its box and its centre. */
 void PlayerFrame(uint16_t obj)
 {
+    /* charged by instruction (the 68000's times, the callees' time theirs, those reached by a
+     * branch to a routine with a cost of its own too, as the records count them), the median was
+     * 740, the Seven Force's path 226. Not counted, PlayerSparksOut, PlayerFallStart and
+     * PlayerFellOff, branched to without a cost (their time this routine's on the oracle) */
     (void)obj;
     uint16_t p = PLAYER_OBJ;
     if (bit8(v_playerMode, 1)) {
+        cpu_charge_insn(8 + 16 + 10 + 12 + 16 + 16);
         wr16(p, 0);
         wr16((uint16_t)(p + 2), 0);
         return;
     }
     if ((int8_t)rd8(v_paletteOff) < 0) {
+        cpu_charge_insn(8 + 16 + 12 + 12 + 10 + 12 + ((int16_t)rd16(v_freeze) >= 0 ? 8 + 20 : 10) + 16);
         if ((int16_t)rd16(v_freeze) >= 0) set8((uint16_t)(p + 2), 7);
         return;
     }
+    cpu_charge_insn(8 + 16 + 12 + 12 + 8 + 20);
     PlayerInput(p);
+    cpu_charge_insn(18);
     PlayerPad(p);
     wr8(v_playerAction, 0);
     wr16((uint16_t)(p + 6), 0);
-    if ((int16_t)rd16(v_playerDeath) > 0) { PlayerSparksOut(p); return; }
-    if (!rd16(v_timer) || !rd16(v_health)) { PlayerFallStart(p); return; }
-    if (bit8(v_playerMode, 0)) { SevenForceFrame(p); return; }
+    uint32_t c = 16 + 16 + 12;
+    int16_t death = (int16_t)rd16(v_playerDeath);
+    if (death > 0) { cpu_charge_insn(c + 8 + 10); PlayerSparksOut(p); return; }
+    c += death ? 8 + 12 : 10;
+    c += 12;
+    if (!rd16(v_timer)) { cpu_charge_insn(c + 10); PlayerFallStart(p); return; }
+    c += 12 + 12;
+    if (!rd16(v_health)) { cpu_charge_insn(c + 10); PlayerFallStart(p); return; }
+    c += 12 + 16;
+    if (bit8(v_playerMode, 0)) { cpu_charge_insn(c + 10); SevenForceFrame(p); return; }
+    c += 12 + 16;
     if (bit8(v_playerMode, 2)) {
+        cpu_charge_insn(c + 10);
         SevenForceFrame(p);
         set8((uint16_t)(p + 2), 0);
         return;
     }
+    cpu_charge_insn(c + 12 + 18);
     PlayerPalette();
+    cpu_charge_insn(18);
     PlayerAim(p);
+    c = 20;
     if (bit8((uint16_t)(p + 0x22), 6)) {
         clr8((uint16_t)(p + 0x22), 6);
+        cpu_charge_insn(c + 8 + 18);
         PlayerKnockback(p);
-    } else if (bit8((uint16_t)(p + 0x22), 1)) {
+        c = 10;
+    } else if (c += 10 + 20, bit8((uint16_t)(p + 0x22), 1)) {
         clr8((uint16_t)(p + 0x22), 1);
+        cpu_charge_insn(c + 8 + 18);
         PlayerGrabbed(p);
+        c = 10;
     } else {
-        if (rd16((uint16_t)(p + 4)) != 0x36 && (int16_t)rd16((uint16_t)(p + 0x1C)) >= 0
-            && !bit8(v_playerAction + 1, 0) && (int16_t)(rd16((uint16_t)(p + 0x14)) - 0x171) >= 0) {
+        c += 10 + 16;
+        if (rd16((uint16_t)(p + 4)) == 0x36) c += 10;
+        else if (c += 8 + 12, (int16_t)rd16((uint16_t)(p + 0x1C)) < 0) c += 10;
+        else if (c += 8 + 16, bit8(v_playerAction + 1, 0)) c += 10;
+        else if (c += 8 + 16, (int16_t)(rd16((uint16_t)(p + 0x14)) - 0x171) >= 0) {
+            cpu_charge_insn(c + 10);
             PlayerFellOff(p);
             return;
-        }
+        } else c += 12;
+        cpu_charge_insn(c + 18);
         PlayerFireButton(p);
+        cpu_charge_insn(18);
         PlayerState(p);
+        c = 0;
     }
+    cpu_charge_insn(c + 18);
     PlayerPriority(p);
     wr8((uint16_t)(p + 0x6B), rd8((uint16_t)(p + 0x69)));
+    cpu_charge_insn(20 + 18);
     PlayerBlink(p);
+    cpu_charge_insn(18);
     PlayerBox(p);
     wr8(v_playerFrameFlags, 0);
+    cpu_charge_insn(16 + 10 + 152);                       /* clr.b, bra.w PlayerCentre (no call, its 152 this routine's) */
     PlayerCentre(p);
 }
 

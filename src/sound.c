@@ -298,9 +298,16 @@ static void psg_silence(void)
  * tied note with a note fill keeps quiet once the fill ran out. */
 void SoundPsgSetVolume(uint16_t t, uint8_t volume)
 {
+    /* charged by instruction (the 68000's times), the median was 114 */
     uint8_t f = flags(t);
-    if (f & (TF_REST | TF_TAKEN)) return;
-    if ((f & TF_TIE) && tr8(t, TR_FILL_START) && !tr8(t, TR_FILL)) return;
+    if (f & TF_REST) { cpu_charge_insn(12 + 10 + 16); return; }
+    if (f & TF_TAKEN) { cpu_charge_insn(12 + 8 + 12 + 10 + 16); return; }
+    uint32_t c = 12 + 8 + 12 + 8 + 12;
+    if (!(f & TF_TIE)) c += 8;
+    else if (!tr8(t, TR_FILL_START)) c += 10 + 12 + 10;
+    else if (tr8(t, TR_FILL)) c += 10 + 12 + 8 + 12 + 10;
+    else { cpu_charge_insn(c + 10 + 12 + 8 + 12 + 8 + 16); return; }
+    cpu_charge_insn(c + 12 + 8 + 16 + 16);
     psg_write((uint8_t)((volume | channel(t)) + 0x10));
 }
 
@@ -1186,34 +1193,50 @@ uint16_t SoundFreq(uint16_t t)
  * 1, the 68k then leaves the whole frame's update (the stop pops the driver's return). */
 int SoundDacTrack(uint16_t t)
 {
+    /* charged by instruction (the 68000's times, an access to the Z80's bus 1 more, the callees'
+     * time theirs), 650 cycles a sample started, as the oracle's accesses fall */
     tr8w(t, TR_TIMER, (uint8_t)(tr8(t, TR_TIMER) - 1));
-    if (tr8(t, TR_TIMER)) return 0;
-    cpu_charge(492);                                      /* the note (the oracle, 294 master clocks, 3,443 more when the timer runs out) */
+    if (tr8(t, TR_TIMER)) { cpu_charge_insn(16 + 10 + 16); return 0; }
+    uint32_t c = 16 + 12 + 16 + 16 + 4;
     wr8(v_sndDacPlayed, 0x80);
     uint32_t data = rd32((uint16_t)(t + TR_DATA));
     uint8_t b;
-    while ((b = next(&data)) >= 0xE0)
-        if (SoundCommand(t, b, &data)) return 1;
+    while ((b = next(&data)) >= 0xE0) {
+        cpu_charge_insn(c + 8 + 8 + 8 + 18);
+        c = 10 + 4;
+        if (SoundCommand(t, b, &data)) { cpu_charge_insn(c); return 1; }
+    }
+    c += 8 + 8 + 10 + 4;
     int timed = 0;
     if (b & 0x80) {
         tr8w(t, TR_FREQ, b);
         b = next(&data);
+        c += 8 + 12 + 8;
         if (b & 0x80) {
             data--;
             tr8w(t, TR_TIMER, tr8(t, TR_DURATION));
             timed = 1;
+            c += 8 + 8 + 20 + 10;
         }
     }
-    if (!timed) SoundSetDuration(t, b);
+    if (!timed) {
+        cpu_charge_insn(c + 10 + 18);
+        c = 0;
+        SoundSetDuration(t, b);
+    }
+    c += 16 + 4 + 12 + 8;
     wr32((uint16_t)(t + TR_DATA), data);
     uint8_t note = tr8(t, TR_FREQ);
-    if (note < 0x81) return 0;
+    if (note < 0x81) { cpu_charge_insn(c + 10 + 16); return 0; }
+    c += 8 + 4 + 12 + 12 + 14 + 20 + 20 + 24 + 8 + 17;   /* (the bus granted at the first bset, the oracle's accesses) */
     uint32_t desc = DAC_SAMPLES + 8u * (uint8_t)(note - 0x81);
     uint16_t sr = mask_irq();
     z80_take();
     if (!(z80_ram_read8(Z80_STATE) & 0x80)) {
         uint8_t now = z80_ram_read8(Z80_PLAYING) & 0xC0;
+        c += 8 + 17 + 8 + 12 + 8 + 4;
         if ((rom8(desc + 5) & 0xC0) >= now) {
+            c += 12 + 7 * 21 + 25;
             z80_ram_write8(Z80_STATE, 1);
             z80_ram_write8(0x1FE8, rom8(desc));
             z80_ram_write8(0x1FE9, rom8(desc + 1));
@@ -1222,8 +1245,9 @@ int SoundDacTrack(uint16_t t)
             z80_ram_write8(Z80_REQUEST, rom8(desc + 4));
             z80_ram_write8(Z80_FLAGS, rom8(desc + 5));
             z80_ram_write8(Z80_PAN_DRUM, tr8(t, TR_PAN));
-        }
-    }
+        } else c += 10;
+    } else c += 10;
+    cpu_charge_insn(c + 20 + 16 + 16);
     z80_give();
     cpu_set_sr(sr);
     return 0;
@@ -1316,18 +1340,6 @@ int SoundFmNextNote(uint16_t t)
 
 /* $0825B2. A note's FM frequency (block and number) from its octave and key, transposed, $80 a
  * rest (and the note starts there). */
-/* the 68000's time of divu.w as the oracle's core counts it (m68kops.h UseDivuCycles), 76 and,
- * a quotient bit at a time, 0, 2 or 4 more */
-static uint32_t divu_cycles(uint32_t dst, uint16_t divisor)
-{
-    uint32_t c = 76, src = (uint32_t)divisor << 16;
-    for (int i = 0; i < 15; i++) {
-        if ((int32_t)dst < 0) { dst <<= 1; dst -= src; }
-        else { dst <<= 1; c += 4; if (dst >= src) { dst -= src; c -= 2; } }
-    }
-    return c;
-}
-
 void SoundFmNote(uint16_t t, uint8_t note, uint32_t data)
 {
     /* charged by instruction (the 68000's times, divu as the oracle counts it), a rest runs on
@@ -1373,10 +1385,24 @@ static void fm_write_freq(uint16_t t)
 /* $0826C4. The new note's frequency, none is a rest. */
 void SoundFmNoteFreq(uint16_t t)
 {
+    /* charged by instruction (the 68000's times, jsr d16(pc) 18, lsr.w #8 22, the callees' time
+     * theirs), the median was 210 */
     if (!rd16((uint16_t)(t + TR_FREQ))) {
+        cpu_charge_insn(12 + 8 + 16 + 16);
         set8(t, TB_REST);
         return;
     }
+    uint32_t c = 12 + 10 + 12;
+    uint8_t f = flags(t);
+    if (f & TF_REST) c += 10 + 16;
+    else if (f & TF_TAKEN) c += 12 + 12 + 10 + 16;
+    else {
+        c += 12 + 12 + 12 + 18 + 12;
+        if (!rd8(v_sndFm3Special)) c += 10 + 98;
+        else if (channel(t) != 2) c += 8 + 16 + 12 + 98;
+        else c += 8 + 16 + 10 + 8 + 8 + 12 + (rd8(v_sndGroup) ? 8 + 8 : 10) + 4 + 3 * 108 + 112 + 16;
+    }
+    cpu_charge_insn(c);
     fm_write_freq(t);
 }
 
@@ -1646,10 +1672,16 @@ static void psg_write_freq(uint16_t t)
 /* $084AFA. The new note's period, negative ($FFFF) is a rest. */
 void SoundPsgNoteFreq(uint16_t t)
 {
+    /* charged by instruction (the 68000's times, the callee's time its), the median was 200 */
     if ((int16_t)rd16((uint16_t)(t + TR_FREQ)) < 0) {
+        cpu_charge_insn(12 + 8 + 16 + 16);
         set8(t, TB_REST);
         return;
     }
+    uint8_t f = flags(t);
+    if (f & TF_REST) cpu_charge_insn(12 + 10 + 12 + 10 + 16);
+    else if (f & TF_TAKEN) cpu_charge_insn(12 + 10 + 12 + 8 + 12 + 10 + 16);
+    else cpu_charge_insn(12 + 10 + 12 + 8 + 12 + 8 + 18 + 12 + 8 + (channel(t) == 0xE0 ? 8 + 8 : 10) + 4 + 8 + 4 + 14 + 8 + 16 + 16 + 16);
     psg_write_freq(t);
 }
 

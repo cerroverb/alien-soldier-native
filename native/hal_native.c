@@ -51,7 +51,30 @@ static void sound_tick(void *user, uint32_t until)
     run_to(frame_base + until);
 }
 
-static void hint(void *user) { (void)user; HintHandler(); }
+/* The H-interrupt, the handler runs at its line's start (the runtime's call), its time, and the
+ * exception's, are taken from the 68k's work, cpu_charge_hint adds them to what the charge under
+ * way moves the clock (the charges inside the handler are its count's, not the clock's). */
+static int hint_running;                /* inside the handler */
+static int charging;                    /* inside cpu_charge, the 68k at work */
+static uint32_t hint_debt;              /* master clocks the H-interrupts took from the work under way */
+static uint32_t hint_masked;            /* one that came while level 4 was masked, taken as the mask drops */
+static void hint(void *user)
+{
+    (void)user;
+    hint_running = 1;
+    HintHandler();
+    hint_running = 0;
+}
+
+/* the handler's instruction times, the exception's 50-59 cycles by the clock's phase as the
+ * oracle's core counts them (m68kcpu.h m68ki_cycle_interrupts), 54.5 the mean, 381 master
+ * clocks. Taken while the 68k works, while it waits for the vertical blank it costs nothing. */
+void cpu_charge_hint(uint32_t cycles)
+{
+    uint32_t mclk = (cycles + cycles / 64) * 7 + 381;
+    if ((sr & 0x700) >= 0x400) hint_masked = mclk;
+    else if (charging) hint_debt += mclk;
+}
 
 void native_hal_start(mdrt *m)
 {
@@ -287,6 +310,7 @@ static void vblank_serve(void);
 void cpu_set_sr(uint16_t v)
 {
     sr = v;
+    if (hint_masked && (sr & 0x700) < 0x400) { uint32_t m = hint_masked; hint_masked = 0; cpu_charge_mclk(m); }
     if (vblank_pending && (sr & 0x700) < 0x600) { vblank_pending = 0; vblank_depth++; vblank_serve(); vblank_depth--; }
 }
 
@@ -324,16 +348,25 @@ static uint64_t charged;                /* the cycles charged since the last ver
 void cpu_charge(uint32_t cycles)
 {
     static int trace = -1;
+    if (hint_running) return;                             /* (the H-interrupt handler's, cpu_charge_hint) */
     if (trace < 0) trace = getenv("ALIENSOLDIER_TRACE_CHARGES") != NULL;
     if (trace) fprintf(stderr, "charge %u @%06X t=%u\n", cycles, cpu_charge_owner, (unsigned)mdrt_now(native_m));
-    charged += cycles;
-    while (cycles) {
-        uint32_t left = (mdrt_frame_mclks(native_m) - mdrt_now(native_m)) / 7;
-        if (!mdrt_charge(native_m, cycles)) return;
-        cycles = cycles > left ? cycles - left : 0;
-        if (vblank_depth >= 4) return;
-        overrun = cycles;
-        vblank_interrupt();                               /* (masked, the frame passes, the interrupt waits) */
+    for (;;) {
+        charged += cycles;
+        while (cycles) {
+            uint32_t left = (mdrt_frame_mclks(native_m) - mdrt_now(native_m)) / 7;
+            charging++;
+            int end = mdrt_charge(native_m, cycles);
+            charging--;
+            if (!end) break;
+            cycles = cycles > left ? cycles - left : 0;
+            if (vblank_depth >= 4) return;
+            overrun = cycles;
+            vblank_interrupt();                           /* (masked, the frame passes, the interrupt waits) */
+        }
+        cycles = hint_debt / 7;                           /* the H-interrupts' time on top (any they meet in turn after) */
+        if (!cycles) return;
+        hint_debt %= 7;
     }
 }
 

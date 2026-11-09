@@ -60,6 +60,10 @@ def load_costs(ported, costs_path):
     return {a: c for a, c in costs.items() if a in ported}
 
 
+HINT_CODE = 0xFFEE00          # v_hintCode, the H-interrupt's handler, copied there
+HINT_EXCEPTION = 381          # its exception's master clocks, the oracle's 50-59 cycles by the clock's phase (m68kcpu.h m68ki_cycle_interrupts), 54.5 the mean
+
+
 def w16(m, a):
     return m[a] << 8 | m[a + 1]
 
@@ -99,6 +103,7 @@ class Model:
             syms['LogosState']: lambda ram, regs: 50,
             syms['ClearSlots']: lambda ram, regs: (lambda c: c + c // 64)(24 + ((regs[7] & 0xFFFF) + 1) * 298),
             syms['SoundFadeOut']: self.fade_out,
+            syms['FloorNearRows']: self.floor_near_rows,
             # (charged by instruction in the native, the evaluator keeps their medians)
             syms['SoundFmNextNote']: lambda ram, regs: 158,
             syms['SoundFmNote']: lambda ram, regs: 294,
@@ -119,8 +124,20 @@ class Model:
             syms['RemapButtons']: lambda ram, regs: 42 if not ram[0xF705] & 0x40 else 166 + 166 // 64,
             syms['WeaponRanger']: self.weapon_ranger,
             syms['FireRanger']: self.fire_ranger,
+            syms['FireBuster']: self.fire_buster,
+            syms['DrawText']: self.draw_text,
+            syms['SetupFloor']: self.setup_floor,
+            syms['PlayerFrame']: self.player_frame,
+            syms['FreeSlot28']: lambda ram, regs: self.free_slots(ram, 0xCF80, 8, 8, True),
+            syms['FreeSlot20']: lambda ram, regs: self.free_slots(ram, regs[8] & 0xFFFF, 12, 0, True),
+            syms['FreeSlot8']: lambda ram, regs: self.free_slots(ram, regs[8] & 0xFFFF, 4, 0, True),
+            syms['FreeSlot4']: lambda ram, regs: self.free_slots(ram, regs[8] & 0xFFFF, 4, 0, False),
+            syms['FreeSlot28Down']: lambda ram, regs: self.free_slots(ram, 0xD9A0, 28, 8, False, -0x60),
+            syms['SoundFmNoteFreq']: self.fm_note_freq,
+            syms['SoundPsgNoteFreq']: self.psg_note_freq,
+            syms['SoundPsgSetVolume']: self.psg_set_volume,
             syms['MetaScreen']: lambda ram, regs: (lambda c: c + c // 64)(6 * 12 + ((regs[7] & 0xFFFF) + 1) * 74 + 4 + 16),
-            syms['SoundDacTrack']: lambda ram, regs: 492 if ram[(regs[13] + TR_TIMER) & 0xFFFF] == 1 else 0,
+            syms['SoundDacTrack']: self.dac_track,
             syms['SoundModulate']: self.modulate,
             syms['SoundTempo']: lambda ram, regs: (38 if not ram[self.syms['v_sndTempo']] else 62 if ram[self.syms['v_sndTempoCount']] != 1 else 80 + sum(26 + (24 if ram[0xF840 + 0x30 * k] & 0x80 else 10) for k in range(10)) + 4 + 16),
             syms['SoundPsgEnvelope']: lambda ram, regs: 143 if ram[(regs[13] + TR_VOICE) & 0xFFFF] else 0,
@@ -415,6 +432,60 @@ class Model:
         return v - 0x100 if v & 0x80 else v
 
     @staticmethod
+    def divu_cycles(dst, divisor):
+        """the 68000's divu.w time as the oracle's core counts it, the ea's aside (hal.h divu_cycles)"""
+        if not divisor:
+            return 0
+        if dst // divisor > 0xFFFF:
+            return 10
+        c, src = 76, divisor << 16
+        for _ in range(15):
+            if dst & 0x80000000:
+                dst = ((dst << 1) - src) & 0xFFFFFFFF
+            else:
+                dst = (dst << 1) & 0xFFFFFFFF
+                c += 4
+                if dst >= src:
+                    dst -= src
+                    c -= 2
+        return c
+
+    def floor_near_rows(self, ram, regs):
+        """the 68000's instruction times of FloorNearRows (stages_flowd.c) from its RAM in"""
+        depth = w16(ram, 0x9DAA)
+        c = 18 + 16 + 4 + 7 * 160 + 6 * 10 + 14 + 32 + 146
+        d2 = (32 - (self.sx16(depth) >> 1) + 0x20) & 0xFFFF
+        for k in range(23, -1, -1):
+            if d2 & 0x8000:
+                c += 22
+            elif not (d2 - 0x80) & 0x8000:
+                c += 32
+            else:
+                c += 30
+            c += 72 + (10 if k else 14)
+            d2 = (d2 + 8) & 0xFFFF
+        top = w16(ram, 0x9D90)
+        if not (top - 0x60) & 0x8000:
+            c += 16 + 10 + 16 + 4 + self.divu_cycles(w16(ram, 0x9D90) << 16 | w16(ram, 0x9D92), 0x3000) + 38
+        elif not top:
+            c += 66
+        else:
+            c += 16 + 8 + 12 + 10 + 12 + self.divu_cycles(0x6000, top) + 8 + 4 + 24 + 10 + 10
+        cut = (depth - 0x20) & 0xFFFF
+        a0 = ((cut & 0xFFFE) + 0x8E + 0x9B00) & 0xFFFF
+        n = max(0, (0x9C00 - a0) // 2) if a0 < 0x9C00 else 0
+        c += 132
+        if n < 9:
+            c += n * 52 + 20 + 16
+        else:
+            c += 9 * 52 + 4 + 32 + (n - 9) * 86 + 16 + 16
+        return c + c // 64
+
+    @staticmethod
+    def sx16(v):
+        return v - 0x10000 if v & 0x8000 else v
+
+    @staticmethod
     def divs_cycles(dividend, divisor, ea):
         """the 68000's divs.w time as the oracle's core counts it (player_weapons.c divs_cycles)"""
         if not divisor:
@@ -517,6 +588,240 @@ class Model:
         c += 12 + 16 + 12 + (10 if w16(ram, syms['v_difficulty']) else 8 + 16)
         c += 16 + 16 + 12 + 12 + 16 + 16 + 16 + 16 + 16 + 16 + 12 + 8 + 14 + 14 + 12 + 4 + 10
         c += 8 + 8 + 12 if (SHOTS + 0x60 * free) & 0x20 else 10 + 16
+        return c + c // 64
+
+    def dac_track(self, ram, regs):
+        """the 68000's instruction times of SoundDacTrack (sound.c), the track at a5, the Z80's
+        RAM is not in the records, a sample is taken as started (its writes counted)"""
+        t = regs[13] & 0xFFFF
+        if ram[t + 0x0E] != 1:
+            return 42
+        a = (w16(ram, t + 4) << 16 | w16(ram, t + 6)) & 0xFFFFFF
+        rd = lambda x: ram[x & 0xFFFF] if x >= 0xFF0000 else self.rom[x]
+        c = 64
+        b = rd(a); a += 1
+        while b >= 0xE0:                                  # (a command, its own time SoundCommand's, only the pan's argument followed)
+            c += 42 + 14
+            a += 1 if b == 0xE0 else 0
+            b = rd(a); a += 1
+        c += 30
+        note = ram[t + 0x10]
+        if b & 0x80:
+            note = b
+            b = rd(a)
+            c += 28 + (46 if b & 0x80 else 28)
+        else:
+            c += 28
+        c += 40
+        if note < 0x81:
+            c += 26
+        else:
+            c += 8 + 4 + 12 + 12 + 14 + 20 + 20 + 24 + 8 + 17 + 8 + 17 + 8 + 12 + 8 + 4 + 12 + 7 * 21 + 25 + 52
+        return c + c // 64
+
+    def fm_note_freq(self, ram, regs):
+        """the 68000's instruction times of SoundFmNoteFreq (sound.c), the track at a5"""
+        t = regs[13] & 0xFFFF
+        if not w16(ram, t + 0x10):
+            c = 52
+        else:
+            f, c = ram[t], 12 + 10 + 12
+            if f & 2:
+                c += 26
+            elif f & 4:
+                c += 12 + 12 + 10 + 16
+            else:
+                c += 12 + 12 + 12 + 18 + 12
+                if not ram[0xF80F]:
+                    c += 10 + 98
+                elif ram[t + 1] != 2:
+                    c += 8 + 16 + 12 + 98
+                else:
+                    c += 8 + 16 + 10 + 8 + 8 + 12 + (16 if ram[0xF80E] else 10) + 4 + 3 * 108 + 112 + 16
+        return c + c // 64
+
+    def psg_note_freq(self, ram, regs):
+        """the 68000's instruction times of SoundPsgNoteFreq (sound.c), the track at a5"""
+        t = regs[13] & 0xFFFF
+        f = ram[t]
+        if w16(ram, t + 0x10) & 0x8000:
+            c = 52
+        elif f & 2:
+            c = 12 + 10 + 12 + 10 + 16
+        elif f & 4:
+            c = 12 + 10 + 12 + 8 + 12 + 10 + 16
+        else:
+            c = 12 + 10 + 12 + 8 + 12 + 8 + 18 + 12 + 8 + (16 if ram[t + 1] == 0xE0 else 10) + 4 + 8 + 4 + 14 + 8 + 16 + 16 + 16
+        return c + c // 64
+
+    def psg_set_volume(self, ram, regs):
+        """the 68000's instruction times of SoundPsgSetVolume (sound.c), the track at a5"""
+        t = regs[13] & 0xFFFF
+        f = ram[t]
+        if f & 2:
+            c = 38
+        elif f & 4:
+            c = 58
+        else:
+            c = 52
+            if not f & 0x10:
+                c += 8 + 52
+            elif not ram[t + 0x13]:
+                c += 32 + 52
+            elif ram[t + 0x12]:
+                c += 52 + 52
+            else:
+                c += 66
+        return c + c // 64
+
+    def player_frame(self, ram, regs):
+        """the 68000's instruction times of PlayerFrame's own code (player.c), the path by the RAM
+        at its entry (the callees, those reached by a branch too, theirs)"""
+        sy, p = self.syms, 0xA400
+        sx = lambda v: v - 0x10000 if v & 0x8000 else v
+        mode = ram[sy['v_playerMode']]
+        if mode & 2:
+            c = 78
+        elif ram[sy['v_paletteOff']] & 0x80:
+            c = 8 + 16 + 12 + 12 + 10 + 12 + (10 if w16(ram, sy['v_freeze']) & 0x8000 else 28) + 16
+        else:
+            c = 8 + 16 + 12 + 12 + 8 + 20 + 18 + 16 + 16 + 12
+            death = sx(w16(ram, sy['v_playerDeath']))
+            if death > 0:
+                c += 18
+            else:
+                c += (20 if death else 10) + 12
+                if not w16(ram, sy['v_timer']):
+                    c += 10
+                elif not w16(ram, sy['v_health']):
+                    c += 24 + 10
+                else:
+                    c += 24 + 12 + 16
+                    if mode & 1:
+                        c += 10
+                    elif mode & 4:
+                        c += 12 + 16 + 10
+                    else:
+                        c += 12 + 16 + 12 + 18 + 18 + 20
+                        f = ram[p + 0x22]
+                        if f & 0x40:
+                            c += 8 + 18 + 10
+                        elif f & 2:
+                            c += 10 + 20 + 8 + 18 + 10
+                        else:
+                            c += 10 + 20 + 10 + 16
+                            if w16(ram, p + 4) == 0x36:
+                                c += 10
+                            elif w16(ram, p + 0x1C) & 0x8000:
+                                c += 8 + 12 + 10
+                            elif ram[sy['v_playerAction'] + 1] & 1:
+                                c += 8 + 12 + 8 + 16 + 10
+                            elif not (w16(ram, p + 0x14) - 0x171) & 0x8000:
+                                c += 8 + 12 + 8 + 16 + 8 + 16 + 10
+                                return c + c // 64
+                            else:
+                                c += 8 + 12 + 8 + 16 + 8 + 16 + 12
+                            c += 18 + 18
+                        c += 18 + 20 + 18 + 18 + 16 + 10 + 152
+        return c + c // 64
+
+    @staticmethod
+    def free_slots(ram, a, n, pre, more, step=0x60):
+        """the 68000's instruction times of one stretch of the free-slot tests (player_utils.c
+        slots_from), n slots from a, `more`, the stretch runs on into the next routine (the
+        records count that one as a call of its own)"""
+        for k in range(n):
+            if not w16(ram, (a + step * k) & 0xFFFF):
+                c = pre + 28 * k + 34
+                return c + c // 64
+        c = pre + 28 * n if more else pre + 28 * (n - 1) + 36
+        return c + c // 64
+
+    def setup_floor(self, ram, regs):
+        """the 68000's instruction times of SetupFloor (frontend_setup.c), its loops by the zoom"""
+        def s32(v):
+            v &= 0xFFFFFFFF
+            return v - (1 << 32) if v & 0x80000000 else v
+        z = w16(ram, 0x8130) << 16 | w16(ram, 0x8132)
+        c = 16
+        if not (w16(ram, 0xA29C) - 0xA) & 0x8000:
+            z = (z + 0x18000) & 0xFFFFFFFF
+            c += 10 + 32 + 24
+            if s32(z - 0x1500000) >= 0:
+                z, c = 0xB00000, c + 8 + 24
+            else:
+                c += 10
+        else:
+            z = (z - 0x18000) & 0xFFFFFFFF
+            c += 8 + 32 + 24
+            if s32(z - 0xB00000) < 0:
+                z, c = 0x1500000, c + 8 + 24 + 10
+            else:
+                c += 10
+        c += 104 + 97 * 22 + 4 + 70
+
+        def passes(d, end, cells):
+            n, c2 = 0, 0
+            d1 = d
+            d0 = (d - (d >> 1)) & 0xFFFFFFFF
+            while True:
+                h = d0 >> 16
+                if cells:
+                    d1 = (d1 & 0xFFFF0000) | (cells[0] if h & 1 else cells[1])
+                    c2 += 58 + (34 if h & 1 else 26) + 10
+                else:
+                    c2 += 120
+                d0 = (d0 + d1) & 0xFFFFFFFF
+                n += 1
+                if s32(d0 - end) >= 0 or n > 4096:
+                    return c2 - 2
+        c += passes((z - 0xA00000) & 0xFFFFFFFF, 0x600000, None) + 42
+        c += passes(z, 0x600000, None) + 32 + 20 * 106 + 4 + 58
+        c += passes((z - 0xA00000) & 0xFFFFFFFF, 0xA00000, (0xF, 0xF0)) + 42
+        c += passes(z, 0xA00000, (0xE, 0xE0)) + 48
+        return c + c // 64
+
+    def draw_text(self, ram, regs):
+        """the 68000's instruction times of DrawText (ui_text.c), the string at a0 (to $FF), the
+        second row's wrap by d4"""
+        a, n = regs[8] & 0xFFFFFF, 0
+        while (ram[a & 0xFFFF] if a >= 0xFF0000 else self.rom[a]) != 0xFF and n < 0x400:
+            a += 1
+            n += 1
+        v = ((regs[4] & 0xFFFF) + 0x80) & 0xFFFF
+        c = 138 + 92 * n + (8 + 8 if not ((v & 0xDFFF) - 0x5000) & 0x8000 else 10)
+        return c + c // 64
+
+    def fire_buster(self, ram, regs):
+        """the 68000's instruction times of FireBuster (player_fire.c) from the frame's RAM (the
+        weapon's slot at a4), a shot is taken as fired into the first free slot"""
+        syms = self.syms
+        slot = regs[12] & 0xFFFF
+        free = next((k for k in range(8) if not w16(ram, SHOTS + 0x60 * k)), None)
+        loop = (8 * (8 + 8 + 8) + 7 * 10 + 14 + 16) if free is None else free * (8 + 8 + 8 + 10) + 8 + 10
+        g = w16(ram, (slot + 0x10) & 0xFFFF)
+        if not g:                                         # the empty gauge's shot (fire_empty_timed)
+            c = 12 + 10 + 16
+            if ram[syms['v_gameFrames'] + 1] & 1:
+                return c + 10 + 16
+            c += 8 + 8 + 4 + loop
+            if free is None:
+                return c + c // 64
+            c += 12 + 8 + 4 + 4 + 12 + 8 + 4 + 4 + 12 + 12 + 20
+            c += 12 + 24 + 16 + 16 + 16 + 20 + 16 + 12 + 14 + 8 + 12 + 18 + 18 + 10 + 10 + 16 + 18 + 16 + 16
+            c += 10 + 16 if ram[syms['v_gameFrames'] + 1] & 2 else 8 + 8 + 20 + 16
+            return c + c // 64
+        if w16(ram, syms['v_weaponTimer']) < 0x8000:
+            return 62
+        c = 12 + 12 + 12 + 8 + 16 + 8 + 4 + loop
+        if free is None:
+            return c + c // 64
+        mode = w16(ram, syms['v_shotMode'])
+        c += 16 + 16 + 16 + 12 + (10 if mode else 8 + 16) + 8 + 12 + (10 if ram[syms['v_difficulty']] else 8 + 8) + 16
+        g = (g - (0 if mode else 2) - (2 if ram[syms['v_difficulty']] else 1)) & 0xFFFF
+        c += 8 + 16 if g & 0x8000 else 10
+        c += 12 + 12 + 12 + 24 + 24 + 16 + 16 + 12 + (10 if w16(ram, syms['v_difficulty']) else 8 + 16)
+        c += 20 + 16 + 20 + 12 + 14 + 8 + 12 + 18 + 18 + 16 + 16 + 12 + 8 + 16 + 4 + 8 + 12 + 12 + 8 + 20 + 16
         return c + c // 64
 
     def sound_driver(self, ram, regs):
@@ -1093,13 +1398,16 @@ def frame_cost(rec, costs, model, detail=None):
         if cpc & IRQ_FLAG:
             irq_depth = depth
             actual -= span(t)
+            if cpc & 0xFFFFFF == HINT_CODE:               # an H-interrupt's exception, its handler's span aside (hal_native.c cpu_charge_hint)
+                predicted += HINT_EXCEPTION
             if detail is not None:
                 while stack and not stack[-1][1] < depth:
                     stack.pop()
+                took = span(t) + (HINT_EXCEPTION if cpc & 0xFFFFFF == HINT_CODE else 0)
                 if stack:
-                    kids[stack[-1][0]] = kids.get(stack[-1][0], 0) + span(t)   # (not the interrupted routine's own)
+                    kids[stack[-1][0]] = kids.get(stack[-1][0], 0) + took   # (not the interrupted routine's own)
                 else:
-                    top_irq += span(t)
+                    top_irq += took
             continue
         if cpc & IO_FLAGS:
             if cpc & 0x40000000 and (cpc & 0xFFFFFE) == 0xC00004:

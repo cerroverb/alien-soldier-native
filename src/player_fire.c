@@ -102,11 +102,22 @@ static void fire_empty_timed(uint16_t obj, uint16_t x, uint16_t y, uint16_t aim,
  * +$5C, sound $B5. */
 void FireBuster(uint16_t obj, uint16_t x, uint16_t y, uint16_t aim, uint16_t slot)
 {
-    if (!rd16((uint16_t)(slot + 0x10))) { fire_empty(obj, x, y, aim); return; }
-    if ((int16_t)rd16(v_weaponTimer) >= 0) return;
+    /* charged by instruction (the 68000's times) */
+    if (!rd16((uint16_t)(slot + 0x10))) { fire_empty_timed(obj, x, y, aim, 12 + 10); return; }
+    if ((int16_t)rd16(v_weaponTimer) >= 0) { cpu_charge_insn(12 + 12 + 12 + 10 + 16); return; }
     wr16(v_weaponTimer, 2);
+    uint32_t c = 12 + 12 + 12 + 8 + 16 + 8 + 4;
     uint16_t a;
-    if (!free_shot(&a)) return;
+    if (!free_shot(&a)) { cpu_charge_insn(c + 8 * (8 + 8 + 8) + 7 * 10 + 14 + 16); return; }
+    c += (uint32_t)((a - SHOTS) / 0x60) * (8 + 8 + 8 + 10) + 8 + 10;
+    c += 16 + 16 + 16 + 12 + (rd16(v_shotMode) ? 10 : 8 + 16) + 8 + 12 + (rd8(v_difficulty) ? 10 : 8 + 8) + 16;
+    {
+        uint16_t g = (uint16_t)(rd16((uint16_t)(slot + 0x10)) - (rd16(v_shotMode) ? 0 : 2) - (rd8(v_difficulty) ? 2 : 1));
+        c += (int16_t)g < 0 ? 8 + 16 : 10;
+    }
+    c += 12 + 12 + 12 + 24 + 24 + 16 + 16 + 12 + (rd16(v_difficulty) ? 10 : 8 + 16)
+       + 20 + 16 + 20 + 12 + 14 + 8 + 12 + 18 + 18 + 16 + 16 + 12 + 8 + 16 + 4 + 8 + 12 + 12 + 8 + 20 + 16;
+    cpu_charge_insn(c);
     tint(0x80, 0xE0, 4);
     spend(slot, 2, 2, 1);
     wr16((uint16_t)(a + 0x10), x);

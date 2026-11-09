@@ -412,21 +412,26 @@ static void handler_half(void)
     vdp_ctrl16(0x9200);
 }
 
-/* the H-interrupt, the handler whose code was copied to v_hintCode (an rte there, none) */
+/* the H-interrupt, the handler whose code was copied to v_hintCode (an rte there, none), and its
+ * instructions' time (the 68000's, nops and HintSplit's 16 turns counted) taken from the 68k */
 void HintHandler(void)
 {
-    static const struct { uint32_t rom; void (*run)(void); } handlers[] = {
-        { 0x001424, handler_vscroll_a }, { 0x001534, handler_vscroll_b }, { 0x0015A0, handler_scroll_once },
-        { 0x0016F2, handler_split }, { 0x001770, handler_vscroll_both }, { 0x001848, handler_planes },
-        { 0x00194A, handler_colour }, { 0x0019D8, handler_water }, { 0x001AD4, handler_register },
-        { 0x001B7A, handler_rows }, { 0x001C78, handler_half },
+    static const struct { uint32_t rom; void (*run)(void); uint32_t cycles; } handlers[] = {
+        { 0x001424, handler_vscroll_a, 68 }, { 0x001534, handler_vscroll_b, 68 },
+        { 0x0015A0, handler_scroll_once, 92 }, { 0x0016F2, handler_split, 630 },
+        { 0x001770, handler_vscroll_both, 76 }, { 0x001848, handler_planes, 464 },
+        { 0x00194A, handler_colour, 68 }, { 0x0019D8, handler_water, 404 },
+        { 0x001AD4, handler_register, 40 }, { 0x001B7A, handler_rows, 384 },
+        { 0x001C78, handler_half, 316 },
     };
     for (unsigned k = 0; k < sizeof handlers / sizeof *handlers; k++) {
         int same = 1;
         for (uint32_t i = 0; i < 16 && same; i++) same = rd8((uint16_t)(v_hintCode + i)) == rom8(handlers[k].rom + i);
         if (same) {
             handlers[k].run();
+            cpu_charge_hint(handlers[k].cycles);
             return;
         }
     }
+    if (rd16(v_hintCode) == RTE) cpu_charge_hint(20);
 }
