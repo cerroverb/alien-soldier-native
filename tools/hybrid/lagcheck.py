@@ -95,6 +95,8 @@ class Model:
             syms['SoundPsgEnvelope']: lambda ram, regs: 143 if ram[(regs[13] + TR_VOICE) & 0xFFFF] else 0,
             syms['ShotShadow']: self.shadow,
             syms['DrawSpriteList']: self.sprite_list,
+            syms['RleRun']: lambda ram, regs: self.rle_run(ram, regs[9])[1],
+            syms['RleChunk']: self.rle_chunk,
             syms['HScrollPlane']: lambda ram, regs: (13 * (28 if regs[3] & 0xFF == 2 else 224) if regs[5] & 4
                                                      else 31 * (24 if regs[3] & 0xFF == 2 else 0xC0 + 1 + (regs[1] & 0xFFFF if regs[1] & 0x8000 else 0)) if regs[5] & 0x10 else 0),
             syms['VScrollPlane']: lambda ram, regs: 9 * 20 if regs[5] & 8 else 30 * 20 if regs[5] & 0x20 else 0,
@@ -157,6 +159,35 @@ class Model:
         if not ram[t + TR_ENVELOPE] & 0x80 or ram[t + TR_MOD_WAIT]:
             return 0
         return 24 + (123 if ram[t + TR_MOD_SPEED] == 1 else 0)
+
+    def bus8(self, ram, a):
+        a &= 0xFFFFFF
+        return ram[a & 0xFFFF] if a >= 0xFF0000 else self.rom[a]
+
+    def rle_run(self, ram, s):
+        """an RLE command at s, (the source bytes it takes, the cycles its loop charges, the bytes out)"""
+        c = self.bus8(ram, s)
+        n = (c & 0x1F) + 1
+        if c & 0x80:
+            n = ((c >> 2) & 0x1F) + 2
+            return 2, 22 * n, n
+        if (c & 0x60) == 0x20:
+            return 2, 18 * (n + 1), n + 1
+        if (c & 0x60) == 0x60:
+            return 2 + n + 1, 30 * (n + 1), 2 * (n + 1)
+        if c & 0x40:
+            return 3, 26 * (n + 1), 2 * (n + 1)
+        return 1 + n, 22 * n, n
+
+    def rle_chunk(self, ram, regs):
+        """51 a run, until the source (a1) reaches its end (a4) or $400 bytes are out"""
+        s, end, out, runs = regs[9] & 0xFFFFFF, regs[12] & 0xFFFFFF, 0, 0
+        while runs < 0x400 and (runs == 0 or (s < end and out < 0x400)):
+            took, c, b = self.rle_run(ram, s)
+            s += took
+            out += b
+            runs += 1
+        return 51 * runs
 
     def sprite_list(self, ram, regs):
         """75 a sprite of the list at a0 (8 bytes each, to a word $FFFF), up to the table's $50"""
