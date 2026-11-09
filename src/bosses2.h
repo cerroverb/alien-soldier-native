@@ -543,9 +543,213 @@ void ZLeoSpawnPickup(uint16_t obj);                                   /* $0533D6
 void ZLeoCarrier(uint16_t obj);                                       /* $0534AC a5 */
 void ZLeoPaletteCycle(void);                                          /* $052512 */
 
+/* ---- Missiray, stage 23's boss, its launchers, flashes and shots, the exit ship (bosses2_missiray.c) ---- */
+void Missiray(uint16_t obj);                                          /* $0537B8 a5 */
+void MissirayInit(uint16_t obj);                                      /* $0538E6 a5 */
+void MissirayPlaneA(void);                                            /* $053A3A */
+void MissirayPlaneAFlipped(void);                                     /* $053A52 */
+void MissirayPlaneAClear(void);                                       /* $053A6A */
+void MissirayState02(uint16_t obj);                                   /* $053A82 a5 */
+void MissirayPlaneB(void);                                            /* $053A90 */
+void MissirayPlaneBFlipped(void);                                     /* $053AAA */
+void MissirayPlaneBClear(void);                                       /* $053AC4 */
+void MissirayState04(uint16_t obj);                                   /* $053ADE a5 */
+void MissirayPlaneC(void);                                            /* $053AEC */
+void MissirayPlaneCFlipped(void);                                     /* $053B06 */
+void MissirayPlaneCClear(void);                                       /* $053B20 */
+void MissirayState06(uint16_t obj);                                   /* $053B3A a5 */
+void MissirayState08(uint16_t obj);                                   /* $053B5C a5 */
+void MissirayState0A(uint16_t obj);                                   /* $053B88 a5 */
+void MissirayState0C(uint16_t obj);                                   /* $053BB2 a5 */
+void MissirayState0E(uint16_t obj);                                   /* $053C40 a5 */
+void MissirayState10(uint16_t obj);                                   /* $053C7A a5 */
+void MissirayState12(uint16_t obj);                                   /* $053C8A a5 */
+void MissirayState14(uint16_t obj);                                   /* $053C9A a5 */
+void MissirayAttack(uint16_t obj);                                    /* $053CAA a5 */
+void MissirayNextAttack(uint16_t obj);                                /* $053CCC a5 */
+void MissirayDeathStart(uint16_t obj);                                /* $053CE2 a5 */
+void MissirayState1C(uint16_t obj);                                   /* $053D2A a5 */
+void MissirayState1E(uint16_t obj);                                   /* $053D50 a5 */
+void MissirayState20(uint16_t obj);                                   /* $053D7A a5 */
+void MissirayDeathTint(uint16_t obj);                                 /* $053DB8 a5 */
+void MissirayState22(uint16_t obj);                                   /* $053DD4 a5 */
+void MissirayState24(uint16_t obj);                                   /* $053DE8 a5 */
+void MissirayState26(uint16_t obj);                                   /* $053DFC a5 */
+void MissirayState28(uint16_t obj);                                   /* $053E10 a5 */
+void MissirayState2A(uint16_t obj);                                   /* $053E32 a5 */
+void MissirayVolleyOne(uint16_t obj);                                 /* $053E46 a5 */
+void MissirayVolleyOneStep(uint16_t obj);                             /* $053E68 a5 */
+void MissirayVolleyOneWait(uint16_t obj);                             /* $053E7C a5 */
+void MissirayVolleyOneSlot(uint16_t obj);                             /* $053EBE a5 */
+void MissirayVolleyOneArm(uint16_t obj);                              /* $053EE0 a5 */
+void MissirayVolleyOneCount(uint16_t obj);                            /* $053F44 a5 */
+void MissirayVolleyPairs(uint16_t obj);                               /* $053F5C a5 */
+void MissirayVolleyPairsStart(uint16_t obj);                          /* $053F70 a5 */
+void MissirayVolleyPairsSlots(uint16_t obj);                          /* $053F7A a5 */
+void MissirayVolleyPairsArm(uint16_t obj);                            /* $053F8C a5 */
+void MissirayVolleyPairsCount(uint16_t obj);                          /* $054006 a5 */
+void MissirayVolleyAll(uint16_t obj);                                 /* $05401E a5 */
+void MissirayVolleyAllStart(uint16_t obj);                            /* $054038 a5 */
+void MissirayVolleyAllSlots(uint16_t obj);                            /* $054042 a5 */
+void MissirayVolleyAllWait(uint16_t obj);                             /* $054056 a5 */
+void MissirayVolleyAllArm(uint16_t obj);                              /* $054076 a5 */
+void MissirayVolleyAllDelay(uint16_t obj);                            /* $054102 a5 */
+void MissirayVolleyAllCount(uint16_t obj);                            /* $05410E a5 */
+void MissirayVolleyAllRepeat(uint16_t obj);                           /* $05411A a5 */
+void MissirayTurn(uint16_t obj);                                      /* $05412A a5 */
+void MissirayTurnStart(uint16_t obj);                                 /* $054144 a5 */
+void MissirayTurnFade(uint16_t obj);                                  /* $054158 a5 */
+void MissirayTurnShuffle(uint16_t obj);                               /* $054194 a5 */
+void MissirayTurnLauncher(uint16_t obj);                              /* $05420A a5 */
+void MissirayTurnNextLauncher(uint16_t obj);                          /* $05423C a5 */
+void MissirayTurnMove(uint16_t obj);                                  /* $054284 a5 */
+void MissirayTurnEnd(uint16_t obj);                                   /* $0542C0 a5 */
+void MissirayRedraw(uint16_t obj);                                    /* $0542CE a5 */
+void MissirayRedrawStart(uint16_t obj);                               /* $0542E4 a5 */
+void MissirayRedrawA(uint16_t obj);                                   /* $05430A a5 */
+void MissirayRedrawB(uint16_t obj);                                   /* $05431E a5 */
+void MissirayRedrawC(uint16_t obj);                                   /* $054332 a5 */
+void MissirayRedrawFade(uint16_t obj);                                /* $05434C a5 */
+void MissirayRedrawFlipped(uint16_t obj);                             /* $05435C a5 */
+void MissirayRedrawFlippedStart(uint16_t obj);                        /* $054372 a5 */
+void MissirayRedrawFlippedA(uint16_t obj);                            /* $054394 a5 */
+void MissirayRedrawFlippedB(uint16_t obj);                            /* $0543A8 a5 */
+void MissirayRedrawFlippedC(uint16_t obj);                            /* $0543BC a5 */
+void MissirayRedrawFlippedFade(uint16_t obj);                         /* $0543D6 a5 */
+uint16_t MissirayClaimSlots(void);                                    /* $05440C -> d0.w */
+void MissirayTintStep(void);                                          /* $05450E */
+void MissirayTint(void);                                              /* $054528 */
+void MissirayFire(uint16_t obj);                                      /* $05472E a5 */
+void MissiraySpawnFlash(uint32_t boxes, uint16_t kind, uint16_t x, uint16_t y, uint16_t obj);   /* $0547D8 d3, d4.w, d5.w, d6.w, a5 */
+void MissirayLauncher(uint16_t obj);                                  /* $054458 a5 */
+void MissirayLauncherRising(uint16_t obj);                            /* $054472 a5 */
+void MissirayLauncherIdle(uint16_t obj);                              /* $054484 a5 */
+void MissirayLauncherRise(uint16_t obj);                              /* $05448A a5 */
+void MissirayLauncherSettle(uint16_t obj);                            /* $0544CA a5 */
+void MissirayLauncherEase(uint16_t obj);                              /* $0544F4 a5 */
+void MissirayLauncherFiring(uint16_t obj);                            /* $054560 a5 */
+void MissirayLauncherRest(uint16_t obj);                              /* $054576 a5 */
+void MissirayLauncherLaunch(uint16_t obj);                            /* $05457C a5 */
+void MissirayLauncherRecoil(uint16_t obj);                            /* $0545D8 a5 */
+void MissirayLauncherSway(uint16_t amplitude, uint16_t obj);          /* $0545FA d0.w, a5 */
+void MissirayLauncherReturn(uint16_t obj);                            /* $054616 a5 */
+void MissirayLauncherWait(uint16_t obj);                              /* $05463E a5 */
+void MissirayLauncherDying(uint16_t obj);                             /* $05464A a5 */
+void MissirayLauncherDeathWait(uint16_t obj);                         /* $05465C a5 */
+void MissirayLauncherFall(uint16_t obj);                              /* $05467C a5 */
+void MissirayLauncherSpark(uint16_t obj);                             /* $0546A6 a5 */
+void MissirayLauncherGone(uint16_t obj);                              /* $0546FE a5 */
+void MissirayFlash(uint16_t obj);                                     /* $054832 a5 */
+void MissirayFlashFollow(uint16_t obj);                               /* $054842 a5 */
+void MissirayShotFall(uint16_t obj);                                  /* $0548E4 a5 */
+void ExitShip(uint16_t obj);                                          /* $0549E2 a5 */
+void ExitShipNone(uint16_t obj);                                      /* $054A02 a5 */
+void ExitShipInit(uint16_t obj);                                      /* $054A04 a5 */
+void ExitShipDescend(uint16_t obj);                                   /* $054A30 a5 */
+void ExitShipSettle(uint16_t obj);                                    /* $054A5A a5 */
+void ExitShipOpen(uint16_t obj);                                      /* $054A80 a5 */
+void ExitShipWait(uint16_t obj);                                      /* $054AAA a5 */
+void ExitShipLeave(uint16_t obj);                                     /* $054AC4 a5 */
+void ExitShipClose(uint16_t obj);                                     /* $054AD8 a5 */
+void ExitShipDone(uint16_t obj);                                      /* $054B06 a5 */
+void ExitShipAccelerate(uint16_t obj);                                /* $054B1E a5 */
+
+/* ---- Seven Force, stage 19's boss, the capsule and the changes, the first form and its blade (bosses2_seven.c) ---- */
+extern uint32_t seven_d3;      /* d3 as the last routine to write it left it, the blade's mirror */
+void SevenForce(uint16_t obj);                                        /* $054B84 a5 */
+void SevenForceInit(uint16_t obj);                                    /* $054BD8 a5 */
+void SevenForceState04(uint16_t obj);                                 /* $054C7E a5 */
+void SevenForceState06(uint16_t obj);                                 /* $054F48 a5 */
+void SevenForceState08(uint16_t obj);                                 /* $054F6C a5 */
+void SevenForceState0A(uint16_t obj);                                 /* $054F7E a5 */
+void SevenForceState0C(uint16_t obj);                                 /* $054F9E a5 */
+void SevenForceState0E(uint16_t obj);                                 /* $054FE4 a5 */
+void SevenForceState10(uint16_t obj);                                 /* $054FFA a5 */
+void SevenForceState12(uint16_t obj);                                 /* $05501A a5 */
+void SevenForceState14(uint16_t obj);                                 /* $05505A a5 */
+void SevenForceState16(uint16_t obj);                                 /* $05507A a5 */
+void SevenForceState18(uint16_t obj);                                 /* $055094 a5 */
+void SevenForceState1A(uint16_t obj);                                 /* $0550BA a5 */
+void SevenForceState1C(uint16_t obj);                                 /* $0550F4 a5 */
+void SevenForceState1E(uint16_t obj);                                 /* $05510C a5 */
+void SevenForceState20(uint16_t obj);                                 /* $05511C a5 */
+void SevenForceState22(uint16_t obj);                                 /* $055136 a5 */
+void SevenForceState24(uint16_t obj);                                 /* $055182 a5 */
+void SevenForceState26(uint16_t obj);                                 /* $0551BE a5 */
+void SevenForceState28(uint16_t obj);                                 /* $0551F6 a5 */
+void SevenForceState2A(uint16_t obj);                                 /* $05523C a5 */
+void SevenForceState2C(uint16_t obj);                                 /* $055262 a5 */
+void SevenForceState2E(uint16_t obj);                                 /* $055286 a5 */
+void SevenForceState30(uint16_t obj);                                 /* $0552BA a5 */
+void SevenForceState32(uint16_t obj);                                 /* $0552BE a5 */
+void SevenForceState34(uint16_t obj);                                 /* $0552EC a5 */
+void SevenForceState36(uint16_t obj);                                 /* $05531A a5 */
+void SevenForceEndSparks(uint16_t obj);                               /* $055352 a5 */
+void SevenForceState38(uint16_t obj);                                 /* $0553CC a5 */
+void SevenForceState3A(uint16_t obj);                                 /* $0553EE a5 */
+void SevenForceState3C(uint16_t obj);                                 /* $05540C a5 */
+void SevenForceState3E(uint16_t obj);                                 /* $05543A a5 */
+void SevenForceTintLines(uint16_t obj);                               /* $05547C a5 */
+void SevenForceTintLines2(uint16_t obj);                              /* $0554C0 a5 */
+void SevenForceCapsule(uint16_t obj);                                 /* $055518 a5 */
+void SevenForceEndDebris(void);                                       /* $05554C */
+void SevenForceChange(uint16_t change);                               /* ($0555C8, inside the forms' type routines) */
+void SevenForceChangeJump(uint16_t change, uint16_t obj);             /* $0555DA d0.w, a5 */
+void SevenForceChange0(uint16_t obj);                                 /* $0555F8 a5 */
+void SevenForceChange2(uint16_t obj);                                 /* $055600 a5 */
+void SevenForceChange4(uint16_t obj);                                 /* $05562A a5 */
+void SevenForceChange6(uint16_t obj);                                 /* $05566C a5 */
+void SevenForceChange8(uint16_t obj);                                 /* $0556A8 a5 */
+void SevenForceChangeA(uint16_t obj);                                 /* $0556D2 a5 */
+void SevenForceChangeC(uint16_t obj);                                 /* $0556F4 a5 */
+void SevenForceChangeE(uint16_t obj);                                 /* $055716 a5 */
+void SevenForceChange10(uint16_t obj);                                /* $05575C a5 */
+void SevenForceEyes(uint16_t set);                                    /* $056942 d0.w */
+void Force1(uint16_t obj);                                            /* $05575E a5 */
+void Force1Init(uint16_t obj);                                        /* $0557E0 a5 */
+void Force1State02(uint16_t obj);                                     /* $055882 a5 */
+void Force1State04(uint16_t obj);                                     /* $0558EE a5 */
+void Force1State06(uint16_t obj);                                     /* $05590A a5 */
+void Force1State08(uint16_t obj);                                     /* $05594E a5 */
+void Force1State0A(uint16_t obj);                                     /* $0559D8 a5 */
+void Force1State0C(uint16_t obj);                                     /* $055A68 a5 */
+void Force1State22Start(uint16_t obj);                                /* ($055AAE, inside Force1State08) */
+void Force1State22(uint16_t obj);                                     /* $055ACE a5 */
+void Force1State0E(uint16_t obj);                                     /* $055B9E a5 */
+void Force1State10(uint16_t obj);                                     /* $055BF0 a5 */
+void Force1Ghost(uint16_t obj);                                       /* $055C8C a5 */
+void Force1State14(uint16_t obj);                                     /* $055CD6 a5 */
+void Force1State24Start(uint16_t obj);                                /* ($055D1A, inside Force1State14) */
+void Force1State24(uint16_t obj);                                     /* $055D34 a5 */
+void Force1State12(uint16_t obj);                                     /* $055DD0 a5 */
+void Force1BoxesDefault(void);                                        /* $055E7E */
+void Force1PiecesFly(uint32_t list, uint16_t obj);                    /* $055E8A a0, a5 */
+uint16_t Force1PiecesStop(uint32_t list, uint16_t d1);                /* $055EBA a0, d1.w -> d1.w */
+void Force1State18(uint16_t obj);                                     /* $055EF0 a5 */
+void Force1State1A(uint16_t obj);                                     /* $055F06 a5 */
+void Force1State1C(uint16_t obj);                                     /* $055F34 a5 */
+void Force1State1E(uint16_t obj);                                     /* $055F58 a5 */
+void Force1State20(uint16_t obj);                                     /* $055F96 a5 */
+void Force1ArmStretch(uint16_t obj);                                  /* $055FA8 a5 */
+void Force1ArmHarm(uint16_t obj);                                     /* $055FC2 a5 */
+void Force1SetSpeedX(uint32_t speed, uint16_t obj);                   /* $055FD8 d0, a5 */
+void Force1HitPartsGround(uint16_t first, uint16_t second, uint16_t obj);   /* $055FE6 d0.w, d1.w, a5 */
+void Force1HitParts(uint16_t first, uint16_t second, uint16_t obj);   /* $055FF2 d0.w, d1.w, a5 */
+int16_t Force1PlayerSide(uint16_t obj, uint16_t *dist, uint16_t *dx); /* $05601A a5 -> d3.w, d0.w, d1.w */
+void Force1FacePlayer(uint16_t obj);                                  /* $056036 a5 */
+void Force1Draw(uint32_t script, uint16_t obj);                       /* $05604C a1, a5 */
+void Force1Angles(uint16_t values, uint16_t mask, uint16_t obj);      /* $05605C a0, d7.w, a5 */
+void Force1Script(uint32_t script, uint16_t obj);                     /* $056190 a1, a5 */
+void Force1Tween(uint32_t frame, uint16_t steps, uint16_t obj);       /* $056224 a0, d3.w, a5 */
+void Force1BladeSpawn(void);                                          /* $0566B6 */
+void Force1Blade(uint16_t obj);                                       /* $05671A a5, d3=seven_d3 */
+void Force1BladeDraw(uint16_t obj, uint16_t flip);                    /* $056924 a5, d3.w */
+uint16_t Force1BladeAim(uint16_t obj);                                /* $05692C a5 -> d2.w */
+
 /* ---- called, not ported yet (test/stubs_bosses2.c has their recorded stand-ins) ---- */
 uint16_t sub_269E6(uint16_t obj);          /* a5 -> a0 */
 void sub_0F752(void);
 int sub_2A0D6(uint16_t *a0);
 void sub_2A85E(uint16_t a0);
 void sub_2A0BE(uint16_t a0);
+void sub_0EF4C(void);
