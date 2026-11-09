@@ -86,6 +86,8 @@ void StageProcess(void)
     switch (rom32(0xFF36 + rd16(v_stageGroup))) {
     case 0xC83E: StageFlowA(step, PLAYER); return;
     case 0xD90E: StageFlowB(PLAYER); return;
+    case 0xE42C: StageFlowC(PLAYER); return;
+    case 0xF0F0: StageFlowD(PLAYER); return;
     default: call68k_missing(rom32(0xFF36 + rd16(v_stageGroup))); return;
     }
 }
@@ -942,6 +944,232 @@ void FlowA74(uint16_t obj)
     wr8(0xA230, 0x86);
     wr32(0xA22C, 0x1E4E5);
     if (!rd16(v_stageTimer)) EndStage();
+}
+
+/* ---- group A's remaining states ---- */
+
+#define TRAIN_COUNT  0x8062u             /* word, the train's countdown (FlowA42 sets it) */
+#define TRAIN_COLOURS 0x003EC6u          /* the list of the train's colours (TintListBy's) */
+#define RAIN_COLUMN  0x8058u             /* word, the rain's column being cleared (the drawers' work word) */
+#define SKY_COUNT    0xA962u             /* long, the storm's count (16.16) */
+#define SKY_BANDS    0x9C00u             /* words, the sky's scroll bands */
+
+/* $00C98E. Step $10, the next stage once the timer is out, the camera following, plane B a
+ * quarter. Never ran in the recorded runs, from the listing. */
+void FlowA10(uint16_t obj)
+{
+    AdvanceStage();
+    CameraFollowX(obj);
+    ParallaxQuarter();
+}
+
+/* $00CC20. Step $36, once the timer is out sound $81, the shots' priority 0, the next stage
+ * once the timer is out, the camera following. Never ran, from the listing. */
+void FlowA36(uint16_t obj)
+{
+    if (rd16(v_stageTimer) == 0) QueueSoundUnless1(0x81);
+    wr16(v_shotPriority, 0);
+    AdvanceStage();
+    CameraFollowX(obj);
+}
+
+/* $00CC96. Step $3E, the shots' priority 0, the next stage once the timer is out, the camera
+ * following. Never ran, from the listing. */
+void FlowA3E(uint16_t obj)
+{
+    wr16(v_shotPriority, 0);
+    AdvanceStage();
+    CameraFollowX(obj);
+}
+
+/* $00CD66. While the train's countdown is not negative its colours (the list at $3EC6) tinted
+ * from their copies, green and blue by 2 less the countdown / 2 in steps of 2 (0 at 0), red
+ * kept. Leaves d2 as the 68k does (the green change). */
+void TrainDarken(void)
+{
+    uint16_t d0 = rd16(TRAIN_COUNT);
+    if ((int16_t)d0 < 0) return;
+    uint16_t d2 = 0;
+    if (d0) d2 = (uint16_t)(2 - (uint16_t)(((int16_t)d0 >> 1) & 0xE));
+    uint16_t d3 = d2;
+    d2 = (uint16_t)(d2 << 4);
+    d3 = (uint16_t)(d3 << 8);
+    reg_d2 = d2;
+    uint32_t list = TRAIN_COLOURS;
+    TintListBy(&list, 0, d2, d3);
+}
+
+/* $00CD0A. Step $44, the train's pieces, its countdown down and its colours darkened, its
+ * blocks, a row filled, the camera on 0.75 a frame with the column on the right, at x $10A0
+ * the camera held there, and once the countdown is negative the next step, the shots in front,
+ * the transition at $113EC. */
+void FlowA44(uint16_t obj)
+{
+    (void)obj;
+    TrainSpawn();
+    wr16(TRAIN_COUNT, (uint16_t)(rd16(TRAIN_COUNT) - 1));
+    TrainDarken();
+    TrainBlocks();
+    FillNextRow();
+    wr32(v_camX, rd32(v_camX) + 0xC000);
+    DrawColumnRight();
+    if ((int16_t)(rd16(v_camX) - 0x10A0) < 0) return;
+    wr32(v_camDX, 0);
+    wr16(v_camX, 0x10A0);
+    wr16(v_camMinX, 0x10A0);
+    wr16(v_camMaxX, 0x10A0);
+    if ((int16_t)rd16(TRAIN_COUNT) >= 0) return;
+    next_step();
+    wr16(v_shotPriority, 0x8000);
+    BeginTransition(0x0113ECu);
+}
+
+/* $00D1FE. The rain stops, until the column reaches $20, its byte in the 23 rows of the rain's
+ * tiles at $FF9600 ($20 apart) cleared and the tiles queued for DMA ($220 bytes to VRAM
+ * $BAC0), the end speed up $200 to 0, the column on every 8 frames. At $20 the end speed 0. */
+void RainStop(void)
+{
+    if (rd16(RAIN_COLUMN) == 0x20) {
+        wr32(v_scriptEndSpeed, 0);
+        return;
+    }
+    uint16_t a0 = 0x9600, d0 = rd16(RAIN_COLUMN);
+    for (int k = 22; k >= 0; k--) {
+        wr8((uint16_t)(a0 + (int16_t)d0), 0);
+        a0 += 0x20;
+    }
+    uint16_t q = rd16(v_dmaQueue);
+    q -= 2; wr16(q, 0x80);
+    q -= 2; wr16(q, 0x7AC0);
+    q -= 2; wr16(q, 0x9500);
+    q -= 2; wr16(q, 0x96CB);
+    q -= 4; wr32(q, 0x8F02977Fu);
+    q -= 4; wr32(q, 0x94019310u);
+    wr16(v_dmaQueue, q);
+    wr32(v_scriptEndSpeed, rd32(v_scriptEndSpeed) + 0x200);
+    if ((int32_t)rd32(v_scriptEndSpeed) >= 0) wr32(v_scriptEndSpeed, 0);
+    if (rd16(v_gameFrames) & 7) return;
+    wr16(RAIN_COLUMN, (uint16_t)(rd16(RAIN_COLUMN) + 1));
+}
+
+/* ($00D2BC, inside FlowA6A's routine) The storm's end shared by steps $68 and $6A, once no job
+ * runs the HUD strip's x on 2 to $20, the camera follows, plane B's x on by the camera's move
+ * plus 1.125 (16.16), its column drawn at its x + $158 (or - $58 when that move is negative)
+ * and plane B's y, from the descriptor at $D38C, the sky's frame with plane B's x kept, once
+ * the camera's and plane B's x sum to $9F0 the sound's countdown, at $A00 the boss's approach
+ * register $B 2, the scroll modes $10 and 3, plane B's y 0, every object cleared, the rows to
+ * fill from tile $6000 (32 rows at x 0), the job list at $D39C, a type $460 object in slot
+ * $C620 in state 0, $60 at $FF8128. */
+static void storm_end_frame(uint16_t obj)
+{
+    if ((int8_t)rd8(v_jobKind) >= 0 && (int16_t)(rd16(v_hudStripX) - 0x20) < 0)
+        wr16(v_hudStripX, (uint16_t)(rd16(v_hudStripX) + 2));
+    wr32(v_scratch, rd32(v_camX));
+    CameraFollowX(obj);
+    uint32_t d7 = rd32(v_camX) - rd32(v_scratch) + 0x12000;
+    wr32(v_camBX, rd32(v_camBX) + d7);
+    uint16_t x = (uint16_t)(rd16(v_camBX) + 0x158);
+    if ((int32_t)d7 < 0) x = (uint16_t)(rd16(v_camBX) - 0x58);
+    DrawColumn(x, rd16(v_camBY), 0x00D38Cu);
+    wr16(0x8048, rd16(v_camBX));
+    SkyFrame();
+    wr16(v_camBX, rd16(0x8048));
+    uint16_t d5 = (uint16_t)(rd16(v_camBX) + rd16(v_camX));
+    if ((int16_t)(d5 - 0x9F0) >= 0) wr8(v_soundCountdown, 1);
+    if ((int16_t)(d5 - 0xA00) < 0) return;
+    BossApproach();
+    wr8((uint16_t)(v_vdpRegs + 0x17), 2);
+    wr8(v_scrollModeA, 0x10);
+    wr8(v_scrollModeB, 3);
+    wr16(v_camBY, 0);
+    ClearObjectsBut(0, 0);
+    wr16(v_rowPlane, 0x6000);
+    wr16(v_rowCount, 0x1F);
+    wr16(v_rowX, 0);
+    uint32_t list = 0x00D39Cu;
+    NextJob(&list);
+    wr16(TRANSITION, 0x460);
+    wr16(TRANSITION + 4, 0);
+    wr16(0x8128, 0x60);
+}
+
+/* $00D2B6. Step $6A, register $B 6, the storm's end frame. */
+void FlowA6A(uint16_t obj)
+{
+    wr8((uint16_t)(v_vdpRegs + 0x17), 6);
+    storm_end_frame(obj);
+}
+
+/* $00D286. Step $68, the next step, $FF821E and the camera's $FFA91C 0, the shots in front, a
+ * type $128 object in slot $C620, the HUD strip's tile $C470 at x 0, the scroll modes 9 and
+ * $24, then the storm's end frame. */
+void FlowA68(uint16_t obj)
+{
+    next_step();
+    wr16(0x821E, 0);
+    wr32(0xA91C, 0);
+    wr16(v_shotPriority, 0x8000);
+    wr16(TRANSITION, 0x128);
+    wr16(v_hudStrip, 0xC470);
+    wr16(v_hudStripX, 0);
+    wr8(v_scrollModeA, 9);
+    wr8(v_scrollModeB, 0x24);
+    storm_end_frame(obj);
+}
+
+/* $00D1DA. Step $66, plane B's camera at (the camera's x, $F900), then step $68. */
+void FlowA66(uint16_t obj)
+{
+    wr16(v_camBX, rd16(v_camX));
+    wr16(v_camBY, 0xF900);
+    FlowA68(obj);
+}
+
+/* $00D140. Step $64, while the storm's count is under $B0, the pulse's lists at $D8B2, the
+ * lightning, the camera following with plane B a quarter, the sky and the rain, the rain
+ * stopping from a count of $60, the count on 0.25, the sky's bands at $9C00, 23 words from
+ * -96 by -8 and 4 of 0, then the count / 8 of them -(the count + $50). At $B0 the job list at
+ * $D1D0, the next step, the H-interrupt effect and the scroll layout 0, then step $66. */
+void FlowA64(uint16_t obj)
+{
+    if ((int16_t)(rd16(SKY_COUNT) - 0xB0) >= 0) {
+        uint32_t list = 0x00D1D0u;
+        NextJob(&list);
+        next_step();
+        wr16(v_hintEffect, 0);
+        wr16(v_hintState, 0);
+        wr16(v_scrollLayout, 0);
+        FlowA66(obj);
+        return;
+    }
+    wr32(v_paletteList, 0x00D8B2u);
+    Lightning();
+    CameraFollowX(obj);
+    ParallaxQuarter();
+    SkyScroll();
+    RainColumns();
+    if ((int16_t)(rd16(SKY_COUNT) - 0x60) >= 0) RainStop();
+    wr32(SKY_COUNT, rd32(SKY_COUNT) + 0x4000);
+    uint16_t a0 = SKY_BANDS, d0 = 96;
+    for (int k = 22; k >= 0; k--) {
+        wr16(a0, (uint16_t)(0 - d0));
+        a0 += 2;
+        d0 += 8;
+    }
+    for (int k = 3; k >= 0; k--) {
+        wr16(a0, 0);
+        a0 += 2;
+    }
+    a0 = SKY_BANDS;
+    d0 = rd16(SKY_COUNT);
+    uint16_t d1 = d0;
+    d0 += 0x50;
+    for (;;) {
+        d1 -= 8;
+        if ((int16_t)d1 < 0) return;
+        wr16(a0, (uint16_t)(0 - d0));
+        a0 += 2;
+    }
 }
 
 /* ---- group B (the stages of v_stageGroup 4) ---- */

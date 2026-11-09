@@ -314,6 +314,11 @@
 007988 MaskBit
 0078C0 MaskHide              # a bit of the mask at $FF0000 set again, its tile by DMA
 007924 MaskShow              # a bit of it cleared
+009274 TimedBurst            # type $30C, bursts into a spark $88 after +$40 frames, or deleted above y $60 (never ran)
+0092AE PausingFall           # type $310, falls to y $F0, pauses $60 frames, falls on to $190 (the offsets at $92BA)
+0092C2 PausingFall0
+0092F8 PausingFall2
+00930E PausingFall4
 0081B4 SetObjectScript       # the object's script, entry d1 of the table at $8630
 
 # ---- the title (modes $14, $18)
@@ -338,6 +343,9 @@
 00A168 OptionsFlash
 00A346 OptionsCursor
 00A368 OptionsNone
+009DD0 OptionsExtraInit      # mode $4C, a second options screen (items 6-$C of the lines, never ran)
+009E88 OptionsExtra          # mode $50, its frame
+009EF6 OptionsExtraInput     # its cursor and items (the words at $9F84, $A15E)
 
 # ---- the password screen (modes $44, $48)
 00A3A0 PasswordInit
@@ -428,6 +436,10 @@
 0116AC BeginTransitionAt     # a transition's record (a0) from its data (a1), jobs, palette, fade
 0116A8 BeginTransition
 
+0125EE ResampleStage20Tiles  # stage 20's 96 rows of tiles ($1C09B2) resampled by a scale a row to VRAM $3C00
+012648 ResampleTiles         # the rows at v_scratch laid out with their mirrors at $FF6000, resampled to $FF0000 by the scales at v_drawWork
+01B7DC DmaRamNow             # a DMA sent at once, RAM a0 to VRAM d5 (d4 the length registers)
+0119C8 StageGraphics12      # stage 12's, the group 4, its commands, its tiles scaled (ScaleTiles)
 012734 StageJobs             # a job list, run at once in some modes, else in the background
 01176A LoadCommonGraphics
 011722 LoadStageGraphics     # the common graphics, then the stage's (v_stage)
@@ -562,6 +574,16 @@
 00D714 LaunchObjectDC40
 00D73E ObjectDC40Fall
 00D75A PaletteBE1E
+00C98E FlowA10
+00CC20 FlowA36
+00CC96 FlowA3E
+00CD0A FlowA44               # the train's colours darken while the camera rides to x $10A0
+00CD66 TrainDarken           # the train's colours ($3EC6) tinted by the countdown
+00D140 FlowA64               # the storm, the sky's bands, the rain stopping
+00D1DA FlowA66
+00D1FE RainStop              # the rain's tiles cleared a column every 8 frames
+00D286 FlowA68
+00D2B6 FlowA6A               # the storm's end, plane B's column, the boss at $A00
 00CCA2 FlowA40
 00CCC8 FlowA42
 00CD90 FlowA46
@@ -610,6 +632,194 @@
 00DB7E FlowB1C
 00DBA0 FlowB20
 00DBBC FlowB22
+00E28A FourSparksBucket      # four sparks of type $1A8 at (d5, d6) in the bucket d3, speeds from the table at $E2D6
+00E288 FourSparks            # the same in bucket 8
+00E2F6 SparkAtAngle          # a spark of type $1A8 at (d5, d6) off at the angle d4 (Z when a slot was found)
+00F752 RedrawStage22Chunks   # stage 22's chunks redrawn (the descriptors at $F76A, $F778)
+
+00E42C StageFlowC           # group C's states (the table at $E438, from $E4DC)
+00E67A ParallaxEighth       # plane B's x an eighth of the camera's
+00E4DE FlowC00              # step $00
+00E4FC FlowC02              # step $02
+00E512 FlowC04              # step $04
+00E54E FlowC06              # step $06
+00E562 FlowC08              # step $08
+00E570 FlowC0A              # step $0A
+00E5B6 FlowC0C              # step $0C
+00E5D0 FlowC0E              # step $0E
+00E5EA FlowC10              # step $10
+00E602 FlowC12              # step $12
+00E636 FlowC14              # step $14
+00E644 FlowC16              # step $16
+00E656 FlowC18              # step $18
+00E686 FlowC28              # step $28
+00E6AC FlowC2A              # step $2A
+00E6BA FlowC2C              # step $2C
+00E6D6 FlowC30              # step $30
+00E6FC FlowC32              # step $32
+00E70A FlowC34              # step $34
+00E72C FlowC38              # step $38
+00E752 FlowC3A              # step $3A
+00E760 FlowC3C              # step $3C
+00E782 FlowC40              # step $40
+00E7A8 FlowC42              # step $42
+00E7B6 FlowC44              # step $44
+00EFE8 FillShaftRows        # stage 18's shaft, four rows of tile $181
+00F02C ClearShaftBytes      
+00F040 FillShaftTop         
+00F05C ClearShaftTop        
+00E7D8 FlowC70              # step $70
+00E830 FlowC72              # step $72
+00E846 FlowC74              # step $74
+00E858 FlowC76              # step $76
+00E876 FlowC78              # step $78
+00EC38 ShaftDropA           # the camera drops down the shaft (plane A's row drawn)
+00ECAA ShaftDropB           # plane B's camera drops
+00EC86 ShaftDropRowB        
+00E892 FlowC7A              # step $7A
+00E8AA FlowC7C              # step $7C
+00E8C0 FlowC7E              # step $7E
+00EED8 ShaftTilesB          # plane B's tiles offset, its rows set up
+00F08C EndSpeedToZero       # v_scriptEndSpeed to 0 by $800
+00E8DC FlowC80              # step $80
+00EF28 ShaftRowsB           # a row of plane B, then plane A's set up (N at the last)
+00E8FA FlowC82              # step $82
+00E90A FlowC84              # step $84
+00ECCC ShaftRise            # the camera up 6 to y $E200
+00E916 FlowC86              # step $86
+00ECF4 ShaftBob             # the camera bobs about $E200
+00E930 FlowC88              # step $88
+00E95C FlowC8A              # step $8A
+00E9A2 CentreCamera60       # the camera toward x $60, its limits closing
+00ED32 FlyRiseA             # stage 19's fly-up, the camera rises
+00ED7E FlyFollowA           
+00ED9A FlyDropB             
+00EDE0 FlyUpA               
+00EE0A FlyUpB               
+00EE36 FlyUpB2              
+00E9D0 FlowC8C              # step $8C
+00EA06 FlowC8E              # step $8E
+00EA24 FlowC90              # step $90
+00EA3C FlowC92              # step $92
+00EA8C NarrowFollow         # the limits close in by 8, the camera follows
+00EA76 FlowC94              # step $94
+00EAA4 FlowC96              # step $96
+00EF7A FlyPaletteJobs       
+00EABA FlowC98              # step $98
+00EFAC FlyTilesA            
+00EADA FlowC9A              # step $9A
+00EAF2 FlowC9C              # step $9C
+00EB1A FlowC9E              # step $9E
+00EB48 FlowCA0              # step $A0
+00EF4C FlyChunks            # the chunks at $EF58
+
+00FB72 SpaceScroll          # stage 20's line scroll words from the scroll's position
+00FBD8 FloorScroll          # the dive's floor, plane A's bands and plane B's y from the depth
+00FBA8 FloorEase            # the floor's speeds ease, then its words
+00FB3A DriftY               # the camera's y on by the drift, the bands crossed flagged
+00F1EC FlowD02              # step $02
+00F19A FlowD00              # step $00, the space flight set up
+00F218 FlowD04              # step $04
+00F242 FlowD06              # step $06
+00F26C FlowD08              # step $08
+00FD08 FloorTint            # the palette tinted to the floor's level
+00FCF4 FloorTintDown        # the level down on the even frames, the tint
+00F288 FlowD0A              # step $0A, the dive set up
+00F304 FlowD2C              # step $2C, the dive set up again
+00FC8C FloorFarRows         # the floor's far rows' scroll words down from $9F00
+00FD32 FloorNearRows        # the floor's near rows and the rows past the cut
+00F31C FlowD0C              # step $0C
+00F350 FlowD0E              # step $0E, the landing
+00F3E0 FlowD10              # step $10
+00FC74 FloorFarToB          # the far rows into plane B's line scroll
+00F402 FlowD12              # step $12
+00FE68 WallRow              # a row of the wall queued to VRAM $E800 on
+00F42C FlowD14              # step $14
+00F448 FlowD16              # step $16
+00F484 FlowD18              # step $18
+00F4C6 FlowD1A              # step $1A
+00F528 FlowD1C              # step $1C
+00F788 LandScroll           # plane B's camera less the landing and scroll speeds, plane C's row
+00FEC0 LandingLight         # the slot a0 a landing light (type $41C)
+00FEA0 LandingLights        # two landing lights in $DB80 and $DBE0
+00F560 FlowD1E              # step $1E
+00F58E FlowD20              # step $20
+00F5EE FlowD22              # step $22
+00F724 WrapScroll22         # stage 22's scroll, the camera's x within $3F, the chunks redrawn when owed
+00F624 FlowD24              # step $24
+00F662 FlowD2E              # step $2E
+00F67C FlowD26              # step $26
+00F6FA SlowScroll22         # the scroll slows to -10, the end speed to -1
+00F686 FlowD28              # step $28
+00F6A6 FlowD2A              # step $2A
+00F6C4 FlowD30              # step $30
+00F6F4 FlowD32              # step $32
+00F914 PlatformScroll       # stage 22's end, the camera's y by the drift, the sprites' y words
+00F7FA FlowD40              # step $40, the platforms set up
+00F89C FlowD42              # step $42
+00F8B4 FlowD44              # step $44
+00F8D0 FlowD46              # step $46
+00F8EA FlowD48              # step $48
+00F950 Platform             # type $3E0, the platform the player rides, moved up and down
+00F9B6 FlowD4E              # step $4E (never ran)
+00FA0E FlowD50              # step $50
+00FA3A FlowD52              # step $52
+00FA5A FlowD54              # step $54
+00FA84 FlowD62              # step $62
+00FAF8 ParallaxSixteenth    # plane B's x (the camera's less $300) / 16
+00FA94 FlowD78              # step $78
+00FA8A FlowD76              # step $76
+00FAAA FlowD7A              # step $7A
+00FAE0 FlowD7C              # step $7C
+00FAEC FlowD7E              # step $7E
+00FB08 FlowD8A              # step $8A
+00FB1E FlowD8C              # step $8C
+00FEDE LandingLightRun      # type $41C, a landing light's y from the camera's, the player held above
+00F0F0 StageFlowD           # group D's states (the table at $F0FC, from $F19A)
+
+00E3C0 StarsPhase           # the next star pattern's phase (a0) on by its step (a1), its high word
+00E34E StarsTile            # the twinkling stars tile built and queued to VRAM $1BC0
+00DCEE StarsDrift           # the stars tile, plane B's x by the speed at $FF8068
+00DA34 FlowB08              # step $08
+00DAA4 FlowB12              # step $12
+00DBCE FlowB24              # step $24
+00DBF4 FlowB26              # step $26
+00DC88 FlowB2A              # step $2A
+00DC70 FlowB28              # step $28
+00DD0E FlowB34              # step $34
+00DCC0 FlowB2C              # step $2C
+00DD2E FlowB36              # step $36
+00DD5E FlowB38              # step $38
+00DDA6 FlowB3A              # step $3A
+00DDE8 FlowB3C              # step $3C
+00DE00 FlowB3E              # step $3E
+00DE4E FlowB42              # step $42
+00DE44 FlowB40              # step $40
+00DE60 FlowB44              # step $44
+00DE8E FlowB46              # step $46
+00DEA2 FlowB48              # step $48
+00DEAA FlowB4A              # step $4A
+00DECA FlowB4C              # step $4C
+00DEEE FlowB4E              # step $4E
+00DF26 FlowB50              # step $50
+00DF34 FlowB52              # step $52
+00DF3C FlowB54              # step $54
+00DF8E FlowB58              # step $58
+00DF6C FlowB56              # step $56
+00DF92 FlowB5A              # step $5A
+00DFD2 FlowB5C              # step $5C
+00DFDE FlowB5E              # step $5E
+00E084 FlowB62              # step $62
+00E056 FlowB60              # step $60
+00E09A FlowB64              # step $64
+00E110 FlowB68              # step $68
+00E0A2 FlowB66              # step $66
+00E11C FlowB6A              # step $6A
+00E1F2 DescentSprites       # stage 16's descent, the camera's y, the sprites' y words
+00E1C0 FlowB6C              # step $6C
+00E1D6 FlowB70              # step $70
+00E1E8 FlowB72              # step $72
+00E256 FlowB74              # step $74
 
 # ---- the objects' loops and spawns
 019992 RunShots              # the shots' slots ($BFC0-$C620), each one's routine, freed or drawn
@@ -928,6 +1138,25 @@
 0201C8 PutBcd3
 020208 TimeDiff
 0201F4 PutTimeDiff
+01FBEC StageTimes            # the stages' times (the scores screen's state 6), its state, plane B's x
+01FC0E StageTimesState       # the state at $FF9400 (the offsets at $1FC1A)
+01FC26 TimesInit             # state 0, the lines of text built at $FF9450, the totals, the camera placed
+01FDEC TimesDrawLines        # state 2, a line drawn a frame, 10 lines
+01FEAE TimesScrollIn         # state 4, both planes up 2 a frame to y $90
+01FEE2 TimesDrawMore         # state 6, the camera to its end, the lines 11-16 drawn
+01FFAA TimesScroll           # state 8, the camera to its end two steps a frame
+01FFCA TimesScrollStep       # a step up unless there (the line uncovered redrawn)
+01FFF0 TimesArrivalSound     # sound $85 once, within $48 of the end
+020016 TimesInput            # state $A, the pads twice, the highlight
+020024 TimesPadStep          # the pads move the camera (x in stops, y by rows)
+02024A TimesTotals           # the totals of the times, the clear times and the visits (BCD)
+020318 TimesTotalLines       # the totals' three lines of text
+0203E8 PutHms                # seconds (d6) as BCD hours, minutes, seconds at a0 (the table a1)
+02040C BcdToBin              # a BCD byte as a number
+020420 PutBcdByte            # the number d0 as a BCD byte (the table a1) at a0
+02042E TimesRedrawLine       # the line the camera's step uncovers redrawn, the camera moved
+020592 TimesCursorSound      # sound $EF every fourth frame
+0205AE TimesHighlight        # the current stage's line in the blink's colour
 
 # ---- the enemies' shared helpers
 02A092 BlinkTimed
@@ -960,6 +1189,12 @@
 02A804 FlashingSparkFalling
 02A80C FlashingSpark
 02A824 FlipWithFrame
+02A418 Spark88Shake          # the object a spark $88 ($E953C) rising 4, both planes shaken by 4, sound $BC
+02A0BE Pickup424Look         # the slot a0 given type $424's look
+02A0D6 Pickup424Spawn        # a type $424 object in a free slot (Z when found, a0), $40 frames
+02A102 Pickup424             # type $424, shown while +$48 counts down, then deleted
+02A85E FallingPiece174       # the slot a0 a falling piece of type $174, its speeds from the random number
+02A8A2 FallingPiece174Run    # type $174, falls, deleted when its count reaches $80
 02A834 BlinkBySlot
 
 # ---- the enemies' shots
@@ -988,6 +1223,82 @@
 029F24 ScrollLayout18
 029F36 CopyBlocks            # blocks of 64 bytes, work RAM to work RAM
 029F5A ScrollLayoutNone      # an rts (CopyBlocks')
+# ---- the cutscenes and their raster effects
+02690E Object354At           # a type $354 object in slot $C680 at the object's place
+0269E6 Object150At           # a type $150 object in slot $C680 at the object's place (a0)
+026928 Shockwave354          # type $354, the shockwave over plane B (the words at $26938, from $26942)
+026942 Shockwave354Init
+02695C Shockwave354Load
+026980 Shockwave354Start
+0269B4 Shockwave354Run
+0269C4 Shockwave354Wave
+026A00 Shockwave150          # type $150, the same, spreading slower (the words at $26A10, from $26A1A)
+026A1A Shockwave150Init
+026A34 Shockwave150Load
+026A58 Shockwave150Start
+026A8E Shockwave150Run
+026A9E Shockwave150Wave
+026ACE ShockwaveEnd          # the effect off, the object deleted
+026AEE RasterSetup           # the raster effect set up for its state (the words at $26AFE, from $26B08)
+026B08 RasterSetup0
+026B2A RasterSetup2
+026B4C RasterSetup8
+026B6E RasterSetup4
+026BA6 RasterWave            # the raster effect's state 2, the wave's scroll tables
+026BAE RasterWaveB           # state 4
+026BBC RasterWaveC           # state 6
+0274CA RasterWaveWide        # state 8, the wave over lines 4 apart
+026BD6 WaveRamp
+026CCA WaveFill
+026D80 WaveTablesB
+026DB4 WaveTablesC
+026DD6 CopyWaveRows          # the wave buffer's 7 rows to $FF9500
+026DE0 CopyRows32            # d7 + 1 rows of 32 bytes, a1 to a0
+026E4C ShockwaveFlash        # palette entries $E37C, $E3FC by the radius
+026EAC ClearWaveBuffer
+0271BC RasterWaveTables      # the wave's curve by the radius, the lines' scroll words and offsets
+0272A8 ShockwavePatternClear
+0272BE ShockwavePattern150
+027302 ShockwavePattern354
+027376 QueueShockwavePattern # $60 bytes at $FF9400 to VRAM $B3A0
+0273BC ShockwavePatternMask  # the pattern masked by the radius (the longs at $2740E)
+02667C ScaleTiles            # the tiles at a1 scaled column by column into VRAM (the copy list a0)
+026700 ResampleColumn        # one column of pixel pairs at d2 (16.16) scaled by d1 down into a5
+0267CA QueueScaledColumn     # the column's buffer sent by the scale (the list a0)
+0268D8 RunCommandsKeep       # RunCommands, the registers kept
+0268E8 ClearScaleBuffer      # $200 bytes at $FF9800
+0260A2 ShipFloorInit         # the ship cutscene's perspective floor set up
+0260CE ShipFloorFrame        # the floor's rows scaled and queued, its scroll words
+01E76C CutsceneInit          # mode $68, the fade from black, the font, the variant's set-up
+01E7DE CutsceneFrame         # mode $6C, the objects, the variant's frame, the fade's end
+01E83E CutsceneVariantInit   # by $FFA29C (the words at $1E84E, from $1E854)
+01E854 CutsceneVariantFrame  # (the words at $1E864, from $1E86A)
+01E86A ShipInit              # the ship's commands, palettes, HUD values, the floor
+01E8F6 ShipFrame             # the HUD, then the state (the words at $1E912, from $1E924)
+01E924 ShipBegin
+01E9D8 ShipApproach          # state 2, sparks and flares while the ship bobs in
+01E9B0 ShipFade              # state 4, the floor flattens, the palette tints
+01EA22 ShipLand              # state 6, the landing's screen set up
+01EA9A ShipGround            # state 8, the tint fades
+01EAAE ShipWalk              # state $A, the sprites lift, the door opens at $C0
+01EAFA ShipDoor              # state $C, the ship's colours tint down
+01EB2C ShipLiftOff             # state $E, the sprites lift off
+01EB4E ShipDone              # state $10, the stage's graphics, mode $80
+01EB66 ShipSprites           # three rows of ten sprites, drawn
+01EB9E ShipSpriteRow
+01EBB6 ShipBob               # the halves' positions from the phase
+01EC20 ShipTintAll
+01EC2A ShipTint
+01EC34 ShipGroundScroll      # the ground's line scroll from the sine, the sprites' y words
+01ED38 ShipFlares            # two flares (type $274) either side of x $120
+01ED3C ShipFlare
+01ED62 ShipFlareRun          # type $274
+01ED7C ShipSpark             # a rising spark at a random place
+01E996 ShipObject            # the slot a0 a half of the ship (type $10)
+01EDC2 CutsceneWalkInit      # variant 2 (never ran)
+01EE3C CutsceneWalkFrame
+01EE5A CutsceneScaleInit     # variant 4 (never ran)
+01EE66 CutsceneScaleFrame
 026BBA RasterNone            # an rts
 026B8C RasterEffect          # the stage's raster effect (the words at $26B9C, from $26BA6)
 

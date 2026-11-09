@@ -3,4 +3,3 @@
 #include "game.h"
 #include "stubs.h"
 
-STUB void sub_125EE(void) { TAKE(sub_125EE); replay_apply(c); }

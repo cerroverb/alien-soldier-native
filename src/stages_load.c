@@ -151,6 +151,18 @@ void StageGraphics9(void)
     RebaseChunks(0x119BC, 0xA000);
 }
 
+/* $0119C8. Stage 12's, the group 4, the commands at $119FA, then the tiles at $FF9600 scaled
+ * into VRAM from $6000 (ScaleTiles, 16 scales a step apart, the copy list at $FF9400). */
+void StageGraphics12(void)
+{
+    wr16(v_stageGroup, 4);
+    RunCommands(0x0119FAu);
+    wr16(0x8048, 0x6000);
+    wr16(0x804A, 0xF);
+    wr16(0x8046, 1);
+    ScaleTiles(0x9400, 0xFFFF9600u);
+}
+
 /* $011C00. */
 void StageGraphics22(void)
 {
@@ -160,13 +172,13 @@ void StageGraphics22(void)
     StageJobs(0x11C36);
 }
 
-/* $011C14. The same after the resampled tiles (sub_125EE). */
+/* $011C14. The same after the resampled tiles (ResampleStage20Tiles). */
 void StageGraphics20(void)
 {
     wr16(v_stageGroup, 0xC);
     set8(0x8144, 0);
     set8(v_cameraLock, 7);
-    sub_125EE();
+    ResampleStage20Tiles();
     StageJobs(0x11C36);
 }
 
@@ -479,3 +491,121 @@ void StageStart(void) { stage_start(StageSetup); }
 
 /* $01219E. The special one (StageSetupSpecial). */
 void StageStartSpecial(void) { stage_start(StageSetupSpecial); }
+
+/* the words the resampling reuses (the plane drawers' work words) */
+#define RESAMPLE_ROWS  0x8048u            /* word, the rows less one */
+#define RESAMPLE_TILES 0x804Au            /* word, the tiles across a row less one */
+
+/* $01B7DC. A DMA sent at once, `bytes` of RAM at `src` to VRAM `vram` (`length_regs` the two
+ * length register words), the interrupts masked and the Z80 off the bus, the command's two
+ * words kept at v_dmaCommand. Leaves d2 as the 68k does, $80 with the address's top bits. */
+void DmaRamNow(uint32_t src, uint32_t length_regs, uint16_t vram)
+{
+    uint16_t sr = cpu_get_sr();
+    cpu_set_sr(0x2700);
+    while (z80_busreq_bset()) {}
+    vdp_ctrl16(rd16(REG(1)) | 0x10);
+    vdp_ctrl16(0x8F02);
+    vdp_ctrl(length_regs);
+    uint32_t half = src >> 1;
+    wr32(v_scratch, half);
+    uint8_t mid = rd8(v_scratch + 2), top = rd8(v_scratch + 1);
+    vdp_ctrl16((uint16_t)(0x9500 | (half & 0xFF)));
+    vdp_ctrl16((uint16_t)(0x9600 | mid));
+    vdp_ctrl16((uint16_t)(0x9700 | (top & 0x7F)));
+    uint16_t high = (uint16_t)(0x80 | (vram >> 14));
+    reg_d2 = high;
+    wr16(v_dmaCommand, high);
+    wr16(v_dmaCommand + 2, (uint16_t)((vram & 0x3FFF) + 0x4000));
+    vdp_ctrl16(rd16(v_dmaCommand + 2));
+    vdp_ctrl16(rd16(v_dmaCommand));
+    vdp_ctrl16(rd16(REG(1)) & (uint16_t)~0x10);
+    while (!z80_busreq_bclr()) {}
+    cpu_set_sr(sr);
+}
+
+/* $012648. The tiles at v_scratch (RESAMPLE_ROWS + 1 pixel rows of RESAMPLE_TILES + 1 tiles)
+ * laid out at $FF6000 a row at a time with its mirror after it (32 bytes a row), then each row
+ * resampled across (RESAMPLE_ROWS + 1) / 8 rows of 24 tiles at $FF0000, the row's scale (a 16.16
+ * step, a long per row at v_drawWork) walks the 64 pixels, wrapping. */
+void ResampleTiles(void)
+{
+    uint32_t scales = rd32(v_drawWork), src = rd32(v_scratch);
+    uint16_t dst = 0x6000;
+    uint16_t d6 = 0;
+    uint16_t rows = rd16(RESAMPLE_ROWS);
+    uint16_t tiles = rd16(RESAMPLE_TILES);
+    uint16_t pitch = (uint16_t)((tiles + 1) << 5);
+    for (int r = rows; r >= 0; r--) {
+        for (int t = tiles; t >= 0; t--) {
+            wr32(dst, bus_rd32(src + (uint32_t)(int32_t)(int16_t)d6));
+            dst += 4;
+            d6 += 0x20;
+        }
+        uint16_t from = dst;
+        for (int k = (tiles + 1) * 4 - 1; k >= 0; k--) {
+            from--;
+            uint8_t b = rd8(from);
+            wr8(dst++, (uint8_t)((b >> 4) + (b << 4)));
+        }
+        d6 = (uint16_t)(d6 - pitch + 4);
+        if (!(d6 & 0x1C)) d6 = (uint16_t)(d6 + pitch - 0x20);
+    }
+    uint16_t buf = 0x6000;
+    uint16_t out = 0;
+    uint32_t wrap = (uint32_t)((tiles + 1) << 3) << 16;
+    for (int g = (int16_t)rows >> 3; g >= 0; g--) {
+        for (int r = 7; r >= 0; r--) {
+            uint32_t step = rd32((uint16_t)scales);
+            scales += 4;
+            uint32_t pos = 0;          /* d4, the position, swapped so its integer part is the low word */
+            for (int t = 0x17; t >= 0; t--) {
+                for (int k = 3; k >= 0; k--) {
+                    uint8_t hi = rd8((uint16_t)(buf + (uint16_t)pos));
+                    if (pos & 0x80000000u) hi = (uint8_t)(hi << 4);
+                    hi &= 0xF0;
+                    pos = (pos >> 16) | (pos << 16);
+                    pos += step;
+                    if ((int32_t)(pos - wrap) >= 0) pos -= wrap;
+                    wr8(out, hi);
+                    pos = (pos >> 16) | (pos << 16);
+                    uint8_t lo = rd8((uint16_t)(buf + (uint16_t)pos));
+                    if (!(pos & 0x80000000u)) lo = (uint8_t)((int8_t)lo >> 4);
+                    lo &= 0xF;
+                    pos = (pos >> 16) | (pos << 16);
+                    pos += step;
+                    if ((int32_t)(pos - wrap) >= 0) pos -= wrap;
+                    wr8(out, rd8(out) | lo);
+                    out++;
+                    pos = (pos >> 16) | (pos << 16);
+                }
+                out += 0x1C;
+            }
+            out = (uint16_t)(out - 0x2FC);
+            buf = (uint16_t)(buf + (wrap >> 16));
+        }
+        out += 0x2E0;
+    }
+    reg_d2 = (reg_d2 & 0xFFFF0000u) | 0xFFFF;
+}
+
+/* $0125EE. Stage 20's tiles, 96 row scales at $FF9800 ($600000 / ($2000 + $1A0 n), times $100),
+ * the 96 rows of 4 tiles at $1C09B2 resampled (ResampleTiles) and the $2400 bytes made sent to
+ * VRAM $3C00 at once. */
+void ResampleStage20Tiles(void)
+{
+    uint16_t at = 0x9800, d1 = 0x2000;
+    for (int k = 95; k >= 0; k--) {
+        uint32_t q = 0x600000u / d1;
+        wr32(at, (uint32_t)((int32_t)(int16_t)q << 8));
+        at += 4;
+        d1 += 0x1A0;
+    }
+    wr32(v_scratch, 0x1C09B2u);
+    wr32(v_drawWork, 0xFFFF9800u);
+    wr16(RESAMPLE_ROWS, 0x5F);
+    wr16(RESAMPLE_TILES, 3);
+    ResampleTiles();
+    DmaRamNow(0xFFFF0000u, 0x93009412u, 0x3C00);
+}
+

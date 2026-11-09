@@ -836,13 +836,13 @@ void JampanState5A(uint16_t obj)
     next_state(obj);
 }
 
-/* $049EEC. State $5C, every object but the head and the remains cleared, sub_269E6's object,
+/* $049EEC. State $5C, every object but the head and the remains cleared, Object150At's object,
  * plane A's scroll mode 4. */
 void JampanState5C(uint16_t obj)
 {
     JampanTint(obj);
     ClearObjectsBut(0x218, 0x23C);
-    sub_269E6(obj);
+    Object150At(obj);
     wr8(v_scrollModeA, 4);
     next_state(obj);
 }

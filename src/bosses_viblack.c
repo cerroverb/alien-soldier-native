@@ -274,7 +274,7 @@ void ViblackPuff(void)
 }
 
 /* $0441EC. Every other frame a piece falling from the boss (-8..7 both ways), one in eight a
- * sub_2A85E object, else a spark (Spark88, $E953C rising 3, or with bit 0 of the random word
+ * FallingPiece174 object, else a spark (Spark88, $E953C rising 3, or with bit 0 of the random word
  * $E96FC still) thrown 8 times the random word, its bucket $C or $14. */
 void ViblackDebrisFall(uint16_t obj)
 {
@@ -282,7 +282,7 @@ void ViblackDebrisFall(uint16_t obj)
     uint16_t slot, type;
     if (!FreeSlot28Down(&slot, &type)) return;
     if (!(rd16(v_random) & 7)) {
-        sub_2A85E(slot);
+        FallingPiece174(slot);
     } else {
         Spark88(slot);
         wr32(slot + 0x18, (uint32_t)((int32_t)(int16_t)rd16(v_random) << 3));

@@ -5,21 +5,8 @@
 #include "native.h"
 
 #define MISSING(name) void name(void) { call68k_missing(SYM_##name); }
-uint16_t sub_269E6(uint16_t obj) { call_object_missing(SYM_sub_269E6, obj); return 0; }
-void sub_0E288(uint16_t x, uint16_t y) { (void)x; (void)y; call68k_missing(SYM_sub_0E288); }
-void sub_0E28A(uint8_t bucket, uint16_t x, uint16_t y) { (void)bucket; (void)x; (void)y; call68k_missing(SYM_sub_0E28A); }
-void sub_2690E(uint16_t obj) { call_object_missing(SYM_sub_2690E, obj); }
 void sub_2AFDE(uint16_t slot, uint16_t obj, uint16_t angle, uint16_t dx, uint16_t dy) { (void)slot; (void)angle; (void)dx; (void)dy; call_object_missing(SYM_sub_2AFDE, obj); }
 void sub_2B60C(uint16_t slot, uint16_t obj, uint16_t dx, uint16_t dy) { (void)slot; (void)dx; (void)dy; call_object_missing(SYM_sub_2B60C, obj); }
-void sub_2A0BE(uint16_t a0) { (void)a0; call68k_missing(SYM_sub_2A0BE); }
-int sub_2A0D6(uint16_t *a0) { (void)a0; call68k_missing(SYM_sub_2A0D6); return 0; }
-int sub_0E2F6(uint16_t angle, uint16_t x, uint16_t y) { (void)angle; (void)x; (void)y; call68k_missing(SYM_sub_0E2F6); return 0; }
-void sub_2A85E(uint16_t slot) { (void)slot; call68k_missing(SYM_sub_2A85E); }
+void sub_1B78C(uint16_t src, uint16_t vram, uint16_t cmd, uint32_t regs) { (void)src; (void)vram; (void)cmd; (void)regs; call68k_missing(SYM_sub_1B78C); }
 #define MISSING_OBJ(name) void name(uint16_t obj) { call_object_missing(SYM_##name, obj); }
 
-MISSING(sub_0F752)
-MISSING(sub_0EF4C)
-void sub_1B78C(uint16_t src, uint16_t vram, uint16_t cmd, uint32_t regs) { (void)src; (void)vram; (void)cmd; (void)regs; call68k_missing(SYM_sub_1B78C); }
-MISSING(sub_1FBEC)
-MISSING(sub_125EE)
-MISSING_OBJ(sub_2A418)

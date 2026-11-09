@@ -28,6 +28,7 @@ uint16_t SinCos(uint16_t angle, uint16_t *d1);                       /* $008618 
 
 /* ---- the palette's cycles and effects in a stage (ui_palette.c) ---- */
 void TintList(uint16_t level, uint32_t *list);                       /* $003E5A d0.w -> a2 */
+void TintListBy(uint32_t *list, uint16_t red, uint16_t green, uint16_t blue);   /* ($003E5E, inside TintList) */
 int FadeListTowards(uint16_t target, uint32_t *list);                /* $003F3E d0.w -> !Z, a2 */
 int FadeListToColours(uint32_t list, uint32_t colours);              /* $003FB6 a2, a3 -> !Z */
 void TintByLevel(void);                                              /* $004030 */
@@ -88,6 +89,11 @@ void PaletteFromList(uint32_t lists);                                /* $00B900 
 
 /* ---- pieces of the screens between the stages (ui_screens.c) ---- */
 void DrawSpriteGrid(void);                                           /* $00769A */
+void TimedBurst(uint16_t obj);                                       /* $009274 a5 */
+void PausingFall(uint16_t obj);                                      /* $0092AE a5 */
+void PausingFall0(uint16_t obj);                                     /* $0092C2 a5 */
+void PausingFall2(uint16_t obj);                                     /* $0092F8 a5 */
+void PausingFall4(uint16_t obj);                                     /* $00930E a5 */
 void MaskFill(void);                                                 /* $0077BA */
 uint16_t MaskBit(uint16_t i, uint32_t *word, uint32_t *command);     /* $007988 d0.w -> d2.w, a2, d6 */
 void MaskHide(void);                                                 /* $0078C0 */
@@ -116,6 +122,9 @@ void QueueRowDmaTo(uint16_t count, uint16_t vram);                   /* $00A00E 
 void OptionsFlash(void);                                             /* $00A168 */
 void OptionsCursor(uint16_t x, uint16_t y, uint32_t script);         /* $00A346 d0.w, d1.w, d2 */
 void OptionsNone(void);                                              /* $00A368 */
+void OptionsExtraInit(void);                                         /* $009DD0 */
+void OptionsExtra(void);                                             /* $009E88 */
+void OptionsExtraInput(void);                                        /* $009EF6 */
 
 /* ---- the password screen (ui_options.c) ---- */
 void PasswordInit(void);                                             /* $00A3A0 */

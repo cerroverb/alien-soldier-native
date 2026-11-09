@@ -55,7 +55,16 @@ WORD_TABLES = [(0x00A9A2, 48, 0x00AA02),
                (0x0549F2, 8, 0x054A02), (0x054B98, 32, 0x054BD8), (0x0555E6, 9, 0x0555F8),
                (0x0557BA, 19, 0x0557E0), (0x0569F0, 11, 0x056A06), (0x057194, 3, 0x05719A),
                (0x0574F8, 11, 0x05750E), (0x057F1E, 12, 0x057F36), (0x058C94, 3, 0x058C9A),
-               (0x05903E, 3, 0x059044), (0x059442, 15, 0x059460)]
+               (0x05903E, 3, 0x059044), (0x059442, 15, 0x059460),
+               # the ship cutscene's variants and states ($1E84E, $1E864, $1E912), the cutscene
+               # objects' states ($26938, $26A10, $26AFE) and the raster effects ($26B9C)
+               (0x01E84E, 3, 0x01E854), (0x01E864, 3, 0x01E86A), (0x01E912, 9, 0x01E924),
+               (0x026938, 5, 0x026942), (0x026A10, 5, 0x026A1A), (0x026AFE, 5, 0x026B08),
+               (0x026B9C, 5, 0x026BA6),
+               # the stage flows C ($E438) and D ($F0FC)
+               (0x00E438, 82, 0x00E4DC), (0x00F0FC, 79, 0x00F19A),
+               # the stage flows A ($C84A) and B ($D95C)
+               (0x00C84A, 60, 0x00C8C2), (0x00D95C, 59, 0x00D9D2)]
 
 
 def code_table_entries(rom):

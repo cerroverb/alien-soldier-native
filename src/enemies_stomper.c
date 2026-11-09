@@ -556,8 +556,8 @@ void StomperDeathFade(uint16_t obj)
     wr16(v_camBY, 0xFFD0);
     wr8(v_scrollModeA, 4);
     ClearObjectsBut(0xB4, 0x12C);
-    sub_2690E(obj);
-    uint16_t a0 = 0xC680;   /* (a0, the object sub_2690E made) */
+    Object354At(obj);
+    uint16_t a0 = 0xC680;   /* (a0, the object Object354At made) */
     wr16(O(a0, 0x10), (uint16_t)(rd16(O(obj, 0x10)) - 0x18));
     wr16(O(a0, 0x14), (uint16_t)(rd16(O(obj, 0x14)) - 0x10));
 }

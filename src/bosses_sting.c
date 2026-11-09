@@ -703,7 +703,7 @@ void StingDefeatFade(uint16_t obj)
         wr8(obj + 0x4A, (uint8_t)(rd8(obj + 0x4A) + 8));
         if (rd8(obj + 0x4A)) return;
         ClearObjectsBut(0x1EC, 0);
-        uint16_t a0 = sub_269E6(obj);
+        uint16_t a0 = Object150At(obj);
         wr16(v_scrollShift, 0);
         wr32(obj + 0x1C, 0);
         wr16(a0 + 0x14, rd16(a0 + 0x14) + 0x38);

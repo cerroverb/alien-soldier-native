@@ -358,7 +358,7 @@ void SevenForceState28(uint16_t obj)
     }
     addw(O(obj, 0x4A), -1);
     if (!w(obj, 0x4A)) {
-        sub_0EF4C();
+        FlyChunks();
     } else if ((int16_t)w(obj, 0x4A) >= 0) {
         SevenForceTintLines2(obj);
         return;
