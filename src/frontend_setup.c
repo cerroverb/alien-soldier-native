@@ -5,10 +5,10 @@
 
 #define SETUP_STATE 0xA29Cu              /* word, the screen's state, an index times 2 */
 
-/* (the code at $011256, in sub_1127E's routine) The font's tiles ($0ED7A4) to VRAM $2000 by a
- * DMA made at once, the Z80's bus held, with the interrupts masked, the DMA's words built under
- * the queue's head, then written to the VDP. */
-static void FontDma(void)
+/* ($011256, inside LoadGameTiles) The font's tiles ($0ED7A4) to VRAM $2000 by a DMA made at
+ * once, the Z80's bus held, with the interrupts masked, the DMA's words built under the queue's
+ * head, then written to the VDP. */
+void FontDma(void)
 {
     uint16_t q = rd16(v_dmaQueue);
     q -= 2; wr16(q, 0x80);

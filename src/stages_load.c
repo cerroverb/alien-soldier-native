@@ -151,6 +151,18 @@ void StageGraphics9(void)
     RebaseChunks(0x119BC, 0xA000);
 }
 
+/* $0119C8. Stage 12's, the group 4, the commands at $119FA, then the tiles at $FF9600 scaled
+ * into VRAM from $6000 (ScaleTiles, 16 scales a step apart, the copy list at $FF9400). */
+void StageGraphics12(void)
+{
+    wr16(v_stageGroup, 4);
+    RunCommands(0x0119FAu);
+    wr16(0x8048, 0x6000);
+    wr16(0x804A, 0xF);
+    wr16(0x8046, 1);
+    ScaleTiles(0x9400, 0xFFFF9600u);
+}
+
 /* $011C00. */
 void StageGraphics22(void)
 {

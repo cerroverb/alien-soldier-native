@@ -48,7 +48,9 @@ WORD_TABLES = [(0x00A9A2, 48, 0x00AA02),
                # objects' states ($26938, $26A10, $26AFE) and the raster effects ($26B9C)
                (0x01E84E, 3, 0x01E854), (0x01E864, 3, 0x01E86A), (0x01E912, 9, 0x01E924),
                (0x026938, 5, 0x026942), (0x026A10, 5, 0x026A1A), (0x026AFE, 5, 0x026B08),
-               (0x026B9C, 5, 0x026BA6)]
+               (0x026B9C, 5, 0x026BA6),
+               # the stage flows C ($E438) and D ($F0FC)
+               (0x00E438, 82, 0x00E4DC), (0x00F0FC, 79, 0x00F19A)]
 
 
 def code_table_entries(rom):

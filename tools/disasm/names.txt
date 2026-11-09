@@ -431,6 +431,7 @@
 012648 ResampleTiles         # the rows at v_scratch laid out with their mirrors at $FF6000, resampled to $FF0000 by the scales at v_drawWork
 01B7DC DmaRamNow             # a DMA sent at once, RAM a0 to VRAM d5 (d4 the length registers)
 03C110 ClearPriorityBits     # the priority bit cleared from the map buffers' words at $FF4020, $FF4AC0, $FF4360, $FF4400
+0119C8 StageGraphics12      # stage 12's, the group 4, its commands, its tiles scaled (ScaleTiles)
 012734 StageJobs             # a job list, run at once in some modes, else in the background
 01176A LoadCommonGraphics
 011722 LoadStageGraphics     # the common graphics, then the stage's (v_stage)
@@ -1022,6 +1023,79 @@
 # ---- the cutscenes and their raster effects
 02690E Object354At           # a type $354 object in slot $C680 at the object's place
 0269E6 Object150At           # a type $150 object in slot $C680 at the object's place (a0)
+026928 Shockwave354          # type $354, the shockwave over plane B (the words at $26938, from $26942)
+026942 Shockwave354Init
+02695C Shockwave354Load
+026980 Shockwave354Start
+0269B4 Shockwave354Run
+0269C4 Shockwave354Wave
+026A00 Shockwave150          # type $150, the same, spreading slower (the words at $26A10, from $26A1A)
+026A1A Shockwave150Init
+026A34 Shockwave150Load
+026A58 Shockwave150Start
+026A8E Shockwave150Run
+026A9E Shockwave150Wave
+026ACE ShockwaveEnd          # the effect off, the object deleted
+026AEE RasterSetup           # the raster effect set up for its state (the words at $26AFE, from $26B08)
+026B08 RasterSetup0
+026B2A RasterSetup2
+026B4C RasterSetup8
+026B6E RasterSetup4
+026BA6 RasterWave            # the raster effect's state 2, the wave's scroll tables
+026BAE RasterWaveB           # state 4
+026BBC RasterWaveC           # state 6
+0274CA RasterWaveWide        # state 8, the wave over lines 4 apart
+026BD6 WaveRamp
+026CCA WaveFill
+026D80 WaveTablesB
+026DB4 WaveTablesC
+026DD6 CopyWaveRows          # the wave buffer's 7 rows to $FF9500
+026DE0 CopyRows32            # d7 + 1 rows of 32 bytes, a1 to a0
+026E4C ShockwaveFlash        # palette entries $E37C, $E3FC by the radius
+026EAC ClearWaveBuffer
+0271BC RasterWaveTables      # the wave's curve by the radius, the lines' scroll words and offsets
+0272A8 ShockwavePatternClear
+0272BE ShockwavePattern150
+027302 ShockwavePattern354
+027376 QueueShockwavePattern # $60 bytes at $FF9400 to VRAM $B3A0
+0273BC ShockwavePatternMask  # the pattern masked by the radius (the longs at $2740E)
+02667C ScaleTiles            # the tiles at a1 scaled column by column into VRAM (the copy list a0)
+026700 ResampleColumn        # one column of pixel pairs at d2 (16.16) scaled by d1 down into a5
+0267CA QueueScaledColumn     # the column's buffer sent by the scale (the list a0)
+0268D8 RunCommandsKeep       # RunCommands, the registers kept
+0268E8 ClearScaleBuffer      # $200 bytes at $FF9800
+0260A2 ShipFloorInit         # the ship cutscene's perspective floor set up
+0260CE ShipFloorFrame        # the floor's rows scaled and queued, its scroll words
+01E76C CutsceneInit          # mode $68, the fade from black, the font, the variant's set-up
+01E7DE CutsceneFrame         # mode $6C, the objects, the variant's frame, the fade's end
+01E83E CutsceneVariantInit   # by $FFA29C (the words at $1E84E, from $1E854)
+01E854 CutsceneVariantFrame  # (the words at $1E864, from $1E86A)
+01E86A ShipInit              # the ship's commands, palettes, HUD values, the floor
+01E8F6 ShipFrame             # the HUD, then the state (the words at $1E912, from $1E924)
+01E924 ShipBegin
+01E9D8 ShipApproach          # state 2, sparks and flares while the ship bobs in
+01E9B0 ShipFade              # state 4, the floor flattens, the palette tints
+01EA22 ShipLand              # state 6, the landing's screen set up
+01EA9A ShipGround            # state 8, the tint fades
+01EAAE ShipWalk              # state $A, the sprites lift, the door opens at $C0
+01EAFA ShipDoor              # state $C, the ship's colours tint down
+01EB2C ShipLiftOff             # state $E, the sprites lift off
+01EB4E ShipDone              # state $10, the stage's graphics, mode $80
+01EB66 ShipSprites           # three rows of ten sprites, drawn
+01EB9E ShipSpriteRow
+01EBB6 ShipBob               # the halves' positions from the phase
+01EC20 ShipTintAll
+01EC2A ShipTint
+01EC34 ShipGroundScroll      # the ground's line scroll from the sine, the sprites' y words
+01ED38 ShipFlares            # two flares (type $274) either side of x $120
+01ED3C ShipFlare
+01ED62 ShipFlareRun          # type $274
+01ED7C ShipSpark             # a rising spark at a random place
+01E996 ShipObject            # the slot a0 a half of the ship (type $10)
+01EDC2 CutsceneWalkInit      # variant 2 (never ran)
+01EE3C CutsceneWalkFrame
+01EE5A CutsceneScaleInit     # variant 4 (never ran)
+01EE66 CutsceneScaleFrame
 026BBA RasterNone            # an rts
 026B8C RasterEffect          # the stage's raster effect (the words at $26B9C, from $26BA6)
 

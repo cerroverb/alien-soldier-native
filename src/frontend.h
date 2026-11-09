@@ -149,6 +149,81 @@ void FallingPiece174Run(uint16_t obj);                               /* $02A8A2 
 /* ---- the cutscenes and their raster effects (frontend_cutscene.c) ---- */
 void Object354At(uint16_t obj);                                      /* $02690E a5 */
 uint16_t Object150At(uint16_t obj);                                  /* $0269E6 a5 -> a0 */
+void QueueShockwavePattern(void);                                    /* $027376 */
+void ShockwavePatternClear(void);                                    /* $0272A8 */
+void ShockwavePattern150(void);                                      /* $0272BE */
+void ShockwavePattern354(void);                                      /* $027302 */
+void ShockwavePatternMask(void);                                     /* $0273BC */
+void ShockwaveFlash(void);                                           /* $026E4C */
+void ShockwaveEnd(uint16_t obj);                                     /* $026ACE a5 */
+void Shockwave354(uint16_t obj);                                     /* $026928 a5 */
+void Shockwave354Init(uint16_t obj);                                 /* $026942 a5 */
+void Shockwave354Load(uint16_t obj);                                 /* $02695C a5 */
+void Shockwave354Start(uint16_t obj);                                /* $026980 a5 */
+void Shockwave354Run(uint16_t obj);                                  /* $0269B4 a5 */
+void Shockwave354Wave(uint16_t obj);                                 /* $0269C4 a5 */
+void Shockwave150(uint16_t obj);                                     /* $026A00 a5 */
+void Shockwave150Init(uint16_t obj);                                 /* $026A1A a5 */
+void Shockwave150Load(uint16_t obj);                                 /* $026A34 a5 */
+void Shockwave150Start(uint16_t obj);                                /* $026A58 a5 */
+void Shockwave150Run(uint16_t obj);                                  /* $026A8E a5 */
+void Shockwave150Wave(uint16_t obj);                                 /* $026A9E a5 */
+void RasterSetup(void);                                              /* $026AEE */
+void RasterSetup0(void);                                             /* $026B08 */
+void RasterSetup2(void);                                             /* $026B2A */
+void RasterSetup8(void);                                             /* $026B4C */
+void RasterSetup4(void);                                             /* $026B6E */
+void CopyRows32(uint16_t to, uint16_t from, uint16_t n);             /* $026DE0 a0, a1, d7.w */
+void CopyWaveRows(void);                                             /* $026DD6 */
+void RasterWaveTables(void);                                         /* $0271BC */
+void RasterWave(void);                                               /* $026BA6 */
+void RasterWaveWide(void);                                           /* $0274CA */
+void ClearWaveBuffer(void);                                          /* $026EAC */
+void WaveRamp(void);                                                 /* $026BD6 */
+void WaveTablesB(void);                                              /* $026D80 */
+void WaveTablesC(void);                                              /* $026DB4 */
+void WaveFill(void);                                                 /* $026CCA */
+void RasterWaveB(void);                                              /* $026BAE */
+void RasterWaveC(void);                                              /* $026BBC */
+void ClearScaleBuffer(void);                                         /* $0268E8 */
+void RunCommandsKeep(uint16_t list);                                 /* $0268D8 a0 */
+void QueueScaledColumn(uint16_t list);                               /* $0267CA a0 */
+uint32_t ResampleColumn(uint32_t src, uint16_t *dst, uint32_t step, uint32_t row_step, uint32_t pos);   /* $026700 a1, d0, d1, d2 -> d2, a5 */
+void ScaleTiles(uint16_t list, uint32_t src);                        /* $02667C a0, a1 */
+void ShipFloorInit(void);                                            /* $0260A2 */
+void ShipFloorFrame(void);                                           /* $0260CE */
+void ShipObject(uint16_t slot);                                      /* $01E996 a0 */
+void ShipSpriteRow(uint16_t *at, uint16_t tile, uint16_t size, uint16_t y);   /* $01EB9E d0.w, d1.w, d3.w -> a0 */
+void ShipSprites(void);                                              /* $01EB66 */
+void ShipBob(void);                                                  /* $01EBB6 */
+void ShipTint(uint16_t pal, uint16_t which, uint16_t count);         /* $01EC2A a0, d7.w, d5.w */
+void ShipTintAll(void);                                              /* $01EC20 */
+void ShipGroundScroll(void);                                         /* $01EC34 */
+void ShipFlare(uint16_t dx);                                         /* $01ED3C d7.w */
+void ShipFlares(uint16_t dx);                                        /* $01ED38 d7.w */
+void ShipFlareRun(uint16_t obj);                                     /* $01ED62 a5 */
+void ShipSpark(void);                                                /* $01ED7C */
+void ShipBegin(void);                                                /* $01E924 */
+void ShipApproach(void);                                             /* $01E9D8 */
+void ShipFade(void);                                                 /* $01E9B0 */
+void ShipLand(void);                                                 /* $01EA22 */
+void ShipGround(void);                                               /* $01EA9A */
+void ShipWalk(void);                                                 /* $01EAAE */
+void ShipDoor(void);                                                 /* $01EAFA */
+void ShipLiftOff(void);                                                /* $01EB2C */
+void ShipDone(void);                                                 /* $01EB4E */
+void ShipFrame(void);                                                /* $01E8F6 */
+void ShipInit(void);                                                 /* $01E86A */
+void CutsceneWalkInit(void);                                         /* $01EDC2 */
+void CutsceneWalkFrame(void);                                        /* $01EE3C */
+void CutsceneScaleInit(void);                                        /* $01EE5A */
+void CutsceneScaleFrame(void);                                       /* $01EE66 */
+void CutsceneVariantInit(void);                                      /* $01E83E */
+void CutsceneVariantFrame(void);                                     /* $01E854 */
+void CutsceneInit(void);                                             /* $01E76C */
+void CutsceneFrame(void);                                            /* $01E7DE */
+void EnterStage(void);                                               /* ($01E3DE, inside StageIntro) */
+void FontDma(void);                                                  /* ($011256, inside LoadGameTiles) */
 
 /* ---- the enemies' shots (frontend_shots.c) ---- */
 void ReleaseHolders(uint16_t obj);                                   /* $02A8BA a5 */
