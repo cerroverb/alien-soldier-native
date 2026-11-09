@@ -16,6 +16,7 @@ void sub_2A85E(uint16_t slot) { (void)slot; call68k_missing(SYM_sub_2A85E); }
 #define MISSING_OBJ(name) void name(uint16_t obj) { call_object_missing(SYM_##name, obj); }
 
 MISSING(sub_0F752)
+MISSING(sub_0EF4C)
 MISSING(sub_1FBEC)
 MISSING(sub_125EE)
 MISSING(sub_3C110)

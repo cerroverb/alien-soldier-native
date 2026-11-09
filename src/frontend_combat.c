@@ -8,6 +8,30 @@
 #define FLIP_BITS 0x8092u                /* word, the flip bits of this frame (MoveObjects) */
 #define DEBRIS_TIMER 0x809Eu             /* word, frames to the next debris' sound */
 
+/* $02A03C (reached by a jump, inside its callers' routines). An afterimage of `from` in `slot`
+ * a blinking object (type $480, BlinkTimed) for `frames` frames shown on `blink`'s frames, at
+ * its place with its attributes, its +$20 and bits 7 and 15 of its flags, its frame (a still
+ * picture's words when bit 6 is clear, never run). */
+void SpawnGhost(uint16_t slot, uint16_t from, uint16_t frames, uint16_t blink)
+{
+    uint8_t d2 = rd8((uint16_t)(from + 0x20));
+    reg_d2 = (reg_d2 & 0xFFFFFF00u) | d2;
+    wr16(slot, 0x480);
+    wr16((uint16_t)(slot + 2), (uint16_t)((rd16((uint16_t)(from + 2)) & 0xC080) | 0x100));
+    wr16((uint16_t)(slot + 0x10), rd16((uint16_t)(from + 0x10)));
+    wr16((uint16_t)(slot + 0x14), rd16((uint16_t)(from + 0x14)));
+    wr16((uint16_t)(slot + 0xE), rd16((uint16_t)(from + 0xE)));
+    wr8((uint16_t)(slot + 0x20), d2);
+    wr16((uint16_t)(slot + 0x48), frames);
+    wr16((uint16_t)(slot + 0x4A), blink);
+    if (!bit8((uint16_t)(slot + 2), 6)) {
+        wr16((uint16_t)(slot + 8), rd16((uint16_t)(from + 8)));
+        wr16((uint16_t)(slot + 0xA), rd16((uint16_t)(from + 0xA)));
+        return;
+    }
+    wr32((uint16_t)(slot + 8), rd32((uint16_t)(from + 8)));
+}
+
 /* $02A092. A blinking object, +$48 frames, then deleted, shown on the frames whose bit 0 is
  * +$4A's. */
 void BlinkTimed(uint16_t obj)
