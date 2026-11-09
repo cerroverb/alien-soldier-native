@@ -1886,24 +1886,24 @@
 #define SYM_DartDie 0x033EA2u
 #define SYM_DartBurst 0x033EBEu
 #define SYM_DartSpark 0x033F06u
-#define SYM_sub_33F30 0x033F30u
-#define SYM_sub_33F56 0x033F56u
-#define SYM_sub_33F84 0x033F84u
-#define SYM_sub_34028 0x034028u
-#define SYM_sub_34040 0x034040u
-#define SYM_sub_340B0 0x0340B0u
-#define SYM_sub_340DA 0x0340DAu
-#define SYM_sub_34178 0x034178u
-#define SYM_sub_34198 0x034198u
-#define SYM_sub_34270 0x034270u
-#define SYM_sub_34274 0x034274u
-#define SYM_sub_3429E 0x03429Eu
-#define SYM_sub_342BE 0x0342BEu
-#define SYM_sub_342D6 0x0342D6u
-#define SYM_sub_342F6 0x0342F6u
-#define SYM_sub_34340 0x034340u
-#define SYM_sub_3439C 0x03439Cu
-#define SYM_sub_343AA 0x0343AAu
+#define SYM_OrbRing 0x033F30u
+#define SYM_OrbRingSound 0x033F56u
+#define SYM_OrbRingDeath 0x033F84u
+#define SYM_OrbRingHit 0x034028u
+#define SYM_OrbRingSpin 0x034040u
+#define SYM_OrbRingBob 0x0340B0u
+#define SYM_OrbRingPlace 0x0340DAu
+#define SYM_OrbRingState 0x034178u
+#define SYM_OrbRingInit 0x034198u
+#define SYM_OrbRingNone 0x034270u
+#define SYM_OrbRingStart 0x034274u
+#define SYM_OrbRingArrive 0x03429Eu
+#define SYM_OrbRingTilt 0x0342BEu
+#define SYM_OrbRingWait 0x0342D6u
+#define SYM_OrbRingFire 0x0342F6u
+#define SYM_OrbRingSlow 0x034340u
+#define SYM_OrbRingPause 0x03439Cu
+#define SYM_OrbRingSpeedUp 0x0343AAu
 #define SYM_MetaUpdate 0x0343CEu
 #define SYM_MetaUpdateFrom 0x0343D6u
 #define SYM_MetaUpdate4 0x0343DEu
@@ -2079,43 +2079,43 @@
 #define SYM_StomperAnglesSet 0x0392C6u
 #define SYM_StomperLayoutRow 0x0393A6u
 #define SYM_StomperChunks 0x0393BEu
-#define SYM_sub_394D8 0x0394D8u
-#define SYM_sub_3954C 0x03954Cu
-#define SYM_sub_39572 0x039572u
-#define SYM_sub_396D2 0x0396D2u
-#define SYM_sub_39720 0x039720u
-#define SYM_sub_39758 0x039758u
-#define SYM_sub_397C4 0x0397C4u
-#define SYM_sub_3987C 0x03987Cu
-#define SYM_sub_3989E 0x03989Eu
-#define SYM_sub_398B4 0x0398B4u
-#define SYM_sub_398FE 0x0398FEu
-#define SYM_sub_399A8 0x0399A8u
-#define SYM_sub_399E8 0x0399E8u
-#define SYM_sub_39A6A 0x039A6Au
-#define SYM_sub_39A8A 0x039A8Au
-#define SYM_sub_39ABE 0x039ABEu
-#define SYM_sub_39B04 0x039B04u
-#define SYM_sub_39B38 0x039B38u
-#define SYM_sub_39B70 0x039B70u
-#define SYM_sub_39C4C 0x039C4Cu
-#define SYM_sub_39CAE 0x039CAEu
-#define SYM_sub_39D02 0x039D02u
-#define SYM_sub_39D44 0x039D44u
-#define SYM_sub_39DEA 0x039DEAu
-#define SYM_sub_39E20 0x039E20u
-#define SYM_sub_39E5A 0x039E5Au
-#define SYM_sub_39E5E 0x039E5Eu
-#define SYM_sub_39E76 0x039E76u
-#define SYM_sub_39E90 0x039E90u
-#define SYM_sub_39EC0 0x039EC0u
-#define SYM_sub_39F20 0x039F20u
-#define SYM_sub_39F3A 0x039F3Au
-#define SYM_sub_39FF6 0x039FF6u
-#define SYM_sub_3A010 0x03A010u
-#define SYM_sub_3A122 0x03A122u
-#define SYM_sub_3A172 0x03A172u
-#define SYM_sub_3A2CC 0x03A2CCu
+#define SYM_Flail 0x0394D8u
+#define SYM_FlailClear 0x03954Cu
+#define SYM_FlailBuild 0x039572u
+#define SYM_FlailWalkIn 0x0396D2u
+#define SYM_FlailIntro 0x039720u
+#define SYM_FlailIntroMessage 0x039758u
+#define SYM_FlailDie 0x0397C4u
+#define SYM_FlailDeathFlash 0x03987Cu
+#define SYM_FlailFade 0x03989Eu
+#define SYM_FlailGone 0x0398B4u
+#define SYM_FlailIdle 0x0398FEu
+#define SYM_FlailTired 0x0399A8u
+#define SYM_FlailWalk 0x0399E8u
+#define SYM_FlailJumpStart 0x039A6Au
+#define SYM_FlailCrouch 0x039A8Au
+#define SYM_FlailJump 0x039ABEu
+#define SYM_FlailCrouchPose 0x039B04u
+#define SYM_FlailWindUp 0x039B38u
+#define SYM_FlailDash 0x039B70u
+#define SYM_FlailSpin 0x039C4Cu
+#define SYM_FlailSpinEnd 0x039CAEu
+#define SYM_FlailLeapPose 0x039D02u
+#define SYM_FlailLeap 0x039D44u
+#define SYM_FlailLand 0x039DEAu
+#define SYM_FlailWalkPose 0x039E20u
+#define SYM_FlailUpdateAim 0x039E5Au
+#define SYM_FlailUpdate 0x039E5Eu
+#define SYM_FlailFace 0x039E76u
+#define SYM_FlailFlipLeft 0x039E90u
+#define SYM_FlailPriority 0x039EC0u
+#define SYM_FlailBlink 0x039F20u
+#define SYM_FlailCamB 0x039F3Au
+#define SYM_FlailAimBack 0x039FF6u
+#define SYM_FlailHead 0x03A010u
+#define SYM_FlailDebris 0x03A122u
+#define SYM_FlailPose 0x03A172u
+#define SYM_FlailTween 0x03A2CCu
 #define SYM_sub_3A2E6 0x03A2E6u
 #define SYM_sub_3A47C 0x03A47Cu
 #define SYM_sub_3A4FE 0x03A4FEu
@@ -5850,24 +5850,24 @@ static const struct sym rom_syms[] = {
     { 0x033EA2u, "DartDie" },
     { 0x033EBEu, "DartBurst" },
     { 0x033F06u, "DartSpark" },
-    { 0x033F30u, "sub_33F30" },
-    { 0x033F56u, "sub_33F56" },
-    { 0x033F84u, "sub_33F84" },
-    { 0x034028u, "sub_34028" },
-    { 0x034040u, "sub_34040" },
-    { 0x0340B0u, "sub_340B0" },
-    { 0x0340DAu, "sub_340DA" },
-    { 0x034178u, "sub_34178" },
-    { 0x034198u, "sub_34198" },
-    { 0x034270u, "sub_34270" },
-    { 0x034274u, "sub_34274" },
-    { 0x03429Eu, "sub_3429E" },
-    { 0x0342BEu, "sub_342BE" },
-    { 0x0342D6u, "sub_342D6" },
-    { 0x0342F6u, "sub_342F6" },
-    { 0x034340u, "sub_34340" },
-    { 0x03439Cu, "sub_3439C" },
-    { 0x0343AAu, "sub_343AA" },
+    { 0x033F30u, "OrbRing" },
+    { 0x033F56u, "OrbRingSound" },
+    { 0x033F84u, "OrbRingDeath" },
+    { 0x034028u, "OrbRingHit" },
+    { 0x034040u, "OrbRingSpin" },
+    { 0x0340B0u, "OrbRingBob" },
+    { 0x0340DAu, "OrbRingPlace" },
+    { 0x034178u, "OrbRingState" },
+    { 0x034198u, "OrbRingInit" },
+    { 0x034270u, "OrbRingNone" },
+    { 0x034274u, "OrbRingStart" },
+    { 0x03429Eu, "OrbRingArrive" },
+    { 0x0342BEu, "OrbRingTilt" },
+    { 0x0342D6u, "OrbRingWait" },
+    { 0x0342F6u, "OrbRingFire" },
+    { 0x034340u, "OrbRingSlow" },
+    { 0x03439Cu, "OrbRingPause" },
+    { 0x0343AAu, "OrbRingSpeedUp" },
     { 0x0343CEu, "MetaUpdate" },
     { 0x0343D6u, "MetaUpdateFrom" },
     { 0x0343DEu, "MetaUpdate4" },
@@ -6043,43 +6043,43 @@ static const struct sym rom_syms[] = {
     { 0x0392C6u, "StomperAnglesSet" },
     { 0x0393A6u, "StomperLayoutRow" },
     { 0x0393BEu, "StomperChunks" },
-    { 0x0394D8u, "sub_394D8" },
-    { 0x03954Cu, "sub_3954C" },
-    { 0x039572u, "sub_39572" },
-    { 0x0396D2u, "sub_396D2" },
-    { 0x039720u, "sub_39720" },
-    { 0x039758u, "sub_39758" },
-    { 0x0397C4u, "sub_397C4" },
-    { 0x03987Cu, "sub_3987C" },
-    { 0x03989Eu, "sub_3989E" },
-    { 0x0398B4u, "sub_398B4" },
-    { 0x0398FEu, "sub_398FE" },
-    { 0x0399A8u, "sub_399A8" },
-    { 0x0399E8u, "sub_399E8" },
-    { 0x039A6Au, "sub_39A6A" },
-    { 0x039A8Au, "sub_39A8A" },
-    { 0x039ABEu, "sub_39ABE" },
-    { 0x039B04u, "sub_39B04" },
-    { 0x039B38u, "sub_39B38" },
-    { 0x039B70u, "sub_39B70" },
-    { 0x039C4Cu, "sub_39C4C" },
-    { 0x039CAEu, "sub_39CAE" },
-    { 0x039D02u, "sub_39D02" },
-    { 0x039D44u, "sub_39D44" },
-    { 0x039DEAu, "sub_39DEA" },
-    { 0x039E20u, "sub_39E20" },
-    { 0x039E5Au, "sub_39E5A" },
-    { 0x039E5Eu, "sub_39E5E" },
-    { 0x039E76u, "sub_39E76" },
-    { 0x039E90u, "sub_39E90" },
-    { 0x039EC0u, "sub_39EC0" },
-    { 0x039F20u, "sub_39F20" },
-    { 0x039F3Au, "sub_39F3A" },
-    { 0x039FF6u, "sub_39FF6" },
-    { 0x03A010u, "sub_3A010" },
-    { 0x03A122u, "sub_3A122" },
-    { 0x03A172u, "sub_3A172" },
-    { 0x03A2CCu, "sub_3A2CC" },
+    { 0x0394D8u, "Flail" },
+    { 0x03954Cu, "FlailClear" },
+    { 0x039572u, "FlailBuild" },
+    { 0x0396D2u, "FlailWalkIn" },
+    { 0x039720u, "FlailIntro" },
+    { 0x039758u, "FlailIntroMessage" },
+    { 0x0397C4u, "FlailDie" },
+    { 0x03987Cu, "FlailDeathFlash" },
+    { 0x03989Eu, "FlailFade" },
+    { 0x0398B4u, "FlailGone" },
+    { 0x0398FEu, "FlailIdle" },
+    { 0x0399A8u, "FlailTired" },
+    { 0x0399E8u, "FlailWalk" },
+    { 0x039A6Au, "FlailJumpStart" },
+    { 0x039A8Au, "FlailCrouch" },
+    { 0x039ABEu, "FlailJump" },
+    { 0x039B04u, "FlailCrouchPose" },
+    { 0x039B38u, "FlailWindUp" },
+    { 0x039B70u, "FlailDash" },
+    { 0x039C4Cu, "FlailSpin" },
+    { 0x039CAEu, "FlailSpinEnd" },
+    { 0x039D02u, "FlailLeapPose" },
+    { 0x039D44u, "FlailLeap" },
+    { 0x039DEAu, "FlailLand" },
+    { 0x039E20u, "FlailWalkPose" },
+    { 0x039E5Au, "FlailUpdateAim" },
+    { 0x039E5Eu, "FlailUpdate" },
+    { 0x039E76u, "FlailFace" },
+    { 0x039E90u, "FlailFlipLeft" },
+    { 0x039EC0u, "FlailPriority" },
+    { 0x039F20u, "FlailBlink" },
+    { 0x039F3Au, "FlailCamB" },
+    { 0x039FF6u, "FlailAimBack" },
+    { 0x03A010u, "FlailHead" },
+    { 0x03A122u, "FlailDebris" },
+    { 0x03A172u, "FlailPose" },
+    { 0x03A2CCu, "FlailTween" },
     { 0x03A2E6u, "sub_3A2E6" },
     { 0x03A47Cu, "sub_3A47C" },
     { 0x03A4FEu, "sub_3A4FE" },
