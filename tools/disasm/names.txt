@@ -619,6 +619,146 @@
 00E2F6 SparkAtAngle          # a spark of type $1A8 at (d5, d6) off at the angle d4 (Z when a slot was found)
 00F752 RedrawStage22Chunks   # stage 22's chunks redrawn (the descriptors at $F76A, $F778)
 
+00E42C StageFlowC           # group C's states (the table at $E438, from $E4DC)
+00E67A ParallaxEighth       # plane B's x an eighth of the camera's
+00E4DE FlowC00              # step $00
+00E4FC FlowC02              # step $02
+00E512 FlowC04              # step $04
+00E54E FlowC06              # step $06
+00E562 FlowC08              # step $08
+00E570 FlowC0A              # step $0A
+00E5B6 FlowC0C              # step $0C
+00E5D0 FlowC0E              # step $0E
+00E5EA FlowC10              # step $10
+00E602 FlowC12              # step $12
+00E636 FlowC14              # step $14
+00E644 FlowC16              # step $16
+00E656 FlowC18              # step $18
+00E686 FlowC28              # step $28
+00E6AC FlowC2A              # step $2A
+00E6BA FlowC2C              # step $2C
+00E6D6 FlowC30              # step $30
+00E6FC FlowC32              # step $32
+00E70A FlowC34              # step $34
+00E72C FlowC38              # step $38
+00E752 FlowC3A              # step $3A
+00E760 FlowC3C              # step $3C
+00E782 FlowC40              # step $40
+00E7A8 FlowC42              # step $42
+00E7B6 FlowC44              # step $44
+00EFE8 FillShaftRows        # stage 18's shaft, four rows of tile $181
+00F02C ClearShaftBytes      
+00F040 FillShaftTop         
+00F05C ClearShaftTop        
+00E7D8 FlowC70              # step $70
+00E830 FlowC72              # step $72
+00E846 FlowC74              # step $74
+00E858 FlowC76              # step $76
+00E876 FlowC78              # step $78
+00EC38 ShaftDropA           # the camera drops down the shaft (plane A's row drawn)
+00ECAA ShaftDropB           # plane B's camera drops
+00EC86 ShaftDropRowB        
+00E892 FlowC7A              # step $7A
+00E8AA FlowC7C              # step $7C
+00E8C0 FlowC7E              # step $7E
+00EED8 ShaftTilesB          # plane B's tiles offset, its rows set up
+00F08C EndSpeedToZero       # v_scriptEndSpeed to 0 by $800
+00E8DC FlowC80              # step $80
+00EF28 ShaftRowsB           # a row of plane B, then plane A's set up (N at the last)
+00E8FA FlowC82              # step $82
+00E90A FlowC84              # step $84
+00ECCC ShaftRise            # the camera up 6 to y $E200
+00E916 FlowC86              # step $86
+00ECF4 ShaftBob             # the camera bobs about $E200
+00E930 FlowC88              # step $88
+00E95C FlowC8A              # step $8A
+00E9A2 CentreCamera60       # the camera toward x $60, its limits closing
+00ED32 FlyRiseA             # stage 19's fly-up, the camera rises
+00ED7E FlyFollowA           
+00ED9A FlyDropB             
+00EDE0 FlyUpA               
+00EE0A FlyUpB               
+00EE36 FlyUpB2              
+00E9D0 FlowC8C              # step $8C
+00EA06 FlowC8E              # step $8E
+00EA24 FlowC90              # step $90
+00EA3C FlowC92              # step $92
+00EA8C NarrowFollow         # the limits close in by 8, the camera follows
+00EA76 FlowC94              # step $94
+00EAA4 FlowC96              # step $96
+00EF7A FlyPaletteJobs       
+00EABA FlowC98              # step $98
+00EFAC FlyTilesA            
+00EADA FlowC9A              # step $9A
+00EAF2 FlowC9C              # step $9C
+00EB1A FlowC9E              # step $9E
+00EB48 FlowCA0              # step $A0
+00EF4C FlyChunks            # the chunks at $EF58
+
+00FB72 SpaceScroll          # stage 20's line scroll words from the scroll's position
+00FBD8 FloorScroll          # the dive's floor, plane A's bands and plane B's y from the depth
+00FBA8 FloorEase            # the floor's speeds ease, then its words
+00FB3A DriftY               # the camera's y on by the drift, the bands crossed flagged
+00F1EC FlowD02              # step $02
+00F19A FlowD00              # step $00, the space flight set up
+00F218 FlowD04              # step $04
+00F242 FlowD06              # step $06
+00F26C FlowD08              # step $08
+00FD08 FloorTint            # the palette tinted to the floor's level
+00FCF4 FloorTintDown        # the level down on the even frames, the tint
+00F288 FlowD0A              # step $0A, the dive set up
+00F304 FlowD2C              # step $2C, the dive set up again
+00FC8C FloorFarRows         # the floor's far rows' scroll words down from $9F00
+00FD32 FloorNearRows        # the floor's near rows and the rows past the cut
+00F31C FlowD0C              # step $0C
+00F350 FlowD0E              # step $0E, the landing
+00F3E0 FlowD10              # step $10
+00FC74 FloorFarToB          # the far rows into plane B's line scroll
+00F402 FlowD12              # step $12
+00FE68 WallRow              # a row of the wall queued to VRAM $E800 on
+00F42C FlowD14              # step $14
+00F448 FlowD16              # step $16
+00F484 FlowD18              # step $18
+00F4C6 FlowD1A              # step $1A
+00F528 FlowD1C              # step $1C
+00F788 LandScroll           # plane B's camera less the landing and scroll speeds, plane C's row
+00FEC0 LandingLight         # the slot a0 a landing light (type $41C)
+00FEA0 LandingLights        # two landing lights in $DB80 and $DBE0
+00F560 FlowD1E              # step $1E
+00F58E FlowD20              # step $20
+00F5EE FlowD22              # step $22
+00F724 WrapScroll22         # stage 22's scroll, the camera's x within $3F, the chunks redrawn when owed
+00F624 FlowD24              # step $24
+00F662 FlowD2E              # step $2E
+00F67C FlowD26              # step $26
+00F6FA SlowScroll22         # the scroll slows to -10, the end speed to -1
+00F686 FlowD28              # step $28
+00F6A6 FlowD2A              # step $2A
+00F6C4 FlowD30              # step $30
+00F6F4 FlowD32              # step $32
+00F914 PlatformScroll       # stage 22's end, the camera's y by the drift, the sprites' y words
+00F7FA FlowD40              # step $40, the platforms set up
+00F89C FlowD42              # step $42
+00F8B4 FlowD44              # step $44
+00F8D0 FlowD46              # step $46
+00F8EA FlowD48              # step $48
+00F950 Platform             # type $3E0, the platform the player rides, moved up and down
+00F9B6 FlowD4E              # step $4E (never ran)
+00FA0E FlowD50              # step $50
+00FA3A FlowD52              # step $52
+00FA5A FlowD54              # step $54
+00FA84 FlowD62              # step $62
+00FAF8 ParallaxSixteenth    # plane B's x (the camera's less $300) / 16
+00FA94 FlowD78              # step $78
+00FA8A FlowD76              # step $76
+00FAAA FlowD7A              # step $7A
+00FAE0 FlowD7C              # step $7C
+00FAEC FlowD7E              # step $7E
+00FB08 FlowD8A              # step $8A
+00FB1E FlowD8C              # step $8C
+00FEDE LandingLightRun      # type $41C, a landing light's y from the camera's, the player held above
+00F0F0 StageFlowD           # group D's states (the table at $F0FC, from $F19A)
+
 # ---- the objects' loops and spawns
 019992 RunShots              # the shots' slots ($BFC0-$C620), each one's routine, freed or drawn
 01A280 ObjectsFrame          # the spawns the camera reached, then RunObjects
