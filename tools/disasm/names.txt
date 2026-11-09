@@ -764,6 +764,7 @@
 01C028 FreeSlotDB20
 01C304 FreeOrSpareSlot
 01C288 ClearObjectsBut       # every object cleared but types d0 and d1
+01C290 ClearSlotsBut         # d7+1 slots from a0 filled with d3 but types d0 and d1 (d2 the last type)
 01C398 ClearSlotAt
 01B746 ClearStageObjects     # the slots $C620-$DCA0 cleared
 01B980 ObjectsHarmless
@@ -1549,6 +1550,372 @@
 051BBC ZLeoStateNone          # an rts (phase 0 of the state table at $51B82)
 0521C0 ZLeoState0E            # an rts
 052EE2 ZLeoFloor              # type $40C, an rts
+
+# ---- Missiray, stage 23's boss (type $3D0), its launchers ($3D4), its flashes and shots ($404), the exit ship ($410)
+0537B8 Missiray              # the frame, colours, the launchers' y, the scroll lines, then the state (the table at $538BA)
+0538E6 MissirayInit
+053A3A MissirayPlaneA        # the plane picture's three pieces, as columns and rows...
+053A52 MissirayPlaneAFlipped # ...and the upside-down ones...
+053A6A MissirayPlaneAClear   # ...and their erasure (the death, never run)
+053A82 MissirayState02
+053A90 MissirayPlaneB
+053AAA MissirayPlaneBFlipped
+053AC4 MissirayPlaneBClear
+053ADE MissirayState04
+053AEC MissirayPlaneC
+053B06 MissirayPlaneCFlipped
+053B20 MissirayPlaneCClear
+053B3A MissirayState06
+053B5C MissirayState08       # down to y $178
+053B88 MissirayState0A       # down to y $150
+053BB2 MissirayState0C       # the launchers rise
+053C40 MissirayState0E       # until they stand
+053C7A MissirayState10       # the boss message
+053C8A MissirayState12
+053C9A MissirayState14
+053CAA MissirayAttack        # state $16, the fire, then the pattern by MISSIRAY_PATTERN (the table at $53CBA)
+053CCC MissirayNextAttack    # state $18
+053CE2 MissirayDeathStart    # state $1A, the death never ran
+053D2A MissirayState1C
+053D50 MissirayState1E
+053D7A MissirayState20
+053DB8 MissirayDeathTint
+053DD4 MissirayState22
+053DE8 MissirayState24
+053DFC MissirayState26
+053E10 MissirayState28
+053E32 MissirayState2A
+053E3C .MissirayAttackDone   # the pattern over, state $18
+053E46 MissirayVolleyOne     # pattern 0, $A, $C, single missiles from random launchers
+053E68 MissirayVolleyOneStep
+053E7C MissirayVolleyOneWait
+053EBE MissirayVolleyOneSlot
+053EE0 MissirayVolleyOneArm
+053F44 MissirayVolleyOneCount
+053F5C MissirayVolleyPairs   # pattern 2, pairs of launchers
+053F70 MissirayVolleyPairsStart
+053F7A MissirayVolleyPairsSlots
+053F8C MissirayVolleyPairsArm
+054006 MissirayVolleyPairsCount
+05401E MissirayVolleyAll     # pattern 4, all eight, staggered
+054038 MissirayVolleyAllStart
+054042 MissirayVolleyAllSlots
+054056 MissirayVolleyAllWait
+054076 MissirayVolleyAllArm
+054102 MissirayVolleyAllDelay
+05410E MissirayVolleyAllCount
+05411A MissirayVolleyAllRepeat
+05412A MissirayTurn          # pattern 6, $E, to the other edge of the screen
+054144 MissirayTurnStart
+054158 MissirayTurnFade
+054194 MissirayTurnShuffle
+05420A MissirayTurnLauncher
+05423C MissirayTurnNextLauncher
+054284 MissirayTurnMove
+0542C0 MissirayTurnEnd
+0542CE MissirayRedraw        # pattern $10, the plane picture the right way up
+0542E4 MissirayRedrawStart
+05430A MissirayRedrawA
+05431E MissirayRedrawB
+054332 MissirayRedrawC
+05434C MissirayRedrawFade
+05435C MissirayRedrawFlipped # pattern 8, the plane picture upside down
+054372 MissirayRedrawFlippedStart
+054394 MissirayRedrawFlippedA
+0543A8 MissirayRedrawFlippedB
+0543BC MissirayRedrawFlippedC
+0543D6 MissirayRedrawFlippedFade
+05440C MissirayClaimSlots    # eight free slots for the missiles into MISSIRAY_SLOTS, Z, else freed
+054458 MissirayLauncher      # type $3D4, by its mode +$50 (the table at $5446C)
+054472 MissirayLauncherRising # mode 1 (the table at $5447E)
+054484 MissirayLauncherIdle
+05448A MissirayLauncherRise
+0544CA MissirayLauncherSettle
+0544F4 MissirayLauncherEase
+05450E MissirayTintStep      # the fade's level from the cycle MISSIRAY_TINT_STEP
+054528 MissirayTint
+054560 MissirayLauncherFiring # mode 0 (the table at $5456C)
+054576 MissirayLauncherRest
+05457C MissirayLauncherLaunch # a missile standing, or a dart, in the slot +$54
+0545D8 MissirayLauncherRecoil
+0545FA MissirayLauncherSway  # +$4C from the sine of +$48, d0 the amplitude
+054616 MissirayLauncherReturn
+05463E MissirayLauncherWait
+05464A MissirayLauncherDying # mode 2 (the table at $54656), never run
+05465C MissirayLauncherDeathWait
+05467C MissirayLauncherFall
+0546A6 MissirayLauncherSpark
+0546FE MissirayLauncherGone  # an rts
+05472E MissirayFire          # two flashes (type $404) when the player is near and the pause is over
+0547D8 MissiraySpawnFlash    # a type $404 at (d5, d6), its shot's boxes d3 and kind d4
+054832 MissirayFlash         # type $404 (the table at $5483E)
+054842 MissirayFlashFollow   # state 0, on its parent $20 frames, then the shot (state 2)
+0548E4 MissirayShotFall      # state 2, the shot under its gravity +$48
+0549E2 ExitShip              # type $410, the ship that lifts the Valkirie ($DB80) out at the stage's end (the table at $549F2), never run
+054A02 ExitShipNone          # an rts
+054A04 ExitShipInit
+054A30 ExitShipDescend
+054A3C .ExitShipCarry        # the Valkirie placed under it
+054A5A ExitShipSettle
+054A80 ExitShipOpen
+054AAA ExitShipWait
+054AC4 ExitShipLeave
+054AD8 ExitShipClose
+054B06 ExitShipDone
+054B1E ExitShipAccelerate
+054B30 .ExitShipHatch        # the hatch's picture by +$48 (the table at $54B3E)
+
+# ---- Seven Force, stage 19's boss, the capsule and the changes (type $428), its forms ($42C-$444), their objects ($450, $47C, $488-$490)
+054B84 SevenForce            # type $428 at $DC40, the state (the table at $54B98)
+054BD8 SevenForceInit        # states 0 and 2
+054C7E SevenForceState04
+054F48 SevenForceState06
+054F6C SevenForceState08
+054F7E SevenForceState0A
+054F9E SevenForceState0C     # the first form in
+054FE4 SevenForceState0E
+054FF4 .SevenForceIdle       # state 0 again
+054FFA SevenForceState10     # form 1 beaten
+05501A SevenForceState12
+05505A SevenForceState14
+05507A SevenForceState16
+055094 SevenForceState18     # form 2 beaten
+0550BA SevenForceState1A
+0550F4 SevenForceState1C
+05510C SevenForceState1E
+05511C SevenForceState20
+055136 SevenForceState22     # form 4 beaten
+055182 SevenForceState24     # form 6 beaten, never run
+0551BE SevenForceState26     # form 5 beaten, never run
+0551F6 SevenForceState28
+05523C SevenForceState2A     # form 3 beaten, never run
+055262 SevenForceState2C
+055286 SevenForceState2E
+0552BA SevenForceState30
+0552BE SevenForceState32
+0552EC SevenForceState34
+05531A SevenForceState36     # the last form beaten, never run
+055352 SevenForceEndSparks
+0553CC SevenForceState38
+0553EE SevenForceState3A
+05540C SevenForceState3C
+05543A SevenForceState3E
+055460 .SevenForceTintAll    # the whole palette by +$5E
+05547C SevenForceTintLines   # lines 1-3 by +$5E, line 1's first colours the other way
+0554C0 SevenForceTintLines2
+055518 SevenForceCapsule     # the capsule's sprite at the form's place
+05554C SevenForceEndDebris   # a type $188 at a random place, never run
+0555C8 .SevenForceChange     # a form beaten, the change d0 with a5 the capsule
+0555DA SevenForceChangeJump  # (the table at $555E6, from $555F8)
+0555F8 SevenForceChange0     # never run
+055600 SevenForceChange2     # after form 1, state $10
+05562A SevenForceChange4     # after form 2, state $18
+05566C SevenForceChange6     # after form 4, state $22
+0556A8 SevenForceChange8     # after form 3, state $2A, never run
+0556D2 SevenForceChangeA     # after form 6, state $24, never run
+0556F4 SevenForceChangeC     # after form 5, state $26, never run
+055716 SevenForceChangeE     # after form 7, state $36, never run
+05575C SevenForceChange10    # an rts, never run
+05575E Force1                # type $42C at $C620, the first form, a walker (the table at $557BA)
+0557E0 Force1Init
+055882 Force1State02         # never run
+0558B4 .Force1Ready
+0558EE Force1State04
+05590A Force1State06
+055930 .Force1Stand
+05594E Force1State08         # standing, the next move
+0559B8 .Force1WalkStart
+0559D8 Force1State0A         # walking
+055A3C .Force1JumpStart
+055A68 Force1State0C         # jumping
+055AAE .Force1State22Start   # never run
+055ACE Force1State22         # never run
+055B26 .Force1DashStart
+055B9E Force1State0E         # the dash (and state $16)
+055BF0 Force1State10         # the blade thrown
+055C8C Force1Ghost           # an afterimage (type $480) on the easiest setting
+055CAC .Force1RoarStart
+055CD6 Force1State14
+055D1A .Force1State24Start
+055D34 Force1State24         # the blade back
+055D74 .Force1ThrowStart
+055DD0 Force1State12
+055E7E Force1BoxesDefault
+055E8A Force1PiecesFly       # the pieces of a0's list, damage, speed by the facing, flags, boxes
+055EBA Force1PiecesStop
+055ED0 .Force1State18Start
+055EF0 Force1State18
+055F06 Force1State1A
+055F34 Force1State1C
+055F58 Force1State1E
+055F96 Force1State20
+055FA8 Force1ArmStretch
+055FC2 Force1ArmHarm
+055FD8 Force1SetSpeedX       # d0, negated when facing left
+055FE6 Force1HitPartsGround  # the hit parts d0, d1, d1's y to $140
+055FF2 Force1HitParts        # +$48, +$4A, bit 0 of +2 moved to them
+05601A Force1PlayerSide      # d3, 1 when the player is in front, d0 the distance
+056036 Force1FacePlayer
+05604C Force1Draw            # the script a1, the angles, the parts on screen
+05605C Force1Angles
+056190 Force1Script
+056224 Force1Tween
+0566B6 Force1BladeSpawn      # the blade (type $47C at $CFE0) and its parts
+05671A Force1Blade           # type $47C
+056924 Force1BladeDraw
+05692C Force1BladeAim
+056942 SevenForceEyes        # the eyes' three colours from d0's entry of the table at $56972, or the stage's
+05699C Force2                # type $430, the second form, on the floor (the table at $569F0)
+056A06 Force2Init
+056ABA Force2State02         # never run
+056AE4 .Force2Ready
+056B16 Force2State04
+056B6C Force2State06
+056BB0 Force2State08
+056C04 Force2State0A
+056C48 .Force2ScriptReset
+056C56 .Force2PatrolStart
+056C5C Force2State0C
+056CE4 .Force2JumpStart
+056CF4 Force2State0E
+056D50 .Force2State12Start
+056D60 Force2State12
+056DC0 .Force2State10Start
+056DD0 Force2State10
+056E22 .Force2State14Start
+056E32 Force2State14
+056E6E Force2Approach        # x speed toward +$11E...
+056E72 Force2ApproachX       # ...or toward d0
+056EAC .Force2DrawOnFloor
+056EB4 Force2Draw
+056EC4 Force2Angles
+056FF6 Force2LegLift         # a1's four parts' y offsets by d1
+057020 Force2Sound4          # d0 every fourth frame
+057032 Force2Sound8
+057044 Force2Script
+0570D8 Force2Tween
+0570EC Force2AnglesSet
+05717A Force2Floor           # type $450 at $DB20 (the table at $57194)
+05719A Force2FloorInit
+0571BC .Force2FloorRest
+0571CE Force2FloorStand
+0571EA Force2FloorFall
+05720C Force2Spawner         # the list at +$59C as the camera scrolls, pickups and patterns
+057498 Force3                # type $434, the third form, in space (the table at $574F8), never run
+05750E Force3Init
+057520 Force3Build
+0575B6 Force3State02
+0575DE .Force3Ready
+05761C Force3State04
+057652 Force3State06
+0576AE Force3State08         # an rts
+0576B0 Force3State0A
+0576E4 Force3State0C
+05770A Force3State0E
+05772A Force3State10
+05778A .Force3ChaseReset
+057794 .Force3ChaseStart
+0577A6 Force3State12
+057806 Force3State14
+05783C Force3Orbit           # the player and the form round the target ($DB20), the scroll lines
+0579B2 Force3Target          # the target (type $48C) at $DB20, the scroll modes
+0579F4 Force3ScrollTiles     # the tiles at $9500 by DMA
+057A72 .Force3Draw
+057A82 Force3Angles
+057BCA Force3Chain           # four parts' angles from the history at a1
+057BE6 Force3Script
+057C7A Force3Tween
+057C8E Force3AnglesSet
+057D86 Force3TargetNone      # type $48C, an rts
+057D88 Force3Fire            # a shot (type $490 at $D880) every $20 frames
+057DF4 Force3Shot            # type $490, homes on the target
+057EBE Force4                # type $438, the fourth form, a flyer (the table at $57F1E)
+057F36 Force4Init
+057FDA Force4State02         # never run
+058002 .Force4Ready
+05803C Force4State04
+05807A Force4State06
+0580B6 Force4State08
+058102 Force4State0A
+058136 Force4State0C
+058162 Force4Hover           # state $E set up
+058184 .Force4HoverStart
+05818C Force4State0E
+0581E0 .Force4HoverScript
+05822C .Force4DiveStart
+05826E Force4State10
+0582C2 .Force4ClawStart
+0582F4 Force4State12
+05830A Force4ClawFlags
+058318 Force4SetSpeedX
+058326 Force4BoxesClaw
+058332 .Force4FireStart
+058384 Force4State14
+05841A .Force4State16Start
+058430 Force4State16
+05844E Force4AboveFloor      # d0 against the floor's y (N kept when d0 is negative)
+058460 Force4FloorY          # d6, the floor's y from the camera
+05846E Force4HitPartsFloor
+05847C .Force4DrawGrounded
+058486 Force4Draw
+0584DC Force4LegToFloor
+0584EC Force4Angles
+0586BA Force4Script
+058756 Force4Tween
+0589E8 Force4Fire            # a shot (type $488) at angle d7, speeds d4, d5, life d6
+058A5E Force4Shot            # type $488
+058C62 Force5                # type $43C, the fifth form (the table at $58C94), never run
+058C9A Force5Init
+058D2C Force5State02
+058DAA .Force5Ready
+058DCE Force5State04
+058DD8 .Force5Draw
+058DE8 Force5Angles
+058F0C Force5Script
+058FA0 Force5Tween
+058FEE Force6                # type $440, the sixth form (the table at $5903E), never run
+059044 Force6Init
+0590DA Force6State02
+0590E4 .Force6Ready
+05911A Force6State04
+059124 .Force6Draw
+059134 Force6Angles
+0592FE Force6Script
+059392 Force6Tween
+0593D4 Force7                # type $444, the last form, a flyer that carries the player (the table at $59442)
+059460 Force7Init
+059512 Force7State02         # never run
+05951C .Force7Ready
+05954E Force7State12
+0595A4 Force7State14
+0595CA Force7State16
+05960E Force7State18
+05963E Force7CentreX
+05966A Force7CentreY
+059696 .Force7Release
+0596CC Force7State1A
+059710 Force7State1C
+059738 .Force7RestAgain
+05974A .Force7RestStart
+05975E .Force7Rest
+05977A Force7State04
+0597C2 .Force7State06Start
+0597DA Force7State06
+059818 Force7State08
+05983C .Force7State0AStart
+059866 Force7State0A
+0598A4 Force7State0C
+0598C6 .Force7State0EStart
+0598F0 Force7State0E
+05992E Force7State10
+059950 Force7Wander
+05997A Force7SeekY
+0599BC Force7SeekX
+059A00 .Force7Draw
+059A10 Force7Angles
+059B72 Force7Script
+059C06 Force7Tween
+02A03C .SpawnGhost           # a type $480 copy of a1's object in a0, d3 frames, blinking by d4 (BlinkTimed)
 
 # ---- the Caterpillar
 03D0AE Caterpillar           # type $128, the wave's controller (the table at $3D0BE)

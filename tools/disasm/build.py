@@ -39,7 +39,9 @@ CODE_TABLES = [(0x0005DC, 295), (0x000C7C, 37), (0x001360, 23), (0x002650, 8), (
 # Strider ($3E5CA), Viblack ($439DC), Back Stringer ($44712) and Sharpsteel ($47C5C), the walking
 # boss of stage 0 ($3750E), stage 6's boss ($38576) and stage 2's ($39522), the type $31C
 # object's ($2FC46), the stage 3-4 boss's ($3A4E4), the stage 5 boss's ($3B2E6), the stage 7 boss's
-# ($3C0A8)
+# ($3C0A8), the
+# object of stage 23's end ($549F2, type $410), Seven Force ($54B98), its transitions ($555E6),
+# its forms ($557BA, $569F0, $574F8, $57F1E, $58C94, $5903E, $59442) and form 2's floor ($57194)
 WORD_TABLES = [(0x00A9A2, 48, 0x00AA02),
                (0x0148DA, 24, 0x01490A), (0x01494C, 24, 0x01497C), (0x0149BE, 24, 0x0149EE),
                (0x014A18, 24, 0x014A48), (0x014A72, 24, 0x014AA2), (0x014AC8, 24, 0x014AF8),
@@ -49,7 +51,11 @@ WORD_TABLES = [(0x00A9A2, 48, 0x00AA02),
                (0x0439DC, 16, 0x0439FC), (0x044712, 23, 0x044740), (0x047C5C, 28, 0x047C94),
                (0x03750E, 26, 0x037542), (0x038576, 19, 0x03859C), (0x039522, 21, 0x03954C),
                (0x02FC46, 3, 0x02FC4C), (0x03A4E4, 13, 0x03A4FE), (0x03B2E6, 20, 0x03B30E),
-               (0x03C0A8, 20, 0x03C0D0)]
+               (0x03C0A8, 20, 0x03C0D0),
+               (0x0549F2, 8, 0x054A02), (0x054B98, 32, 0x054BD8), (0x0555E6, 9, 0x0555F8),
+               (0x0557BA, 19, 0x0557E0), (0x0569F0, 11, 0x056A06), (0x057194, 3, 0x05719A),
+               (0x0574F8, 11, 0x05750E), (0x057F1E, 12, 0x057F36), (0x058C94, 3, 0x058C9A),
+               (0x05903E, 3, 0x059044), (0x059442, 15, 0x059460)]
 
 
 def code_table_entries(rom):

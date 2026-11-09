@@ -24,3 +24,14 @@ STUB int sub_2A0D6(uint16_t *a0)
 /* a piece of debris, and a pickup's kind, in a0 (Z-Leo's death and rise, never run) */
 STUB void sub_2A85E(uint16_t a0) { TAKE(sub_2A85E); ARG16(R_A0, a0, sub_2A85E); replay_apply(c); }
 STUB void sub_2A0BE(uint16_t a0) { TAKE(sub_2A0BE); ARG16(R_A0, a0, sub_2A0BE); replay_apply(c); }
+
+/* the chunks drawn at Seven Force's end (the stage flow's, $EF4C) */
+STUB void sub_0EF4C(void) { TAKE(sub_0EF4C); replay_apply(c); }
+
+/* a DMA queued from a0 to VRAM d0 (form 3's scroll tiles, never run) */
+STUB void sub_1B78C(uint16_t src, uint16_t vram, uint16_t cmd, uint32_t regs)
+{
+    TAKE(sub_1B78C);
+    ARG16(R_A0, src, sub_1B78C); ARG16(R_D0, vram, sub_1B78C); ARG16(R_D3, cmd, sub_1B78C); ARG32(R_D4, regs, sub_1B78C);
+    replay_apply(c);
+}

@@ -18,6 +18,8 @@ void sub_2A85E(uint16_t slot) { (void)slot; call68k_missing(SYM_sub_2A85E); }
 #define MISSING_OBJ(name) void name(uint16_t obj) { call_object_missing(SYM_##name, obj); }
 
 MISSING(sub_0F752)
+MISSING(sub_0EF4C)
+void sub_1B78C(uint16_t src, uint16_t vram, uint16_t cmd, uint32_t regs) { (void)src; (void)vram; (void)cmd; (void)regs; call68k_missing(SYM_sub_1B78C); }
 MISSING(sub_1FBEC)
 MISSING(sub_125EE)
 MISSING_OBJ(sub_2A418)
