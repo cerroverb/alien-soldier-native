@@ -1,9 +1,25 @@
 # The routines whose time varies with their data, the fixed part of their 68k cycles a call, the
 # rest charged in their C by a count (cpu_charge in the loop). From fits of the oracle's timed
-# VBlank records (rush0, rush6, rush13, out/cycles/fit.py), master clocks = a + b * x, in cycles
-# (/ 7), a here, b at the charge.
+# VBlank records (rush0, rush6, rush13, rush20, out/cycles/fit.py, fitcount.py, checked with
+# tools/hybrid/lagcheck.py), master clocks = a + b * x, in cycles (/ 7), a here, b at the charge.
+# The YM2612 writes have no count, their mean (the Z80's bus and the chip's busy flag wait a
+# varying time, 1,491 master clocks the median, 1,730 and 1,770 the means).
 000D12 1214 VBlankDma        its DMAs charged as the VDP takes their commands (hal_native.c dma_command), 8,498 master clocks left
-002016 3663 BuildSprites     x = objects in the draw list (25,643 + 1,078 each), 154 cycles each
-0022C4 216  DrawMapping      x = the mapping's pieces (1,509 + 1,408 each), 201 cycles each
-013B2A 2087 CollideLists     x = objects in the slots (14,609 + 2,487 each), 355 cycles each
+002016 3218 BuildSprites     x = objects in the draw list (22,529 + 1,752 each, 250 cycles, 975 less one drawn by its mapping, 111)
+0022C4 185  DrawMapping      x = the mapping's pieces (1,298 + 1,573 each), 225 cycles each
+003C26 96   FlashColours     x = the list's colours when a flash runs (675 + 1,320 each), 189 cycles each
+013B2A 2347 CollideLists     x = objects in the slots (16,431 + 913 each, 130 cycles), the hostiles listed this frame (1,326 more, 189), the targets (1,471, 210)
+013CCA 261  ShotsHitTargets  x = targets checked, a shot's run down the list (1,832 + 438 each), 63 cycles each
+01400C 38   SpecialHitsTargets x = targets checked (271 + 1,150 each), 164 cycles each
+018E92 111  ShotShadow       x = the shot copied (784 + 913), 130 cycles
+019992 696  RunShots         x = shots in the slots (4,874 + 931 each), 133 cycles each
 01A29C 2916 RunObjects       x = objects in the slots (20,414 + 877 each), 125 cycles each
+01C97A 897  MoveObjects      x = objects in the draw list (6,286 + 162 each, 23 cycles, 401 more one that moves, flags at +2, 80)
+03450E 42   MetaPlaceFrom    x = parts placed (296 + 2,963 each), 423 cycles each (only 10 parts seen, a and b from the loop's shape)
+0823D6 42   SoundDacTrack    x = the note read when the timer runs out (294 + 3,443), 492 cycles
+082674 63   SoundModulate    x = past the wait (443 + 169, 24 cycles), a step (859 more, 123)
+082A1A 84   SoundPlayRequest x = an effect started (592 + 1,650, 4,880 a channel, 236, 697 each), a voice (6,808, 973)
+08342A 59   SoundTempo       x = a tempo frame, the ten tracks (419 + 3,733), 533 cycles
+0835B0 247  SoundYm1         the mean (tools/hybrid/cycles.py --stat mean)
+083618 253  SoundYm2         the mean
+084B46 38   SoundPsgEnvelope x = a track with a volume envelope (269 + 1,003), 143 cycles

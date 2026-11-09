@@ -124,6 +124,7 @@ void MoveObjects(void)
         list += 2;
         flags = rd8((uint16_t)(obj + 2));
         reg_d2 = (reg_d2 & 0xFFFFFF00u) | flags;
+        cpu_charge(flags ? 80 : 23);                      /* an object of the list (the oracle, 6,286 + 162 master clocks each, 401 more one that moves) */
         if (!flags) continue;
         if (flags & (1 << 3)) wr32((uint16_t)(obj + 0x10), rd32((uint16_t)(obj + 0x10)) + rd32((uint16_t)(obj + 0x18)));
         if (flags & (1 << 2)) wr32((uint16_t)(obj + 0x14), rd32((uint16_t)(obj + 0x14)) + rd32((uint16_t)(obj + 0x1C)));
