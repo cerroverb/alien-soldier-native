@@ -314,9 +314,11 @@ European release (slower).
   first served (45) to frame 82 (the decoders' buffers aside), the lag frames the oracle's through
   the logos and the stage's loading within a frame, and in play the offline evaluator
   (`tools/hybrid/lagcheck.py`) sets the model against the oracle's frames 4000-6500 with a
-  median error of 0.6% of a frame (5,763 master clocks) and 9 to 11 of its 15 lag frames
-  predicted. MoveObjects, ShotsHitTargets, PlayerHitHostiles, DrawMapping and SoundFmTrack
-  charge the 68000's instruction times, every branch from the data.
+  median error of 0.5% of a frame (4,461 master clocks) and 10 of its 15 lag frames predicted,
+  none falsely. The frame's heavy routines (the collision lists and checks, the objects' run,
+  the sprites, the mappings, the homing shots, the weapons, the sound tracks, the vertical
+  blank's DMAs) charge the 68000's instruction times, every branch from the data, each checked
+  against the oracle's own time call by call.
   Measured first, Every record of the oracle now carries the
   68k's master clocks at its entry and return (`tools/hybrid/oracle_shim.c`, flags bit 5), and
   `tools/hybrid/cycles.py` gives each routine's own cost from them. On the cartridge a frame's
