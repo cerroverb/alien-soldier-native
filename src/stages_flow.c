@@ -86,6 +86,8 @@ void StageProcess(void)
     switch (rom32(0xFF36 + rd16(v_stageGroup))) {
     case 0xC83E: StageFlowA(step, PLAYER); return;
     case 0xD90E: StageFlowB(PLAYER); return;
+    case 0xE42C: StageFlowC(PLAYER); return;
+    case 0xF0F0: StageFlowD(PLAYER); return;
     default: call68k_missing(rom32(0xFF36 + rd16(v_stageGroup))); return;
     }
 }
