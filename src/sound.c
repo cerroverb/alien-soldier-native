@@ -1187,7 +1187,6 @@ void SoundFmTrack(uint16_t t)
         key_on(t);
         return;
     }
-    cpu_charge(120);                                      /* the frame between notes' own work (the oracle, 2,114 master clocks against 1,274 on a note's frame) */
     if (SoundNoteFill(t)) return;
     SoundPanStep(t);
     SoundModulate(t);
@@ -1419,7 +1418,6 @@ void SoundPsgTrack(uint16_t t)
         psg_volume(t);
         return;
     }
-    cpu_charge(154);                                      /* the frame between notes' own work (the oracle, 2,002 master clocks against 924 on a note's frame) */
     if (SoundNoteFill(t)) return;
     SoundPsgEnvelope(t);
     SoundModulate(t);
