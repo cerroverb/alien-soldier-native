@@ -3,7 +3,8 @@
 playing its own pad's column of a script (the host pad 1, the guest pad 2) through a simulated
 network (aliensoldier --net-sim, delay, jitter, so packets overtake each other, loss, duplicates),
 against a solo run of the same buttons, the script moved later by the input delay (netplay's
-buttons reach the game delay + 1 frames after they are pressed, a solo script's one). Every frame
+buttons reach the game delay + 1 frames after they are pressed, a solo script's at once, frame
+N's buttons are read by frame N's vertical blank, as the oracle's). Every frame
 each peer finally played (the last golden line it wrote for it, a rollback writes frames again)
 must be the solo run's, work RAM, the VDP's state and the Z80's RAM, bit for bit. Each peer must
 play out its frames, its own desync checks agreeing.
@@ -125,7 +126,7 @@ def scenario(k, s):
         if os.path.exists(kept):
             os.remove(kept)
         guest_opts = ['--net-save', '%d:%s' % (frames - 1000, kept)]
-    shifted(src, os.path.join(d, 'solo.txt'), delay)
+    shifted(src, os.path.join(d, 'solo.txt'), delay + 1)
     base = [GUNSTAR, '--headless', '--frames', str(frames), '--input', src, '--delay', str(delay), '--net-sim', sim] + opts
     pa, pb = 7470 + 2 * k, 7471 + 2 * k
     if how == 'join':
