@@ -359,7 +359,6 @@ void FloorNearRows(void)
         d2 += 8;
         d6 -= 8;
     }
-    reg_d2 = (reg_d2 & 0xFFFF0000u) | d2;
     uint32_t step;
     if ((int16_t)(rd16(FLOOR_TOP) - 0x60) >= 0) {
         uint32_t top = rd32(FLOOR_TOP);
@@ -381,6 +380,7 @@ void FloorNearRows(void)
     uint32_t pos = (uint32_t)(uint16_t)(0 - cut) << 16;
     a0 = (uint16_t)((cut & 0xFFFE) + 0x8E + 0x9B00);
     uint16_t a2 = (uint16_t)((cut & 0xFFFE) + 0x8E + 0x9800);
+    reg_d2 = (reg_d2 & 0xFFFF0000u) | a2;   /* d2, the last address computed */
     a1 = 0x9E0E;
     d3 = (uint16_t)(0 - cut);
     for (int k = 8; k >= 0; k--) {

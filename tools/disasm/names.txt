@@ -759,6 +759,50 @@
 00FEDE LandingLightRun      # type $41C, a landing light's y from the camera's, the player held above
 00F0F0 StageFlowD           # group D's states (the table at $F0FC, from $F19A)
 
+00E3C0 StarsPhase           # the next star pattern's phase (a0) on by its step (a1), its high word
+00E34E StarsTile            # the twinkling stars tile built and queued to VRAM $1BC0
+00DCEE StarsDrift           # the stars tile, plane B's x by the speed at $FF8068
+00DA34 FlowB08              # step $08
+00DAA4 FlowB12              # step $12
+00DBCE FlowB24              # step $24
+00DBF4 FlowB26              # step $26
+00DC88 FlowB2A              # step $2A
+00DC70 FlowB28              # step $28
+00DD0E FlowB34              # step $34
+00DCC0 FlowB2C              # step $2C
+00DD2E FlowB36              # step $36
+00DD5E FlowB38              # step $38
+00DDA6 FlowB3A              # step $3A
+00DDE8 FlowB3C              # step $3C
+00DE00 FlowB3E              # step $3E
+00DE4E FlowB42              # step $42
+00DE44 FlowB40              # step $40
+00DE60 FlowB44              # step $44
+00DE8E FlowB46              # step $46
+00DEA2 FlowB48              # step $48
+00DEAA FlowB4A              # step $4A
+00DECA FlowB4C              # step $4C
+00DEEE FlowB4E              # step $4E
+00DF26 FlowB50              # step $50
+00DF34 FlowB52              # step $52
+00DF3C FlowB54              # step $54
+00DF8E FlowB58              # step $58
+00DF6C FlowB56              # step $56
+00DF92 FlowB5A              # step $5A
+00DFD2 FlowB5C              # step $5C
+00DFDE FlowB5E              # step $5E
+00E084 FlowB62              # step $62
+00E056 FlowB60              # step $60
+00E09A FlowB64              # step $64
+00E110 FlowB68              # step $68
+00E0A2 FlowB66              # step $66
+00E11C FlowB6A              # step $6A
+00E1F2 DescentSprites       # stage 16's descent, the camera's y, the sprites' y words
+00E1C0 FlowB6C              # step $6C
+00E1D6 FlowB70              # step $70
+00E1E8 FlowB72              # step $72
+00E256 FlowB74              # step $74
+
 # ---- the objects' loops and spawns
 019992 RunShots              # the shots' slots ($BFC0-$C620), each one's routine, freed or drawn
 01A280 ObjectsFrame          # the spawns the camera reached, then RunObjects
