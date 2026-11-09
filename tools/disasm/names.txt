@@ -2907,6 +2907,65 @@
 0393A6 StomperLayoutRow
 0393BE StomperChunks
 
+# ---- stage 2's ring of orbs
+033F30 OrbRing               # type $190, eight orbs (types $10 from $C680) on a spinning, tilting ring, the table at $34184
+033F56 OrbRingSound
+033F84 OrbRingDeath
+034028 OrbRingHit
+034040 OrbRingSpin
+0340B0 OrbRingBob
+0340DA OrbRingPlace
+034178 OrbRingState
+034198 OrbRingInit
+034270 OrbRingNone
+034274 OrbRingStart
+03429E OrbRingArrive
+0342BE OrbRingTilt
+0342D6 OrbRingWait
+0342F6 OrbRingFire
+034340 OrbRingSlow
+03439C OrbRingPause
+0343AA OrbRingSpeedUp
+
+# ---- stage 2's boss with the flail
+0394D8 Flail                 # type $F4, the table at $39522 from $3954C, its poses tween the fifteen angles at $9400
+03954C FlailClear
+039572 FlailBuild
+0396D2 FlailWalkIn
+039720 FlailIntro
+039758 FlailIntroMessage
+0397C4 FlailDie
+03987C FlailDeathFlash
+03989E FlailFade
+0398B4 FlailGone
+0398FE FlailIdle             # state $A, the choice
+0399A8 FlailTired
+0399E8 FlailWalk
+039A6A FlailJumpStart
+039A8A FlailCrouch
+039ABE FlailJump
+039B04 FlailCrouchPose
+039B38 FlailWindUp
+039B70 FlailDash
+039C4C FlailSpin
+039CAE FlailSpinEnd
+039D02 FlailLeapPose
+039D44 FlailLeap
+039DEA FlailLand
+039E20 FlailWalkPose
+039E5A FlailUpdateAim
+039E5E FlailUpdate
+039E76 FlailFace
+039E90 FlailFlipLeft
+039EC0 FlailPriority
+039F20 FlailBlink
+039F3A FlailCamB
+039FF6 FlailAimBack
+03A010 FlailHead
+03A122 FlailDebris
+03A172 FlailPose             # a1, a sequence of (hold.b, frames.b, pose offset.w), $FFFF a loop, $FFFE the end, $3A2E6 is one (data)
+03A2CC FlailTween
+
 # ---- work RAM
 FFF700 v_dmaCommand          # a DMA's command, written out from here as two words
 FFF704 v_frameReady          # set at the reset's end
