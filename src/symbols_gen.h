@@ -1921,6 +1921,7 @@
 #define SYM_AnglesSet 0x0348CCu
 #define SYM_AnglesStep 0x0348DCu
 #define SYM_PartFrameD3 0x034900u
+#define SYM_CameraBClamp 0x035614u
 #define SYM_Honeyviper 0x035656u
 #define SYM_HoneyviperRun 0x035682u
 #define SYM_HoneyviperInit 0x0356FAu
@@ -2390,42 +2391,47 @@
 #define SYM_SnakePiece 0x040BAAu
 #define SYM_SnakeSteer 0x040BFCu
 #define SYM_SnakeMapping 0x040C82u
-#define SYM_sub_40CEE 0x040CEEu
-#define SYM_sub_40D34 0x040D34u
-#define SYM_sub_40D56 0x040D56u
-#define SYM_sub_40E24 0x040E24u
-#define SYM_sub_40E34 0x040E34u
-#define SYM_sub_40E62 0x040E62u
-#define SYM_sub_40E8E 0x040E8Eu
-#define SYM_sub_40E9A 0x040E9Au
-#define SYM_sub_40F02 0x040F02u
-#define SYM_sub_40F1E 0x040F1Eu
-#define SYM_sub_40F3E 0x040F3Eu
-#define SYM_sub_40F76 0x040F76u
-#define SYM_sub_40FAC 0x040FACu
-#define SYM_sub_40FD4 0x040FD4u
-#define SYM_sub_41030 0x041030u
-#define SYM_sub_4105E 0x04105Eu
-#define SYM_sub_41088 0x041088u
-#define SYM_sub_410CE 0x0410CEu
-#define SYM_sub_410F6 0x0410F6u
-#define SYM_sub_41158 0x041158u
-#define SYM_sub_41192 0x041192u
-#define SYM_sub_41226 0x041226u
-#define SYM_sub_41260 0x041260u
-#define SYM_sub_41272 0x041272u
-#define SYM_sub_412A4 0x0412A4u
-#define SYM_sub_412BA 0x0412BAu
-#define SYM_sub_41332 0x041332u
-#define SYM_sub_41384 0x041384u
-#define SYM_sub_413F6 0x0413F6u
-#define SYM_sub_4143E 0x04143Eu
-#define SYM_sub_41456 0x041456u
-#define SYM_sub_41492 0x041492u
-#define SYM_sub_414EE 0x0414EEu
-#define SYM_sub_4150C 0x04150Cu
-#define SYM_sub_417D8 0x0417D8u
-#define SYM_sub_4185E 0x04185Eu
+#define SYM_Pentapod 0x040CEEu
+#define SYM_PentapodInit 0x040D34u
+#define SYM_PentapodBuild 0x040D56u
+#define SYM_PentapodMessage 0x040E24u
+#define SYM_PentapodMessageWait 0x040E34u
+#define SYM_PentapodAttackEnd 0x040E62u
+#define SYM_PentapodFace 0x040E8Eu
+#define SYM_PentapodIdle 0x040E9Au
+#define SYM_PentapodEdge 0x040F02u
+#define SYM_PentapodHarmless 0x040F1Eu
+#define SYM_PentapodHostile 0x040F3Eu
+#define SYM_PentapodDashStart 0x040F5Eu
+#define SYM_PentapodDashAim 0x040F76u
+#define SYM_PentapodDashOut 0x040FACu
+#define SYM_PentapodDashBack 0x040FD4u
+#define SYM_PentapodSpinStart 0x041016u
+#define SYM_PentapodSpinAim 0x041030u
+#define SYM_PentapodSpinWait 0x04105Eu
+#define SYM_PentapodDiveStart 0x04106Au
+#define SYM_PentapodDiveAim 0x041088u
+#define SYM_PentapodDive 0x0410CEu
+#define SYM_PentapodDiveBack 0x0410F6u
+#define SYM_PentapodWhirlStart 0x041138u
+#define SYM_PentapodWhirl 0x041158u
+#define SYM_PentapodWobbleStart 0x041178u
+#define SYM_PentapodWobble 0x041192u
+#define SYM_PentapodVector 0x041226u
+#define SYM_PentapodFacePlayer 0x041260u
+#define SYM_PentapodAim 0x041272u
+#define SYM_PentapodTurn 0x0412A4u
+#define SYM_PentapodBobSpeed 0x0412BAu
+#define SYM_PentapodChunks 0x041332u
+#define SYM_PentapodDefeat 0x041384u
+#define SYM_PentapodDefeatFall 0x0413F6u
+#define SYM_PentapodDefeatShake 0x04143Eu
+#define SYM_PentapodPart 0x041456u
+#define SYM_PentapodDebris 0x041492u
+#define SYM_PentapodCamera 0x0414EEu
+#define SYM_PentapodPose 0x04150Cu
+#define SYM_PentapodBuildParts 0x0417D8u
+#define SYM_PentapodPlaceParts 0x04185Eu
 #define SYM_sub_418FC 0x0418FCu
 #define SYM_sub_41984 0x041984u
 #define SYM_sub_419B8 0x0419B8u
@@ -2464,8 +2470,8 @@
 #define SYM_sub_4266E 0x04266Eu
 #define SYM_sub_42740 0x042740u
 #define SYM_sub_42770 0x042770u
-#define SYM_sub_427EC 0x0427ECu
-#define SYM_sub_4286A 0x04286Au
+#define SYM_AngleByteTo 0x0427ECu
+#define SYM_WeightedPick 0x04286Au
 #define SYM_StingSinCos 0x042882u
 #define SYM_StingVector 0x0428A0u
 #define SYM_StingStop 0x0428A8u
@@ -5877,6 +5883,7 @@ static const struct sym rom_syms[] = {
     { 0x0348CCu, "AnglesSet" },
     { 0x0348DCu, "AnglesStep" },
     { 0x034900u, "PartFrameD3" },
+    { 0x035614u, "CameraBClamp" },
     { 0x035656u, "Honeyviper" },
     { 0x035682u, "HoneyviperRun" },
     { 0x0356FAu, "HoneyviperInit" },
@@ -6346,42 +6353,47 @@ static const struct sym rom_syms[] = {
     { 0x040BAAu, "SnakePiece" },
     { 0x040BFCu, "SnakeSteer" },
     { 0x040C82u, "SnakeMapping" },
-    { 0x040CEEu, "sub_40CEE" },
-    { 0x040D34u, "sub_40D34" },
-    { 0x040D56u, "sub_40D56" },
-    { 0x040E24u, "sub_40E24" },
-    { 0x040E34u, "sub_40E34" },
-    { 0x040E62u, "sub_40E62" },
-    { 0x040E8Eu, "sub_40E8E" },
-    { 0x040E9Au, "sub_40E9A" },
-    { 0x040F02u, "sub_40F02" },
-    { 0x040F1Eu, "sub_40F1E" },
-    { 0x040F3Eu, "sub_40F3E" },
-    { 0x040F76u, "sub_40F76" },
-    { 0x040FACu, "sub_40FAC" },
-    { 0x040FD4u, "sub_40FD4" },
-    { 0x041030u, "sub_41030" },
-    { 0x04105Eu, "sub_4105E" },
-    { 0x041088u, "sub_41088" },
-    { 0x0410CEu, "sub_410CE" },
-    { 0x0410F6u, "sub_410F6" },
-    { 0x041158u, "sub_41158" },
-    { 0x041192u, "sub_41192" },
-    { 0x041226u, "sub_41226" },
-    { 0x041260u, "sub_41260" },
-    { 0x041272u, "sub_41272" },
-    { 0x0412A4u, "sub_412A4" },
-    { 0x0412BAu, "sub_412BA" },
-    { 0x041332u, "sub_41332" },
-    { 0x041384u, "sub_41384" },
-    { 0x0413F6u, "sub_413F6" },
-    { 0x04143Eu, "sub_4143E" },
-    { 0x041456u, "sub_41456" },
-    { 0x041492u, "sub_41492" },
-    { 0x0414EEu, "sub_414EE" },
-    { 0x04150Cu, "sub_4150C" },
-    { 0x0417D8u, "sub_417D8" },
-    { 0x04185Eu, "sub_4185E" },
+    { 0x040CEEu, "Pentapod" },
+    { 0x040D34u, "PentapodInit" },
+    { 0x040D56u, "PentapodBuild" },
+    { 0x040E24u, "PentapodMessage" },
+    { 0x040E34u, "PentapodMessageWait" },
+    { 0x040E62u, "PentapodAttackEnd" },
+    { 0x040E8Eu, "PentapodFace" },
+    { 0x040E9Au, "PentapodIdle" },
+    { 0x040F02u, "PentapodEdge" },
+    { 0x040F1Eu, "PentapodHarmless" },
+    { 0x040F3Eu, "PentapodHostile" },
+    { 0x040F5Eu, "PentapodDashStart" },
+    { 0x040F76u, "PentapodDashAim" },
+    { 0x040FACu, "PentapodDashOut" },
+    { 0x040FD4u, "PentapodDashBack" },
+    { 0x041016u, "PentapodSpinStart" },
+    { 0x041030u, "PentapodSpinAim" },
+    { 0x04105Eu, "PentapodSpinWait" },
+    { 0x04106Au, "PentapodDiveStart" },
+    { 0x041088u, "PentapodDiveAim" },
+    { 0x0410CEu, "PentapodDive" },
+    { 0x0410F6u, "PentapodDiveBack" },
+    { 0x041138u, "PentapodWhirlStart" },
+    { 0x041158u, "PentapodWhirl" },
+    { 0x041178u, "PentapodWobbleStart" },
+    { 0x041192u, "PentapodWobble" },
+    { 0x041226u, "PentapodVector" },
+    { 0x041260u, "PentapodFacePlayer" },
+    { 0x041272u, "PentapodAim" },
+    { 0x0412A4u, "PentapodTurn" },
+    { 0x0412BAu, "PentapodBobSpeed" },
+    { 0x041332u, "PentapodChunks" },
+    { 0x041384u, "PentapodDefeat" },
+    { 0x0413F6u, "PentapodDefeatFall" },
+    { 0x04143Eu, "PentapodDefeatShake" },
+    { 0x041456u, "PentapodPart" },
+    { 0x041492u, "PentapodDebris" },
+    { 0x0414EEu, "PentapodCamera" },
+    { 0x04150Cu, "PentapodPose" },
+    { 0x0417D8u, "PentapodBuildParts" },
+    { 0x04185Eu, "PentapodPlaceParts" },
     { 0x0418FCu, "sub_418FC" },
     { 0x041984u, "sub_41984" },
     { 0x0419B8u, "sub_419B8" },
@@ -6420,8 +6432,8 @@ static const struct sym rom_syms[] = {
     { 0x04266Eu, "sub_4266E" },
     { 0x042740u, "sub_42740" },
     { 0x042770u, "sub_42770" },
-    { 0x0427ECu, "sub_427EC" },
-    { 0x04286Au, "sub_4286A" },
+    { 0x0427ECu, "AngleByteTo" },
+    { 0x04286Au, "WeightedPick" },
     { 0x042882u, "StingSinCos" },
     { 0x0428A0u, "StingVector" },
     { 0x0428A8u, "StingStop" },
