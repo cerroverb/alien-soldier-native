@@ -192,7 +192,9 @@ uint8_t ym_read8(uint16_t off)
 {
     (void)off;
     uint64_t t = frame_base + mdrt_now(native_m);
-    if (t < ym_busy_until) cpu_charge((uint32_t)((ym_busy_until - t + 6) / 7));
+    /* the poll loop's passes while busy, tst.b (a0) 8 with the Z80 bus's 1, bmi.s taken 10 (19
+     * cycles, the oracle's SoundYm1/2 calls take 211 cycles, 231 with one pass, 265 with three) */
+    if (t < ym_busy_until) cpu_charge((uint32_t)((ym_busy_until - t + 19 * 7 - 1) / (19 * 7)) * 19);
     return 0;
 }
 void ym_write8(uint16_t off, uint8_t v)

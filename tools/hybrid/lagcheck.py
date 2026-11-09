@@ -97,6 +97,7 @@ class Model:
             syms['DrawListEnd']: lambda ram, regs: 38 if ram[self.syms['v_paletteOff']] & 0x80 else 80,
             syms['Logos']: lambda ram, regs: 12 + 8 + 16 + 10 + 20 * 7 + 18 + 32,
             syms['LogosState']: lambda ram, regs: 50,
+            syms['SoundFadeOut']: self.fade_out,
             syms['OffsetTiles']: self.offset_tiles,
             syms['SoundDriver']: self.sound_driver,
             syms['ShotsHitTargets']: self.shots_targets,
@@ -546,6 +547,22 @@ class Model:
             c += 4 + 4 + 10
             for k in range(16):
                 c += 74 if w16(ram, (at + 2 * (16 * r + k)) & 0xFFFF) & 0x7FF else 64
+        return c + c // 64
+
+    def fade_out(self, ram, regs):
+        """the 68000's instruction times of SoundFadeOut's own code (sound.c), no fade 42, the
+        delay 76, a step over the tracks at $F870 (the stop's path taken as a step)"""
+        if not ram[0xF804]:
+            return 42
+        if ram[0xF806]:
+            return 76
+        c = 102 + 4 + 16
+        for k in range(6):
+            t = 0xF870 + 0x30 * k
+            c += 8 + 12 + (10 if k < 5 else 14) + (10 if not ram[t] & 0x80 else 8 + 16 + (8 + 16 + 10 if (ram[t + 9] + 1) & 0x80 else 10 + 18))
+        for k in range(3):
+            t = 0xF870 + 0x30 * (6 + k)
+            c += 8 + 12 + (10 if k < 2 else 14) + (10 if not ram[t] & 0x80 else 8 + 16 + 16 + (8 + 16 + 10 if (ram[t + 9] + 1) & 0xFF >= 0x10 else 10 + 12 + 18))
         return c + c // 64
 
     def draw_flags(self, ram):
