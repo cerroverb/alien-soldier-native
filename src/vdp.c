@@ -59,36 +59,53 @@ static void dma_record(uint16_t at)
  * $FFA21E is 1. */
 void VBlankDma(void)
 {
+    /* charged by instruction (the 68000's times, move.l (a3)+,(a0) 20, move.w (a3)+,(a0) 12, the
+     * status register moves 14 and 16), the DMAs themselves are the VDP's (hal dma_command).
+     * The fit was 1,214 cycles beside the DMAs */
+    uint32_t c = 14 + 16 + 12 + 12 + 12 + 8 + 12 + 20 + 36 + 24 + 32 + 12;
     uint16_t sr = cpu_get_sr();
     cpu_set_sr(0x2700);
     vdp_ctrl16(rd16(REG(1)) | DMA_ENABLE);
     dma(RAM_BASE | v_sprites, 0x140, 0x74000083);                /* VRAM $F400 */
     if (!rd8(v_displayOn)) {
+        c += 12 + 12 + 20 + 12 + 12 + 4 + 4 + 4 + 8 + 32 * 22 + 4 + 10;
         vdp_ctrl16(0x8F02);
         vdp_ctrl(0xC0000000);                                    /* CRAM 0 */
         uint32_t fill = rd16(v_fadeColor) * 0x10001u;
         for (int i = 0; i < PALETTE_COLOURS / 2; i++) vdp_data32(fill);
     } else {
+        c += 10 + 12 + 20 + 36 + 24 + 32;
         dma(RAM_BASE | v_palette, PALETTE_COLOURS, 0xC0000080);  /* CRAM 0 */
     }
+    c += 8 + 12 + 6;
     uint16_t q = rd16(v_dmaQueue);
     if (q != QUEUE_END) {
-        for (; q != QUEUE_END; q += 16) dma_record(q);
+        c += 12;
+        for (; q != QUEUE_END; q += 16) { c += 60 + 24 + 6 + ((uint16_t)(q + 16) != QUEUE_END ? 10 : 8); dma_record(q); }
+        c += 12 + 12;
         wr16(v_dmaQueue, q);
         wr16(v_dmaQueue + 2, q);
-    }
+    } else c += 10;
+    c += 12 + 16 + (rd8(REG(11) + 1) & 2 ? 10 + 20 : 8 + 20 + 10) + 36 + 24 + 32;
     dma(0xFFE400, rd8(REG(11) + 1) & 2 ? 0x1C0 : 2, 0x70000083);   /* VRAM $F000 */
+    c += 12 + 16 + (rd8(REG(11) + 1) & 4 ? 10 + 20 : 8 + 20 + 10) + 36 + 24 + 32;
     dma(0xFFEC00, rd8(REG(11) + 1) & 4 ? 0x28 : 2, 0x40000090);    /* VSRAM */
     static const uint16_t fixed[] = { 0x84A0, 0x8560, 0x8500 };
-    for (unsigned i = 0; i < 3; i++)
-        if (rd16(fixed[i])) dma_record(fixed[i]);
+    for (unsigned i = 0; i < 3; i++) {
+        c += 8 + 8;
+        if (rd16(fixed[i])) { c += 8 + 60 + 24; dma_record(fixed[i]); } else c += 10;
+    }
+    c += 12;
     if (rd16(0xA21E) == 1) {
+        c += 8 + 16 + 8 + 16 + 8 + 60 + 24;
         wr16(0xA21E, 0);
         dma_record(0x8478);
-    }
+    } else c += rd16(0xA21E) ? 8 + 16 + 10 : 10;
+    c += 12 + 14 + 8 + 16 + 16 + 16;
     vdp_ctrl16(rd16(REG(1)) & (uint16_t)~DMA_ENABLE);
     cpu_set_sr(sr);
     wr8(v_jobBufferFull, 0);
+    cpu_charge_insn(c);
 }
 
 /* A DMA into the queue, as VBlankDma writes it out, the length registers (a long), register

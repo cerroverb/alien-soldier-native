@@ -90,32 +90,71 @@ static void draw_sprite(uint16_t obj, uint8_t *count, uint16_t *at)
  * animations hold. */
 void BuildSprites(void)
 {
-    if (!rd8(v_spritesStarted)) SpritesStart();
+    /* charged by instruction (the 68000's times, ror.l #8 24, the bsr.w 18, the pea and bra.w to
+     * Animate 26), the fit was 22,529 master clocks and 1,752 an object, 975 one drawn by its mapping */
+    uint32_t c = 12;
+    if (!rd8(v_spritesStarted)) { c += 12 + 18; SpritesStart(); } else c += 10;
+    c += 12 + 24 + 12 + 12 + 8 + 18 + 12;
     uint32_t hold = (uint32_t)rd8(0x813E) << 24;
     uint16_t count = rd8(S_COUNT), at = rd16(S_NEXT);
     DrawPlayerSprites(PLAYER, &count, &at);
     uint16_t n = rd16(v_drawCount);
+    if (!n) c += 10;
+    else c += 12 + 4 + 8;
     for (uint16_t i = 0; i < n; i++) {
         uint16_t obj = rd16((uint16_t)(v_drawList + 2 * i));
         uint8_t f = rd8((uint16_t)(obj + 2));
-        cpu_charge((f & 0xC0) == 0xC0 ? 111 : 250);       /* the loop's own work an object (the oracle, 22,529 + 1,752 master clocks each, 975 less one drawn by its mapping) */
+        c += 8 + 12 + (i + 1 < n ? 10 : 14);              /* movea.w, move.b, dbf */
         if (!(f & 0x80)) {
-            if ((f & 0x40) && (f & 0x20)) Animate(obj, rd32((uint16_t)(obj + 8)), hold);
+            c += 10;
+            if (!f) c += 10;
+            else if (!(f & 0x40)) c += 8 + 4 + 10;
+            else if (!(f & 0x20)) c += 8 + 4 + 8 + 4 + 10;
+            else { c += 8 + 4 + 8 + 4 + 8 + 16 + 16 + 10; Animate(obj, rd32((uint16_t)(obj + 8)), hold); }
             continue;
         }
+        c += 8 + 4;
         if (!(f & 0x40)) {
-            uint8_t c = (uint8_t)count;
-            draw_sprite(obj, &c, &at);
-            count = (uint16_t)((count & 0xFF00) | c);
+            c += 10 + 8;
+            uint8_t k = (uint8_t)count;
+            if ((int8_t)k >= SPRITES_MAX) c += 10 + 10;
+            else {
+                c += 8 + 12 + 4 + 12 + 12;
+                uint16_t y = (uint16_t)((int8_t)rd8((uint16_t)(obj + 0xB)) + rd16((uint16_t)(obj + 0x14)));
+                if (rd8((uint16_t)(obj + 3)) & 0x80) c += 10;
+                else { c += 8 + 12; y = (uint16_t)(y - rd16(v_cameraY)); }
+                c += 8;
+                if (y >= 0x200) c += 10 + 10;
+                else {
+                    c += 8 + 12 + 4 + 12;
+                    uint16_t x = (uint16_t)((int8_t)rd8((uint16_t)(obj + 0xA)) + rd16((uint16_t)(obj + 0x10)));
+                    if (!x) c += 10 + 10;
+                    else {
+                        c += 8 + 8;
+                        if (x >= 0x220) c += 10 + 10;
+                        else c += 8 + 12 + 8 + 4 + 12 + 12 + 8 + 12 + 4 + 4 + 8 + 16 + 8 + 12 + 10;
+                    }
+                }
+            }
+            draw_sprite(obj, &k, &at);
+            count = (uint16_t)((count & 0xFF00) | k);
             continue;
         }
+        c += 12 + 16 + 4;
         uint32_t map = rd32((uint16_t)(obj + 8));
-        if (f & 0x20) map = Animate(obj, map, hold);
+        if (f & 0x20) { c += 8 + 18; map = Animate(obj, map, hold); } else c += 10;
+        c += 4 + 18 + 4;
         DrawMapping(obj, map, &count, &at);
     }
+    c += 12 + 12 + 10 + 8 + 12 + 12 + 4 + 8 + 12;
+    c += rd16(v_reservedSprites) ? 10 : 12 + 4;
+    c += 12 + 8 + 4;
     wr8(S_COUNT, (uint8_t)count);
     wr16(S_NEXT, at);
     reg_a3 = 0xFFFF0000u | at;   /* a3, the sprite pointer, as the objects' routines then see it */
+    for (int k = 0; k < BUCKETS; k++) c += rd16((uint16_t)(S_BUCKETS + 4 * k)) ? 8 + 8 + 12 + 8 + 8 : 8 + 10 + 8;   /* (addq.w #2,a0, 8) */
+    c += 63 * 10 + 14 + 16 + 16 + 16;
+    cpu_charge_insn(c);
     sprites_finish();
 }
 
@@ -202,15 +241,22 @@ void DrawMapping(uint16_t obj, uint32_t map, uint16_t *count, uint16_t *at)
  * the source long, whose high word is the size, the offsets), the sources listed from *dma. */
 void DrawMappingDma(uint16_t obj, uint32_t map, uint16_t *count, uint16_t *at, uint16_t *dma)
 {
+    /* charged by instruction (the 68000's times), the median was 2,292, a mapping of 4 pieces */
+    uint32_t c = 12 + 4 + 8 + 8 + 12 + 12 + 12;
     uint16_t attr = rd16((uint16_t)(obj + 0xE)), flags = attr & 0xF800, base = attr & 0x7FF;
     reg_d2 = (reg_d2 & 0xFFFF0000u) | base;
+    c += (rd8((uint16_t)(obj + 3)) & 0x80) ? 10 : 8 + 12;
     uint16_t x0 = rd16((uint16_t)(obj + 0x10)), y0 = (uint16_t)(rd16((uint16_t)(obj + 0x14)) - camera(obj));
-    if (y0 >= 0x200 || x0 >= 0x220) return;
+    if (y0 >= 0x200) { cpu_charge_insn(c + 8 + 10 + 16); return; }
+    if (x0 >= 0x220) { cpu_charge_insn(c + 8 + 8 + 8 + 10 + 16); return; }
+    c += 8 + 8 + 8 + 8 + 12 + 8 + 4 + 12 + 12 + 10;
     uint16_t bucket = bucket_of(obj);
     link_into(bucket, (uint8_t)*count);
-    if (flags & FLIP_H) x0 = (uint16_t)(x0 - 8);
+    if (flags & FLIP_H) { x0 = (uint16_t)(x0 - 8); c += 10 + 8 + 4; } else c += 8 + 8 + 10;
     for (;;) {
-        if ((int8_t)*count >= SPRITES_MAX) return;
+        c += 8;
+        if ((int8_t)*count >= SPRITES_MAX) { cpu_charge_insn(c + 10 + 16); return; }
+        c += 8 + 8 + 12 + 12 + 4 + 4 + 4 + 8 + 4 + 10 + (flags & FLIP_V ? 8 + 52 : 10) + 4 + 8 + 4 + 8 + 4 + 8 + 4 + 4 + 8 + 8 + 4 + 8;
         uint16_t tile = bus_rd16(map);
         uint32_t src = bus_rd32(map + 2);
         wr32(*dma, src);
@@ -223,15 +269,21 @@ void DrawMappingDma(uint16_t obj, uint32_t map, uint16_t *count, uint16_t *at, u
         wr16((uint16_t)(*at + 2), *count);
         wr16((uint16_t)(*at + 4), (uint16_t)(((tile & 0x1FFF) ^ flags) + base));
         int16_t x = (int8_t)bus_rd8(map + 7);
-        if (flags & FLIP_H) x = (int16_t)(-x - ((uint16_t)(bus_rd8(map + 2) * 2) & 0x18));
+        if (flags & FLIP_H) { x = (int16_t)(-x - ((uint16_t)(bus_rd8(map + 2) * 2) & 0x18)); c += 4 + 12 + 4 + 8 + 4; }
         map += 8;
         uint16_t sx = (uint16_t)(x + x0);
-        sx = (int16_t)sx < 0 ? 1 : (sx & 0x1FF) ? (sx & 0x1FF) : 1;
+        c += 4;
+        if ((int16_t)sx < 0) { sx = 1; c += 10 + 4; }
+        else if (sx & 0x1FF) { sx &= 0x1FF; c += 8 + 8 + 10; }
+        else { sx = 1; c += 8 + 8 + 8 + 4; }
+        c += 8 + 4;
         wr16((uint16_t)(*at + 6), sx);
         *at += 8;
-        if (tile & 0x8000) break;
+        if (tile & 0x8000) { c += 8; break; }
+        c += 10;
     }
     wr16(bucket, *at);
+    cpu_charge_insn(c + 12 + 16);
 }
 
 /* $001F6A. A DMA of a block (its length in bytes, then the data, at src) to VRAM vram, into the
@@ -258,29 +310,41 @@ void QueueDmaBlock(uint16_t *q, uint32_t src, uint16_t *vram)
  * a frame whose tiles are sent by DMA when it changes (+$DC the last one). */
 void DrawPlayerSprites(uint16_t obj, uint16_t *count, uint16_t *at)
 {
+    /* charged by instruction (the 68000's times, the tail calls' bra.w 10, QueueDmaBlock's jsr
+     * 20, the callees' time theirs), the median was 540 */
     uint16_t f = rd16((uint16_t)(obj + 2));
     if (!(f & 0x8000)) {
-        if (f) ObjectScript(obj);
+        if (f) { cpu_charge_insn(12 + 12 + 8 + 16 + 10); ObjectScript(obj); }
+        else cpu_charge_insn(12 + 12 + 10 + 16);
         return;
     }
-    if (!rd32((uint16_t)(obj + 8))) return;
+    if (!rd32((uint16_t)(obj + 8))) { cpu_charge_insn(12 + 10 + 16 + 10 + 16); return; }
+    uint32_t c = 12 + 10 + 16 + 12 + 4 + 18;
     uint32_t map = ObjectScript(obj);
+    c += 10;
     if (f & 0x20) {
+        cpu_charge_insn(c + 10);
         DrawMapping(obj, map, count, at);
         return;
     }
+    c += 12 + 8 + 18;
     uint16_t dma = (uint16_t)(obj + 0xE0);
     if (map == rd32((uint16_t)(obj + 0xDC))) {
+        cpu_charge_insn(c + 10);
         DrawMappingDma(obj, map, count, at, &dma);
         return;
     }
+    c += 12 + 16 + 18;
     wr32((uint16_t)(obj + 0xDC), map);
     DrawMappingDma(obj, map, count, at, &dma);
     uint16_t list = (uint16_t)(obj + 0xE0);
-    if (dma == list) return;
+    c += 8 + 6;
+    if (dma == list) { cpu_charge_insn(c + 10 + 16); return; }
+    c += 12 + 12 + 12;
     uint16_t q = rd16(v_dmaQueue), vram = rd16((uint16_t)(obj + 0xDA));
-    for (; list < dma; list += 4) QueueDmaBlock(&q, rd32(list), &vram);
+    for (; list < dma; list += 4) { c += 12 + 20 + 6 + ((uint16_t)(list + 4) < dma ? 10 : 8); QueueDmaBlock(&q, rd32(list), &vram); }
     wr16(v_dmaQueue, q);
+    cpu_charge_insn(c + 12 + 16);
 }
 
 /* $00258C. A list of ready sprites (8 bytes each, their link byte the priority, ends at a word

@@ -4,9 +4,11 @@
 # tools/hybrid/lagcheck.py), master clocks = a + b * x, in cycles (/ 7), a here, b at the charge.
 # The YM2612 writes have no count, their mean (the Z80's bus and the chip's busy flag wait a
 # varying time, 1,491 master clocks the median, 1,730 and 1,770 the means).
-000D12 1214 VBlankDma        its DMAs charged as the VDP takes their commands (hal_native.c dma_command), 8,498 master clocks left
-002016 3218 BuildSprites     x = objects in the draw list (22,529 + 1,752 each, 250 cycles, 975 less one drawn by its mapping, 111)
+000D12 0    VBlankDma        all of it in the C by instruction (the 68000's times), its DMAs charged as the VDP takes their commands (hal_native.c dma_command), the fit was 1,214 beside them
+00208E 0    DrawPlayerSprites all of it in the C by instruction (the 68000's times, the median was 540)
+002016 0    BuildSprites     all of it in the C by instruction (the 68000's times, the fit was 22,529 master clocks and 1,752 an object, 975 one drawn by its mapping)
 0022C4 0    DrawMapping      all of it in the C by instruction (the 68000's times, the fit was 1,751 + 1,311 master clocks a piece, 241 more across, 236 down)
+002384 0    DrawMappingDma   all of it in the C by instruction (the 68000's times, the median was 2,292, four pieces)
 00258C 234  DrawSpriteList   x = sprites added, up to the table's $50 (1,638 + 525 each), 75 cycles each
 002972 40   JobRleToVram     x = chunks (60 cycles each, an estimate from the listing, its records' own time is the wait for the buffer's DMA, hal_wait_vblank in the native)
 00317C 202  ClearTilesVram  x = words ($6000), 128 master clocks each in clear_vram (3,147,144 with the display off), the VDP's slots when it runs (cpu_vdp_wait)
@@ -17,7 +19,7 @@
 0029B6 128  RleChunk         x = runs, 50 cycles each in the C (the 68000's times), movem.l, the limit, rts here
 0029D4 0    RleRun           all of it in the C by path, from the 68000's instruction times
 003C26 96   FlashColours     x = the list's colours when a flash runs (675 + 1,320 each), 189 cycles each
-013B2A 2347 CollideLists     x = objects in the slots (16,431 + 913 each, 130 cycles), the hostiles listed this frame (1,326 more, 189), the targets (1,471, 210)
+013B2A 0    CollideLists     all of it in the C by instruction (the 68000's times, the fit was 16,431 and 913 an object, 1,326 more a hostile, 1,471 a target)
 013CCA 0    ShotsHitTargets  all of it in the C by instruction (the 68000's times, was 261 and 63 a target checked)
 010496 87   HScrollPlane     x = lines filled (612 + 19,668 the 224, 13 cycles each) or copied from the table (41,857 the 192 and the shake's, 31 each)
 0104B0 87   VScrollPlane     x = the 20 columns filled (612 + 1,320, 9 cycles each) or copied (4,225, 30 each)
@@ -25,7 +27,8 @@
 01400C 38   SpecialHitsTargets x = targets checked (271 + 1,150 each), 164 cycles each
 018E92 111  ShotShadow       x = the shot copied (784 + 913), 130 cycles
 019992 38   RunShots         x = a frame that runs (272 + 5,629, 804 cycles), the shots in the slots (832 each, 119)
-01A29C 2916 RunObjects       x = objects in the slots (20,414 + 877 each), 125 cycles each
+018D5E 0    ShotHoming       all of it in the C by instruction (the 68000's times, asr.l by the count at $802A, the median was 474)
+01A29C 0    RunObjects       all of it in the C by instruction (the 68000's times, the fit was 20,414 and 877 an object)
 01C97A 0    MoveObjects      all of it in the C by instruction (the 68000's times, the oracle's own time is the count plus the bus refresh)
 03450E 42   MetaPlaceFrom    x = parts placed (296 + 2,963 each), 423 cycles each (only 10 parts seen, a and b from the loop's shape)
 0823D6 42   SoundDacTrack    x = the note read when the timer runs out (294 + 3,443), 492 cycles

@@ -74,6 +74,9 @@ void CollideFrame(void)
  * bit 5 of +$23. */
 void CollideLists(void)
 {
+    /* charged by instruction (the 68000's times), the fit was 16,431 master clocks and 913 an
+     * object, 1,326 more a hostile, 1,471 a target */
+    uint32_t c = 5 * 8 + 4 + 6 * 12 + 8 + 4;
     uint16_t hostile = v_hostileList, target = v_targetList, part = v_partList;
     uint16_t platform = v_platformList, striker = v_strikerList;
     wr16(v_hostileCount, 0xFFFF);
@@ -84,37 +87,47 @@ void CollideLists(void)
     wr16(v_solidHostiles, 0xFFFF);
     uint16_t obj = 0xC620;
     for (int n = 59; n >= 0; n--, obj = (uint16_t)(obj + 0x60)) {
-        if (!rd16(obj)) continue;
-        cpu_charge(130);                                  /* an object (the oracle, 16,431 + 913 master clocks each, 1,326 more a hostile, 1,471 a target) */
+        c += 8 + 8 + (n ? 10 : 14);                       /* tst.w, lea, dbf */
+        if (!rd16(obj)) { c += 10; continue; }
+        c += 12 + 12 + 12 + 12 + 4 + 8;
         uint16_t x = rd16((uint16_t)(obj + 0x10)), y = rd16((uint16_t)(obj + 0x14));
         uint8_t kind = rd8((uint16_t)(obj + 0x21));
-        if ((kind & 0x42) && (rd8(v_gameFrames + 1) & 1) != (n & 1)) {
-            cpu_charge(189);
-            list_add(&hostile, v_hostileCount, obj);
-            if (obit(obj, 0x23, 5)) wr16(v_solidHostiles, (uint16_t)(rd16(v_solidHostiles) + 1));
-            obj_wr16(obj, 0x3C, (uint16_t)((int8_t)rd8((uint16_t)(obj + 0x2E)) + x));
-            obj_wr16(obj, 0x3E, (uint16_t)((int8_t)rd8((uint16_t)(obj + 0x2F)) + x));
-            obj_wr16(obj, 0x38, (uint16_t)((int8_t)rd8((uint16_t)(obj + 0x2C)) + y));
-            obj_wr16(obj, 0x3A, (uint16_t)((int8_t)rd8((uint16_t)(obj + 0x2D)) + y));
-        }
+        if (kind & 0x42) {
+            int odd = rd8(v_gameFrames + 1) & 1;
+            c += 8 + 16 + (odd ? 10 + 10 + ((n & 1) ? 10 : 8) : 8 + 10 + ((n & 1) ? 8 + 10 : 10));
+            if (odd != (n & 1)) {
+                c += 8 + 16 + 16 + 4 * 32;
+                list_add(&hostile, v_hostileCount, obj);
+                if (obit(obj, 0x23, 5)) { c += 8 + 16; wr16(v_solidHostiles, (uint16_t)(rd16(v_solidHostiles) + 1)); } else c += 10;
+                obj_wr16(obj, 0x3C, (uint16_t)((int8_t)rd8((uint16_t)(obj + 0x2E)) + x));
+                obj_wr16(obj, 0x3E, (uint16_t)((int8_t)rd8((uint16_t)(obj + 0x2F)) + x));
+                obj_wr16(obj, 0x38, (uint16_t)((int8_t)rd8((uint16_t)(obj + 0x2C)) + y));
+                obj_wr16(obj, 0x3A, (uint16_t)((int8_t)rd8((uint16_t)(obj + 0x2D)) + y));
+            }
+        } else c += 10;
+        c += 4 + 8;
         if (kind & 0x90) {
-            cpu_charge(210);
+            c += 8 + 8 + 16 + 10 + 4 * 32;
             list_add(&target, v_targetCount, obj);
-            if (kind & 0x10) list_add(&part, v_partCount, obj);
+            if (kind & 0x10) { c += 8 + 8 + 16; list_add(&part, v_partCount, obj); } else c += 10;
             obj_wr16(obj, 0x34, (uint16_t)((int8_t)rd8((uint16_t)(obj + 0x2A)) + x));
             obj_wr16(obj, 0x36, (uint16_t)((int8_t)rd8((uint16_t)(obj + 0x2B)) + x));
             obj_wr16(obj, 0x30, (uint16_t)((int8_t)rd8((uint16_t)(obj + 0x28)) + y));
             obj_wr16(obj, 0x32, (uint16_t)((int8_t)rd8((uint16_t)(obj + 0x29)) + y));
-        }
+        } else c += 10;
+        c += 10;
         if (kind & 0x20) {
+            c += 8 + 20 + 20 + 12 + 12 + 8 + 16;
             obj_wr16(obj, 0x4C, rd16((uint16_t)(obj + 0x48)));
             obj_wr16(obj, 0x4E, rd16((uint16_t)(obj + 0x4A)));
             obj_wr16(obj, 0x48, x);
             obj_wr16(obj, 0x4A, y);
             list_add(&platform, v_platformCount, obj);
-        }
-        if (kind & 1) list_add(&striker, v_strikerCount, obj);
+        } else c += 10;
+        c += 10;
+        if (kind & 1) { c += 8 + 8 + 16; list_add(&striker, v_strikerCount, obj); } else c += 10;
     }
+    cpu_charge_insn(c + 16);
 }
 
 /* $013C50. Four shots from shots, every other slot, one that collides (bit 6 of +$21) over a
@@ -353,7 +366,7 @@ void PlayerHitHostiles(void)
                 if ((int16_t)rd16(v_health) < 0) { c += 8 + 16 + 10; wr16(v_health, 1); } else c += 10;
             }
             /* hurt's instructions, its branches from the RAM before it runs */
-            c += 8 + 8 + 16 + 4 + 18 + 18 + (rd16(v_damage) == 0x9999 ? 8 + 16 : 10) + 24 + 12 + 20 + 16 + 16;
+            c += 8 + 8 + 16 + 4 + 18 + 18 + (rd16(v_damage) == 0x9999 ? 8 + 16 : 10) + 28 + 12 + 20 + 16 + 16;
             if (obit(h, 0x21, 1)) c += 10 + 16;
             else {
                 uint16_t lo = 0x10, hi = 0x3C;
