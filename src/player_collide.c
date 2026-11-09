@@ -85,10 +85,11 @@ void CollideLists(void)
     uint16_t obj = 0xC620;
     for (int n = 59; n >= 0; n--, obj = (uint16_t)(obj + 0x60)) {
         if (!rd16(obj)) continue;
-        cpu_charge(355);                                  /* an object's lists and boxes (the oracle, 14,609 + 2,487 master clocks each) */
+        cpu_charge(130);                                  /* an object (the oracle, 16,431 + 913 master clocks each, 1,326 more a hostile, 1,471 a target) */
         uint16_t x = rd16((uint16_t)(obj + 0x10)), y = rd16((uint16_t)(obj + 0x14));
         uint8_t kind = rd8((uint16_t)(obj + 0x21));
         if ((kind & 0x42) && (rd8(v_gameFrames + 1) & 1) != (n & 1)) {
+            cpu_charge(189);
             list_add(&hostile, v_hostileCount, obj);
             if (obit(obj, 0x23, 5)) wr16(v_solidHostiles, (uint16_t)(rd16(v_solidHostiles) + 1));
             obj_wr16(obj, 0x3C, (uint16_t)((int8_t)rd8((uint16_t)(obj + 0x2E)) + x));
@@ -97,6 +98,7 @@ void CollideLists(void)
             obj_wr16(obj, 0x3A, (uint16_t)((int8_t)rd8((uint16_t)(obj + 0x2D)) + y));
         }
         if (kind & 0x90) {
+            cpu_charge(210);
             list_add(&target, v_targetCount, obj);
             if (kind & 0x10) list_add(&part, v_partCount, obj);
             obj_wr16(obj, 0x34, (uint16_t)((int8_t)rd8((uint16_t)(obj + 0x2A)) + x));
@@ -183,6 +185,7 @@ void ShotsHitTargets(uint16_t shots)
         uint16_t list = v_targetList;
         uint16_t k = rd16(v_targetCount);
         do {
+            cpu_charge(63);                               /* a target checked (the oracle, 1,832 + 438 master clocks each) */
             uint16_t t = rd16(list);
             list = (uint16_t)(list + 2);
             if (!in_target(t, x0, x1, y0, y1)) continue;
@@ -335,6 +338,7 @@ void SpecialHitsTargets(void)
     k = rd16(v_targetCount);
     if ((int16_t)k < 0) return;
     do {
+        cpu_charge(164);                                  /* a target checked (the oracle, 271 + 1,150 master clocks each) */
         uint16_t t = rd16(list);
         list = (uint16_t)(list + 2);
         if (!in_target(t, x0, x1, y0, y1)) continue;

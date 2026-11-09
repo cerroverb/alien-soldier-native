@@ -19,7 +19,7 @@ static void clear_vram(uint32_t command, uint32_t words)
     cpu_set_sr(0x2700);
     vdp_ctrl16(0x8F02);
     vdp_ctrl(command);
-    for (uint32_t i = 0; i < words; i++) vdp_data(0);
+    for (uint32_t i = 0; i < words; i++) { cpu_charge(13); cpu_vdp_wait(1); vdp_data(0); }   /* a word of the loop (move.l, dbf), and the VDP's slots when the display runs */
     cpu_set_sr(sr);
 }
 
