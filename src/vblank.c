@@ -65,16 +65,23 @@ void VBlank(void)
  * resumes it, and asks the sound driver to do the same. */
 void CheckPause(void)
 {
+    /* charged by instruction (the 68000's times), the median was 124 */
     uint8_t flags = rd8(v_pauseFlags);
-    if (!(flags & 0x40)) return;
+    if (!(flags & 0x40)) { cpu_charge_insn(12 + 10 + 10 + 16); return; }
+    uint32_t c = 12 + 10 + 12 + 4 + 10;
     uint8_t pressed = 0;
-    if (flags & 0x01) pressed |= rd8(v_padPressed);
-    if (flags & 0x02) pressed |= rd8(v_padPressed + 1);
-    if (!(pressed & 0x80)) return;
+    if (flags & 0x01) { pressed |= rd8(v_padPressed); c += 12 + 12; } else c += 10;
+    c += 10;
+    if (flags & 0x02) { pressed |= rd8(v_padPressed + 1); c += 12 + 12; } else c += 10;
+    c += 4;
+    if (!(pressed & 0x80)) { cpu_charge_insn(c + 10 + 16); return; }
+    c += 12 + 4;
     if (!(flags & 0x80)) {
+        cpu_charge_insn(c + 12 + 12 + 12 + 16 + 16);
         wr8(v_pauseFlags, flags | 0x80);
         wr8(v_soundPause, 0x01);
     } else {
+        cpu_charge_insn(c + 10 + 14 + 12 + 16 + 16);
         wr8(v_pauseFlags, flags & 0x7F);
         wr8(v_soundPause, 0x80);
     }
