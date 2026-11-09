@@ -251,6 +251,7 @@
 # ---- the palette's cycles and effects in a stage
 003E5A TintList              # the colours a list names, from their copies, tinted
 003F3E FadeListTowards       # the colours a list names a step nearer a colour
+003FB6 FadeListToColours     # a2's colours a step nearer a3's, one each (reached by jmp)
 004030 TintByLevel
 00410A CycleNone
 0040E8 CycleLight
@@ -2965,6 +2966,126 @@
 03A122 FlailDebris
 03A172 FlailPose             # a1, a sequence of (hold.b, frames.b, pose offset.w), $FFFF a loop, $FFFE the end, $3A2E6 is one (data)
 03A2CC FlailTween
+
+# ---- the shelled boss's head and poses (type $F4's helpers at $3A010-$3A2CC)
+03A010 ShogunHeadPlace       # the head's attribute, art and place by the angle +$29C (+$54, the mirror)
+03A122 ShogunSmoke           # a puff behind the boss, against its speed
+03A172 ShogunScript          # a1 a pose script (+$58 the index), the 15 angles in $9400 tweened, into the parts' +$56
+03A2CC ShogunTween           # a0 a pose, d3 frames (sub_348AA, the offsets at $34C54)
+
+# ---- Madam Barbar, stages 3-4's boss (type $118), its grabbers ($120) and spitballs ($11C)
+035614 CameraBClamp          # plane B's camera x set to -$150 outside its frame (reached by jmp)
+03A47C Barbar                # type $118, the boss (the table at $3A4E4, offsets from $3A4FE)
+03A4FE BarbarInit
+03A51C BarbarStart           # the 28 parts (sub_343EE, $34E48, $34EBC, $34EDA)
+03A604 BarbarEnter
+03A640 BarbarRoar            # message 6, music $8A
+03A66A BarbarWaitMessage
+03A6AE BarbarDying           # state $A (loc_3A682 enters it)
+03A6F6 BarbarDead
+03A74A BarbarRest            # state $18, v_bossCounter back up to $1E0
+03A79C BarbarIdle            # state $E, the next move by the player's distance and v_random
+03A806 BarbarWalkLeft
+03A882 BarbarWalkRight
+03A908 BarbarBite            # state $14, the jaws (+$1DC, +$1DE), sound $B2
+03A9CE BarbarSpawn           # state $16, bouncers from the mouth
+03A9F2 BarbarPlace           # the jaws, the parts, the camera, the wobble
+03AA86 BarbarWobble          # $9804 and $980A from the table at $3AACE
+03AAF2 BarbarLayers
+03AB16 BarbarJaws
+03AB20 BarbarJaw             # a0 a jaw's angle, toward 8 or $20 by v_gameFrames' bit 2
+03AB4C BarbarStepSound
+03AB64 BarbarCamera          # plane B
+03AB82 BarbarBlast           # death debris
+03ABE4 BarbarScript          # a1 a pose script, 12 angles into the parts' +$56
+03AD8E BarbarTween           # a0 a pose, d3 frames (the offsets at $34F14)
+03ADA4 BarbarPoseSet         # a0 a pose
+03ADB0 BarbarSpawnGrabber    # a type $120 at $D700 every 64 frames
+03AE36 Grabber               # type $120, walks, grabs the player (v_grabFlags)
+03B014 GrabberTileBelow      # the tile 12 under it
+03B01E BarbarDust            # an effect ($3B178) under the boss
+03B068 BarbarSpawnSpitball   # a type $11C every 16 frames
+03B0C0 Spitball              # type $11C, falls, bounces twice, bursts (a quarter drop a big health)
+
+# ---- Joker, stage 5's boss (type $15C) and its eggs ($198)
+03B29E Joker                 # type $15C, the boss (the table at $3B2E6, offsets from $3B30E)
+03B30E JokerInit
+03B330 JokerColumns          # state 2, four columns drawn, then the 19 parts (sub_343EE, $35056, $350A2, $350B6)
+03B420 JokerIntroWait        # state $18
+03B434 JokerIntroMessage     # state $1A, message 5
+03B446 JokerIntroEnd         # state $1C
+03B52E JokerFadeOut          # state $20 (never ran)
+03B56A JokerDieFall          # state $1E (never ran, loc_3B4D8 enters it)
+03B5D4 JokerFadeIn           # state $22 (never ran)
+03B5E8 JokerGone             # state $24 (never ran)
+03B602 JokerBlast            # death debris (never ran)
+03B68E JokerTint             # the palette by +$A (never ran)
+03B6F8 JokerRecoverStart     # state 4's entry, the recovery
+03B704 JokerRecover          # state $26, v_bossCounter back up
+03B748 JokerStand            # state 6, the standing script, then a jump
+03B7CE JokerJump             # state 8
+03B7E0 JokerJumpStep         # +$23C into +$1DC, gravity
+03B808 JokerJumpFall         # state $A
+03B84E JokerLand             # state $C
+03B8BE JokerHop              # state $E, the crouch before the big leap
+03B91A JokerLeap             # state $10
+03B978 JokerStomp            # state $12
+03B9B4 JokerSquat            # state $14
+03B9D0 JokerSquashStep       # +$23C into +$1DC
+03B9F0 JokerSpring           # state $16
+03BA1A JokerPlace            # the feet and knees, the parts (sub_343CE), plane B, the raster tables at $9520, the tiles at $9600
+03BC7A JokerHeight           # y from the squash +$1DC
+03BC8E JokerSlow             # x's speed toward 0 by $2000
+03BCB4 JokerScript           # a1 a pose script, 10 angles into the parts' +$56
+03BDF4 JokerTween            # a0 a pose, d3 frames (the offsets at $350DC)
+03BE16 JokerLayEgg           # a type $198 at $D700
+03BE84 Egg                   # type $198, sinks to y $148, fires four shots at the player, bursts
+
+# ---- Flying Neo, stage 7's boss (type $154)
+03BFF6 Neo                   # type $154, the boss (the table at $3C0A8, offsets from $3C0D0)
+03C0D0 NeoInit
+03C110 NeoClearTiles         # bit 15 off the plane buffers at $4020, $4AC0, $4360, $4400 (StageSetup8 too)
+03C156 NeoRows
+03C168 NeoStart              # state 4, the 9 parts (sub_343EE, $34F46, $34F6A, $34F74), the tail's 9 from $CA40
+03C29C NeoEnter              # state 6
+03C2C0 NeoRoar               # state 8, message 7
+03C2DA NeoWait               # state $A
+03C31C NeoDieBurst           # state $C, the parts burst one by one
+03C356 NeoPartsOff           # bit 8 of +2 on the 19 objects from $C680
+03C36A NeoPartBurst          # a0 a part, an effect ($2ABF0) falling
+03C390 NeoHitBox             # +$70, +$74
+03C3AE NeoDieBurstBack       # state $E
+03C3E2 NeoDieBody            # state $10
+03C428 NeoDieSparks          # state $12
+03C4CA NeoDieWait            # state $14
+03C4DE NeoDieScroll          # state $16
+03C4E2 NeoPlayerControlled   # state $18, steered by pad 1 (never ran)
+03C592 NeoFly                # state $1A
+03C5BC NeoSteer              # d0 the distance, d1 the player's dx, x's speed, the dashes
+03C660 NeoDashCheck          # d0 the distance, d6 a random byte
+03C688 NeoBob                # y's speed between $B0 and $DC
+03C71A NeoTurn               # state $1C, off the screen's edge
+03C7B2 NeoReturn             # state $1E
+03C7F2 NeoSwoop              # state $20
+03C870 NeoSwoopDown          # state $22
+03C8EC NeoSwoopUp            # state $24
+03C94A NeoDive               # state $26, the claws at $C800 and $C980
+03C9C0 NeoClawArt            # a0 a claw, its art by its y against the camera
+03C9E0 NeoTailDistance       # the player's distance from the tail's head ($CA40)
+03C9F0 NeoPlace              # the hit box, the parts (sub_343D6), the scroll, the heading, the tail, the tiles
+03CA3C NeoTail               # the wings' art, the side pieces, the heading history at $9800, the 8 tail segments
+03CB40 NeoFadeStep           # every 16 frames the colours at $3E12 toward $3CB5C
+03CB98 NeoScroll             # the raster table at $9506, the H-scroll from $E40A
+03CC56 NeoBlankTiles         # 28 blank tiles staged and queued to VRAM $EB80
+03CDAE NeoHeading            # +$23E, the heading's turn by the tail's angle and v_random
+03CE14 NeoFace               # the facing's arts, priorities and chunks
+03CECA NeoParts              # a0 the first, a1 a description, d7 + 1 of them, d0 the type, d2 the attribute
+03CF0A NeoScript             # a1 a pose script, 4 angles into the parts' +$56
+03CFE8 NeoTween              # a0 a pose, d3 frames (the offsets at $34F86)
+
+# ---- objects no stage spawns
+02FC26 Unused31C             # type $31C, a state table ($2FC46) into the worms' code, never ran
+02FCF6 Floater               # type $1B4, sways across and up and down at ($160, $110), never ran
 
 # ---- work RAM
 FFF700 v_dmaCommand          # a DMA's command, written out from here as two words

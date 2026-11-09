@@ -319,10 +319,11 @@ void FillRowsD(void)
     wr8(0x780D, 0x82);
 }
 
-/* the set-up's end shared by StageSetupSpecial0 and StageSetup8, sub_3C110, then FillRowsD */
+/* the set-up's end shared by StageSetupSpecial0 and StageSetup8, the plane buffers' tiles'
+ * bit 15 off (NeoClearTiles), then FillRowsD */
 static void setup_rows_d(void)
 {
-    sub_3C110();
+    NeoClearTiles();
     FillRowsD();
 }
 

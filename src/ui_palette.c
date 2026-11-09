@@ -54,6 +54,27 @@ int FadeListTowards(uint16_t target, uint32_t *list)
     return moved != 0;
 }
 
+/* $003FB6. The colours a list names (as TintList's) each a step nearer its own target, the
+ * words at `colours` in order, each component by one level, the colour and its copy, whether
+ * any moved (!Z). Reached by jmp from the bosses' fades. */
+int FadeListToColours(uint32_t list, uint32_t colours)
+{
+    uint16_t moved = 0;
+    uint16_t count = bus_rd16(list);
+    list += 2;
+    do {
+        uint16_t at = bus_rd16(list), c = rd16((uint16_t)(at + 0x80)), target = bus_rd16(colours), out;
+        list += 2;
+        colours += 2;
+        reg_d2 = (reg_d2 & 0xFFFF0000u) | (target & 0xE00);
+        out = step_towards(c & 0x00E, target & 0x00E, 2, &moved);
+        out |= step_towards(c & 0x0E0, target & 0x0E0, 0x20, &moved);
+        out |= step_towards(c & 0xE00, target & 0xE00, 0x200, &moved);
+        set_colour(at, out);
+    } while (count-- != 0);
+    return moved != 0;
+}
+
 /* $004030. The whole palette from its copy, darkened by v_tintLevel / 16 - 14 on the components
  * v_tintFlags' bits 5-7 name (red, green, blue, the others by 14), the level then less
  * v_tintSpeed, down to 0. */
