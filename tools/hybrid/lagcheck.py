@@ -95,6 +95,9 @@ class Model:
             syms['RunShots']: lambda ram, regs: 804 + 119 * sum(1 for s in range(SHOTS, OBJECTS, 0x60) if ram[s] | ram[s + 1]) if ram[self.syms['v_paletteOff']] < 0x80 else 0,
             syms['SpecialHitsTargets']: self.special_targets,
             syms['MetaPlaceFrom']: lambda ram, regs: 423 * ((regs[7] & 0xFFFF) + 1),
+            syms['ReadPads']: lambda ram, regs: 116 + 116 // 64,
+            syms['WeaponRanger']: self.weapon_ranger,
+            syms['FireRanger']: self.fire_ranger,
             syms['MetaScreen']: lambda ram, regs: (lambda c: c + c // 64)(6 * 12 + ((regs[7] & 0xFFFF) + 1) * 74 + 4 + 16),
             syms['SoundDacTrack']: lambda ram, regs: 492 if ram[(regs[13] + TR_TIMER) & 0xFFFF] == 1 else 0,
             syms['SoundModulate']: self.modulate,
@@ -389,6 +392,111 @@ class Model:
     @staticmethod
     def sx8(v):
         return v - 0x100 if v & 0x80 else v
+
+    @staticmethod
+    def divs_cycles(dividend, divisor, ea):
+        """the 68000's divs.w time as the oracle's core counts it (player_weapons.c divs_cycles)"""
+        if not divisor:
+            return ea
+        m = 6 + (1 if dividend < 0 else 0)
+        ad, av = abs(dividend), abs(divisor)
+        if (ad >> 16) >= av:
+            return (m + 2) * 2 + ea
+        m += 55 + ((-1 if dividend >= 0 else 1) if divisor >= 0 else 0)
+        q = ad // av
+        for _ in range(15):
+            if not q & 0x8000:
+                m += 1
+            q <<= 1
+        return m * 2 + ea
+
+    def weapon_ranger(self, ram, regs):
+        """the 68000's instruction times of WeaponRanger (player_weapons.c) from the frame's RAM
+        (the slot at a1), a mark's box is taken as drawn when a part is found"""
+        syms = self.syms
+        slot = regs[9] & 0xFFFF
+        g = w16(ram, (slot + 0x10) & 0xFFFF)
+        c = 16 + 4 + 12 + (8 + 16 if not g else 10) + 8
+        if (g - 0x3E8) & 0xFFFF < 0x8000:
+            c += 8 + 4 + 10
+        else:
+            n = (g - 8) & 0xFFFF
+            c += 10 + 4 + (8 + 4 if n >= 0x8000 else 10)
+            c += self.divs_cycles(0 if n >= 0x8000 else n, 0x7D, 4) + 10 + 8
+        c += 30 + 8 + 4
+        for k, a in enumerate((0xC2C0, 0xC380, 0xC440, 0xC500)):
+            c += 8 + 8 + (14 if k == 3 else 10) + (10 if w16(ram, a) else 8 + 12 + 16 + 16)
+        c += 16 + 12
+        n = w16(ram, syms['v_partCount'])
+        if n < 0x8000:
+            c += 8 + 8
+            for k in range(n + 1):
+                a = w16(ram, 0x8E80 + 2 * k)
+                c += 8 + 16
+                if ram[(a + 0x23) & 0xFFFF] & 0x80:
+                    c += 10 + 12 + 16
+                    if not ram[syms['v_padHeld']] & 0x10:
+                        c += 10 + 16 + 4 + 8 + 4 + 8 * (8 + 8 + 8) + 7 * 10 + 14 + 12   # (the shots' slots taken as empty)
+                        c += 8 + 8 + 8 + 16 + 10
+                    else:
+                        c += 12 + 4 + 10
+                    c += 16 + 12 + 16 + 12 + 16 + 12 + 16 + 12 + 104 + 88 + 12 * 8 + 5 * 12 + 8 + 12
+                    break
+                c += 8 + (10 if k < n else 14)
+            else:
+                c += 16
+            return c + c // 64
+        c += 10 + 12
+        n = w16(ram, syms['v_targetCount'])
+        if n >= 0x8000:
+            return c + 10 + 16
+        c += 8 + 8 + 8 + 12
+        least = w16(ram, (w16(ram, 0x8E00) + 0x24) & 0xFFFF)
+        for k in range(1, n + 1):
+            a = w16(ram, 0x8E00 + 2 * k)
+            c += 10 + 8 + 12
+            d = (least - w16(ram, (a + 0x24) & 0xFFFF)) & 0xFFFF
+            if d == 0:
+                c += 10
+            elif d >= 0x8000:
+                c += 8 + 10
+            else:
+                c += 8 + 8 + 4 + 12 + 10
+                least = w16(ram, (a + 0x24) & 0xFFFF)
+        c += 14 + 12 + 16
+        return c + c // 64
+
+    def fire_ranger(self, ram, regs):
+        """the 68000's instruction times of FireRanger (player_fire.c) from the frame's RAM (the
+        weapon's slot at a4), a shot is taken as fired into the first free slot"""
+        syms = self.syms
+        slot = regs[12] & 0xFFFF
+        free = next((k for k in range(8) if not w16(ram, SHOTS + 0x60 * k)), None)
+        loop = (8 * (8 + 8 + 8) + 7 * 10 + 14 + 16) if free is None else free * (8 + 8 + 8 + 10) + 8 + 10
+        c = 16
+        if ram[syms['v_playerAction'] + 1] & 0x80 or not w16(ram, (slot + 0x10) & 0xFFFF):
+            c += 10 if ram[syms['v_playerAction'] + 1] & 0x80 else 12 + 12 + 10
+            c += 16
+            if ram[syms['v_gameFrames'] + 1] & 1:
+                return c + 10 + 16
+            c += 8 + 8 + 4 + loop
+            if free is None:
+                return c
+            c += 12 + 8 + 4 + 4 + 12 + 8 + 4 + 4 + 12 + 12 + 20
+            c += 12 + 24 + 16 + 16 + 16 + 20 + 16 + 12 + 14 + 8 + 12 + 18 + 18 + 10 + 10 + 16 + 18 + 16 + 16
+            c += 10 + 16 if ram[syms['v_gameFrames'] + 1] & 2 else 8 + 8 + 20 + 16
+            return c + c // 64
+        c += 12 + 12 + 12 + 16 + 16 + 16 + 12
+        if w16(ram, syms['v_weaponTimer']) < 0x8000:
+            return c + 10 + 16
+        c += 12 + 16 + 8 + 4 + loop
+        if free is None:
+            return c + c // 64
+        c += 12 + (10 if w16(ram, syms['v_shotMode']) else 8 + 16) + 8 + 12 + (10 if ram[syms['v_difficulty']] else 8 + 8) + 16 + 10
+        c += 12 + 16 + 12 + (10 if w16(ram, syms['v_difficulty']) else 8 + 16)
+        c += 16 + 16 + 12 + 12 + 16 + 16 + 16 + 16 + 16 + 16 + 12 + 8 + 14 + 14 + 12 + 4 + 10
+        c += 8 + 8 + 12 if (SHOTS + 0x60 * free) & 0x20 else 10 + 16
+        return c + c // 64
 
     def draw_flags(self, ram):
         """the flags (+2) of the objects in the draw list"""
@@ -770,30 +878,35 @@ class Vdp:
         self.regs = {1: 0x74, 23: 0}
         self.first = 0
 
-    def command(self, cmd):
+    BLANK = 38 * 3420                                     # the vertical blank, 38 lines from the interrupt
+
+    def command(self, cmd, at=0):
+        """the 68k cycles a DMA command holds the 68k for, started at master clock `at` of the
+        frame (a VRAM word takes twice as long once the display runs, hal_native.c dma_command)"""
         if not cmd & 0x80 or not self.regs[1] & 0x10 or self.regs[23] & 0x80:
             return 0
         words = (self.regs.get(19, 0) | self.regs.get(20, 0) << 8) or 0x10000
         cd = (cmd >> 30 & 3) | (cmd >> 2 & 0x3C)
-        mclk = words * 3353 // 100 if (cd & 7) == 1 else words * 1697 // 100
+        active = at >= self.BLANK and self.regs[1] & 0x40
+        mclk = words * (6750 if active else 3353) // 100 if (cd & 7) == 1 else words * 1697 // 100
         return mclk // 7
 
     def setreg(self, v):
         if v >> 14 == 2:
             self.regs[v >> 8 & 0x1F] = v & 0xFF
 
-    def write(self, value, width):
+    def write(self, value, width, at=0):
         if width == 4:
             self.first = 0
             self.setreg(value >> 16)
             self.setreg(value & 0xFFFF)
-            return self.command(value) if value >> 30 != 2 else 0
+            return self.command(value, at) if value >> 30 != 2 else 0
         value &= 0xFFFF
         self.setreg(value)
         if self.first:
             cmd = self.first << 16 | value
             self.first = 0
-            return self.command(cmd)
+            return self.command(cmd, at)
         if value >> 14 != 2:
             self.first = value
         return 0
@@ -831,7 +944,7 @@ def frame_cost(rec, costs, model, detail=None):
             continue
         if cpc & IO_FLAGS:
             if cpc & 0x40000000 and (cpc & 0xFFFFFE) == 0xC00004:
-                c = vdp.write(regs[0], regs[1]) * 7
+                c = vdp.write(regs[0], regs[1], predicted) * 7
                 predicted += c
                 if detail is not None:
                     d = detail.setdefault('dma', [0, 0, 0]); d[1] += c; d[2] += 1

@@ -210,11 +210,34 @@ void WeaponChoice(uint16_t obj)
 /* loc_192D0. The target's mark, four corners of the ready list at $A100 around the object's
  * box (inside the screen's $80-$1BF, $A0-$15F), closing in by the frame (8 steps of 2 from
  * $1A), drawn. */
-static void mark_target(uint16_t a)
+/* the 68000's time of divs.w <ea>,Dn (GPGX's getDivs68kCycles, as the oracle counts it), on
+ * rush0 the oracle gave 152 and 154 for WeaponRanger's divs.w #$7D (quotients 1 and 0) */
+static uint32_t divs_cycles(int32_t dividend, int16_t divisor, uint32_t ea)
+{
+    if (!divisor) return ea;
+    uint32_t m = 6;
+    if (dividend < 0) m++;
+    uint32_t ad = (uint32_t)(dividend < 0 ? -dividend : dividend), av = (uint32_t)(divisor < 0 ? -divisor : divisor);
+    if ((ad >> 16) >= av) return (m + 2) * 2 + ea;      /* overflow */
+    m += 55;
+    if (divisor >= 0) m += dividend >= 0 ? -1 : 1;
+    uint32_t q = ad / av;
+    for (int i = 0; i < 15; i++) { if (!(q & 0x8000)) m++; q <<= 1; }
+    return m * 2 + ea;
+}
+
+static void mark_target(uint16_t a, uint32_t c)
 {
     uint16_t y = rd16((uint16_t)(a + 0x14)), x = rd16((uint16_t)(a + 0x10));
-    if ((int16_t)(y - 0x160) >= 0 || (int16_t)(y - 0xA0) < 0) return;
-    if ((int16_t)(x - 0x1C0) >= 0 || (int16_t)(x - 0x80) < 0) return;
+    c += 16;
+    if ((int16_t)(y - 0x160) >= 0) { cpu_charge_insn(c + 10 + 16); return; }
+    c += 12 + 16;
+    if ((int16_t)(y - 0xA0) < 0) { cpu_charge_insn(c + 10 + 16); return; }
+    c += 12 + 16;
+    if ((int16_t)(x - 0x1C0) >= 0) { cpu_charge_insn(c + 10 + 16); return; }
+    c += 12 + 16;
+    if ((int16_t)(x - 0x80) < 0) { cpu_charge_insn(c + 10 + 16); return; }
+    c += 12;
     uint16_t cy = (uint16_t)((int8_t)rd8((uint16_t)(a + 0x28)) + (int8_t)rd8((uint16_t)(a + 0x29)) + y);
     uint16_t cx = (uint16_t)((int8_t)rd8((uint16_t)(a + 0x2A)) + (int8_t)rd8((uint16_t)(a + 0x2B)) + x);
     uint16_t d = (uint16_t)(0x1A - ((rd16(v_gameFrames) & 7) << 1));
@@ -231,25 +254,34 @@ static void mark_target(uint16_t a)
         wr16((uint16_t)(at + 6), xs[k]);
     }
     wr16(at, 0xFFFF);
+    cpu_charge_insn(c + 104 + 88 + 12 * 8 + 5 * 12 + 8 + 12);   /* the box, the 17 words, the jmp */
     DrawSpriteList(0xFFFFA100u);
 }
 
 /* loc_19298. With no shot out (the first 8 slots free), the first part of v_partList that
  * takes a homing shot (bit 7 of +$23) marked, else v_markTimer $80. */
-static void mark_a_part(void)
+static void mark_a_part(uint32_t c)
 {
     wr16(v_markTimer, 0);
+    c += 16 + 4 + 8 + 4;
     uint16_t a = SHOTS;
     for (int n = 7; n >= 0; n--, a = (uint16_t)(a + 0x60)) {
-        if (rd16(a)) { wr16(v_markTimer, 0x80); return; }
+        c += 8;
+        if (rd16(a)) { cpu_charge_insn(c + 10 + 16 + 16); wr16(v_markTimer, 0x80); return; }
+        c += 8 + 8 + (n ? 10 : 14);
     }
     int16_t n = (int16_t)rd16(v_partCount);
-    if (n < 0) return;
+    c += 12;
+    if (n < 0) { cpu_charge_insn(c + 10 + 16); return; }
+    c += 8 + 8;
     uint16_t list = 0x8E80;
     for (; n >= 0; n--, list = (uint16_t)(list + 2)) {
         a = rd16(list);
-        if (bit8((uint16_t)(a + 0x23), 7)) { mark_target(a); return; }
+        c += 8 + 16;
+        if (bit8((uint16_t)(a + 0x23), 7)) { mark_target(a, c + 10); return; }
+        c += 8 + (n ? 10 : 14);
     }
+    cpu_charge_insn(c + 16 + 16);
     wr16(v_markTimer, 0x80);
 }
 
@@ -257,19 +289,23 @@ static void mark_a_part(void)
 static void mark_when_due(void)
 {
     wr16(v_markTimer, (uint16_t)(rd16(v_markTimer) - 1));
-    if ((int16_t)rd16(v_markTimer) < 0) mark_a_part();
+    if ((int16_t)rd16(v_markTimer) < 0) mark_a_part(0);
 }
 
 /* the four slots $C2C0, $C380, $C440, $C500 that are free hold a type $A0 ($8080) with +$48 */
-static void hold_slots(uint16_t value)
+static uint32_t hold_slots(uint16_t value)
 {
+    uint32_t c = 8 + 4;                                   /* (the 68000's times, returned to the caller) */
     uint16_t a = 0xC2C0;
     for (int n = 3; n >= 0; n--, a = (uint16_t)(a + 0xC0)) {
-        if (rd16(a)) continue;
+        c += 8 + 8 + (n ? 10 : 14);
+        if (rd16(a)) { c += 10; continue; }
+        c += 8 + 12 + 16 + 16;
         wr16(a, 0xA0);
         wr16((uint16_t)(a + 2), 0x8080);
         wr16((uint16_t)(a + 0x48), value);
     }
+    return c;
 }
 
 /* $017C56. The Buster (state 2), the homing level ($E, less 2 under $708, $3E8, $320 of the
@@ -292,7 +328,7 @@ void WeaponBuster(uint16_t slot)
  * at $320 or more, the mark. */
 void WeaponLancer(uint16_t slot)
 {
-    hold_slots(0x22C);
+    (void)hold_slots(0x22C);
     wr16(v_homingTable, 0);
     if ((int16_t)(rd16((uint16_t)(slot + 0x10)) - 0x320) >= 0) wr16(v_homingTable, 1);
     mark_when_due();
@@ -339,44 +375,64 @@ void WeaponFlame(uint16_t slot)
  * no parts, the target with the least +$24. */
 void WeaponRanger(uint16_t slot)
 {
+    /* charged by instruction (the 68000's times, divs as the oracle counts it, DrawSpriteList's
+     * time its own), the median was 692 */
+    uint32_t c = 16 + 4 + 12;
     wr16(v_homingShift, 0);
     uint16_t g = rd16((uint16_t)(slot + 0x10)), i;
-    if (!g) wr16(v_homingShift, 1);
+    if (!g) { c += 8 + 16; wr16(v_homingShift, 1); } else c += 10;
+    c += 8;
     if ((int16_t)(g - 0x3E8) >= 0) {
+        c += 8 + 4 + 10;
         i = 0x1C;
     } else {
         int16_t n = (int16_t)(g - 8);
-        if (n < 0) n = 0;
+        c += 10 + 4;
+        if (n < 0) { n = 0; c += 8 + 4; } else c += 10;
+        c += divs_cycles(n, 0x7D, 4) + 10 + 8;
         i = (uint16_t)(((n / 0x7D) << 2) & 0x1C);
     }
+    c += 30;
     wr32(v_homingTable, rom32(WEAPON_DATA - 0xC + i));
-    hold_slots(0x6C);
+    c += hold_slots(0x6C);
+    c += 16 + 12;
     wr16(v_homingTarget, 0);
     int16_t n = (int16_t)rd16(v_partCount);
     if (n >= 0) {
+        c += 8 + 8;
         uint16_t list = 0x8E80;
         for (; n >= 0; n--, list = (uint16_t)(list + 2)) {
             uint16_t a = rd16(list);
-            if (!bit8((uint16_t)(a + 0x23), 7)) continue;
+            c += 8 + 16;
+            if (!bit8((uint16_t)(a + 0x23), 7)) { c += 8 + (n ? 10 : 14); continue; }
+            c += 10 + 12 + 16;
             wr16(v_homingTarget, a);
-            if (!bit8(v_padHeld, 4)) mark_a_part();
-            else mark_target(a);
+            if (!bit8(v_padHeld, 4)) mark_a_part(c + 10);
+            else mark_target(a, c + 12 + 4 + 10);
             return;
         }
+        cpu_charge_insn(c + 16);                          /* (no part marked, never ran, from the listing) */
         return;
     }
+    c += 10 + 12;
     n = (int16_t)rd16(v_targetCount);
-    if (n < 0) return;
+    if (n < 0) { cpu_charge_insn(c + 10 + 16); return; }
+    c += 8 + 8 + 8 + 12;
     uint16_t list = 0x8E00, best = rd16(list);
     list = (uint16_t)(list + 2);
     uint16_t least = rd16((uint16_t)(best + 0x24));
     for (; n > 0; n--, list = (uint16_t)(list + 2)) {
         uint16_t a = rd16(list);
-        if ((int16_t)(least - rd16((uint16_t)(a + 0x24))) <= 0) continue;
+        c += 10 + 8 + 12;
+        int16_t d = (int16_t)(least - rd16((uint16_t)(a + 0x24)));
+        if (d == 0) { c += 10; continue; }
+        if (d < 0) { c += 8 + 10; continue; }
+        c += 8 + 8 + 4 + 12 + 10;
         best = a;
         least = rd16((uint16_t)(best + 0x24));
     }
     wr16(v_homingTarget, best);
+    cpu_charge_insn(c + 14 + 12 + 16);
 }
 
 /* $017DFA. The Sword (state $A), the speeds table by the gauge (8 steps of $80, $19772 from

@@ -5,6 +5,8 @@
  * angle tables $184D8 and the weapon's). An empty gauge fires the weak shot (FireEmpty). */
 #include "game.h"
 
+#define NO_CHARGE 0xFFFFFFFFu            /* fire_empty_timed, the caller's own cost has this part */
+
 #define P(o) ((uint16_t)(obj + (o)))
 
 #define AIM_ANGLES  0x0184D8u    /* 8 bytes, the aim's angle, $10 a step */
@@ -56,16 +58,27 @@ static void bucket(uint16_t shot, uint16_t obj)
  * $334 ($E9738), vitality 1, at the aim's place moved at random within 8, its speeds half the
  * table's ($193B2) by the aim, x plus v_scriptEndSpeed, sound $D3 on frames with bit 1
  * clear. */
-static void fire_empty(uint16_t obj, uint16_t x, uint16_t y, uint16_t aim)
+static void fire_empty_timed(uint16_t obj, uint16_t x, uint16_t y, uint16_t aim, uint32_t c);
+
+/* for the routines whose cost (their median) has this part's time already */
+static void fire_empty(uint16_t obj, uint16_t x, uint16_t y, uint16_t aim) { fire_empty_timed(obj, x, y, aim, NO_CHARGE); }
+
+static void fire_empty_timed(uint16_t obj, uint16_t x, uint16_t y, uint16_t aim, uint32_t c)
 {
-    if (bit8(v_gameFrames + 1, 0)) return;
+    int timed = c != NO_CHARGE;                           /* (FireRanger, its cycles counted by instruction) */
+    if (!timed) c = 0;
+    c += 16;
+    if (bit8(v_gameFrames + 1, 0)) { if (timed) cpu_charge_insn(c + 10 + 16); return; }
+    c += 8 + 8 + 4;
     uint16_t a;
-    if (!free_shot(&a)) return;
+    if (!free_shot(&a)) { if (timed) cpu_charge_insn(c + 8 * (8 + 8 + 8) + 7 * 10 + 14 + 16); return; }
+    c += (uint32_t)((a - SHOTS) / 0x60) * (8 + 8 + 8 + 10) + 8 + 10;
     x = (uint16_t)(x + (uint16_t)((rd8(v_random) & 0xF) - 8));
     y = (uint16_t)(y + (uint16_t)((rd8((uint16_t)(v_random + 1)) & 0xF) - 8));
     reg_d2 = (reg_d2 & 0xFFFF0000u) | y;
     wr16((uint16_t)(a + 0x10), x);
     wr16((uint16_t)(a + 0x14), y);
+    c += 12 + 8 + 4 + 4 + 12 + 8 + 4 + 4 + 12 + 12 + 20;
     Spark160(a);
     wr16(a, 0x334);
     wr32((uint16_t)(a + 8), 0x0E9738);
@@ -76,7 +89,9 @@ static void fire_empty(uint16_t obj, uint16_t x, uint16_t y, uint16_t aim)
     uint16_t i = rom8(AIM_ANGLES + aim) & 0x7C;
     wr32((uint16_t)(a + 0x1C), (uint32_t)((int32_t)rom32(WEAK_SPEEDS + i) >> 1));
     wr32((uint16_t)(a + 0x18), (uint32_t)((int32_t)rom32(WEAK_SPEEDS + 0x20 + i) >> 1) + rd32(v_scriptEndSpeed));
-    if (bit8(v_gameFrames + 1, 1)) return;
+    c += 12 + 24 + 16 + 16 + 16 + 20 + 16 + 12 + 14 + 8 + 12 + 18 + 18 + 10 + 10 + 16 + 18 + 16 + 16;
+    if (bit8(v_gameFrames + 1, 1)) { if (timed) cpu_charge_insn(c + 10 + 16); return; }
+    if (timed) cpu_charge_insn(c + 8 + 8 + 20 + 16);
     QueueSoundUnless2(0xD3);
 }
 
@@ -233,16 +248,25 @@ void FireFlame(uint16_t obj, uint16_t x, uint16_t y, uint16_t aim, uint16_t slot
  * the aim's plus a random spread ($184E0), sound $BA from the odd slots. */
 void FireRanger(uint16_t obj, uint16_t x, uint16_t y, uint16_t aim, uint16_t slot)
 {
-    if (bit8(v_playerAction + 1, 7)) { fire_empty(obj, x, y, aim); return; }
-    if (!rd16((uint16_t)(slot + 0x10))) { fire_empty(obj, x, y, aim); return; }
+    /* charged by instruction (the 68000's times, the callees' time theirs), the median was 140 */
+    uint32_t c = 16;
+    if (bit8(v_playerAction + 1, 7)) { fire_empty_timed(obj, x, y, aim, c + 10); return; }
+    c += 12 + 12;
+    if (!rd16((uint16_t)(slot + 0x10))) { fire_empty_timed(obj, x, y, aim, c + 10); return; }
+    c += 12 + 16 + 16 + 16 + 12;
     tint(0xE0, 0x20, 0xC);
-    if ((int16_t)rd16(v_weaponTimer) >= 0) return;
+    if ((int16_t)rd16(v_weaponTimer) >= 0) { cpu_charge_insn(c + 10 + 16); return; }
+    c += 12 + 16 + 8 + 4;
     wr16(v_weaponTimer, 1);
     uint16_t a;
-    if (!free_shot(&a)) return;
+    if (!free_shot(&a)) { cpu_charge_insn(c + 8 * (8 + 8 + 8) + 7 * 10 + 14 + 16); return; }
+    c += (uint32_t)((a - SHOTS) / 0x60) * (8 + 8 + 8 + 10) + 8 + 10;
+    c += 12 + (rd16(v_shotMode) ? 10 : 8 + 16) + 8 + 12 + (rd8(v_difficulty) ? 10 : 8 + 8) + 16;
+    c += (int16_t)(rd16((uint16_t)(slot + 0x10)) - (rd16(v_shotMode) ? 0 : 4) - (rd8(v_difficulty) ? 2 : 1)) >= 0 ? 10 : 8 + 16;
     spend(slot, 4, 2, 1);
     wr16(a, 0x6C);
     vitality(a, 1, 2);
+    c += 12 + 16 + 12 + (rd16(v_difficulty) ? 10 : 8 + 16);
     wr16((uint16_t)(a + 8), 0xA00);
     wr16((uint16_t)(a + 0xA), 0xF4F4);
     wr16((uint16_t)(a + 0x10), x);
@@ -255,7 +279,9 @@ void FireRanger(uint16_t obj, uint16_t x, uint16_t y, uint16_t aim, uint16_t slo
     wr16((uint16_t)(a + 0x56), 0);
     uint8_t angle = (uint8_t)(rom8(0x0184E0u + (rd16(v_random) & 7)) + rom8(AIM_ANGLES + aim));
     wr8((uint16_t)(a + 0x57), angle);
-    if (!(a & 0x20)) return;
+    c += 16 + 16 + 12 + 12 + 16 + 16 + 16 + 16 + 16 + 16 + 12 + 8 + 14 + 14 + 12 + 4 + 10;
+    if (!(a & 0x20)) { cpu_charge_insn(c + 10 + 16); return; }
+    cpu_charge_insn(c + 8 + 8 + 12);
     QueueSoundUnless2(0xBA);
 }
 
