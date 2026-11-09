@@ -404,6 +404,10 @@ static void vblank_serve(void)
     if (trace && !rd8(v_frameReady)) fprintf(stderr, "frame %ld: lag (the logic runs %u cycles into this frame)\n", native_frames(), (unsigned)overrun);
     if (trace && getenv("ALIENSOLDIER_TRACE_CYCLES")) fprintf(stderr, "frame %ld: vblank at %u sr %04X divider %04X ready %d\n", native_frames(), (unsigned)mdrt_now(native_m), sr, rd16(v_frameDivider), rd8(v_frameReady));
     native_ram_dump(native_frames());
+    /* the interrupt's entry, the oracle enters the handler 1,190-1,265 master clocks into the
+     * frame (its wait loop's two phases), the interrupt at 788, the exception (50-59 cycles) and
+     * the interrupted instruction's rest, 440 the mean */
+    cpu_charge_mclk(440);
     VBlank();
 }
 
