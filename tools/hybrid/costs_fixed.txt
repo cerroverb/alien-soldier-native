@@ -58,6 +58,10 @@
 08342A 0    SoundTempo       all of it in the C by instruction (the 68000's times, the median was 62, 38 without a tempo)
 082552 0    SoundFmTrack     all of it in the C by instruction (the 68000's times, the median was 302, the paths 58, 128, 178, 300)
 082324 0    SoundDriver      all of it in the C by instruction (the 68000's times, the median was 1,136)
+08257C 0    SoundFmNextNote  all of it in the C by instruction (the median, 158, had SoundNoteStart's time, reached by bra.w)
+0825B2 0    SoundFmNote      all of it in the C by instruction (divu as the oracle counts it)
+082604 0    SoundNoteStart   all of it in the C by instruction (the median, 276, was the modulated note's)
+083A8E 0    SoundFmVolume    all of it in the C by instruction (18 a voice to the voice's data, the median, 460, was one voice's)
 0835B0 0    SoundYm1         all of it in the C by instruction, around the chip's accesses (209 and the refresh, the oracle's least, 1,477 master clocks), the YM2612's busy waits as the flag is polled (hal_native.c ym_read8)
 083618 0    SoundYm2         as SoundYm1
 084A70 0    SoundPsgTrack    all of it in the C by instruction (the 68000's times, the median was 286, the paths 58, 128, 288)
