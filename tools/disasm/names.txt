@@ -566,6 +566,16 @@
 00D714 LaunchObjectDC40
 00D73E ObjectDC40Fall
 00D75A PaletteBE1E
+00C98E FlowA10
+00CC20 FlowA36
+00CC96 FlowA3E
+00CD0A FlowA44               # the train's colours darken while the camera rides to x $10A0
+00CD66 TrainDarken           # the train's colours ($3EC6) tinted by the countdown
+00D140 FlowA64               # the storm, the sky's bands, the rain stopping
+00D1DA FlowA66
+00D1FE RainStop              # the rain's tiles cleared a column every 8 frames
+00D286 FlowA68
+00D2B6 FlowA6A               # the storm's end, plane B's column, the boss at $A00
 00CCA2 FlowA40
 00CCC8 FlowA42
 00CD90 FlowA46

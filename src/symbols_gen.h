@@ -364,7 +364,7 @@
 #define SYM_FlowA0A 0x00C92Eu
 #define SYM_FlowA0C 0x00C944u
 #define SYM_FlowA0E 0x00C978u
-#define SYM_sub_0C98E 0x00C98Eu
+#define SYM_FlowA10 0x00C98Eu
 #define SYM_FlowA12 0x00C99Au
 #define SYM_FlowA14 0x00C9B0u
 #define SYM_FlowA16 0x00C9D4u
@@ -385,15 +385,15 @@
 #define SYM_FlowA30 0x00CBBEu
 #define SYM_FlowA32 0x00CBD0u
 #define SYM_FlowA34 0x00CC06u
-#define SYM_sub_0CC20 0x00CC20u
+#define SYM_FlowA36 0x00CC20u
 #define SYM_FlowA38 0x00CC3Cu
 #define SYM_FlowA3A 0x00CC4Eu
 #define SYM_FlowA3C 0x00CC84u
-#define SYM_sub_0CC96 0x00CC96u
+#define SYM_FlowA3E 0x00CC96u
 #define SYM_FlowA40 0x00CCA2u
 #define SYM_FlowA42 0x00CCC8u
-#define SYM_sub_0CD0A 0x00CD0Au
-#define SYM_sub_0CD66 0x00CD66u
+#define SYM_FlowA44 0x00CD0Au
+#define SYM_TrainDarken 0x00CD66u
 #define SYM_FlowA46 0x00CD90u
 #define SYM_FlowA48 0x00CDBCu
 #define SYM_FlowA4A 0x00CDE2u
@@ -412,11 +412,11 @@
 #define SYM_FlowA60 0x00D08Eu
 #define SYM_FlowA5E 0x00D0ACu
 #define SYM_FlowA62 0x00D0B4u
-#define SYM_sub_0D140 0x00D140u
-#define SYM_sub_0D1DA 0x00D1DAu
-#define SYM_sub_0D1FE 0x00D1FEu
-#define SYM_sub_0D286 0x00D286u
-#define SYM_sub_0D2B6 0x00D2B6u
+#define SYM_FlowA64 0x00D140u
+#define SYM_FlowA66 0x00D1DAu
+#define SYM_RainStop 0x00D1FEu
+#define SYM_FlowA68 0x00D286u
+#define SYM_FlowA6A 0x00D2B6u
 #define SYM_FlowA6C 0x00D3A6u
 #define SYM_sub_0D420 0x00D420u
 #define SYM_FlowA76 0x00D422u
@@ -4474,7 +4474,7 @@ static const struct sym rom_syms[] = {
     { 0x00C92Eu, "FlowA0A" },
     { 0x00C944u, "FlowA0C" },
     { 0x00C978u, "FlowA0E" },
-    { 0x00C98Eu, "sub_0C98E" },
+    { 0x00C98Eu, "FlowA10" },
     { 0x00C99Au, "FlowA12" },
     { 0x00C9B0u, "FlowA14" },
     { 0x00C9D4u, "FlowA16" },
@@ -4495,15 +4495,15 @@ static const struct sym rom_syms[] = {
     { 0x00CBBEu, "FlowA30" },
     { 0x00CBD0u, "FlowA32" },
     { 0x00CC06u, "FlowA34" },
-    { 0x00CC20u, "sub_0CC20" },
+    { 0x00CC20u, "FlowA36" },
     { 0x00CC3Cu, "FlowA38" },
     { 0x00CC4Eu, "FlowA3A" },
     { 0x00CC84u, "FlowA3C" },
-    { 0x00CC96u, "sub_0CC96" },
+    { 0x00CC96u, "FlowA3E" },
     { 0x00CCA2u, "FlowA40" },
     { 0x00CCC8u, "FlowA42" },
-    { 0x00CD0Au, "sub_0CD0A" },
-    { 0x00CD66u, "sub_0CD66" },
+    { 0x00CD0Au, "FlowA44" },
+    { 0x00CD66u, "TrainDarken" },
     { 0x00CD90u, "FlowA46" },
     { 0x00CDBCu, "FlowA48" },
     { 0x00CDE2u, "FlowA4A" },
@@ -4522,11 +4522,11 @@ static const struct sym rom_syms[] = {
     { 0x00D08Eu, "FlowA60" },
     { 0x00D0ACu, "FlowA5E" },
     { 0x00D0B4u, "FlowA62" },
-    { 0x00D140u, "sub_0D140" },
-    { 0x00D1DAu, "sub_0D1DA" },
-    { 0x00D1FEu, "sub_0D1FE" },
-    { 0x00D286u, "sub_0D286" },
-    { 0x00D2B6u, "sub_0D2B6" },
+    { 0x00D140u, "FlowA64" },
+    { 0x00D1DAu, "FlowA66" },
+    { 0x00D1FEu, "RainStop" },
+    { 0x00D286u, "FlowA68" },
+    { 0x00D2B6u, "FlowA6A" },
     { 0x00D3A6u, "FlowA6C" },
     { 0x00D420u, "sub_0D420" },
     { 0x00D422u, "FlowA76" },
