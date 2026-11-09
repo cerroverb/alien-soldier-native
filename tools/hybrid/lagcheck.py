@@ -97,6 +97,7 @@ class Model:
             syms['DrawListEnd']: lambda ram, regs: 38 if ram[self.syms['v_paletteOff']] & 0x80 else 80,
             syms['Logos']: lambda ram, regs: 12 + 8 + 16 + 10 + 20 * 7 + 18 + 32,
             syms['LogosState']: lambda ram, regs: 50,
+            syms['ClearSlots']: lambda ram, regs: (lambda c: c + c // 64)(24 + ((regs[7] & 0xFFFF) + 1) * 298),
             syms['SoundFadeOut']: self.fade_out,
             # (charged by instruction in the native, the evaluator keeps their medians)
             syms['SoundFmNextNote']: lambda ram, regs: 158,

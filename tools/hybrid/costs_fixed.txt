@@ -43,6 +43,7 @@
 018E92 111  ShotShadow       x = the shot copied (784 + 913), 130 cycles
 019992 38   RunShots         x = a frame that runs (272 + 5,629, 804 cycles), the shots in the slots (832 each, 119)
 018D5E 0    ShotHoming       all of it in the C by instruction (the 68000's times, asr.l by the count at $802A, the median was 474)
+01925A 0    ClearSlots       all of it in the C by instruction (298 a slot, cleared inline as the listing does)
 01A29C 0    RunObjects       all of it in the C by instruction (the 68000's times, the fit was 20,414 and 877 an object)
 01C8F2 0    DrawListStart    in the C by instruction (56, 38 frozen)
 01C902 0    DrawListEnd      in the C by instruction (80, 38 frozen)
