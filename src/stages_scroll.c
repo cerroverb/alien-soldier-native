@@ -595,12 +595,18 @@ void RebaseChunks(uint32_t list, uint16_t base)
 /* $01119E. n + 1 groups of 16 tile words at `at`, the tile number (13 bits) plus `base`. */
 void RebaseTiles(uint16_t at, uint16_t base, uint16_t n)
 {
+    /* charged by instruction (the 68000's times, 38 a word, 4 and 14 a row of 16 with the outer
+     * dbf's 10), the median, 636, was one row's, the title's 39 rows take 25,000 cycles */
+    uint32_t c = 0;
     do {
+        c += 4 + 16 * 38 + 4 + (n ? 10 : 14);
         for (int k = 0; k < 16; k++, at = (uint16_t)(at + 2)) {
             reg_d2 = (reg_d2 & 0xFFFF0000u) | (uint16_t)((rd16(at) & 0x1FFF) + base);
             wr16(at, (uint16_t)reg_d2);
         }
+        if (c >= 4096) { cpu_charge_insn(c); c = 0; }     /* (charged as it goes, a vertical blank falls inside) */
     } while (n-- != 0);
+    cpu_charge_insn(c + 16);
 }
 
 /* $0111B4. n + 1 groups of 16 tile words at `at`, a tile number (11 bits) other than 0 moved
