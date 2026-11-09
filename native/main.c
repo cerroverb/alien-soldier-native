@@ -318,9 +318,23 @@ static int read_pokes(const char *spec)
     return 1;
 }
 
+/* ALIENSOLDIER_RAMDUMP=DIR, work RAM as the vertical blank interrupt is entered, a file a frame
+ * (DIR/FRAME.ram), for a diff against the oracle's VBlank records */
+void native_ram_dump(long frame)
+{
+    static const char *dump = NULL; static int checked;
+    if (!checked) { dump = getenv("ALIENSOLDIER_RAMDUMP"); checked = 1; }
+    if (!dump) return;
+    char path[1024];
+    snprintf(path, sizeof path, "%s/%06ld.ram", dump, frame);
+    FILE *f = fopen(path, "wb");
+    if (f) { fwrite(ram, 1, RAM_SIZE, f); fclose(f); }
+}
+
 void native_frame_done(long frame)
 {
     if (golden) golden_line(frame);
+
     for (size_t i = 0; i < npokes; i++)
         if (pokes[i].frame == frame) wr16(pokes[i].addr, pokes[i].value);
     for (size_t i = 0; i < nholds; i++)

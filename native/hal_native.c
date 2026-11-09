@@ -198,10 +198,11 @@ static int vblank_depth;                /* vertical blanks being served (one ins
 static void vblank_interrupt(void);
 
 uint16_t cpu_get_sr(void) { return sr; }
+static void vblank_serve(void);
 void cpu_set_sr(uint16_t v)
 {
     sr = v;
-    if (vblank_pending && (sr & 0x700) < 0x600) { vblank_pending = 0; vblank_interrupt(); }
+    if (vblank_pending && (sr & 0x700) < 0x600) { vblank_pending = 0; vblank_depth++; vblank_serve(); vblank_depth--; }
 }
 
 /* a busy loop, the time it takes (dbf, ~10 cycles a turn) */
@@ -215,6 +216,9 @@ static uint32_t overrun;                /* the cycles the logic ran past the fra
 static uint64_t charged;                /* the cycles charged since the last vertical blank (the trace) */
 void cpu_charge(uint32_t cycles)
 {
+    static int trace = -1;
+    if (trace < 0) trace = getenv("ALIENSOLDIER_TRACE_CHARGES") != NULL;
+    if (trace) fprintf(stderr, "charge %u\n", cycles);
     charged += cycles;
     while (cycles) {
         uint32_t left = (mdrt_frame_mclks(native_m) - mdrt_now(native_m)) / 7;
@@ -245,14 +249,21 @@ static void vblank_interrupt(void)
     charged = 0;
     vblank_depth++;
     if (!(mdrt_vdp_reg(vdp(), 1) & 0x20)) {}
-    else if ((sr & 0x700) >= 0x600) vblank_pending = 1;  /* (level 6 masked, served when the mask drops) */
-    else {
-        if (trace && !rd8(v_frameReady)) fprintf(stderr, "frame %ld: lag (the logic runs %u cycles into this frame)\n", native_frames(), (unsigned)overrun);
-        VBlank();
-    }
+    else if ((sr & 0x700) >= 0x600) vblank_pending = 1;  /* (level 6 masked, served when the mask drops, cpu_set_sr) */
+    else vblank_serve();
     overrun = 0;
     vblank_depth--;
     mdrt_vblank_end(native_m);
+}
+
+/* the vertical blank interrupt itself */
+static void vblank_serve(void)
+{
+    static int trace = -1;
+    if (trace < 0) trace = getenv("ALIENSOLDIER_TRACE") != NULL;
+    if (trace && !rd8(v_frameReady)) fprintf(stderr, "frame %ld: lag (the logic runs %u cycles into this frame)\n", native_frames(), (unsigned)overrun);
+    native_ram_dump(native_frames());
+    VBlank();
 }
 
 /* MainLoop's wait for the frame's end */

@@ -25,6 +25,7 @@ int checksum_check = 1;          /* the ROM checksum, off for a patched image */
 /* Sega's start-up, on a power on (port C's control and the expansion port both 0). */
 static void console_start(void)
 {
+    cpu_charge(784462 / 7);                      /* the 68k's release from reset, the oracle reaches $200 at 784,462 master clocks */
     if (io_read32(0xA10008)) return;
     if (io_read16(0xA1000C)) return;
     uint16_t reg = rom16(BOOT_TABLE), step = rom16(BOOT_TABLE + 4);
@@ -45,6 +46,7 @@ static void console_start(void)
     z80_busreq(0);
     z80_reset(0x100);
     for (uint32_t a = 0; a < RAM_SIZE; a++) ram[a] = 0;
+    cpu_charge(2586626 / 7);                     /* $200 to $350 measured on the oracle (2,586,626 master clocks), the Z80's program, this clear by move.l -(a6) (22 cycles a long), the colours and the PSG */
     vdp_ctrl(rom32(BOOT_VDP));                                   /* auto-increment 2 */
     vdp_ctrl(rom32(BOOT_VDP + 4));                               /* CRAM 0 */
     for (int i = 0; i < 32; i++) vdp_data32(0);
@@ -80,7 +82,7 @@ void Start(void)
     if (!warm) {
         uint16_t sum = 0;
         for (uint32_t a = 0x200; a <= CHECKSUM_END; a += 2) sum = (uint16_t)(sum + rom16(a));
-        cpu_charge(24 * ((CHECKSUM_END + 2 - 0x200) / 2));   /* add.w (a0)+,d1 8, cmp.l 6, bcc.s 10 a word, 37 frames */
+        cpu_charge(33502924 / 7);                             /* add.w (a0)+,d1 8, cmp.l 6, bcc.s 10 a word, 196,352 words, measured on the oracle, 33,502,924 master clocks (37 frames) */
         if (checksum_check && sum != rom16(HEADER_CHECKSUM)) red_screen();
         for (uint16_t a = 0xFF00; a; a++) wr8(a, 0);
         cpu_charge(22 * 0x40);                                /* move.l d1,(a1)+ 12, dbf 10 a long */
@@ -107,13 +109,13 @@ void Start(void)
     wr16(0xFF62, 0);
     while (vdp_status() & 2) {}                  /* a DMA still running */
     for (uint32_t a = 0; a < 0xFF00; a++) ram[a] = 0;
-    cpu_charge(22 * 0x3FC0);                     /* move.l d0,(a0)+ 12, dbf 10 a long, 3 frames */
+    cpu_charge(2551556 / 7);                     /* move.l d0,(a0)+ 12, dbf 10 a long, $3FC0 longs, measured on the oracle, 2,551,556 master clocks */
     VdpInitRegs();
     IoInit();
     FrameInit();
     while (z80_busreq_bset()) {}
     for (uint16_t a = 0; a < 0x2000; a += 4) z80_ram_write32(a, 0);
-    cpu_charge(22 * 0x800);                      /* move.l d0,(a0)+ 12, dbf 10 a long (the Z80 bus's waits aside) */
+    cpu_charge(349468 / 7);                      /* move.l d0,(a0)+ 12, dbf 10 a long, $800 longs on the Z80's bus, measured on the oracle, 349,468 master clocks */
     SoundInit();
     wr8(v_soundQueue, 4);
     SoundDriver();
