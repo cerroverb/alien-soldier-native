@@ -27,7 +27,7 @@ void ReadPads(void)
 {
     /* charged by instruction (the 68000's times, bset and bclr on $A11100 24, their branches 8 or
      * 10 a spin), the median was 150, one spin of the oracle's Z80 bus release */
-    uint32_t c = 0;
+    uint32_t c = 24 + 10;                                 /* (the oracle's Z80 lets the bus go after its instruction, one spin the median, the HAL grants at once) */
     while (z80_busreq_bset()) c += 24 + 10;
     c += 24 + 8 + 18;
     ReadPad1();
@@ -71,12 +71,17 @@ void ReadPad2(void) { read_pad(1, PAD2_DATA); }
  * map names, map[0] for A, map[2] for B, map[4] for C. */
 uint8_t RemapButtons(uint8_t buttons, uint16_t map)
 {
-    if (!(rd8(v_pauseFlags) & 0x40)) return buttons;
+    /* charged by instruction (the 68000's times), the third copy is CopyBit's code run on into
+     * (not a call, its 42 cycles are this routine's in the records), the median was 126 */
+    if (!(rd8(v_pauseFlags) & 0x40)) { cpu_charge_insn(16 + 10 + 16); return buttons; }
     uint8_t raw = buttons;
     buttons = CopyBit(buttons, raw, BUT_A, rd8(map));
     buttons = CopyBit(buttons, raw, BUT_B, rd8((uint16_t)(map + 2)));
     reg_d2 = (reg_d2 & ~0xFFu) | BUT_C;
-    return CopyBit(buttons, raw, BUT_C, rd8((uint16_t)(map + 4)));
+    uint8_t from = rd8((uint16_t)(map + 4));
+    cpu_charge_insn(16 + 12 + 4 + 8 + 8 + 18 + 8 + 12 + 18 + 8 + 12 + 6 + ((raw >> (from & 31)) & 1 ? 12 + 8 : 10 + 10) + 16);
+    if ((raw >> (from & 31)) & 1) return (uint8_t)(buttons | 1u << BUT_C);
+    return (uint8_t)(buttons & ~(1u << BUT_C));
 }
 
 /* $00348C. Bit `to` of buttons set to bit `from` of raw. */

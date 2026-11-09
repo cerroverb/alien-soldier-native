@@ -19,6 +19,9 @@
 0029B6 128  RleChunk         x = runs, 50 cycles each in the C (the 68000's times), movem.l, the limit, rts here
 0029D4 0    RleRun           all of it in the C by path, from the 68000's instruction times
 0039AA 0    FadeStep         all of it in the C by instruction (the 68000's times, the median was 38, a fading frame about 3,170)
+000B82 0    CheckPause       all of it in the C by instruction (the 68000's times, the median was 124, 48 outside a game)
+002866 0    RunJobs          all of it in the C by instruction (the 68000's times, the median was 94, 38 with no job)
+003462 0    RemapButtons     all of it in the C by instruction (the 68000's times, CopyBit's third copy run into, the median was 126, 42 outside a game)
 0033BA 0    ReadPads         all of it in the C by instruction (the 68000's times, the bus request's spins counted, the median was 150)
 003C26 96   FlashColours     x = the list's colours when a flash runs (675 + 1,320 each), 189 cycles each
 013B2A 0    CollideLists     all of it in the C by instruction (the 68000's times, the fit was 16,431 and 913 an object, 1,326 more a hostile, 1,471 a target)

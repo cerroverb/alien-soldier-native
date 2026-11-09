@@ -182,10 +182,14 @@ uint32_t CmdRleToVram(uint32_t list)
 /* $002866. The jobs from v_jobList, each by its kind, until the list ends. */
 void RunJobs(void)
 {
+    /* charged by instruction (the 68000's times, the jobs' jsr (a3) 16, NextJob's bsr.w 18, their
+     * time theirs), the median was 94, from frames with a job, with none it is 38 */
     uint16_t kind = rd16(v_jobKind);
-    if (!kind) return;
+    if (!kind) { cpu_charge_insn(12 + 10 + 16); return; }
+    uint32_t c = 12 + 12 + 16;
     uint32_t list = rd32(v_jobList);
     do {
+        c += 4 + 4 + 18 + 16 + 18 + 8;
         uint32_t job = rom32(JOB_TABLE + (uint32_t)(int16_t)(kind << 2));
         switch (job) {
         case SYM_JobCopyToRam: JobCopyToRam(); break;
@@ -197,8 +201,10 @@ void RunJobs(void)
         default: call68k_missing(job); break;
         }
         kind = NextJob(&list);
+        c += kind != 0xFFFF ? 10 : 8;
     } while (kind != 0xFFFF);
     wr16(v_jobKind, 0);
+    cpu_charge_insn(c + 16 + 16);
 }
 
 /* $0027D8. The next job, its kind (negative, the list's end, returned as it is), the source,
