@@ -156,16 +156,23 @@ uint32_t ObjectScript(uint16_t obj) { return rd32((uint16_t)(obj + 8)); }
  * object's place is off the table's range. */
 void DrawMapping(uint16_t obj, uint32_t map, uint16_t *count, uint16_t *at)
 {
+    /* charged by instruction (the 68000's times, lsr.w #5 16, swap 4, jmp (a0) 8), the fit was
+     * 1,751 + 1,311 master clocks a piece, 241 more flipped across, 236 flipped down */
+    uint32_t c = 12 + 4 + 8 + 8 + 12 + 12 + 12;
     uint16_t attr = rd16((uint16_t)(obj + 0xE)), flags = attr & 0xF800, base = attr & 0x7FF;
     reg_d2 = (reg_d2 & 0xFFFF0000u) | base;
+    c += (rd8((uint16_t)(obj + 3)) & 0x80) ? 10 : 8 + 12;
     uint16_t x0 = rd16((uint16_t)(obj + 0x10)), y0 = (uint16_t)(rd16((uint16_t)(obj + 0x14)) - camera(obj));
-    if (y0 >= 0x200 || x0 >= 0x220) return;
+    if (y0 >= 0x200) { cpu_charge_insn(c + 8 + 10 + 16); return; }
+    if (x0 >= 0x220) { cpu_charge_insn(c + 8 + 8 + 8 + 10 + 16); return; }
+    c += 8 + 8 + 8 + 8 + 12 + 8 + 4 + 12 + 12 + 10;
     uint16_t bucket = bucket_of(obj);
     link_into(bucket, (uint8_t)*count);
-    if (flags & FLIP_H) x0 = (uint16_t)(x0 - 7);
+    if (flags & FLIP_H) { x0 = (uint16_t)(x0 - 7); c += 10 + 8 + 4 + 10; } else c += 8 + 8 + 10;
     for (;;) {
-        if ((int8_t)*count >= SPRITES_MAX) return;
-        cpu_charge_mclk(1311 + (flags & FLIP_H ? 241 : 0) + (flags & FLIP_V ? 236 : 0));   /* a piece (the oracle, 3,238 calls, 1,751 + 1,311 a piece, 241 more flipped across, 236 flipped down) */
+        c += 8;
+        if ((int8_t)*count >= SPRITES_MAX) { cpu_charge_insn(c + 10 + 16); return; }
+        c += 8 + 8 + 8 + 4 + 4 + 8 + 4 + 10 + (flags & FLIP_V ? 8 + 44 : 10) + 4 + 4 + 4 + 4 + 12 + 8 + 4 + 8;
         uint16_t tile = bus_rd16(map), size = bus_rd16(map + 2);
         int16_t y = (int8_t)bus_rd8(map + 4);
         if (flags & FLIP_V) y = (int16_t)(-y - (((size >> 5) & 0x18) + 8));
@@ -173,16 +180,22 @@ void DrawMapping(uint16_t obj, uint32_t map, uint16_t *count, uint16_t *at)
         wr16(*at, (uint16_t)(y + y0));
         wr16((uint16_t)(*at + 2), (uint16_t)((size & 0xFF00) | (uint8_t)*count));
         int16_t x = (int8_t)bus_rd8(map + 5);
-        if (flags & FLIP_H) x = (int16_t)(-x - ((uint16_t)((size >> 8) * 2) & 0x18));
+        if (flags & FLIP_H) { x = (int16_t)(-x - ((uint16_t)((size >> 8) * 2) & 0x18)); c += 4 + 12 + 4 + 8 + 4; }
         map += 6;
         uint16_t sx = (uint16_t)(x + x0);
-        sx = (int16_t)sx < 0 ? 1 : (sx & 0x1FF) ? (sx & 0x1FF) : 1;
+        c += 4;
+        if ((int16_t)sx < 0) { sx = 1; c += 10 + 4; }
+        else if (sx & 0x1FF) { sx &= 0x1FF; c += 8 + 8 + 10; }
+        else { sx = 1; c += 8 + 8 + 8 + 4; }
+        c += 4;
         wr16((uint16_t)(*at + 4), (uint16_t)(((tile & 0x7FFF) ^ flags) + base));
         wr16((uint16_t)(*at + 6), sx);
         *at += 8;
-        if (tile & 0x8000) break;
+        if (tile & 0x8000) { c += 10 + 8 + 4 + 4 + 8 + 8; break; }
+        c += 8 + 4 + 4 + 8 + 8;
     }
     wr16(bucket, *at);
+    cpu_charge_insn(c + 12 + 16);
 }
 
 /* $002384. A mapping whose pieces carry their tiles' sources (pieces of 8 bytes, a tile word,

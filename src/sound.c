@@ -1178,18 +1178,43 @@ static void fm_write_freq(uint16_t t);
  * pan animation, key on), else the note fill, the pan animation, the modulation. */
 void SoundFmTrack(uint16_t t)
 {
+    /* charged by instruction (the 68000's times, jsr d16(pc) 18, lsr.w #8 22, the callees' time
+     * theirs), the median was 302, the paths 58, 128, 178 and 300 */
     tr8w(t, TR_TIMER, (uint8_t)(tr8(t, TR_TIMER) - 1));
     if (!tr8(t, TR_TIMER)) {
         clr8(t, TB_TIE);
-        if (SoundFmNextNote(t)) return;
+        if (SoundFmNextNote(t)) { cpu_charge_insn(16 + 8 + 16 + 18); return; }
         SoundFmNoteFreq(t);
         SoundPanStart(t);
+        uint8_t f = flags(t);
+        cpu_charge_insn(16 + 8 + 16 + 18 * 3 + 10 + 12 + (f & TF_REST ? 10 + 16 : 8 + 12 + (f & TF_TAKEN ? 10 + 16 : 8 + 4 + 12 + 8 + 10)));
         key_on(t);
         return;
     }
-    if (SoundNoteFill(t)) return;
+    if (SoundNoteFill(t)) { cpu_charge_insn(16 + 10 + 18); return; }
     SoundPanStep(t);
     SoundModulate(t);
+    uint32_t c = 16 + 10 + 18 * 3 + 10 + 12;
+    if (!tr8(t, TR_ENVELOPE)) c += 10 + 16;
+    else {
+        uint8_t f = flags(t);
+        c += 12 + 12;
+        if (f & TF_REST) c += 10 + 16;
+        else {
+            c += 12 + 12;
+            if (f & TF_TAKEN) c += 10 + 16;
+            else {
+                c += 12 + 18 + 12;
+                if (rd8(v_sndFm3Special)) {
+                    c += 8 + 16;
+                    if (channel(t) == 2)                  /* (the special channel 3, never ran, from the listing) */
+                        c += 10 + 8 + 8 + 12 + (rd8(v_sndGroup) ? 8 + 8 : 10) + 4 + 4 * (4 + 8 + 4 + 4 + 22 + 8 + 18 + 4 + 8 + 18) + 3 * 10 + 14 + 16;
+                    else c += 12 + 4 + 22 + 8 + 18 + 4 + 8 + 18 + 16;
+                } else c += 10 + 4 + 22 + 8 + 18 + 4 + 8 + 18 + 16;
+            }
+        }
+    }
+    cpu_charge_insn(c);
     if (tr8(t, TR_ENVELOPE)) fm_write_freq(t);
 }
 

@@ -83,7 +83,7 @@ class Model:
             syms['RunObjects']: lambda ram, regs: 125 * live_objects(ram),
             syms['BuildSprites']: lambda ram, regs: sum(111 if (f & 0xC0) == 0xC0 else 250 for f in self.draw_flags(ram)),
             syms['MoveObjects']: self.move_objects,
-            syms['DrawMapping']: lambda ram, regs: self.pieces(regs[12], 6) * (1311 + (241 if w16(ram, (regs[13] + 0xE) & 0xFFFF) & 0x800 else 0) + (236 if w16(ram, (regs[13] + 0xE) & 0xFFFF) & 0x1000 else 0)) // 7,
+            syms['DrawMapping']: self.draw_mapping,
             syms['ShotsHitTargets']: self.shots_targets,
             syms['PlayerHitHostiles']: self.player_hostiles,
             syms['FlashColours']: self.flash,
@@ -109,6 +109,7 @@ class Model:
             syms['SoundPlayRequest']: self.sound_request,
             # the YM2612's busy waits, which the native charges as the flag is polled (hal_native.c), their mean here, the records' mean less the instructions
             syms['SoundYm1']: lambda ram, regs: 36,
+            syms['SoundFmTrack']: self.fm_track,
             syms['SoundYm2']: lambda ram, regs: 42,
         }
 
@@ -143,6 +144,55 @@ class Model:
                 t += 6 + (48 if f & 1 else 10)
         t += 16
         return t + t // 64
+
+    def draw_mapping(self, ram, regs):
+        """the 68000's instruction times of DrawMapping (sprites.c), the refresh added, the
+        sprite count (d4) and the pieces' x are not known here, the count is taken as under the
+        limit, the x as on screen"""
+        obj = regs[13] & 0xFFFF
+        attr = w16(ram, (obj + 0xE) & 0xFFFF)
+        c = 12 + 4 + 8 + 8 + 12 + 12 + 12 + (10 if ram[(obj + 3) & 0xFFFF] & 0x80 else 8 + 12)
+        y0 = w16(ram, (obj + 0x14) & 0xFFFF)
+        if not ram[(obj + 3) & 0xFFFF] & 0x80:
+            y0 = (y0 - w16(ram, self.syms['v_cameraY'])) & 0xFFFF
+        if y0 >= 0x200:
+            return c + 8 + 10 + 16
+        if w16(ram, (obj + 0x10) & 0xFFFF) >= 0x220:
+            return c + 8 + 8 + 8 + 10 + 16
+        c += 8 + 8 + 8 + 8 + 12 + 8 + 4 + 12 + 12 + 10 + (10 + 8 + 4 + 10 if attr & 0x800 else 8 + 8 + 10)
+        a4 = regs[12] & 0xFFFFFF
+        while True:
+            c += 8 + 8 + 8 + 8 + 4 + 4 + 8 + 4 + 10 + (8 + 44 if attr & 0x1000 else 10) + 4 + 4 + 4 + 4 + 12 + 8 + 4 + 8
+            if attr & 0x800:
+                c += 4 + 12 + 4 + 8 + 4
+            c += 4 + 8 + 8 + 10 + 4
+            if a4 >= len(self.rom) or self.rom[a4] & 0x80:
+                c += 10 + 8 + 4 + 4 + 8 + 8
+                break
+            c += 8 + 4 + 4 + 8 + 8
+            a4 += 6
+        c += 12 + 16
+        return c + c // 64
+
+    def fm_track(self, ram, regs):
+        """the 68000's instruction times of SoundFmTrack (sound.c) from the track's bytes (a5) at
+        the frame's start, SoundFmNextNote's unwinding and the note fill's return are not seen
+        (their paths are 58 and 44 cycles)"""
+        t = regs[13] & 0xFFFF
+        f = ram[t]
+        if ram[t + 0x0E] == 1:
+            c = 16 + 8 + 16 + 18 * 3 + 10 + 12 + (10 + 16 if f & 2 else 8 + 12 + (10 + 16 if f & 4 else 8 + 4 + 12 + 8 + 10))
+        else:
+            c = 16 + 10 + 18 * 3 + 10 + 12
+            if not ram[t + 0x0A]:
+                c += 10 + 16
+            elif f & 2:
+                c += 12 + 12 + 10 + 16
+            elif f & 4:
+                c += 12 + 12 + 12 + 12 + 10 + 16
+            else:
+                c += 12 + 12 + 12 + 12 + 12 + 18 + 12 + (8 + 16 + 12 if ram[self.syms['v_sndFm3Special']] else 10) + 4 + 22 + 8 + 18 + 4 + 8 + 18 + 16
+        return c + c // 64
 
     def draw_flags(self, ram):
         """the flags (+2) of the objects in the draw list"""
