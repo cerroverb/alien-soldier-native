@@ -36,14 +36,18 @@ CODE_TABLES = [(0x0005DC, 295), (0x000C7C, 37), (0x001360, 23), (0x002650, 8), (
 # jmp (aN), each ending where its base begins, (address, entries, base). The messages' states
 # ($A970), the terrain's ten slope tables ($148DA-$14C38), the player's states ($15062), the
 # weapons' states ($17984), the input scripts ($19A34), the states of Xi-Tiger ($3D888), Deep
-# Strider ($3E5CA), Viblack ($439DC), Back Stringer ($44712) and Sharpsteel ($47C5C)
+# Strider ($3E5CA), Viblack ($439DC), Back Stringer ($44712) and Sharpsteel ($47C5C), the type $31C
+# object's ($2FC46), the stage 3-4 boss's ($3A4E4), the stage 5 boss's ($3B2E6), the stage 7 boss's
+# ($3C0A8)
 WORD_TABLES = [(0x00A9A2, 48, 0x00AA02),
                (0x0148DA, 24, 0x01490A), (0x01494C, 24, 0x01497C), (0x0149BE, 24, 0x0149EE),
                (0x014A18, 24, 0x014A48), (0x014A72, 24, 0x014AA2), (0x014AC8, 24, 0x014AF8),
                (0x014B2A, 24, 0x014B5A), (0x014B8C, 24, 0x014BBC), (0x014BE2, 24, 0x014C12),
                (0x014C38, 24, 0x014C68), (0x015062, 48, 0x0150C2), (0x017984, 11, 0x01799A),
                (0x019A34, 28, 0x019A6C), (0x03D888, 21, 0x03D8B2), (0x03E5CA, 21, 0x03E5F4),
-               (0x0439DC, 16, 0x0439FC), (0x044712, 23, 0x044740), (0x047C5C, 28, 0x047C94)]
+               (0x0439DC, 16, 0x0439FC), (0x044712, 23, 0x044740), (0x047C5C, 28, 0x047C94),
+               (0x02FC46, 3, 0x02FC4C), (0x03A4E4, 13, 0x03A4FE), (0x03B2E6, 20, 0x03B30E),
+               (0x03C0A8, 20, 0x03C0D0)]
 
 
 def code_table_entries(rom):
