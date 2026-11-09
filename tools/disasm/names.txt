@@ -2000,6 +2000,57 @@
 04779E PillarBlast
 0477CE PillarGone
 
+# ---- Sunset Sting, stage 14's boss (type $1EC), its core ($20C), arms ($1F0), tails ($1F4) and trail ($1F8)
+042882 StingSinCos           # the sines of d0 (a turn of $400), d1, and d0 a quarter on
+0428A0 StingVector           # the sines times d2
+0428A8 StingStop             # the speeds cleared, d0 0
+0428B4 StingOut              # Z when the object is out of the arena
+0428E0 StingScroll           # the scroll tables from the core's x ($9800, the shared words, $9810 the lines, $9C00 the columns)
+042A10 SunsetSting           # type $1EC, the state's high byte holds two flags
+042A8C StingState
+042ADE StingStart            # state 0
+042BE4 StingEnter            # state 2
+042CC0 StingHover            # state 4
+042D88 StingSink             # state 6
+042DDA StingLeap             # state 8, the core thrown
+042EC8 StingSpin             # state $A, the limbs spin
+042F6C StingCoreX
+042F82 StingSwing
+042FA6 StingSpinBack         # state $C, reached by no code that runs
+043048 StingSettle           # state $E
+04309E StingRecover          # state $10
+04310C StingDefeat           # state $12, the defeat, reached by no code that runs
+0431A4 StingDefeatShake      # state $14
+0431C2 StingDefeatSpark
+043226 StingDefeatFade       # state $16
+043294 StingDefeatEnd        # state $18
+0432B0 StingTint
+0432D0 StingLimbArt          # the art from 16 round the turn
+04333A StingArm              # type $1F0
+043368 StingArmState
+043382 StingArmStart         # state 0
+043392 StingArmGo            # state 2
+043396 StingArmOrbit         # state 4
+043430 StingArmFall          # state 6, dropped at the player
+0434D8 StingArmGone          # state 8
+0434E2 StingArmBack          # state $A
+0434F6 StingArmEnd           # state $C, reached by no code that runs
+043506 StingTail             # type $1F4
+043566 StingTailState
+043582 StingTailStart        # state 0
+043592 StingTailGo           # state 2
+043596 StingTailOrbit        # state 4
+04361A StingTailDrop         # state 6, dropped at the player, grabs on
+043738 StingTailFall         # state 8
+043764 StingTailRide         # state $A, on the player
+043816 StingTailBack         # state $C
+043830 StingTailEnd          # state $E, reached by no code that runs
+043858 StingCore             # type $20C
+04389E StingCoreState
+0438AE StingCoreStart        # state 0
+0438CE StingTrail            # type $1F8, a tail's trail piece
+0438E6 StingTrailSpawn
+
 # ---- Back Stringer (no recorded run reaches it, all but StringerDrop ported from the listing)
 0446AE BackStringer          # type $314, a metasprite of 21 parts, the root's fields spread over them
 044740 StringerWaitMusic     # state 0
