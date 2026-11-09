@@ -807,11 +807,79 @@ class Model:
         return c + c // 64
 
     def special_targets(self, ram, regs):
-        """164 a target checked by the special attack's object at $C5C0"""
-        targets = w16(ram, self.syms['v_targetCount'])
-        if targets >= 0x8000 or not w16(ram, 0xC5C0) or not ram[0xC5E1]:
-            return 0
-        return 164 * (targets + 1)
+        """the 68000's instruction times of SpecialHitsTargets' loops (player_collide.c), the box
+        tests over the hostiles and the targets, the hits' own work taken as a miss"""
+        syms = self.syms
+        a = 0xC5C0
+        if not w16(ram, a):
+            return 42
+        if not ram[a + 0x21]:
+            return 66
+        x = w16(ram, a + 0x10); y = w16(ram, a + 0x14)
+        x0, x1, y0, y1 = (x - 28) & 0xFFFF, (x + 28) & 0xFFFF, (y - 30) & 0xFFFF, (y + 30) & 0xFFFF
+        def fail(t, o):
+            r = lambda off: w16(ram, (t + off + o) & 0xFFFF)
+            if (x1 - r(0x34)) & 0x8000: return 0
+            if not (x0 - r(0x36)) & 0x8000: return 1
+            if not (y0 - r(0x32)) & 0x8000: return 2
+            if (y1 - r(0x30)) & 0x8000: return 3
+            return 4
+        box = lambda f: f * 20 + 22 if f < 4 else 80
+        c = 16 + 24 + 12 + 64 + 8 + 12
+        k = w16(ram, syms['v_hostileCount'])
+        if k < 0x8000:
+            c += 12
+            for i in range(k + 1):
+                f = fail(w16(ram, (syms['v_hostileList'] + 2 * i) & 0xFFFF), 8)
+                c += 8 + box(f) + (10 if i < k else 14) + (20 if f == 4 else 0)
+        else:
+            c += 10
+        c += 32
+        k = w16(ram, syms['v_targetCount'])
+        if k >= 0x8000:
+            return c + 26
+        c += 12
+        flash = ram[syms['v_flashFlags']]
+        for i in range(k + 1):
+            t = w16(ram, (syms['v_targetList'] + 2 * i) & 0xFFFF)
+            f = fail(t, 0)
+            c += 8 + box(f) + (10 if i < k else 14)
+            if f < 4:
+                continue
+            c += 12
+            if ram[(t + 0x21) & 0xFFFF] & 0x10:                  # a boss part (as player_collide.c)
+                c += 26
+                if not flash & 4:
+                    c += 20
+                    if not w16(ram, syms['v_bossHealth']):
+                        c += 10
+                        continue
+                    c += 8
+                else:
+                    c += 10
+                c += 36
+                if flash & 2:
+                    c += 10
+                    continue
+                c += 24
+                if ram[(t + 0x23) & 0xFFFF] & 0x10:
+                    c += 10
+                    continue
+                c += 52 + 20 + 12 + 16 + 20 + 20 + 16 + 12 + 20 + 16 + 38 + 8 + 2 * bin(w16(ram, (t + 0x24) & 0xFFFF)).count('1') + 16 + 10
+            else:
+                c += 30
+                if w16(ram, (t + 0x24) & 0xFFFF) & 0x8000:
+                    c += 10
+                    continue
+                c += 68
+                if ram[(t + 0x23) & 0xFFFF] & 0x10:
+                    c += 10
+                    continue
+                c += 76 + 48
+                left = (w16(ram, (t + 0x24) & 0xFFFF) - w16(ram, 0xC5E6)) & 0xFFFF
+                c += 10 if left < 0x8000 else 28 + (24 + (24 if w16(ram, syms['v_targets']) == 0 else 10) if ram[(t + 0x23) & 0xFFFF] & 0x40 else 10) + 16 + (12 if ram[(t + 0x23) & 0xFFFF] & 0x80 else 40)
+        c += 16
+        return c + c // 64
 
     def modulate(self, ram, regs):
         """24 past the modulation's wait, 123 more on a step (the track at a5)"""
