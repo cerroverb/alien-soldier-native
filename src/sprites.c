@@ -166,18 +166,25 @@ void BuildSprites(void)
  * frame's mapping. */
 uint32_t Animate(uint16_t obj, uint32_t script, uint32_t d3)
 {
+    /* charged by instruction (the 68000's times), 54 held by the timer's sign, 102 from 0, 96
+     * held by d3, 98 counting, 142 to the next frame, 164 through the jump, the median was 100 */
     int hold = (int32_t)d3 < 0;
     uint16_t timer = rd16((uint16_t)(obj + 0xC));
+    uint32_t c = 54;
     if (!((uint8_t)timer & 0x80)) {
         if ((uint8_t)timer == 0) {
+            c = 102;
             timer = bus_rd16(script + 2);
             wr32((uint16_t)(obj + 8), script);
         } else {
+            c = hold ? 96 : 98;
             if (!hold) timer--;
             if (!hold && timer == 0) {
+                c = 142;
                 script += 4;
                 timer = bus_rd16(script + 2);
                 if (!timer) {
+                    c = 164;
                     script += (uint32_t)(int16_t)bus_rd16(script);
                     timer = bus_rd16(script + 2);
                 }
@@ -186,6 +193,7 @@ uint32_t Animate(uint16_t obj, uint32_t script, uint32_t d3)
         }
         wr16((uint16_t)(obj + 0xC), timer);
     }
+    cpu_charge_insn(c);
     return script + (uint32_t)(int16_t)bus_rd16(script);
 }
 

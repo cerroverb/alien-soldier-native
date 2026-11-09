@@ -477,7 +477,16 @@ static uint16_t chunk_tiles(uint32_t desc, uint32_t list, uint16_t k)
 /* $010F4E. The block by rows, each row of tiles staged and queued (auto-increment 2). */
 void DrawChunks(uint32_t desc)
 {
+    /* charged by instruction (the 68000's times), 182, a row 942 and 480 a chunk across, 54 to
+     * the end, with the plane's RAM copy 102 and a line 34 and 128 a chunk across, the median,
+     * 3,148, was a row of four */
     uint8_t w = bus_rd8(desc + 4), h = bus_rd8(desc + 5);
+    {
+        uint32_t c = 182 + ((uint32_t)h + 1) * (942 + 480 * ((uint32_t)w + 1)) + 4 + 12 + 16;
+        if (bus_rd8(desc + 1) & 1) c += 8 + 94 + 4 * ((uint32_t)h + 1) * (8 + 4 * ((uint32_t)w + 1) * 32 + 4 + 22) + 4 + 16;
+        else c += 10 + 16;
+        cpu_charge_insn(c);
+    }
     wr16(BLOCK_START, rd16(v_tileStage));
     wr32(BLOCK_LENGTH, 0x94009300u);
     wr8(BLOCK_WORDS, (uint8_t)((w + 1) << 2));

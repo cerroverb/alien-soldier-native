@@ -472,31 +472,46 @@ void DropHealthMaybe(uint16_t slot, uint16_t mask)
  * health (+$48) added up to the most (not when the health is out) and shown, gone. */
 void HealthPickup(uint16_t obj)
 {
+    /* charged by instruction (the 68000's times, the callees' time theirs), the median was 270 */
     wr16(O(obj, 0x4A), (uint16_t)(rd16(O(obj, 0x4A)) - 1));
-    if ((int16_t)rd16(O(obj, 0x4A)) < 0) goto gone;
+    if ((int16_t)rd16(O(obj, 0x4A)) < 0) { cpu_charge_insn(16 + 10 + 20 + 16); goto gone; }
+    uint32_t c = 16 + 8 + 16;
     if ((int16_t)(rd16(O(obj, 0x4A)) - 0x20) < 0) {
         set8(O(obj, 2), 7);
-        if (!bit8(v_gameFrames + 1, 0)) clr8(O(obj, 2), 7);
-    }
+        c += 8 + 20 + 16;
+        if (!bit8(v_gameFrames + 1, 0)) { clr8(O(obj, 2), 7); c += 8 + 20; }
+        else c += 10;
+    } else c += 10;
     int hit = bit8(O(obj, 0x22), 7);
     clr8(O(obj, 0x22), 7);
+    c += 20;
     if (hit) {
         int spent = bit8(O(obj, 0x22), 4);
         clr8(O(obj, 0x22), 4);
+        c += 8 + 20;
         if (!spent) {
+            cpu_charge_insn(c + 8 + 12 + 20);
             QueueSoundUnless2(rd8(O(obj, 0x4C)));
+            cpu_charge_insn(12 + 20);
             AddScore(0x500);
+            c = 12;
             uint16_t h = rd16(v_health);
-            if ((int16_t)h > 0) {
+            if (!h) c += 10;
+            else if ((int16_t)h < 0) c += 8 + 10;
+            else {
                 h = (uint16_t)(h + rd16(O(obj, 0x48)));
-                if ((int16_t)(h - rd16(v_healthMax)) >= 0) h = rd16(v_healthMax);
+                c += 8 + 8 + 12 + 12;
+                if ((int16_t)(h - rd16(v_healthMax)) >= 0) { h = rd16(v_healthMax); c += 8 + 12; }
+                else c += 10;
             }
+            cpu_charge_insn(c + 12 + 20 + 16 + 20 + 16);
             wr16(v_health, h);
             wr16(v_healthDelta, rd16(O(obj, 0x48)));
             wr16(v_healthDeltaTimer, 0x30);
             goto gone;
         }
     }
+    cpu_charge_insn(c + 10 + 186);
     wr16(O(obj, 0xE), rd16(O(obj, 0xE)) & 0xE7FF);
     wr16(O(obj, 0xE), rd16(O(obj, 0xE)) | rom16(BLINK_FLIPS + ((uint16_t)((int16_t)rd16(v_gameFrames) >> 1) & 6)));
     wr32(O(obj, 0x10), rd32(O(obj, 0x10)) + rd32(v_scriptEndSpeed));

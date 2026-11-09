@@ -152,6 +152,9 @@ static uint16_t moved(uint16_t w, uint16_t dy, uint8_t dx)
  * there. */
 void PlayerSprites(uint16_t obj, uint8_t dx, uint8_t dy, uint32_t *list, uint32_t *parts, uint16_t *out)
 {
+    /* charged by instruction (the 68000's times, muls as the oracle counts it, 42 for 1-4), 78,
+     * 102 a list entry, 190 the last, 72 a part, 86 the last, the median was 932 */
+    uint32_t c = 78;
     uint16_t a3 = 0x8780;
     wr32((uint16_t)(obj + 8), 0xFFFF8780u);
     wr32((uint16_t)(obj + 0xDC), 0);
@@ -162,6 +165,7 @@ void PlayerSprites(uint16_t obj, uint8_t dx, uint8_t dy, uint32_t *list, uint32_
         int last = w & 0x8000;
         w &= 0x7FFF;
         wr16(a3, w); a3 = (uint16_t)(a3 + 2);
+        c += last ? 190 : 102;
         if (!last) {
             wr32(a3, bus_rd32(a1)); a1 += 4; a3 = (uint16_t)(a3 + 4);
             wr16(a3, moved(bus_rd16(a1), y, dx)); a1 += 2; a3 = (uint16_t)(a3 + 2);
@@ -178,12 +182,15 @@ void PlayerSprites(uint16_t obj, uint8_t dx, uint8_t dy, uint32_t *list, uint32_
             wr32(a3, bus_rd32(a2)); a2 += 4; a3 = (uint16_t)(a3 + 4);
             wr16(a3, bus_rd16(a2)); a2 += 2; a3 = (uint16_t)(a3 + 2);
             if (p & 0x8000) {
+                c += 86;
                 reg_d2 = (reg_d2 & 0xFFFF0000u) | (uint16_t)(p + tile);   /* d2.w, the last tile */
                 break;
             }
+            c += 72;
         }
         break;
     }
+    cpu_charge_insn(c);
     *list = a1;
     *parts = a2;
     *out = a3;

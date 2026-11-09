@@ -135,20 +135,27 @@ void CollideLists(void)
  * (bit 6 of +$23). */
 void ShotsHitTerrain(uint16_t shots)
 {
+    /* charged by instruction (the 68000's times), 76, then a slot 18 empty, 46 or 70 not
+     * tested, 190, 202 or 220 tested, each 8 and the dbf, the median was 418 */
+    uint32_t c = 76 + 3 * 10 + 14 + 4 * 8 + 16;
     uint16_t cx = (uint16_t)(rd16(v_camX) - 0x80), cy = (uint16_t)(rd16(v_camY) + 0x80);
     uint16_t s = shots;
     for (int n = 3; n >= 0; n--, s = (uint16_t)(s + 0xC0)) {
-        if (!rd16(s)) continue;
-        if (!obit(s, 0x21, 6) || obit(s, 0x23, 6)) continue;
+        if (!rd16(s)) { c += 18; continue; }
+        if (!obit(s, 0x21, 6)) { c += 46; continue; }
+        if (obit(s, 0x23, 6)) { c += 70; continue; }
         uint16_t cell = (uint16_t)(((int16_t)(rd16((uint16_t)(s + 0x10)) + cx) >> 2) & 0x7E);
         cell = (uint16_t)(cell + ((uint16_t)((rd16((uint16_t)(s + 0x14)) - cy) << 4) & 0x1F80));
         uint16_t tile = rd16((uint16_t)(TERRAIN_MAP + (int16_t)cell)) & 0x7FF;
         uint8_t kind = rd8((uint16_t)(TERRAIN_KINDS + tile));
         reg_d2 = (reg_d2 & 0xFFFF0000u) | (tile & 0xFF00) | kind;
-        if (!kind || (int8_t)(kind - 4) < 0) continue;
+        if (!kind) { c += 190; continue; }
+        if ((int8_t)(kind - 4) < 0) { c += 202; continue; }
+        c += 220;
         clr8((uint16_t)(s + 0x21), 6);
         set8((uint16_t)(s + 0x23), 6);
     }
+    cpu_charge_insn(c);
 }
 
 /* the boss's health (v_bossHealth) gone, its bar, the flash and timers cleared, one more kill */

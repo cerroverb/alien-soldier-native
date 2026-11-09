@@ -239,8 +239,11 @@ void PlayerBlink(uint16_t obj)
  * of +$E) its top and bottom swapped and negated (through v_scratch and the long after). */
 void PlayerBox(uint16_t obj)
 {
+    /* charged by instruction (the 68000's times), 38 unchanged, 116, 218 facing left, the
+     * median was 38 */
     uint16_t i = rd16((uint16_t)(obj + 0x5C));
-    if (!i) return;
+    if (!i) { cpu_charge_insn(38); return; }
+    cpu_charge_insn(bit8((uint16_t)(obj + 0xE), 4) ? 218 : 116);
     wr16((uint16_t)(obj + 0x5C), 0);
     uint32_t box = rom32(0x016BB2 + (uint32_t)(int32_t)(int16_t)(uint16_t)(i - 4));
     if (bit8((uint16_t)(obj + 0xE), 4)) {
@@ -284,23 +287,35 @@ void PlayerPalette(void)
  * v_shotMode set), left and right also turn the player (bit 3 of +$E), no direction, ahead. */
 void PlayerAim(uint16_t obj)
 {
-    if (rd16(v_inputScript)) return;
+    /* charged by instruction (the 68000's times), the median was 100 */
+    if (rd16(v_inputScript)) { cpu_charge_insn(38); return; }
     uint8_t d = rd8((uint16_t)(obj + 0x69));
+    uint32_t c = 48;
     if (rd16(v_shotMode)) {
-        if (!bit8((uint16_t)(obj + 0x69), 4)) return;
+        if (!bit8((uint16_t)(obj + 0x69), 4)) { cpu_charge_insn(96); return; }
+        c += 8 + 16 + 10;
     } else {
-        if (!bit8((uint16_t)(obj + 0x6A), 4)) return;
+        if (!bit8((uint16_t)(obj + 0x6A), 4)) { cpu_charge_insn(98); return; }
+        c += 10 + 16 + 10;
     }
     if (d & 4) {
+        c += 60;
         clr8((uint16_t)(obj + 0xE), 3);
         d &= (uint8_t)~8;
     } else if (d & 8) {
+        c += 70;
         set8((uint16_t)(obj + 0xE), 3);
         d &= (uint8_t)~4;
-    }
+    } else c += 40;
     d &= 0xF;
     uint8_t aim;
-    if (!d) aim = bit8((uint16_t)(obj + 0xE), 3) ? 0 : 4;
-    else aim = rom8(0x016DE6 + d);
+    if (!d) {
+        aim = bit8((uint16_t)(obj + 0xE), 3) ? 0 : 4;
+        c += 36 + (aim ? 38 : 50);
+    } else {
+        aim = rom8(0x016DE6 + d);
+        c += 60;
+    }
+    cpu_charge_insn(c);
     wr8((uint16_t)(obj + 0x9E), aim);
 }

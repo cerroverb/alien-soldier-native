@@ -291,17 +291,26 @@ void FlowD2C(uint16_t obj)
  * of the second position's whole part / 16 and one of the floor's shift. */
 void FloorFarRows(void)
 {
+    /* charged by instruction (the 68000's times, divs as the oracle counts it), the median was
+     * 4,476, stage 21's calls 4,206 */
+    uint32_t c = 24 + 16 + 24 + 12;
     wr32(SCROLL_X, 0xFFF88000u);
     wr32(SCROLL_PHASE, rd32(SCROLL_PHASE) + rd32(SCROLL_X));
     uint16_t d0 = rd16(SCROLL_PHASE);
     if ((int16_t)d0 >= 0) {
         d0 -= 0x40;                      /* never ran */
-        if ((int16_t)d0 >= 0) wr16(SCROLL_PHASE, d0);
+        c += 10 + 8;
+        if ((int16_t)d0 >= 0) { wr16(SCROLL_PHASE, d0); c += 8 + 12; }
+        else c += 10;
     } else {
         d0 += 0x40;
-        if ((int16_t)d0 < 0) wr16(SCROLL_PHASE, d0);
+        c += 8 + 8;
+        if ((int16_t)d0 < 0) { wr16(SCROLL_PHASE, d0); c += 10 + 12; }
+        else c += 8 + 10;
     }
     int32_t phase = (int32_t)rd32(SCROLL_PHASE);
+    c += 16 + divs_cycles(phase, 0x7000, 4) + 4 + 24 + 8 + 16 + 4 + 96 * 34 + 4 + 16 + 24 + 12 + 14 + 4 + 24 * 18 + 4 + 12 + 8 + 16;
+    cpu_charge_insn(c);
     int32_t q = phase / 0x7000;
     uint32_t step = (uint32_t)phase;     /* divs, the dividend stays on overflow */
     if (q >= -0x8000 && q <= 0x7FFF) step = (uint32_t)q;

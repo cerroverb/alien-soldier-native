@@ -221,14 +221,18 @@ uint32_t SpawnEffectA4(uint16_t obj, uint32_t list)
  * bits), at the list's end (a negative time) the object deleted. */
 void AnimateEffect(uint16_t obj)
 {
+    /* charged by instruction (the 68000's times), 42 counting, 172 the next frame, 98 the end,
+     * the median was 42 */
     wr16((uint16_t)(obj + 0x4C), (uint16_t)(rd16((uint16_t)(obj + 0x4C)) - 1));
-    if (rd16((uint16_t)(obj + 0x4C))) return;
+    if (rd16((uint16_t)(obj + 0x4C))) { cpu_charge_insn(42); return; }
     uint32_t list = rd32((uint16_t)(obj + 0x48));
     wr16((uint16_t)(obj + 0x4C), bus_rd16(list));
     if ((int16_t)rd16((uint16_t)(obj + 0x4C)) < 0) {
+        cpu_charge_insn(98);
         wr16((uint16_t)(obj + 2), 0x1000);
         return;
     }
+    cpu_charge_insn(172);
     wr16((uint16_t)(obj + 0xE), bus_rd16(list + 2));
     wr16((uint16_t)(obj + 8), bus_rd16(list + 4));
     wr16((uint16_t)(obj + 0xA), bus_rd16(list + 6));
