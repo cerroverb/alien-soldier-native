@@ -573,6 +573,46 @@ void PentapodDefeat(uint16_t obj);                                   /* $041384 
 void PentapodDefeatFall(uint16_t obj);                               /* $0413F6 a5 */
 void PentapodDefeatShake(uint16_t obj);                              /* $04143E a5 */
 
+/* ---- the four-limbed walking boss of type $1C8 (bosses_tetrapod.c) ---- */
+uint16_t TetrapodTarget(uint16_t obj);                               /* $041CE6 a5 -> d0.w */
+uint16_t TetrapodLimbSelect(uint16_t pose, uint16_t obj, uint16_t *index, uint16_t *d1);   /* $041D36 d0.w, a5 -> a4, d0.w, d1.w */
+void TetrapodLimbJoints(uint32_t angles, uint16_t limb, uint16_t radius, uint16_t frames);   /* $041D82 a0, a4, d2.w, d3.w */
+uint16_t TetrapodLimbPose(uint16_t pose, uint16_t frames, uint32_t table, uint16_t radius, uint16_t *d6, uint16_t obj);   /* $041D58 d0.w, d3.w, a3, d2.w, a5 -> a4, d6.w */
+uint16_t TetrapodLimbStep(uint16_t pose, uint16_t frames, uint32_t table, uint16_t *d6, uint16_t obj);   /* $041D54 d0.w, d3.w, a3, a5 -> a4, d6.w */
+void TetrapodShot(uint16_t angle, uint16_t tip);                     /* $041DFE d0.w, a5 */
+void TetrapodShootNow(uint16_t obj);                                 /* $041DC6 a5 */
+void TetrapodShoot(uint16_t obj);                                    /* $041DBE a5 */
+void TetrapodStandOn(uint16_t obj, uint16_t limb);                   /* $041FA8 a5, a4 */
+void TetrapodLimbRadii(uint16_t limb, uint16_t radius);              /* $042020 a4, d2.w */
+void TetrapodRadii(uint16_t obj, uint16_t radius);                   /* $042044 a5, d2.w */
+void TetrapodReachAll(uint16_t obj, uint16_t add);                   /* $042106 a5, d0.w */
+void TetrapodChunks(uint16_t index, uint32_t table);                 /* $0423CE d0.w, a0 */
+void TetrapodCamera(uint16_t obj);                                   /* $042570 a5 */
+void TetrapodBeamInit(uint16_t obj);                                 /* $042740 a5 */
+void TetrapodBeam(uint16_t obj);                                     /* $042770 a5 */
+void TetrapodSecondPhase(uint16_t obj);                              /* (loc_423DA, in Tetrapod's states) */
+void Tetrapod(uint16_t obj);                                         /* $0418FC a5 */
+void TetrapodInit(uint16_t obj);                                     /* $041984 a5 */
+void TetrapodBuild(uint16_t obj);                                    /* $0419B8 a5 */
+void TetrapodMessage(uint16_t obj);                                  /* $041AAA a5 */
+void TetrapodMessageWait(uint16_t obj);                              /* $041AC2 a5 */
+void TetrapodWalkStart(uint16_t obj);                                /* $041AD4 a5 */
+void TetrapodWalk(uint16_t obj);                                     /* $041B02 a5 */
+void TetrapodLunge(uint16_t obj);                                    /* $041EC8 a5 */
+void TetrapodRetreat(uint16_t obj);                                  /* $041E8E a5 */
+void TetrapodLimbsSettle(uint16_t obj);                              /* $041ED6 a5 */
+void TetrapodLungeStart(uint16_t obj);                               /* $041E9C a5 */
+void TetrapodRetreatStart(uint16_t obj);                             /* $041E74 a5 */
+void TetrapodTurn(uint16_t obj);                                     /* $041E52 a5 */
+void TetrapodTurnStart(uint16_t obj);                                /* $041E46 a5 */
+void TetrapodRecover(uint16_t obj);                                  /* $041F6A a5 */
+void TetrapodRest(uint16_t obj);                                     /* $041F2E a5 */
+void TetrapodSwing(uint16_t obj);                                    /* $04205E a5 */
+void TetrapodDefeatFall(uint16_t obj);                               /* $042150 a5 */
+void TetrapodDefeatWait(uint16_t obj);                               /* $0421B0 a5 */
+void TetrapodDefeatSink(uint16_t obj);                               /* $0421F2 a5 */
+void TetrapodDefeatEnd(uint16_t obj);                                /* $042224 a5 */
+
 /* ---- Sunset Sting (bosses_sting.c) ---- */
 uint16_t StingSinCos(uint16_t angle, uint16_t *d1);                 /* $042882 d0.w -> d0.w, d1.w */
 uint32_t StingVector(uint16_t angle, uint16_t scale, uint32_t *d1);  /* $0428A0 d0.w, d2.w -> d0, d1 */
