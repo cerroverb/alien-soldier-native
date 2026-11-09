@@ -1435,17 +1435,57 @@ static void psg_write_freq(uint16_t t);
  * envelope, else the note fill, the volume envelope, the modulation. */
 void SoundPsgTrack(uint16_t t)
 {
+    /* charged by instruction (the 68000's times, the callees' time theirs, the volume tail's
+     * instructions read ahead from the track), the median was 286, the paths 58, 128 and 288 */
     tr8w(t, TR_TIMER, (uint8_t)(tr8(t, TR_TIMER) - 1));
     if (!tr8(t, TR_TIMER)) {
         clr8(t, TB_TIE);
-        if (SoundPsgNextNote(t)) return;
+        if (SoundPsgNextNote(t)) { cpu_charge_insn(16 + 8 + 16 + 18); return; }
         SoundPsgNoteFreq(t);
+        uint32_t c = 16 + 8 + 16 + 18 + 18 + 10 + 12 + 4 + 12;
+        uint8_t volume = tr8(t, TR_VOLUME), env = tr8(t, TR_VOICE);
+        if (!env) c += 10;
+        else {
+            c += 8 + 8 + 4 + 10 + 18;
+            uint32_t table = rom32(VOL_ENVELOPES + 4u * (env - 1u));
+            uint8_t pos = tr8(t, TR_VOL_POS);
+            for (int guard = 0; guard < 512; guard++) {
+                c += 4 + 12 + 16 + 14;
+                uint8_t v = bus_rd8(table + pos);
+                pos++;
+                if (!(v & 0x80)) { c += 10 + 4 + 8 + ((uint8_t)(volume + v) < 0x10 ? 10 : 8 + 4); break; }
+                c += 8 + 8;
+                if (v == 0x83) { c += 10 + 16 + 16 + 10; break; }
+                c += 8 + 8;
+                if (v == 0x81) { c += 10 + 16 + 16; break; }
+                c += 8 + 8;
+                if (v == 0x82) { c += 10 + 22 + 10; pos = bus_rd8(table + 0x83); continue; }
+                c += 8 + 8;
+                if (v == 0x80) { c += 10 + 16 + 10; pos = 0; continue; }
+                c += 8 + 4 + 8 + ((uint8_t)(volume + v) < 0x10 ? 10 : 8 + 4);
+                break;
+            }
+        }
+        cpu_charge_insn(c);
         psg_volume(t);
         return;
     }
-    if (SoundNoteFill(t)) return;
+    if (SoundNoteFill(t)) { cpu_charge_insn(16 + 10 + 18); return; }
     SoundPsgEnvelope(t);
     SoundModulate(t);
+    uint32_t c = 16 + 10 + 18 * 3 + 10 + 12;
+    if (!tr8(t, TR_ENVELOPE)) c += 10 + 16;
+    else {
+        uint8_t f = flags(t);
+        c += 8 + 12;
+        if (f & TF_REST) c += 10 + 16;
+        else {
+            c += 8 + 12;
+            if (f & TF_TAKEN) c += 10 + 16;
+            else c += 8 + 18 + 12 + 8 + (channel(t) == 0xE0 ? 8 + 8 : 10) + 4 + 8 + 4 + 14 + 8 + 32 + 16;
+        }
+    }
+    cpu_charge_insn(c);
     if (tr8(t, TR_ENVELOPE)) psg_write_freq(t);
 }
 

@@ -143,39 +143,64 @@ void TintLevels(uint16_t level, uint16_t *red, uint16_t *green, uint16_t *blue)
  * bit 0 (back) or bit 1 (white). Bit 2 of v_fadeFlags, in white fades, a step every 4 frames. */
 void FadeStep(void)
 {
+    /* charged by instruction (the 68000's times, TintColour's bsr.w 18 here, its time its own),
+     * the median was 38 (no fade), a fading frame's own time is about 3,170 */
     uint16_t mode = rd16(v_fadeMode);
-    if (!mode) return;
+    if (!mode) { cpu_charge_insn(12 + 10 + 16); return; }
+    uint32_t c = 12 + 12 + 4 + 12 + 8 + 10;
     int16_t step = 0;
     uint16_t quarter = rd16(v_vblankCount) & 3;
     if (!(mode & 2)) {
-        if (rd8(v_fadeFlags) & 1) goto back;
+        c += 8 + 16;
+        if (rd8(v_fadeFlags) & 1) { c += 10; goto back; }
+        c += 8 + 4;
         if ((int16_t)mode < 0) {
-            if (!rd16(v_fadeLevel)) goto back;
+            c += 8 + 12;
+            if (!rd16(v_fadeLevel)) { c += 10; goto back; }
+            c += 8 + 4 + 10;
             step = -2;
         } else {
-            if ((int16_t)rd16(v_fadeLevel) >= 0) goto back;
+            c += 10 + 12;
+            if ((int16_t)rd16(v_fadeLevel) >= 0) { c += 8; goto back; }
+            c += 10 + 4 + 10;
             step = 2;
         }
     } else {
-        if (rd8(v_fadeFlags) & 2) goto white;
+        c += 10 + 16;
+        if (rd8(v_fadeFlags) & 2) { c += 10; goto white; }
+        c += 8 + 4;
         if ((int16_t)mode < 0) {
-            if ((int16_t)(uint16_t)(rd16(v_fadeLevel) - 0x10) >= 0) goto white;
+            c += 8 + 16;
+            if ((int16_t)(uint16_t)(rd16(v_fadeLevel) - 0x10) >= 0) { c += 10; goto white; }
+            c += 8 + 16;
+            if (!(rd8(v_fadeFlags) & 4)) c += 10 + 4 + 10;
+            else if (!quarter) c += 8 + 4 + 8 + 4 + 10;   /* (never ran, from the listing) */
+            else c += 8 + 4 + 10;
             if (!(rd8(v_fadeFlags) & 4) || !quarter) step = 2;
         } else {
-            if ((int16_t)(uint16_t)(rd16(v_fadeLevel) - 0xFFF0) < 0) goto white;
+            c += 10 + 16;
+            if ((int16_t)(uint16_t)(rd16(v_fadeLevel) - 0xFFF0) < 0) { c += 8; goto white; }
+            c += 10 + 16;
+            if (!(rd8(v_fadeFlags) & 4)) c += 10 + 4;
+            else if (!quarter) c += 8 + 4 + 8 + 4;        /* (never ran, from the listing) */
+            else c += 8 + 4 + 10;
             if (!(rd8(v_fadeFlags) & 4) || !quarter) step = -2;
         }
     }
     uint16_t level = rd16(v_fadeLevel), r = level, g = level, b = level, next;
     uint16_t at = rd16(v_fadeComponents);
+    c += 8 + 8 + 12 + 12 + 12 + 8;
     if (at == 0xE000) {
+        c += 8 + 8 + 4 + 10;
         next = 0x8000;
         b = (uint16_t)(b + step);
     } else if (at == 0x8000) {
+        c += 10 + 8 + 8 + 8 + 4 + 4 + 10;
         next = 0xC000;
         b = (uint16_t)(b + step);
         g = (uint16_t)(g + step);
     } else {
+        c += 10 + 8 + 10 + 8 + 4 + 4 + 4 + 16;
         next = 0xE000;
         b = (uint16_t)(b + step);
         g = (uint16_t)(g + step);
@@ -186,15 +211,18 @@ void FadeStep(void)
     g = (uint16_t)(g << 4);
     b = (uint16_t)(b << 8);
     reg_d2 = (reg_d2 & 0xFFFF0000u) | g;
+    cpu_charge_insn(c + 12 + 14 + 22 + 8 + 4 + 64 * (8 + 18 + 8 + 10) + 4 + 16);
     for (int i = 0; i < 64; i++)
         wr16((uint16_t)(v_palette + 2 * i), TintColour(rd16((uint16_t)(v_palette + 0x80 + 2 * i)), 0xE000, r, g, b));
     return;
 back:
+    cpu_charge_insn(c + 16 + 16 + 20 + 16);
     wr16(v_fadeLevel, 0);
     wr16(v_fadeMode, 0);
     set8(v_fadeComponents, 0);
     return;
 white:
+    cpu_charge_insn(c + 16 + 16 + 20 + 16);
     wr16(v_fadeLevel, 0xFFF4);
     wr16(v_fadeMode, 0);
     set8(v_fadeComponents, 1);

@@ -308,7 +308,7 @@ European release (slower).
   fixed parts), `cpu_charge` (hal_native.c) serves the vertical blank the moment the clock reaches
   the frame's end, inside the logic, the next VBlank finds `v_frameReady` 0, a lag frame. The
   reset, the VRAM clears, DrawScreen and the RLE and tile decoders charge the 68000's instruction
-  times with the bus refresh (2 cycles every 128, as the oracle's core), a DMA to VRAM costs 33.42
+  times with the bus refresh (2 cycles every 128, as the oracle's core), a DMA to VRAM costs 33.53
   master clocks a word in the blank, 67.5 while the display runs, the YM2612's busy flag holds the
   sound driver's polls. On rush0 the work RAM at every vertical blank is the oracle's from the
   first served (45) to frame 82 (the decoders' buffers aside), the lag frames the oracle's through
