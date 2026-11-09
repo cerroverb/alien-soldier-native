@@ -105,5 +105,6 @@
 01A2FA 0    SpawnObjects     all of it in the C by instruction (the 68000's times, the median was 118)
 02A6D8 0    AnimateEffect    all of it in the C by instruction (the 68000's times, the median was 42)
 010F4E 0    DrawChunks       all of it in the C by instruction (the 68000's times, by the block's size, the median was 3,148)
+012B6A 0    UpdateHud        all of it in the C by instruction (the 68000's times, the median was 1,366)
 056924 0    Force1BladeDraw  all of it in the C by instruction (moveq, jmp MetaUpdateD3, whose helpers charge its loops, the median was 2,950)
 08280A 0    SoundPanStep     all of it in the C by instruction (the 68000's times, 22 resting, 58 to the jmp, the median was 58)
