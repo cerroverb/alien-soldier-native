@@ -61,4 +61,6 @@ void hal_wait_vblank_main(void);
  * interrupts masked, the vertical blanks it spans are lost but one (stage 5's ~21 frames) */
 void cpu_spin(uint32_t loops);
 void cpu_charge(uint32_t cycles);          /* a routine's 68k cycles onto the clock (the native game, native/cycles.c) */
+void cpu_charge_mclk(uint32_t mclk);       /* the same in master clocks (7 a cycle), the remainder kept */
+extern uint32_t cpu_charge_owner;          /* the routine (its 68k address) the charges belong to, for the trace */
 void cpu_vdp_wait(uint32_t words);         /* the 68k held for words written to the data port while the display runs (the VDP's slots) */
