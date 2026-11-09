@@ -251,6 +251,51 @@ void FlowB1C(uint16_t obj);                                          /* $00DB7E 
 void FlowB20(uint16_t obj);                                          /* $00DBA0 a5 */
 void FlowB22(uint16_t obj);                                          /* $00DBBC a5 */
 
+/* ---- the rest of flow B, stages 13 to 16 (stages_flowb.c) ---- */
+uint16_t StarsPhase(uint16_t *phase, uint32_t *step);                /* $00E3C0 -> d0.w, a0, a1 */
+void StarsTile(void);                                                /* $00E34E */
+void StarsDrift(void);                                               /* $00DCEE */
+void FlowB08(uint16_t obj);                                          /* $00DA34 a5 */
+void FlowB12(uint16_t obj);                                          /* $00DAA4 a5 */
+void FlowB24(uint16_t obj);                                          /* $00DBCE a5 */
+void FlowB26(uint16_t obj);                                          /* $00DBF4 a5 */
+void FlowB2A(uint16_t obj);                                          /* $00DC88 a5 */
+void FlowB28(uint16_t obj);                                          /* $00DC70 a5 */
+void FlowB34(uint16_t obj);                                          /* $00DD0E a5 */
+void FlowB2C(uint16_t obj);                                          /* $00DCC0 a5 */
+void FlowB36(uint16_t obj);                                          /* $00DD2E a5 */
+void FlowB38(uint16_t obj);                                          /* $00DD5E a5 */
+void FlowB3A(uint16_t obj);                                          /* $00DDA6 a5 */
+void FlowB3C(uint16_t obj);                                          /* $00DDE8 a5 */
+void FlowB3E(uint16_t obj);                                          /* $00DE00 a5 */
+void FlowB42(uint16_t obj);                                          /* $00DE4E a5 */
+void FlowB40(uint16_t obj);                                          /* $00DE44 a5 */
+void FlowB44(uint16_t obj);                                          /* $00DE60 a5 */
+void FlowB46(uint16_t obj);                                          /* $00DE8E a5 */
+void FlowB48(uint16_t obj);                                          /* $00DEA2 a5 */
+void FlowB4A(uint16_t obj);                                          /* $00DEAA a5 */
+void FlowB4C(uint16_t obj);                                          /* $00DECA a5 */
+void FlowB4E(uint16_t obj);                                          /* $00DEEE a5 */
+void FlowB50(uint16_t obj);                                          /* $00DF26 a5 */
+void FlowB52(uint16_t obj);                                          /* $00DF34 a5 */
+void FlowB54(uint16_t obj);                                          /* $00DF3C a5 */
+void FlowB58(uint16_t obj);                                          /* $00DF8E a5 */
+void FlowB56(uint16_t obj);                                          /* $00DF6C a5 */
+void FlowB5A(uint16_t obj);                                          /* $00DF92 a5 */
+void FlowB5C(uint16_t obj);                                          /* $00DFD2 a5 */
+void FlowB5E(uint16_t obj);                                          /* $00DFDE a5 */
+void FlowB62(uint16_t obj);                                          /* $00E084 a5 */
+void FlowB60(uint16_t obj);                                          /* $00E056 a5 */
+void FlowB64(uint16_t obj);                                          /* $00E09A a5 */
+void FlowB68(uint16_t obj);                                          /* $00E110 a5 */
+void FlowB66(uint16_t obj);                                          /* $00E0A2 a5 */
+void FlowB6A(uint16_t obj);                                          /* $00E11C a5 */
+void DescentSprites(void);                                           /* $00E1F2 */
+void FlowB6C(uint16_t obj);                                          /* $00E1C0 a5 */
+void FlowB70(uint16_t obj);                                          /* $00E1D6 a5 */
+void FlowB72(uint16_t obj);                                          /* $00E1E8 a5 */
+void FlowB74(uint16_t obj);                                          /* $00E256 a5 */
+
 /* ---- flow C, stages 17 to 19 (stages_flowc.c) ---- */
 void StageFlowC(uint16_t obj);                                       /* $00E42C a5 */
 void ParallaxEighth(void);                                           /* $00E67A */

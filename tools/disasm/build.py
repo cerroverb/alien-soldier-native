@@ -50,7 +50,9 @@ WORD_TABLES = [(0x00A9A2, 48, 0x00AA02),
                (0x026938, 5, 0x026942), (0x026A10, 5, 0x026A1A), (0x026AFE, 5, 0x026B08),
                (0x026B9C, 5, 0x026BA6),
                # the stage flows C ($E438) and D ($F0FC)
-               (0x00E438, 82, 0x00E4DC), (0x00F0FC, 79, 0x00F19A)]
+               (0x00E438, 82, 0x00E4DC), (0x00F0FC, 79, 0x00F19A),
+               # the stage flows A ($C84A) and B ($D95C)
+               (0x00C84A, 60, 0x00C8C2), (0x00D95C, 59, 0x00D9D2)]
 
 
 def code_table_entries(rom):
