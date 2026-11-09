@@ -39,6 +39,7 @@ void RunShots(void)
     for (uint16_t obj = SHOTS; obj < OBJECTS; obj = (uint16_t)(obj + 0x60)) {
         uint16_t type = rd16(obj);
         if (!type) continue;
+        cpu_charge(133);                                  /* the loop's own work a shot (the oracle, 4,874 + 931 master clocks each) */
         run_type(obj, type);
         keep_or_free(obj, 0x70, 0x160);
     }

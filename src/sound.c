@@ -470,6 +470,7 @@ void SoundTempo(void)
     wr8(v_sndTempoCount, (uint8_t)(rd8(v_sndTempoCount) - 1));
     if (rd8(v_sndTempoCount)) return;
     wr8(v_sndTempoCount, rd8(v_sndTempo));
+    cpu_charge(533);                                      /* the ten tracks (the oracle, 419 master clocks, 3,733 more on a tempo frame) */
     uint16_t t = T_DAC;
     for (int i = 0; i < 10; i++, t += TRACK_SIZE)
         if (playing(t)) tr8w(t, TR_TIMER, (uint8_t)(tr8(t, TR_TIMER) + 1));
@@ -737,6 +738,7 @@ static void voice_slot(uint32_t desc, uint16_t slot, uint8_t was)
  * when its priority is not below the playing ones'. */
 static void play_voice(uint8_t id)
 {
+    cpu_charge(973);                                      /* a voice's start (the oracle, 592 + 6,808 master clocks, the Z80's bus taken twice) */
     uint32_t desc = VOICE_SAMPLES + 8u * (uint8_t)(id - 0x10);
     uint8_t prio = rom8(desc + 5) & 0xC0;
     if (!(rom8(desc + 5) & 1)) {
@@ -872,7 +874,9 @@ static void start_effect(uint32_t ptr)
     uint8_t divider = bus_rd8(ptr + 2);
     uint8_t n = bus_rd8(ptr + 3);
     uint32_t p = ptr + 4;
+    cpu_charge(236);                                      /* an effect's start (the oracle, 592 + 1,650 master clocks, 4,880 a channel) */
     do {
+        cpu_charge(697);
         uint8_t ch = bus_rd8(p + 1);
         int32_t off = ch & 0x80 ? ch >> 3 : (int16_t)((ch - 2) * 4);
         uint16_t m = ram_ptr(MUSIC_OF, off);
@@ -1064,8 +1068,10 @@ void SoundModulate(uint16_t t)
         tr8w(t, TR_MOD_WAIT, (uint8_t)(tr8(t, TR_MOD_WAIT) - 1));
         return;
     }
+    cpu_charge(24);                                       /* (the oracle, 443 master clocks, 169 more past the wait, 859 more on a step) */
     tr8w(t, TR_MOD_SPEED, (uint8_t)(tr8(t, TR_MOD_SPEED) - 1));
     if (tr8(t, TR_MOD_SPEED)) return;
+    cpu_charge(123);
     uint32_t mod = rd32((uint16_t)(t + TR_MOD_DATA));
     tr8w(t, TR_MOD_SPEED, bus_rd8(mod + 1));
     if (!tr8(t, TR_MOD_STEPS)) {
@@ -1123,6 +1129,7 @@ int SoundDacTrack(uint16_t t)
 {
     tr8w(t, TR_TIMER, (uint8_t)(tr8(t, TR_TIMER) - 1));
     if (tr8(t, TR_TIMER)) return 0;
+    cpu_charge(492);                                      /* the note (the oracle, 294 master clocks, 3,443 more when the timer runs out) */
     wr8(v_sndDacPlayed, 0x80);
     uint32_t data = rd32((uint16_t)(t + TR_DATA));
     uint8_t b;
@@ -1514,6 +1521,7 @@ static void psg_volume(uint16_t t)
 void SoundPsgEnvelope(uint16_t t)
 {
     if (!tr8(t, TR_VOICE)) return;
+    cpu_charge(143);                                      /* the envelope (the oracle, 269 master clocks, 1,003 more with one) */
     psg_volume(t);
 }
 

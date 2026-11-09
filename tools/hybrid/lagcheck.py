@@ -33,6 +33,9 @@ v_frameReady = 0xF704                   # (src/symbols_gen.h)
 v_drawCount = 0xF75A
 v_drawList = 0xED00
 OBJECTS, OBJECTS_END = 0xC620, 0xDCA0
+SHOTS = 0xBFC0
+PRIORITIES, EFFECTS = 0x084EF4, 0x084FF2         # (src/sound.c, the sounds' priorities, the effects' pointers)
+TR_ENVELOPE, TR_VOICE, TR_TIMER, TR_MOD_WAIT, TR_MOD_SPEED = 0x0A, 0x0B, 0x0E, 0x18, 0x19   # (a sound track's fields)
 
 
 def load_symbols():
@@ -45,11 +48,11 @@ def load_symbols():
     return syms
 
 
-def load_costs(ported):
+def load_costs(ported, costs_path):
     """address -> cycles a call as native/cycles.c charges it (the ported routines only)"""
     costs = {}
-    for path in ('costs.txt', 'costs_fixed.txt'):
-        for line in open(os.path.join(ROOT, 'tools', 'hybrid', path)):
+    for path in (costs_path, os.path.join(ROOT, 'tools', 'hybrid', 'costs_fixed.txt')):
+        for line in open(path):
             if line.startswith('#') or not line.strip():
                 continue
             f = line.split()
@@ -71,17 +74,33 @@ class Model:
     entry and the ROM, the record's RAM is the frame's at its start, close enough to the
     routine's)."""
 
-    def __init__(self, rom, syms):
+    def __init__(self, rom, syms, ported=()):
         self.rom = rom
         self.syms = syms
+        self.ported = set(ported)
         self.terms = {
             syms['CollideLists']: self.collide,
             syms['RunObjects']: lambda ram, regs: 125 * live_objects(ram),
-            syms['BuildSprites']: lambda ram, regs: 154 * w16(ram, v_drawCount),
+            syms['BuildSprites']: lambda ram, regs: sum(111 if (f & 0xC0) == 0xC0 else 250 for f in self.draw_flags(ram)),
+            syms['MoveObjects']: lambda ram, regs: sum(80 if f else 23 for f in self.draw_flags(ram)),
             syms['DrawMapping']: lambda ram, regs: 225 * self.pieces(regs[12], 6),
             syms['ShotsHitTargets']: self.shots_targets,
             syms['FlashColours']: self.flash,
+            syms['RunShots']: lambda ram, regs: 133 * sum(1 for s in range(SHOTS, OBJECTS, 0x60) if ram[s] | ram[s + 1]),
+            syms['SpecialHitsTargets']: self.special_targets,
+            syms['MetaPlaceFrom']: lambda ram, regs: 423 * ((regs[7] & 0xFFFF) + 1),
+            syms['SoundDacTrack']: lambda ram, regs: 492 if ram[(regs[13] + TR_TIMER) & 0xFFFF] == 1 else 0,
+            syms['SoundModulate']: self.modulate,
+            syms['SoundTempo']: lambda ram, regs: 533 if ram[self.syms['v_sndTempo']] and ram[self.syms['v_sndTempoCount']] == 1 else 0,
+            syms['SoundPsgEnvelope']: lambda ram, regs: 143 if ram[(regs[13] + TR_VOICE) & 0xFFFF] else 0,
+            syms['ShotShadow']: self.shadow,
+            syms['SoundPlayRequest']: self.sound_request,
         }
+
+    def draw_flags(self, ram):
+        """the flags (+2) of the objects in the draw list"""
+        n = w16(ram, v_drawCount)
+        return [ram[(w16(ram, v_drawList + 2 * i) + 2) & 0xFFFF] for i in range(min(n, 0x80))]
 
     def bus16(self, ram, a):
         a &= 0xFFFFFF
@@ -121,6 +140,39 @@ class Model:
         active = sum(1 for k in range(4) if w16(ram, (shots + 0xC0 * k) & 0xFFFF) and ram[(shots + 0xC0 * k + 0x21) & 0xFFFF] & 0x40)
         return 63 * active * (targets + 1)
 
+    def special_targets(self, ram, regs):
+        """164 a target checked by the special attack's object at $C5C0"""
+        targets = w16(ram, self.syms['v_targetCount'])
+        if targets >= 0x8000 or not w16(ram, 0xC5C0) or not ram[0xC5E1]:
+            return 0
+        return 164 * (targets + 1)
+
+    def modulate(self, ram, regs):
+        """24 past the modulation's wait, 123 more on a step (the track at a5)"""
+        t = regs[13] & 0xFFFF
+        if not ram[t + TR_ENVELOPE] & 0x80 or ram[t + TR_MOD_WAIT]:
+            return 0
+        return 24 + (123 if ram[t + TR_MOD_SPEED] == 1 else 0)
+
+    def shadow(self, ram, regs):
+        """130 when the shot $300 slots below ($360 on odd frames) is the shadow's"""
+        obj = regs[13] & 0xFFFF
+        src = (obj - (0x360 if ram[self.syms['v_gameFrames'] + 1] & 1 else 0x300)) & 0xFFFF
+        return 130 if w16(ram, (obj + 0x48) & 0xFFFF) == w16(ram, src) else 0
+
+    def sound_request(self, ram, regs):
+        """the request SoundTakeRequests makes of the queue, 236 an effect's start and 697 a
+        channel of it, 973 a voice's"""
+        best, req = ram[self.syms['v_sndPriority']] & 0x7F, ram[self.syms['v_sndRequest']]
+        for k in range(4 if req == 0xFF else 0):          # (the queue, when SoundTakeRequests' changes are not in the RAM yet)
+            q = ram[self.syms['v_soundQueue'] + k]
+            if q and self.rom[PRIORITIES + ((q - 1) & 0xFF)] & 0x7F >= best:
+                best, req = self.rom[PRIORITIES + ((q - 1) & 0xFF)] & 0x7F, q
+        if 0x40 <= req < 0x80 or 0xA0 <= req < 0xF9:
+            ptr = int.from_bytes(self.rom[EFFECTS + 4 * (req + 0x1D if req < 0x80 else req - 0xA0):][:4], 'big')
+            return 236 + 697 * self.rom[ptr + 3]
+        return 973 if 0x10 <= req < 0x3F else 0
+
     def flash(self, ram, regs):
         """189 a colour of the list at a2, when a flash runs"""
         if not w16(ram, self.syms['v_flashTimer']) and not ram[self.syms['v_flashFlags']] & 1:
@@ -130,7 +182,7 @@ class Model:
 
 def records(path):
     """(pc, frame, flags, ram_in, time, calls) a record, parsing only what the model needs, a call
-    is (pc, depth, seq, regs_in or None, time)"""
+    is (pc, depth, seq, regs_in or None, time, diff)"""
     f = open(path, 'rb')
     if f.read(2) == b'\x1f\x8b':
         f.seek(0)
@@ -138,11 +190,16 @@ def records(path):
     else:
         f.seek(0)
     while True:
-        hdr = f.read(24)
-        if len(hdr) < 24:
+        try:
+            hdr = f.read(24)
+            if len(hdr) < 24:
+                return
+            magic, total, pc, frame, flags, n_calls = struct.unpack('<6I', hdr)
+            blob = f.read(total - 24)
+        except EOFError:
+            return                                        # (a capture cut short)
+        if len(blob) < total - 24:
             return
-        magic, total, pc, frame, flags, n_calls = struct.unpack('<6I', hdr)
-        blob = f.read(total - 24)
         o = NREGS * 8
         ram_in = blob[o:o + 0x10000]
         o += 0x20000
@@ -154,8 +211,9 @@ def records(path):
             cpc, depth, seq = struct.unpack_from('<3I', blob, o); o += 12
             regs = struct.unpack_from('<%dI' % NREGS, blob, o) if (cpc & IO_FLAGS or (cpc & 0xFFFFFF) in NEED_REGS) else None
             o += NREGS * 8 + 16
-            nd, = struct.unpack_from('<I', blob, o); o += 4 + 4 * nd
-            calls.append((cpc, depth & 0x7FFFFFFF, seq, regs, struct.unpack_from('<4I', blob, o)))
+            nd, = struct.unpack_from('<I', blob, o); o += 4
+            diff = blob[o:o + 4 * nd]; o += 4 * nd       # (u16 offset, old, new) a byte the call changed
+            calls.append((cpc, depth & 0x7FFFFFFF, seq, regs, struct.unpack_from('<4I', blob, o), diff))
             o += 16
         calls.sort(key=lambda c: c[2])
         yield pc, frame, flags, ram_in, time, calls
@@ -206,15 +264,19 @@ class Vdp:
 
 def frame_cost(rec, costs, model, detail=None):
     """(actual, predicted) master clocks of the record's frame, the nested vertical blank left out,
-    detail, a dict, collects per routine the own and modelled master clocks"""
-    pc, frame, flags, ram, time, calls = rec
+    detail, a dict, collects per routine the own and modelled master clocks. The RAM a routine
+    sees is the frame's at its start with the changes of the calls finished before it (their
+    diffs), so a count follows the frame's own objects and lists."""
+    pc, frame, flags, ram_in, time, calls = rec
     actual = span(time)
     predicted = costs.get(pc, 0) * 7
+    ram = bytearray(ram_in)
     vdp = Vdp()
     irq_depth = None
     kids = {}
-    stack = []
-    for i, (cpc, depth, seq, regs, t) in enumerate(calls):
+    top_irq = 0                                           # a vertical blank interrupting the routine itself
+    stack = []                                            # the open calls, (index, depth, diff)
+    for i, (cpc, depth, seq, regs, t, diff) in enumerate(calls):
         if irq_depth is not None:
             if depth > irq_depth:
                 continue
@@ -222,6 +284,13 @@ def frame_cost(rec, costs, model, detail=None):
         if cpc & IRQ_FLAG:
             irq_depth = depth
             actual -= span(t)
+            if detail is not None:
+                while stack and not stack[-1][1] < depth:
+                    stack.pop()
+                if stack:
+                    kids[stack[-1][0]] = kids.get(stack[-1][0], 0) + span(t)   # (not the interrupted routine's own)
+                else:
+                    top_irq += span(t)
             continue
         if cpc & IO_FLAGS:
             if cpc & 0x40000000 and (cpc & 0xFFFFFE) == 0xC00004:
@@ -230,27 +299,33 @@ def frame_cost(rec, costs, model, detail=None):
                 if detail is not None:
                     d = detail.setdefault('dma', [0, 0, 0]); d[1] += c; d[2] += 1
             continue
+        while stack and not stack[-1][1] < depth:
+            j, _, d = stack.pop()
+            for k in range(0, len(d), 4):
+                ram[d[k] | d[k + 1] << 8] = d[k + 3]
         c = costs.get(cpc, 0) * 7
         term = model.terms.get(cpc)
         if term:
             c += term(ram, regs) * 7
         predicted += c
         if detail is not None:
-            while stack and not stack[-1][1] < depth:
-                stack.pop()
             if stack:
                 kids[stack[-1][0]] = kids.get(stack[-1][0], 0) + span(t)
-            stack.append((i, depth))
             kids.setdefault(i, 0)
             d = detail.setdefault(cpc, [0, 0, 0]); d[1] += c; d[2] += 1
             detail.setdefault('_own', []).append((i, cpc, t))
+        stack.append((i, depth, diff))
     if detail is not None:
-        top = 0
+        top = top_irq
         for i, cpc, t in detail.pop('_own'):
             detail[cpc][0] += span(t) - kids[i]
             if calls[i][1] == 1:
                 top += span(t)
-        d = detail.setdefault(pc, [0, 0, 0]); d[0] += actual - top; d[1] += costs.get(pc, 0) * 7; d[2] += 1
+        d = detail.setdefault(pc, [0, 0, 0]); d[0] += span(time) - top; d[1] += costs.get(pc, 0) * 7; d[2] += 1
+        for cpc, depth, seq, regs, t, diff in calls:
+            if not cpc & (IO_FLAGS | IRQ_FLAG) and cpc not in costs and cpc in model.ported:
+                detail.setdefault('uncosted', {}).setdefault(cpc, [0, 0])
+                detail['uncosted'][cpc][0] += span(t); detail['uncosted'][cpc][1] += 1
     return actual, predicted
 
 
@@ -258,30 +333,42 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('files', nargs='+')
     ap.add_argument('--rom', default=os.path.join(ROOT, 'Alien Soldier (J) [!].bin'))
+    ap.add_argument('--costs', default=os.path.join(ROOT, 'tools', 'hybrid', 'costs.txt'), help='the cost table to check')
     ap.add_argument('--residuals', type=int, default=0)
     ap.add_argument('--frames', default='', help='LO-HI: the frames to take')
     ap.add_argument('--missed', action='store_true')
+    ap.add_argument('--frame', type=int, default=-1, help='print this frame\'s routines, own time against the model')
     ap.add_argument('--near', type=int, default=100000, help='a heavy frame: within this many master clocks of the frame (--residuals)')
     a = ap.parse_args()
     syms = load_symbols()
     names = {v: k for k, v in syms.items()}
     ported = protos.load(*sorted(glob.glob(os.path.join(ROOT, 'src', '*.h'))))
-    costs = load_costs(ported)
-    model = Model(open(a.rom, 'rb').read(), syms)
+    costs = load_costs(ported, a.costs)
+    model = Model(open(a.rom, 'rb').read(), syms, ported)
     NEED_REGS.update(pc for pc, t in model.terms.items())
     lo, hi = (int(x) for x in a.frames.split('-')) if a.frames else (0, 1 << 30)
-    errs, missed, false, hit, heavy, lag_actual, nrec = [], [], [], 0, {}, 0, 0
+    errs, missed, false, hit, heavy, lag_actual, nrec, uncosted = [], [], [], 0, {}, 0, 0, {}
     for path in a.files:
         rows = []                                         # (record, actual, predicted, v_frameReady at entry)
         for rec in records(path):
             pc, frame, flags, ram, time, calls = rec
             if pc != VBLANK or not lo <= frame < hi:
                 continue
+            ready = ram[v_frameReady] | ram[v_frameReady + 1]
+            if not ready:                                 # the short path, the last frame's logic still runs (its record spans the frame)
+                if rows and rows[-1][1] <= FRAME:
+                    rows[-1] = rows[-1][:1] + (FRAME + 1,) + rows[-1][2:]
+                continue
             act, pred = frame_cost(rec, costs, model)
-            rows.append((rec, act, pred, ram[v_frameReady] | ram[v_frameReady + 1]))
+            rows.append((rec, act, pred, ready))
+            if frame == a.frame:
+                d = {}
+                frame_cost(rec, costs, model, d)
+                print('%s frame %d: actual %d predicted %d' % (os.path.basename(path), frame, act, pred))
+                d.pop('uncosted', None)
+                for k, (own, mod, n) in sorted(d.items(), key=lambda kv: -abs(kv[1][0] - kv[1][1]))[:25]:
+                    print('  %-8s %-24s own %8d model %8d  %5d calls' % (k if k == 'dma' else '%06X' % k, 'DMA' if k == 'dma' else names.get(k, ''), own, mod, n))
         for i, (rec, pa, pp, ready) in enumerate(rows):
-            if pa <= FRAME and i + 1 < len(rows) and rows[i + 1][0][1] == rec[1] + 1 and not rows[i + 1][3]:
-                pa = FRAME + 1                            # (the next frame's vertical blank found the logic running)
             lag, plag = pa > FRAME, pp > FRAME
             lag_actual += lag
             nrec += 1
@@ -296,6 +383,10 @@ def main():
                 d = {}
                 frame_cost(rec, costs, model, d)
                 for k, (own, mod, n) in d.items():
+                    if k == 'uncosted':
+                        for cpc, (t, n) in own.items():
+                            u = uncosted.setdefault(cpc, [0, 0]); u[0] += t; u[1] += n
+                        continue
                     h = heavy.setdefault(k, [0, 0, 0, 0])
                     h[0] += abs(own - mod); h[1] += own; h[2] += mod; h[3] += n
     errs.sort()
@@ -312,6 +403,10 @@ def main():
         for k, (res, own, mod, n) in rows:
             name = 'DMA' if k == 'dma' else names.get(k, '')
             print('%-8s %-24s %10d %10d %10d %6d' % (k if k == 'dma' else '%06X' % k, name, res, own, mod, n))
+        if uncosted:
+            print('ported routines that ran with no cost (their time, with their callees\'):')
+            for cpc, (t, n) in sorted(uncosted.items(), key=lambda kv: -kv[1][0])[:a.residuals]:
+                print('%06X   %-24s %10d %6d' % (cpc, names.get(cpc, ''), t, n))
 
 
 if __name__ == '__main__':

@@ -128,6 +128,7 @@ static void meta_place_from(uint16_t root, uint16_t first, uint16_t n, uint16_t 
     uint16_t base = rd16(O(root, 0x56)), grow = rd16(O(root, 0x50)), radius = 0;
     uint16_t part = first;
     for (uint16_t i = 0; i <= n; i++) {
+        cpu_charge(423);                                  /* a part (the oracle, 296 + 2,963 master clocks each) */
         uint16_t angle = (uint16_t)(rd16(O(part, 0x56)) + base);
         part_rotation(part, angle, flip, 0x10, 3, 0x1C);
         radius = part_radius(part, grow);
