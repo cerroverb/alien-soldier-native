@@ -1,4 +1,4 @@
-/* The routines in $02B6D4-$03D0AD, the enemies' objects, the pickups and the explosions, the
+/* The routines in $02B6D4-$03D0AD (and the flail boss's to $3A2E6), the enemies' objects, the pickups and the explosions, the
  * first bosses' parts. Included from game.h, the comments' format is game.h's. */
 #pragma once
 
@@ -722,6 +722,151 @@ void AnglesTween(uint32_t targets, uint32_t offsets, uint16_t angles, uint16_t s
 void AnglesSet(uint32_t values, uint16_t angles, uint16_t n);        /* $0348CC a0, a1, d7.w */
 void AnglesStep(uint16_t angles, uint16_t n);                        /* $0348DC a0, d7.w */
 
+/* ---- the two-footed boss of stage 0 and the attract demo (enemies_biped.c) ---- */
+void Biped(uint16_t obj);                                            /* $0374C6 a5 */
+void BipedClear(uint16_t obj);                                       /* $037542 a5 */
+void BipedBuild(uint16_t obj);                                       /* $037558 a5 */
+void BipedIntroWait(uint16_t obj);                                   /* $0375E4 a5 */
+void BipedIntroMessage(uint16_t obj);                                /* $0375FE a5 */
+void BipedSway(uint16_t obj);                                        /* $037648 a5 */
+void BipedStand(uint16_t obj);                                       /* $037680 a5 */
+void BipedChoose(uint16_t obj);                                      /* $0376D0 a5 */
+void BipedTired(uint16_t obj);                                       /* $037788 a5 */
+void BipedStepPoseA(uint16_t obj);                                   /* $0377CA a5 */
+void BipedStepA(uint16_t obj);                                       /* $0377F6 a5 */
+void BipedStepPoseB(uint16_t obj);                                   /* $037892 a5 */
+void BipedStepB(uint16_t obj);                                       /* $0378BE a5 */
+void BipedStepStart(uint16_t obj, uint16_t state);                   /* $03795A a5, d0.w */
+void BipedStomp(uint16_t obj);                                       /* $037982 a5 */
+void BipedCrouch(uint16_t obj);                                      /* $0379AA a5 */
+void BipedJump(uint16_t obj);                                        /* $037A04 a5 */
+void BipedLand(uint16_t obj);                                        /* $037A60 a5 */
+void BipedCrouch2(uint16_t obj);                                     /* $037A94 a5 */
+void BipedLeap(uint16_t obj);                                        /* $037AE2 a5 */
+void BipedSlide(uint16_t obj);                                       /* $037B80 a5 */
+void BipedLunge(uint16_t obj);                                       /* $037BEE a5 */
+void BipedLungeEnd(uint16_t obj);                                    /* $037C5E a5 */
+void BipedCrouch3(uint16_t obj);                                     /* $037C8C a5 */
+void BipedThrowPose(uint16_t obj);                                   /* $037CAA a5 */
+void BipedThrow(uint16_t obj);                                       /* $037CD6 a5 */
+void BipedDieStart(uint16_t obj);                                    /* (loc_37D3A) */
+void BipedDie(uint16_t obj);                                         /* $037D9A a5 */
+void BipedDeathFlash(uint16_t obj);                                  /* $037E00 a5 */
+void BipedDeathPose(uint16_t obj);                                   /* $037E2A a5 */
+void BipedFade(uint16_t obj);                                        /* $037E6C a5 */
+void BipedUpdateBlink(uint16_t obj);                                 /* $037E8C a5 */
+void BipedUpdate(uint16_t obj);                                      /* $037EB0 a5 */
+void BipedBlink(uint16_t obj);                                       /* $037EB8 a5 */
+void BipedStateFoot(uint16_t obj, uint16_t state);                   /* $037ED2 a5, d0.w */
+void BipedStateFoot2(uint16_t obj, uint16_t state);                  /* $037EDC a5, d0.w */
+void BipedDebris(uint16_t obj);                                      /* $037F26 a5 */
+void BipedTint(uint16_t level);                                      /* $037F78 d0.w */
+void BipedFace(uint16_t obj);                                        /* $037F7E a5 */
+void BipedFaceSet(uint16_t obj);                                     /* $037FA0 a5 */
+void BipedBall(uint16_t obj);                                        /* $037FEC a5 */
+void BipedBallRun(uint16_t obj);                                     /* $0380A4 a5 */
+void BipedPose(uint16_t obj, uint32_t seq);                          /* $03811A a5, a1 */
+void BipedTween(uint16_t obj, uint32_t pose, uint16_t frames);       /* $0382BC a5, a0, d3.w */
+void BipedSwapLegs(uint16_t obj);                                    /* $0382F8 a5 */
+
+/* ---- stage 6's stomping boss, its shells and pieces (enemies_stomper.c) ---- */
+void Stomper(uint16_t obj);                                          /* $038518 a5 */
+void StomperClear(uint16_t obj);                                     /* $0385A4 a5 */
+void StomperBuild(uint16_t obj);                                     /* $0385CA a5 */
+void StomperWalk(uint16_t obj);                                      /* $0386EE a5 */
+void StomperStep(uint16_t obj);                                      /* $03878A a5 */
+void StomperStep2(uint16_t obj);                                     /* $038844 a5 */
+void StomperFire(uint16_t obj);                                      /* $038932 a5 */
+void StomperRiseStart(uint16_t obj);                                 /* $0389CA a5 */
+void StomperRise(uint16_t obj);                                      /* $0389DC a5 */
+void StomperDrop(uint16_t obj);                                      /* $0389F4 a5 */
+void StomperRoar(uint16_t obj);                                      /* $038A1E a5 */
+void StomperRoarWait(uint16_t obj);                                  /* $038A8C a5 */
+void StomperIntro(uint16_t obj);                                     /* $038AB0 a5 */
+void StomperDie(uint16_t obj);                                       /* $038B5C a5 */
+void StomperCamB(uint16_t obj);                                      /* $038BA6 a5 */
+void StomperDeathDebris(uint16_t obj);                               /* $038BC0 a5 */
+void StomperDeathFade(uint16_t obj);                                 /* $038C66 a5 */
+void StomperFadeOut(uint16_t obj);                                   /* $038CBE a5 */
+void StomperGone(uint16_t obj);                                      /* $038CD2 a5 */
+void StomperTint(uint16_t obj);                                      /* $038CEA a5 */
+void StomperGlow(uint16_t obj);                                      /* $038CF4 a5 */
+void StomperLanded(uint16_t obj);                                    /* $038D1C a5 */
+void StomperSprites(uint16_t obj);                                   /* $038D4C a5 */
+uint16_t StomperUpdate(uint16_t obj);                                /* $038E08 a5 -> a0 */
+void StomperShot(uint16_t obj);                                      /* $038E1C a5 */
+void StomperShell(uint16_t obj);                                     /* $038EA2 a5 */
+void StomperBurst(uint16_t obj, uint32_t table);                     /* $03902C a5, a4 */
+void StomperSmoke(uint16_t obj, uint32_t table);                     /* $03909A a5, a4 */
+void StomperPiece(uint16_t obj);                                     /* $0390F0 a5 */
+void StomperPose(uint16_t obj, uint32_t seq);                        /* $0391CC a5, a1 */
+void StomperAngles(uint16_t obj);                                    /* $03923E a5 */
+void StomperTween(uint16_t obj, uint32_t pose, uint16_t frames);     /* $0392B0 a5, a0, d3.w */
+void StomperAnglesSet(uint16_t obj, uint32_t pose);                  /* $0392C6 a5, a0 */
+void StomperLayoutRow(void);                                         /* $0393A6 */
+void StomperChunks(uint16_t index);                                  /* $0393BE d0.w */
+
+/* ---- stage 2's ring of orbs (enemies_orbring.c) ---- */
+void OrbRing(uint16_t obj);                                          /* $033F30 a5 */
+void OrbRingSound(uint16_t obj);                                     /* $033F56 a5 */
+void OrbRingDeath(uint16_t obj);                                     /* $033F84 a5 */
+void OrbRingHit(uint16_t obj);                                       /* $034028 a5 */
+void OrbRingSpin(uint16_t obj);                                      /* $034040 a5 */
+void OrbRingBob(uint16_t obj);                                       /* $0340B0 a5 */
+void OrbRingPlace(uint16_t obj);                                     /* $0340DA a5 */
+void OrbRingState(uint16_t obj);                                     /* $034178 a5 */
+void OrbRingInit(uint16_t obj);                                      /* $034198 a5 */
+void OrbRingNone(uint16_t obj);                                      /* $034270 a5 */
+void OrbRingStart(uint16_t obj);                                     /* $034274 a5 */
+void OrbRingArrive(uint16_t obj);                                    /* $03429E a5 */
+void OrbRingTilt(uint16_t obj);                                      /* $0342BE a5 */
+void OrbRingWait(uint16_t obj);                                      /* $0342D6 a5 */
+void OrbRingFire(uint16_t obj);                                      /* $0342F6 a5 */
+void OrbRingSlow(uint16_t obj);                                      /* $034340 a5 */
+void OrbRingPause(uint16_t obj);                                     /* $03439C a5 */
+void OrbRingSpeedUp(uint16_t obj);                                   /* $0343AA a5 */
+
+/* ---- stage 2's boss with the flail (enemies_flail.c) ---- */
+void Flail(uint16_t obj);                                            /* $0394D8 a5 */
+void FlailClear(uint16_t obj);                                       /* $03954C a5 */
+void FlailBuild(uint16_t obj);                                       /* $039572 a5 */
+void FlailWalkIn(uint16_t obj);                                      /* $0396D2 a5 */
+void FlailIntro(uint16_t obj);                                       /* $039720 a5 */
+void FlailIntroMessage(uint16_t obj);                                /* $039758 a5 */
+void FlailDie(uint16_t obj);                                         /* $0397C4 a5 */
+void FlailDeathFlash(uint16_t obj);                                  /* $03987C a5 */
+void FlailFade(uint16_t obj);                                        /* $03989E a5 */
+void FlailGone(uint16_t obj);                                        /* $0398B4 a5 */
+void FlailIdle(uint16_t obj);                                        /* $0398FE a5 */
+void FlailTired(uint16_t obj);                                       /* $0399A8 a5 */
+void FlailWalk(uint16_t obj);                                        /* $0399E8 a5 */
+void FlailJumpStart(uint16_t obj);                                   /* $039A6A a5 */
+void FlailCrouch(uint16_t obj);                                      /* $039A8A a5 */
+void FlailJump(uint16_t obj);                                        /* $039ABE a5 */
+void FlailCrouchPose(uint16_t obj);                                  /* $039B04 a5 */
+void FlailWindUp(uint16_t obj);                                      /* $039B38 a5 */
+void FlailDash(uint16_t obj);                                        /* $039B70 a5 */
+void FlailSpin(uint16_t obj);                                        /* $039C4C a5 */
+void FlailSpinEnd(uint16_t obj);                                     /* $039CAE a5 */
+void FlailLeapPose(uint16_t obj);                                    /* $039D02 a5 */
+void FlailLeap(uint16_t obj);                                        /* $039D44 a5 */
+void FlailLand(uint16_t obj);                                        /* $039DEA a5 */
+void FlailWalkPose(uint16_t obj);                                    /* $039E20 a5 */
+void FlailUpdateAim(uint16_t obj);                                   /* $039E5A a5 */
+void FlailUpdate(uint16_t obj);                                      /* $039E5E a5 */
+void FlailFace(uint16_t obj);                                        /* $039E76 a5 */
+void FlailFlipLeft(uint16_t obj);                                    /* $039E90 a5 */
+void FlailPriority(uint16_t obj);                                    /* $039EC0 a5 */
+void FlailBlink(uint16_t obj);                                       /* $039F20 a5 */
+void FlailCamB(uint16_t obj);                                        /* $039F3A a5 */
+void FlailAimBack(uint16_t obj);                                     /* $039FF6 a5 */
+void FlailHead(uint16_t obj);                                        /* $03A010 a5 */
+void FlailDebris(uint16_t obj);                                      /* $03A122 a5 */
+void FlailPose(uint16_t obj, uint32_t seq);                          /* $03A172 a5, a1 */
+void FlailTween(uint16_t obj, uint32_t pose, uint16_t frames);       /* $03A2CC a5, a0, d3.w */
+
 /* ---- called, not ported yet (test/stubs_enemies.c has their recorded stand-ins) ---- */
 int sub_0E2F6(uint16_t angle, uint16_t x, uint16_t y);              /* d4.w, d5.w, d6.w -> Z, a spark off at an angle, Z when a slot was found */
 void sub_2690E(uint16_t obj);                                        /* a5, a type $354 object at $C680 */
+void sub_2AFDE(uint16_t slot, uint16_t obj, uint16_t angle, uint16_t dx, uint16_t dy);   /* a0, a5, d0.w, d1.w, d2.w, a type $50 shot */
+void sub_2B60C(uint16_t slot, uint16_t obj, uint16_t dx, uint16_t dy);   /* a0, a5, d1.w, d2.w, a type $54 shot */
