@@ -36,10 +36,11 @@ draw:;
 void RunShots(void)
 {
     if ((int8_t)rd8(v_paletteOff) < 0) return;
+    cpu_charge(804);                                      /* a frame that runs (the oracle, 272 + 5,629 master clocks, 832 a shot) */
     for (uint16_t obj = SHOTS; obj < OBJECTS; obj = (uint16_t)(obj + 0x60)) {
         uint16_t type = rd16(obj);
         if (!type) continue;
-        cpu_charge(133);                                  /* the loop's own work a shot (the oracle, 4,874 + 931 master clocks each) */
+        cpu_charge(119);
         run_type(obj, type);
         keep_or_free(obj, 0x70, 0x160);
     }
