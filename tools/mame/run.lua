@@ -87,9 +87,20 @@ local function hash_ram()
 end
 
 local frame = 0
+local ramdir, ramlast = os.getenv("AS_RAMDIR"), tonumber(os.getenv("AS_RAMLAST") or "0")
 local function on_frame()
   -- called at the start of each frame (the vertical blank)
   trace:write(string.format("%d %016x\n", frame, hash_ram()))
+  if ramdir and frame <= ramlast then                     -- work RAM a frame (AS_RAMDIR/FRAME.ram), for a diff against another run's
+    local f = io.open(string.format("%s/%06d.ram", ramdir, frame), "wb")
+    local parts = {}
+    for a = 0xFF0000, 0xFFFFFF, 4 do
+      local v = mem:read_u32(a)
+      parts[#parts + 1] = string.char((v >> 24) & 0xFF, (v >> 16) & 0xFF, (v >> 8) & 0xFF, v & 0xFF)
+    end
+    f:write(table.concat(parts))
+    f:close()
+  end
   if shots and every > 0 and frame % every == 0 then
     screen:snapshot(string.format("%s/f%05d.png", shots, frame))
   end
