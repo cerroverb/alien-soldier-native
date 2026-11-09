@@ -46,6 +46,7 @@ void hal_replay_sr(uint16_t v) { sr = v; }
 uint16_t cpu_get_sr(void) { return sr; }
 void cpu_set_sr(uint16_t v) { sr = v; replay_io_write(SR_PSEUDO, 2, v); }
 void cpu_charge(uint32_t cycles) { (void)cycles; }
+void cpu_vdp_wait(uint32_t words) { (void)words; }
 
 /* a wait for the vertical blank, the one the 68k took in its wait loop, replayed. With none
  * left the C would wait for ever, the record is abandoned (a failure). */
