@@ -14,8 +14,8 @@
 00326C 145  ClearPlaneB     x = words ($800), as ClearTilesVram
 00329C 144  ClearHScrollVram x = words ($200), as ClearTilesVram (66,542 with the display off)
 0032CC 143  ClearSpritesVram x = words ($140), as ClearTilesVram (41,958 with the display off)
-0029B6 128  RleChunk         x = runs (898 + 356 each), 51 cycles each
-0029D4 106  RleRun           x = bytes out, by the command (copy 839 + 156 each, 22 cycles, fill 724 + 128, 18, fill and literal 710 + 107 a byte, 30 a pair, two-byte fill 867 + 92, 26 a pair, literals 640 + 156, 22)
+0029B6 128  RleChunk         x = runs, 50 cycles each in the C (the 68000's times), movem.l, the limit, rts here
+0029D4 0    RleRun           all of it in the C by path, from the 68000's instruction times
 003C26 96   FlashColours     x = the list's colours when a flash runs (675 + 1,320 each), 189 cycles each
 013B2A 2347 CollideLists     x = objects in the slots (16,431 + 913 each, 130 cycles), the hostiles listed this frame (1,326 more, 189), the targets (1,471, 210)
 013CCA 261  ShotsHitTargets  x = targets checked, a shot's run down the list (1,832 + 438 each), 63 cycles each
@@ -36,3 +36,4 @@
 084B46 38   SoundPsgEnvelope x = a track with a volume envelope (269 + 1,003), 143 cycles
 010AFA 6300 DrawScreen      x = chunks (512, 426 cycles each in screen_row, 122 more with the RAM copy, the 68000's times, the oracle, 1,649,135 and 2,099,535 master clocks), the rows' DMAs charged by the VDP
 010C18 366 DrawNextRow     x = chunks (16, as DrawScreen), the median 7182 less them
+002A68 228  DecodeTile      the paths in the C from the 68000's times (movem.l in and out, the state words, rts here)

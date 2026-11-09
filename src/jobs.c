@@ -322,7 +322,7 @@ void JobRleToVram(void)
 void RleChunk(uint32_t end, uint32_t *src, uint32_t *dst)
 {
     uint16_t limit = (uint16_t)(*dst + RLE_CHUNK);
-    do { cpu_charge(51); RleRun(src, dst); } while (*src < end && limit > (uint16_t)*dst);   /* a run (the oracle, 898 + 356 master clocks each) */
+    do { cpu_charge(50); RleRun(src, dst); } while (*src < end && limit > (uint16_t)*dst);   /* a run, bsr.w 18, cmpa.l 6, bcc.w 12, cmp.w 4, bhi.s 10 */
 }
 
 /* $0029D4. One command byte c, and its data
@@ -332,6 +332,8 @@ void RleChunk(uint32_t end, uint32_t *src, uint32_t *dst)
  *   $00, (c & $1F) + 1 literal bytes */
 void RleRun(uint32_t *src, uint32_t *dst)
 {
+    /* the 68000's instruction times of each path ($29D4-$2A56), the command's tests and the
+     * loop's set-up, then the loop an iteration (its last dbf 4 more), and the rts */
     uint32_t s = *src, d = *dst;
     uint8_t c = bus_rd8(s++);
     int n = (c & 0x1F) + 1;
@@ -339,18 +341,23 @@ void RleRun(uint32_t *src, uint32_t *dst)
         n = ((c >> 2) & 0x1F) + 1;
         uint16_t back = (uint16_t)(((c << 8 | bus_rd8(s++)) & 0x3FF) + 1);
         uint32_t from = d - back;
-        for (int i = 0; i <= n; i++) { cpu_charge(22); bus_wr8(d++, bus_rd8(from++)); }   /* a byte (the oracle, 839 + 156 master clocks each) */
+        cpu_charge(118);
+        for (int i = 0; i <= n; i++) { cpu_charge(22); bus_wr8(d++, bus_rd8(from++)); }
     } else if ((c & 0x60) == 0x20) {
         uint8_t v = bus_rd8(s++);
-        for (int i = 0; i <= n; i++) { cpu_charge(18); bus_wr8(d++, v); }              /* (724 + 128 each) */
+        cpu_charge(102);
+        for (int i = 0; i <= n; i++) { cpu_charge(18); bus_wr8(d++, v); }
     } else if ((c & 0x60) == 0x60) {
         uint8_t v = bus_rd8(s++);
-        for (int i = 0; i <= n; i++) { cpu_charge(30); bus_wr8(d++, v); bus_wr8(d++, bus_rd8(s++)); }   /* (710 + 107 a byte out) */
+        cpu_charge(100);
+        for (int i = 0; i <= n; i++) { cpu_charge(30); bus_wr8(d++, v); bus_wr8(d++, bus_rd8(s++)); }
     } else if (c & 0x40) {
         uint8_t v = bus_rd8(s++), w = bus_rd8(s++);
-        for (int i = 0; i <= n; i++) { cpu_charge(26); bus_wr8(d++, v); bus_wr8(d++, w); }   /* (867 + 92 a byte out) */
+        cpu_charge(122);
+        for (int i = 0; i <= n; i++) { cpu_charge(26); bus_wr8(d++, v); bus_wr8(d++, w); }
     } else {
-        for (int i = 0; i < n; i++) { cpu_charge(22); bus_wr8(d++, bus_rd8(s++)); }    /* (640 + 156 each) */
+        cpu_charge(90);
+        for (int i = 0; i < n; i++) { cpu_charge(22); bus_wr8(d++, bus_rd8(s++)); }
     }
     *src = s; *dst = d;
 }
@@ -426,36 +433,70 @@ static int read_bit(Bits *b)
  * mark's colour. */
 uint32_t DecodeTile(uint32_t src)
 {
+    /* The 68000's instruction times of each path ($2A68-$2BDA), by the bits left in the buffer
+     * (`left`, the 68k's d2) at each read, the loader's time to the cycle, since a tile decoded
+     * a little sooner or later moves the frame a background job ends in. */
     Bits b = { src, rd16(v_bitBuffer), (int16_t)rd16(v_bitsLeft) };
     uint16_t px = v_tilePixels;
     do {
+        cpu_charge(b.left > 5 ? 34 : b.left == 5 ? 68 : 100);           /* the colour's 5 bits */
         uint16_t c = read_bits(&b, 5, 1) & 0x1F;
         uint16_t fill = c >> 1, mark = fill | 0x8000;
         wr16(px, fill);
         px += 2;
         if (c & 1) {
+            cpu_charge(58);
             uint16_t at = 0;
             for (;;) {
+                cpu_charge(b.left > 2 ? 28 : b.left == 2 ? 62 : 66);     /* a mark's 2 bits */
                 uint16_t step = read2(&b);
-                if (step) at = (uint16_t)(at + (step + 6) * 2);
-                else if (!read_bit(&b)) break;
-                else at = (uint16_t)(at + (read_bit(&b) ? 20 : 12));
+                if (step) {
+                    cpu_charge(56);
+                    at = (uint16_t)(at + (step + 6) * 2);
+                } else {
+                    cpu_charge(18 + 4 + (b.left > 1 ? 10 : 36) + 4);     /* a bit, more marks? */
+                    if (!read_bit(&b)) { cpu_charge(10); break; }
+                    cpu_charge(12 + 4 + (b.left > 1 ? 10 : 36) + 4);     /* a bit, 6 or 10 on */
+                    int far = read_bit(&b);
+                    cpu_charge(far ? 42 : 44);
+                    at = (uint16_t)(at + (far ? 20 : 12));
+                }
                 wr16((uint16_t)(px + at - 2), mark);
             }
+        } else {
+            cpu_charge(62);
         }
+        cpu_charge(8);
         int n = 0;
         uint16_t length = 1;
-        do { n++; length = (uint16_t)(length << 1); } while (read_bit(&b));
+        for (;;) {                                                       /* the length's 1 bits, gamma coded */
+            n++;
+            length = (uint16_t)(length << 1);
+            int last = b.left == 1;
+            cpu_charge(last ? 24 : 26);
+            int bit = read_bit(&b);
+            if (last) cpu_charge(bit ? 30 : 28);
+            else cpu_charge(bit ? 10 : 8);
+            if (!bit) break;
+        }
+        cpu_charge((b.left > n ? 38 : b.left == n ? 68 : 98) + 2 * n);  /* the length's n bits */
         length = (uint16_t)(length + read_bits(&b, n, 0));
+        cpu_charge(8);
         if (length >= 3) {
+            cpu_charge(12);
             uint16_t k = (uint16_t)(length - 3);
             do {
                 uint16_t p = rd16(px);
+                cpu_charge(p & 0x8000 ? 46 : 36);                        /* a pixel filled, a mark met */
                 if (p & 0x8000) fill = (fill & 0xFF00) | (p & 0xFF);
                 wr16(px, fill);
                 px += 2;
             } while (k-- != 0);
+            cpu_charge(4);
+        } else {
+            cpu_charge(10);
         }
+        cpu_charge(px < v_tilePixels + 2 * TILE_PIXELS ? 16 : 18);       /* cmpa.l, bcs.w */
     } while (px < v_tilePixels + 2 * TILE_PIXELS);
     wr16(v_bitsLeft, (uint16_t)b.left);
     wr16(v_bitBuffer, b.buf);
