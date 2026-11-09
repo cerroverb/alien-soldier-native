@@ -18,14 +18,15 @@
 0029D4 0    RleRun           all of it in the C by path, from the 68000's instruction times
 003C26 96   FlashColours     x = the list's colours when a flash runs (675 + 1,320 each), 189 cycles each
 013B2A 2347 CollideLists     x = objects in the slots (16,431 + 913 each, 130 cycles), the hostiles listed this frame (1,326 more, 189), the targets (1,471, 210)
-013CCA 261  ShotsHitTargets  x = targets checked, a shot's run down the list (1,832 + 438 each), 63 cycles each
+013CCA 0    ShotsHitTargets  all of it in the C by instruction (the 68000's times, was 261 and 63 a target checked)
 010496 87   HScrollPlane     x = lines filled (612 + 19,668 the 224, 13 cycles each) or copied from the table (41,857 the 192 and the shake's, 31 each)
 0104B0 87   VScrollPlane     x = the 20 columns filled (612 + 1,320, 9 cycles each) or copied (4,225, 30 each)
+013E9A 0    PlayerHitHostiles all of it in the C by instruction (the 68000's times, the median was 358)
 01400C 38   SpecialHitsTargets x = targets checked (271 + 1,150 each), 164 cycles each
 018E92 111  ShotShadow       x = the shot copied (784 + 913), 130 cycles
 019992 38   RunShots         x = a frame that runs (272 + 5,629, 804 cycles), the shots in the slots (832 each, 119)
 01A29C 2916 RunObjects       x = objects in the slots (20,414 + 877 each), 125 cycles each
-01C97A 37   MoveObjects      x = a frame that runs (260 + 4,360, 623 cycles), the draw list's objects that move (737 each, 105)
+01C97A 0    MoveObjects      all of it in the C by instruction (the 68000's times, the oracle's own time is the count plus the bus refresh)
 03450E 42   MetaPlaceFrom    x = parts placed (296 + 2,963 each), 423 cycles each (only 10 parts seen, a and b from the loop's shape)
 0823D6 42   SoundDacTrack    x = the note read when the timer runs out (294 + 3,443), 492 cycles
 082674 63   SoundModulate    x = past the wait (443 + 169, 24 cycles), a step (859 more, 123)

@@ -97,8 +97,10 @@ void KeepPlayerOnScreen(uint16_t obj)
  * (when the camera moved). */
 void MoveObjects(void)
 {
-    if ((int8_t)rd8(v_paletteOff) < 0) return;
-    cpu_charge(623);                                      /* a frame that runs (the oracle, 260 + 4,360 master clocks, 737 an object that moves) */
+    /* charged by instruction (the 68000's times, the calls' bsr.w 18 here, the callees' time
+     * theirs), the oracle's own time is this count plus the bus refresh (median 36 cycles over) */
+    if ((int8_t)rd8(v_paletteOff) < 0) { cpu_charge_insn(12 + 8 + 16); return; }
+    uint32_t t = 12 + 10 + 12 + 12 + 8 + 8 + 22 + 12 + 12 + 12 + 12 + 12 + 12 + 20 + 20;
     wr16(FLIP_BITS, rom16(0x01C972 + (uint16_t)((uint16_t)(rd16(v_gameFrames) << 1) & 6)));
     uint16_t dx = (uint16_t)(rd16(CAMERA) - rd16(CAMERA_LAST));
     uint16_t dy = (uint16_t)(rd16(CAMERA + 4) - rd16(CAMERA_LAST + 4));
@@ -106,18 +108,23 @@ void MoveObjects(void)
     wr16(CAMERA_DELTA + 4, dy);
     wr16(CAMERA_LAST, rd16(CAMERA));
     wr16(CAMERA_LAST + 4, rd16(CAMERA + 4));
-    if (bit8(CAMERA_LOCK, 6)) dx = 0;
-    if (bit8(CAMERA_LOCK, 7)) dy = 0;
+    if (bit8(CAMERA_LOCK, 6)) { dx = 0; t += 16 + 8 + 4; } else t += 16 + 10;
+    if (bit8(CAMERA_LOCK, 7)) { dy = 0; t += 16 + 8 + 4; } else t += 16 + 10;
     int camera = dx != 0 || dy != 0;
+    t += dx ? 4 + 10 : 4 + 8 + 4 + (dy ? 8 : 10);
     uint8_t flags = rd8(PLAYER + 2);
     reg_d2 = (reg_d2 & 0xFFFFFF00u) | flags;
+    t += (camera ? 24 : 16) + 8 + 12;
     if (flags) {
+        t += 8 + (camera ? 3 : 2) * 18;
         MovePlayer(PLAYER, flags);
         if (camera) MoveWithCamera(PLAYER, flags, dx, dy);
         KeepPlayerOnScreen(PLAYER);
-    }
+    } else t += 10;
     uint16_t n = rd16(v_drawCount);
-    if (!n) return;
+    t += 12;
+    if (!n) { cpu_charge_insn(t + 10 + 16); return; }
+    t += 8 + 4 + 8;
     n--;
     uint16_t list = v_drawList;
     do {
@@ -125,15 +132,21 @@ void MoveObjects(void)
         list += 2;
         flags = rd8((uint16_t)(obj + 2));
         reg_d2 = (reg_d2 & 0xFFFFFF00u) | flags;
-        if (!flags) continue;
-        cpu_charge(105);
-        if (flags & (1 << 3)) wr32((uint16_t)(obj + 0x10), rd32((uint16_t)(obj + 0x10)) + rd32((uint16_t)(obj + 0x18)));
-        if (flags & (1 << 2)) wr32((uint16_t)(obj + 0x14), rd32((uint16_t)(obj + 0x14)) + rd32((uint16_t)(obj + 0x1C)));
-        if (camera && (flags & 1)) {
-            wr16((uint16_t)(obj + 0x10), (uint16_t)(rd16((uint16_t)(obj + 0x10)) - dx));
-            wr16((uint16_t)(obj + 0x14), (uint16_t)(rd16((uint16_t)(obj + 0x14)) + dy));
+        t += 8 + 12 + (n ? 10 : 14);                      /* the fetch, the test, dbf */
+        if (!flags) { t += 10; continue; }
+        t += 8 + 6 + 6;
+        if (flags & (1 << 3)) { t += 8 + 16 + 24; wr32((uint16_t)(obj + 0x10), rd32((uint16_t)(obj + 0x10)) + rd32((uint16_t)(obj + 0x18))); } else t += 10;
+        if (flags & (1 << 2)) { t += 8 + 16 + 24; wr32((uint16_t)(obj + 0x14), rd32((uint16_t)(obj + 0x14)) + rd32((uint16_t)(obj + 0x1C))); } else t += 10;
+        if (camera) {
+            t += 6;
+            if (flags & 1) {
+                t += 8 + 20 + 20;
+                wr16((uint16_t)(obj + 0x10), (uint16_t)(rd16((uint16_t)(obj + 0x10)) - dx));
+                wr16((uint16_t)(obj + 0x14), (uint16_t)(rd16((uint16_t)(obj + 0x14)) + dy));
+            } else t += 10;
         }
     } while (n-- != 0);
+    cpu_charge_insn(t + 16);
 }
 
 /* $01CB5A. The planes' shake (unless the frame is frozen), last frame's offsets to the scroll
