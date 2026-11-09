@@ -83,7 +83,7 @@ class Model:
             syms['RunObjects']: lambda ram, regs: 125 * live_objects(ram),
             syms['BuildSprites']: lambda ram, regs: sum(111 if (f & 0xC0) == 0xC0 else 250 for f in self.draw_flags(ram)),
             syms['MoveObjects']: lambda ram, regs: 623 + 105 * sum(1 for f in self.draw_flags(ram) if f) if ram[self.syms['v_paletteOff']] < 0x80 else 0,
-            syms['DrawMapping']: lambda ram, regs: 225 * self.pieces(regs[12], 6),
+            syms['DrawMapping']: lambda ram, regs: self.pieces(regs[12], 6) * (1311 + (241 if w16(ram, (regs[13] + 0xE) & 0xFFFF) & 0x800 else 0) + (236 if w16(ram, (regs[13] + 0xE) & 0xFFFF) & 0x1000 else 0)) // 7,
             syms['ShotsHitTargets']: self.shots_targets,
             syms['FlashColours']: self.flash,
             syms['RunShots']: lambda ram, regs: 804 + 119 * sum(1 for s in range(SHOTS, OBJECTS, 0x60) if ram[s] | ram[s + 1]) if ram[self.syms['v_paletteOff']] < 0x80 else 0,
