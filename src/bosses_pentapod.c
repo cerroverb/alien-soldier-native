@@ -91,31 +91,6 @@ static void weighted_jump(uint32_t table, uint16_t obj)
     call_object(at + (uint32_t)(int32_t)(int16_t)rom16(at), obj);
 }
 
-/* $035614 (reached by jmp from PentapodCamera and $042570). Plane B's camera clamped, its x
- * at $80 or more, or under -$150, or its y under $E0 or at $1D0 or more (negative, under
- * -$30), sets its x to -$150. */
-void CameraBClamp(void)
-{
-    int16_t bx = (int16_t)rd16(v_camBX);
-    if (bx >= 0) {
-        if (bx >= 0x80) goto clamp;
-    } else if ((int16_t)(bx - (int16_t)0xFEB0) < 0) {
-        goto clamp;
-    }
-    {
-        int16_t by = (int16_t)rd16(v_camBY);
-        if (by >= 0) {
-            if ((int16_t)(by - 0xE0) < 0) goto clamp;
-            if ((int16_t)(by - 0x1D0) >= 0) goto clamp;
-            return;
-        }
-        if ((int16_t)(by - (int16_t)0xFFD0) < 0) goto clamp;
-        return;
-    }
-clamp:
-    wr16(v_camBX, 0xFEB0);
-}
-
 /* ---- the parts ---- */
 
 /* $0417D8. The parts from the list a1 into the slots from a4 (the root a5's own first), a

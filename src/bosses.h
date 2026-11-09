@@ -8,7 +8,7 @@
 /* ---- the jumps through the state tables (bosses_common.c) ---- */
 void BossState(uint16_t obj, uint32_t table, uint32_t base);         /* (a helper, word offsets from base) */
 void BossStateRel(uint16_t obj, uint32_t table);                     /* (a helper, each entry from itself) */
-void CamBClamp(void);                                                /* (loc_35614, reached by jmp, bosses_tiger.c) */
+void CameraBClamp(void);                                             /* $035614 */   /* plane B's camera clamped, reached by jmp, bosses_tiger.c */
 
 /* ---- the Caterpillar (bosses_caterpillar.c) ---- */
 void Caterpillar(uint16_t obj);                                      /* $03D0AE a5 */
@@ -530,7 +530,6 @@ void StringerPiece(uint16_t obj);                                    /* $045A90 
 /* ---- the five-limbed hovering boss of type $1C0 (bosses_pentapod.c) ---- */
 uint8_t AngleByteTo(uint16_t obj, uint16_t target);                 /* $0427EC a5, a4 -> d0.b */
 uint32_t WeightedPick(uint32_t table);                               /* $04286A a0 -> a0 */
-void CameraBClamp(void);                                             /* $035614 */
 uint16_t PentapodBuildParts(uint32_t list, uint16_t slot, uint16_t root);   /* $0417D8 a1, a4, a5 -> d7.w */
 void PentapodPlaceParts(uint16_t obj);                               /* $04185E a5 */
 void PentapodPose(uint16_t obj);                                     /* $04150C a5 */

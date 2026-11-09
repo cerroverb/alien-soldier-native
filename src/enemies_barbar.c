@@ -21,26 +21,6 @@
 #define PLAYER_X 0xA410u            /* the player object's x */
 #define DEATH_WAIT 0x809Eu          /* word, set to $48 as the boss dies (not named, what reads it is unsure) */
 
-/* $035614. Plane B's camera x set to -$150 when it is out of its frame, x at $80 and over or
- * under -$150, or y under -$30, or y from 0 under $E0 or at $1D0 and over (reached by jmp). */
-void CameraBClamp(void)
-{
-    if ((int16_t)rd16(v_camBX) < 0) {
-        if ((int16_t)(rd16(v_camBX) - 0xFEB0) < 0) goto clamp;
-    } else if ((int16_t)(rd16(v_camBX) - 0x80) >= 0) {
-        goto clamp;
-    }
-    if ((int16_t)rd16(v_camBY) < 0) {
-        if ((int16_t)(rd16(v_camBY) - 0xFFD0) < 0) goto clamp;     /* (never ran) */
-        return;
-    }
-    if ((int16_t)(rd16(v_camBY) - 0xE0) < 0) goto clamp;
-    if ((int16_t)(rd16(v_camBY) - 0x1D0) >= 0) goto clamp;
-    return;
-clamp:
-    wr16(v_camBX, 0xFEB0);
-}
-
 /* ---- the boss ---- */
 
 static void barbar_die_start(uint16_t obj);

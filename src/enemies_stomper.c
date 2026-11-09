@@ -640,7 +640,7 @@ void StomperSprites(uint16_t obj)
     wr16(v_camBX, (uint16_t)(0xCC - rd16(O(obj, 0x10))));
     d1 = (uint16_t)(d1 + rd16(O(obj, 0x14)) + 0x3E);
     wr16(v_camBY, d1);
-    CamBClamp();
+    CameraBClamp();
 }
 
 /* (loc_38DC4) Every 8 frames, a puff of smoke (the list at $2AD28) at ($14, -$30) from the

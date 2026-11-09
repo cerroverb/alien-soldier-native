@@ -43,7 +43,7 @@ static void JointsSet(uint32_t layout, uint16_t joints)
 
 /* (loc_35614, reached by jmp) Plane B's camera kept to x -$150..$7F and y $E0..$1CF (or y
  * under -$30), off them its x goes to -$150. Shared with stage 6's boss (enemies_stomper.c). */
-void CamBClamp(void)
+void CameraBClamp(void)
 {
     uint16_t x = rd16(v_camBX), y = rd16(v_camBY);
     if ((int16_t)x < 0) {
@@ -132,7 +132,7 @@ void TigerFlanks(uint16_t obj)
 void TigerCameraBY(uint16_t obj)
 {
     wr16(v_camBY, rd16(obj + 0x14) + 0x50);
-    CamBClamp();
+    CameraBClamp();
 }
 
 /* $03E18C. Plane B's camera x, $C0 less the boss's x, then its y. */
