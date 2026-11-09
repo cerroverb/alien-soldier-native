@@ -2000,6 +2000,52 @@
 04779E PillarBlast
 0477CE PillarGone
 
+# ---- the five-limbed hovering boss of type $1C0 and its parts ($1C4), no recorded run reaches it
+035614 CameraBClamp          # plane B's camera x set to -$150 when out of bounds (jumped to from $414EE, $42570)
+040CEE Pentapod              # type $1C0, a tree of 25 parts, the root at $C620 ($C67C their count, $C67E its frames)
+040D34 PentapodInit          # state 0
+040D56 PentapodBuild         # state 2
+040E24 PentapodMessage       # state 4
+040E34 PentapodMessageWait   # state 6
+040E62 PentapodAttackEnd     # state $16, and every attack's end
+040E8E PentapodFace          # state $A
+040E9A PentapodIdle          # state 8, picks an attack at random (the tables at $40EE0, $40EFA)
+040F02 PentapodEdge          # C at the arena's edge
+040F1E PentapodHarmless      # the limbs' ends
+040F3E PentapodHostile
+040F5E PentapodDashStart     # reached through the random table at $40EE0
+040F76 PentapodDashAim       # state $C
+040FAC PentapodDashOut       # states $E, $12
+040FD4 PentapodDashBack      # states $10, $14
+041016 PentapodSpinStart     # reached through the random table at $40EFA
+041030 PentapodSpinAim       # state $18
+04105E PentapodSpinWait      # state $1A
+04106A PentapodDiveStart     # reached through the random table at $40EE0
+041088 PentapodDiveAim       # state $1C
+0410CE PentapodDive          # state $1E
+0410F6 PentapodDiveBack      # state $20
+041138 PentapodWhirlStart    # reached through both random tables, and from the dive
+041158 PentapodWhirl         # state $22
+041178 PentapodWobbleStart   # reached through the random table at $40EE0
+041192 PentapodWobble        # state $24
+041226 PentapodVector        # the body's angle's sines shifted by d2
+041260 PentapodFacePlayer    # reached by no code
+041272 PentapodAim           # faces the player, +6 the angle to it plus d3
+0412A4 PentapodTurn
+0412BA PentapodBobSpeed
+041332 PentapodChunks
+041384 PentapodDefeat        # state $26
+0413F6 PentapodDefeatFall    # state $28
+04143E PentapodDefeatShake   # state $2A
+041456 PentapodPart          # type $1C4, a part come loose
+041492 PentapodDebris
+0414EE PentapodCamera
+04150C PentapodPose          # the parts' angles from the tables at $4165C by +$4A
+0417D8 PentapodBuildParts    # the tree of parts from the list at $41568
+04185E PentapodPlaceParts
+0427EC AngleByteTo           # the angle (a turn of $100) from a5 to a4, bit 6 set by the tail at $42864
+04286A WeightedPick          # a random entry of a table of weights, a0 at its offset word
+
 # ---- Sunset Sting, stage 14's boss (type $1EC), its core ($20C), arms ($1F0), tails ($1F4) and trail ($1F8)
 042882 StingSinCos           # the sines of d0 (a turn of $400), d1, and d0 a quarter on
 0428A0 StingVector           # the sines times d2

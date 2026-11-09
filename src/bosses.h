@@ -526,6 +526,53 @@ void StringerShell(uint16_t obj);                                    /* $045946 
 void StringerShellPiece(uint16_t obj);                               /* $045A5A a5 */
 void StringerPiece(uint16_t obj);                                    /* $045A90 a5 */
 
+/* ---- the five-limbed hovering boss of type $1C0 (bosses_pentapod.c) ---- */
+uint8_t AngleByteTo(uint16_t obj, uint16_t target);                 /* $0427EC a5, a4 -> d0.b */
+uint32_t WeightedPick(uint32_t table);                               /* $04286A a0 -> a0 */
+void CameraBClamp(void);                                             /* $035614 */
+uint16_t PentapodBuildParts(uint32_t list, uint16_t slot, uint16_t root);   /* $0417D8 a1, a4, a5 -> d7.w */
+void PentapodPlaceParts(uint16_t obj);                               /* $04185E a5 */
+void PentapodPose(uint16_t obj);                                     /* $04150C a5 */
+void PentapodPart(uint16_t obj);                                     /* $041456 a5 */
+int PentapodEdge(uint16_t obj);                                      /* $040F02 a5 -> C */
+void PentapodHarmless(uint16_t obj);                                 /* $040F1E a5 */
+void PentapodHostile(uint16_t obj);                                  /* $040F3E a5 */
+uint32_t PentapodVector(uint16_t obj, uint16_t shift, uint32_t *d1); /* $041226 a5, d2.w -> d0, d1 */
+void PentapodFacePlayer(uint16_t obj);                               /* $041260 a5 */
+void PentapodAim(uint16_t obj, uint16_t offset);                     /* $041272 a5, d3.w, d2=reg_d2 */
+void PentapodTurn(uint16_t obj);                                     /* $0412A4 a5 */
+void PentapodBobSpeed(uint16_t obj);                                 /* $0412BA a5 */
+void PentapodChunks(uint16_t index, uint32_t table);                 /* $041332 d0.w, a0 */
+void PentapodDebris(uint16_t obj, uint32_t range);                   /* $041492 a5, d1 */
+void PentapodCamera(uint16_t obj);                                   /* $0414EE a5 */
+void PentapodDefeatStart(uint16_t obj);                              /* (loc_4133E, in Pentapod's states) */
+void Pentapod(uint16_t obj);                                         /* $040CEE a5 */
+void PentapodInit(uint16_t obj);                                     /* $040D34 a5 */
+void PentapodBuild(uint16_t obj);                                    /* $040D56 a5 */
+void PentapodMessage(uint16_t obj);                                  /* $040E24 a5 */
+void PentapodMessageWait(uint16_t obj);                              /* $040E34 a5 */
+void PentapodIdle(uint16_t obj);                                     /* $040E9A a5 */
+void PentapodFace(uint16_t obj);                                     /* $040E8E a5 */
+void PentapodAttackEnd(uint16_t obj);                                /* $040E62 a5 */
+void PentapodDashStart(uint16_t obj);                                /* $040F5E a5 */
+void PentapodDashAim(uint16_t obj);                                  /* $040F76 a5 */
+void PentapodDashOut(uint16_t obj);                                  /* $040FAC a5 */
+void PentapodDashBack(uint16_t obj);                                 /* $040FD4 a5 */
+void PentapodSpinStart(uint16_t obj);                                /* $041016 a5 */
+void PentapodSpinAim(uint16_t obj);                                  /* $041030 a5 */
+void PentapodSpinWait(uint16_t obj);                                 /* $04105E a5 */
+void PentapodDiveStart(uint16_t obj);                                /* $04106A a5 */
+void PentapodDiveAim(uint16_t obj);                                  /* $041088 a5 */
+void PentapodWhirlStart(uint16_t obj);                               /* $041138 a5 */
+void PentapodDive(uint16_t obj);                                     /* $0410CE a5 */
+void PentapodDiveBack(uint16_t obj);                                 /* $0410F6 a5 */
+void PentapodWhirl(uint16_t obj);                                    /* $041158 a5 */
+void PentapodWobbleStart(uint16_t obj);                              /* $041178 a5 */
+void PentapodWobble(uint16_t obj);                                   /* $041192 a5 */
+void PentapodDefeat(uint16_t obj);                                   /* $041384 a5 */
+void PentapodDefeatFall(uint16_t obj);                               /* $0413F6 a5 */
+void PentapodDefeatShake(uint16_t obj);                              /* $04143E a5 */
+
 /* ---- Sunset Sting (bosses_sting.c) ---- */
 uint16_t StingSinCos(uint16_t angle, uint16_t *d1);                 /* $042882 d0.w -> d0.w, d1.w */
 uint32_t StingVector(uint16_t angle, uint16_t scale, uint32_t *d1);  /* $0428A0 d0.w, d2.w -> d0, d1 */
