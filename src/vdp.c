@@ -13,8 +13,10 @@
 /* $000EDC. Register 0, its H-interrupt bit cleared while the display is off. */
 void VdpWriteReg0(void)
 {
+    /* charged by instruction (the 68000's times), the median was 66, the display off 82 */
     uint16_t r0 = rd16(REG(0));
-    if (!rd8(v_displayOn)) r0 &= (uint16_t)~HINT_ENABLE;
+    if (!rd8(v_displayOn)) { r0 &= (uint16_t)~HINT_ENABLE; cpu_charge_insn(12 + 12 + 12 + 14 + 16 + 16); }
+    else cpu_charge_insn(12 + 12 + 10 + 16 + 16);
     vdp_ctrl16(r0);
 }
 

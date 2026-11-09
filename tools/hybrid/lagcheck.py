@@ -89,6 +89,9 @@ class Model:
             syms['DrawMappingDma']: self.draw_mapping_dma,
             syms['DrawPlayerSprites']: self.draw_player_sprites,
             syms['VBlankDma']: self.vblank_dma,
+            syms['VdpWriteReg0']: lambda ram, regs: 66 if ram[self.syms['v_displayOn']] else 82,
+            VBLANK: self.vblank_own,
+            syms['SoundDriver']: self.sound_driver,
             syms['ShotsHitTargets']: self.shots_targets,
             syms['PlayerHitHostiles']: self.player_hostiles,
             syms['FlashColours']: self.flash,
@@ -104,7 +107,7 @@ class Model:
             syms['MetaScreen']: lambda ram, regs: (lambda c: c + c // 64)(6 * 12 + ((regs[7] & 0xFFFF) + 1) * 74 + 4 + 16),
             syms['SoundDacTrack']: lambda ram, regs: 492 if ram[(regs[13] + TR_TIMER) & 0xFFFF] == 1 else 0,
             syms['SoundModulate']: self.modulate,
-            syms['SoundTempo']: lambda ram, regs: 533 if ram[self.syms['v_sndTempo']] and ram[self.syms['v_sndTempoCount']] == 1 else 0,
+            syms['SoundTempo']: lambda ram, regs: (38 if not ram[self.syms['v_sndTempo']] else 62 if ram[self.syms['v_sndTempoCount']] != 1 else 80 + sum(26 + (24 if ram[0xF840 + 0x30 * k] & 0x80 else 10) for k in range(10)) + 4 + 16),
             syms['SoundPsgEnvelope']: lambda ram, regs: 143 if ram[(regs[13] + TR_VOICE) & 0xFFFF] else 0,
             syms['ShotShadow']: self.shadow,
             syms['DrawSpriteList']: self.sprite_list,
@@ -499,6 +502,33 @@ class Model:
         c += 12 + 16 + 12 + (10 if w16(ram, syms['v_difficulty']) else 8 + 16)
         c += 16 + 16 + 12 + 12 + 16 + 16 + 16 + 16 + 16 + 16 + 12 + 8 + 14 + 14 + 12 + 4 + 10
         c += 8 + 8 + 12 if (SHOTS + 0x60 * free) & 0x20 else 10 + 16
+        return c + c // 64
+
+    def sound_driver(self, ram, regs):
+        """the 68000's instruction times of SoundDriver's own code (sound.c), the dispatch over the
+        tracks at $F840 (the paused, started and stopped paths are not followed here)"""
+        c = 10 + 16 + 12 + 12 + 18 + 18 + 18 + 16 + (8 + 18 if ram[0xF80A] | ram[0xF80B] | ram[0xF80C] | ram[0xF80D] else 10) + 18
+        c += 8 + 8 + (8 + 18 if ram[0xF840] & 0x80 else 10) + 16 + 4
+        t = 0xF840
+        for n, extra in ((6, 4), (3, 16 + 4), (3, 4), (3, 16 + 4), (2, 0)):
+            for i in range(n):
+                t += 0x30
+                c += 12 + 8 + (10 if i < n - 1 else 14) + (8 + 18 if ram[t] & 0x80 else 10)
+            c += extra
+        return c + 16 + (c + 16) // 64
+
+    def vblank_own(self, ram, regs):
+        """the 68000's instruction times of VBlank's own code (vblank.c), the short path when
+        v_frameReady is 0 at entry, else the full one, one bus spin a request, 56 a write to the
+        Z80's RAM, as the oracle timed them (out/cycles/vbtime.py)"""
+        c = 16 + 34 + 24 + 8 + 56 + 24 + 8 + 120 + 16 + 8 + 8 + 16 + 10 + 20 + 18 + 12
+        count = ram[self.syms['v_soundCountdown']]
+        c += 8 + 16 + (8 + 16 if count == 1 else 10) if count else 10
+        c += 16 + (8 + 8 + 12 + 12 if w16(ram, self.syms['v_frameDivider']) == 0 else 10) + 12
+        if not ram[v_frameReady]:
+            c += 8 + 34 + 24 + 8 + 56 + 24 + 8 + 16 + 18 + 124 + 20
+        else:
+            c += 10 + 12 + 10 + 16 + 18 + 18 + 18 + 20 + 34 + 24 + 8 + 56 + 24 + 8 + 16 + 18 + 18 + 20 + 18 + 16 + 124 + 20
         return c + c // 64
 
     def draw_flags(self, ram):
@@ -926,8 +956,8 @@ def frame_cost(rec, costs, model, detail=None):
     diffs), so a count follows the frame's own objects and lists."""
     pc, frame, flags, ram_in, time, calls = rec
     actual = span(time)
-    predicted = costs.get(pc, 0) * 7
     ram = bytearray(ram_in)
+    predicted = (model.terms[pc](ram, None) if pc in model.terms else costs.get(pc, 0)) * 7
     vdp = Vdp()
     irq_depth = None
     kids = {}

@@ -404,31 +404,53 @@ static void sound_pause(void);
  * effects'. */
 void SoundDriver(void)
 {
+    /* charged by instruction (the 68000's times, adda.w #$30,a5 12, the tracks' jsr 18, the
+     * callees' time theirs), the median was 1,136. A song's start and a stop on the DAC track
+     * unwind the driver, the part run is charged */
+    uint32_t c = 10 + 16 + 12;
     wr8(v_sndGroup, 0);
     if (rd8(v_soundPause)) {
+        cpu_charge_insn(c + 10 + 16 + 12 + 12 + 10);      /* (the pause's switch, its Z80 waits are the HAL's) */
         sound_pause();
         return;
     }
+    c += 12 + 18;
     SoundDuck();
+    c += 18;
     SoundTempo();
+    c += 18;
     SoundFadeOut();
-    if (rd32(v_soundQueue)) SoundTakeRequests();
-    if (SoundPlayRequest()) return;                  /* a song started, its tracks begin next frame */
+    c += 16;
+    if (rd32(v_soundQueue)) { c += 8 + 18; SoundTakeRequests(); } else c += 10;
+    c += 18;
+    if (SoundPlayRequest()) { cpu_charge_insn(c); return; }   /* a song started, its tracks begin next frame */
     uint16_t t = T_DAC;
-    if (playing(t) && SoundDacTrack(t)) return;      /* (a stop on the DAC track ends the frame) */
+    c += 8 + 8;
+    if (playing(t)) {
+        c += 8 + 18;
+        if (SoundDacTrack(t)) { cpu_charge_insn(c); return; }   /* (a stop on the DAC track ends the frame) */
+    } else c += 10;
     wr8(v_sndDacPlayed, 0);
-    for (int i = 0; i < 6; i++) { t += TRACK_SIZE; if (playing(t)) SoundFmTrack(t); }
-    for (int i = 0; i < 3; i++) { t += TRACK_SIZE; if (playing(t)) SoundPsgTrack(t); }
+    c += 16 + 4;
+    for (int i = 0; i < 6; i++) { t += TRACK_SIZE; c += 12 + 8 + (i < 5 ? 10 : 14); if (playing(t)) { c += 8 + 18; SoundFmTrack(t); } else c += 10; }
+    c += 4;
+    for (int i = 0; i < 3; i++) { t += TRACK_SIZE; c += 12 + 8 + (i < 2 ? 10 : 14); if (playing(t)) { c += 8 + 18; SoundPsgTrack(t); } else c += 10; }
     wr8(v_sndGroup, 0x80);
-    for (int i = 0; i < 3; i++) { t += TRACK_SIZE; if (playing(t)) SoundFmTrack(t); }
-    for (int i = 0; i < 3; i++) { t += TRACK_SIZE; if (playing(t)) SoundPsgTrack(t); }
+    c += 16 + 4;
+    for (int i = 0; i < 3; i++) { t += TRACK_SIZE; c += 12 + 8 + (i < 2 ? 10 : 14); if (playing(t)) { c += 8 + 18; SoundFmTrack(t); } else c += 10; }
+    c += 4;
+    for (int i = 0; i < 3; i++) { t += TRACK_SIZE; c += 12 + 8 + (i < 2 ? 10 : 14); if (playing(t)) { c += 8 + 18; SoundPsgTrack(t); } else c += 10; }
     wr8(v_sndGroup, 0x40);
+    c += 16 + 4;
     for (int i = 0; i < 2; i++) {
         t += TRACK_SIZE;
-        if (!playing(t)) continue;
-        if (is_psg(t)) SoundPsgTrack(t);
-        else SoundFmTrack(t);
+        c += 12 + 8 + (i < 1 ? 10 : 14);
+        if (!playing(t)) { c += 10; continue; }
+        c += 8 + 12;                                      /* (the two extra tracks, never ran, from the listing) */
+        if (is_psg(t)) { c += 10 + 18; SoundPsgTrack(t); }
+        else { c += 8 + 18 + 10; SoundFmTrack(t); }
     }
+    cpu_charge_insn(c + 16);
 }
 
 /* The pause (v_soundPause 1, then $FF while it lasts), every operator silent, the total levels
@@ -466,14 +488,18 @@ static void sound_pause(void)
 /* $08342A. Every v_sndTempo frames, every note of the music's ten tracks lasts a frame more. */
 void SoundTempo(void)
 {
-    if (!rd8(v_sndTempo)) return;
+    /* charged by instruction (the 68000's times), the median was 62, no tempo 38 */
+    if (!rd8(v_sndTempo)) { cpu_charge_insn(12 + 10 + 16); return; }
     wr8(v_sndTempoCount, (uint8_t)(rd8(v_sndTempoCount) - 1));
-    if (rd8(v_sndTempoCount)) return;
+    if (rd8(v_sndTempoCount)) { cpu_charge_insn(12 + 8 + 16 + 10 + 16); return; }
     wr8(v_sndTempoCount, rd8(v_sndTempo));
-    cpu_charge(533);                                      /* the ten tracks (the oracle, 419 master clocks, 3,733 more on a tempo frame) */
+    uint32_t c = 12 + 8 + 16 + 8 + 20 + 8 + 4 + 4;
     uint16_t t = T_DAC;
-    for (int i = 0; i < 10; i++, t += TRACK_SIZE)
-        if (playing(t)) tr8w(t, TR_TIMER, (uint8_t)(tr8(t, TR_TIMER) + 1));
+    for (int i = 0; i < 10; i++, t += TRACK_SIZE) {
+        c += 8 + 8 + (i < 9 ? 10 : 14);
+        if (playing(t)) { c += 8 + 16; tr8w(t, TR_TIMER, (uint8_t)(tr8(t, TR_TIMER) + 1)); } else c += 10;
+    }
+    cpu_charge_insn(c + 16);
 }
 
 /* $082A7E. Request 1, the music fades out over 40 steps, 3 frames apart, the DAC stops. */

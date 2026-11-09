@@ -20,44 +20,82 @@ static void z80_dma_flag(uint8_t v)
  * can come during the game's logic. When that happens (the logic still running), or when the
  * frame divider skips this one, only the H-interrupt effect, register 0 and the sound, a frame
  * the game lags. On a PAL console (v_consoleVersion bit 6) the 68k waits a while first. */
+/* the 68k's write to the Z80's RAM ($A01FFF, the DMA flag) as the oracle times it, 56 cycles
+ * for move.b #,abs.l (20 on the 68k's own bus), the bus requests before it spin once (bset 24,
+ * bne.s 10) in every frame timed (out/cycles/vbtime.py) */
+#define Z80_RAM_WRITE 56
+#define BUS_SPIN      (24 + 10)
+
 void VBlank(void)
 {
+    /* charged by instruction (the 68000's times, movem.l of 14 registers 120 and 124, the calls'
+     * jsr 20 and bsr.w 18, the callees' time theirs), the median was 982 (the full path), the
+     * short path about 790 */
     uint32_t d2 = reg_d2;                /* the interrupt keeps the registers (movem) */
+    uint32_t c = 16 + BUS_SPIN + 24 + 8 + Z80_RAM_WRITE + 24 + 8 + 120 + 16 + 8 + 8 + 16;
     cpu_set_sr(0x2700);
     z80_dma_flag(1);
     while (!(vdp_status() & 8)) {}
-    if (rd8(v_consoleVersion) & 0x40) cpu_spin(0x300);
+    if (rd8(v_consoleVersion) & 0x40) { c += 12 + 8 + 0x300 * 10 + 14; cpu_spin(0x300); } else c += 10;   /* (the wait, never ran, from the listing) */
+    c += 20;
     HintEffect();
+    c += 18;
     VdpWriteReg0();
     uint8_t count = rd8(v_soundCountdown);
+    c += 12;
     if (count) {
+        c += 8 + 16;
         wr8(v_soundCountdown, (uint8_t)(count - 1));
-        if (count == 1) wr8(v_soundQueue + 3, 1);
-    }
+        if (count == 1) { c += 8 + 16; wr8(v_soundQueue + 3, 1); } else c += 10;
+    } else c += 10;
     int16_t divider = (int16_t)(rd16(v_frameDivider) - 1);
     wr16(v_frameDivider, (uint16_t)divider);
-    if (divider < 0) wr16(v_frameDivider, (uint16_t)(4 - rd16(v_slowdown)));
+    c += 16;
+    if (divider < 0) { c += 8 + 8 + 12 + 12; wr16(v_frameDivider, (uint16_t)(4 - rd16(v_slowdown))); } else c += 10;
     int run = rd8(v_frameReady) != 0;
-    if (run && rd16(v_slowdown) && !(rd8(0x813E) & 0x80) && rd16(v_frameDivider) == 1) run = 0;
+    c += 12;
+    if (run) {
+        c += 10 + 12;
+        if (rd16(v_slowdown)) {
+            c += 8 + 12;                                  /* (the slowdown's frames, never ran, from the listing) */
+            if (!(rd8(0x813E) & 0x80)) {
+                c += 8 + 16;
+                if (rd16(v_frameDivider) == 1) { run = 0; c += 10; } else c += 8;
+            } else c += 10;
+        } else c += 10;
+    } else c += 8;
     if (!run) {
+        c += BUS_SPIN + 24 + 8 + Z80_RAM_WRITE + 24 + 8 + 16 + 18;
         z80_dma_flag(0);
         cpu_set_sr(0x2300);
+        cpu_charge_insn(c);
         UpdateSound();
+        cpu_charge_insn(124 + 20);
         reg_d2 = d2;
         return;
     }
+    c += 16 + 18;
     wr8(v_frameReady, 0);
+    cpu_charge_insn(c);
     ReadPads();
+    cpu_charge_insn(18);
     VBlankDma();
+    cpu_charge_insn(18);
     VdpWriteRegs();
+    cpu_charge_insn(20);
     ScrollLayout();
     z80_dma_flag(0);
     cpu_set_sr(0x2300);
+    cpu_charge_insn(BUS_SPIN + 24 + 8 + Z80_RAM_WRITE + 24 + 8 + 16 + 18);
     UpdateSound();
+    cpu_charge_insn(18);
     CheckPause();
+    cpu_charge_insn(20);
     Random();
+    cpu_charge_insn(18);
     GameFrame();
     wr8(v_frameReady, 1);
+    cpu_charge_insn(16 + 124 + 20);
     reg_d2 = d2;
 }
 

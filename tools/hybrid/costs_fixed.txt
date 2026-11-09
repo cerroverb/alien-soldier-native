@@ -19,6 +19,8 @@
 0029B6 128  RleChunk         x = runs, 50 cycles each in the C (the 68000's times), movem.l, the limit, rts here
 0029D4 0    RleRun           all of it in the C by path, from the 68000's instruction times
 0039AA 0    FadeStep         all of it in the C by instruction (the 68000's times, the median was 38, a fading frame about 3,170)
+000A7A 0    VBlank           all of it in the C by instruction (the 68000's times, one bus spin a request, 56 a write to the Z80's RAM as the oracle times it), the median was 982
+000EDC 0    VdpWriteReg0     all of it in the C by instruction (the 68000's times, the median was 66, 82 with the display off)
 000B82 0    CheckPause       all of it in the C by instruction (the 68000's times, the median was 124, 48 outside a game)
 002866 0    RunJobs          all of it in the C by instruction (the 68000's times, the median was 94, 38 with no job)
 003462 0    RemapButtons     all of it in the C by instruction (the 68000's times, CopyBit's third copy run into, the median was 126, 42 outside a game)
@@ -42,8 +44,9 @@
 0823D6 42   SoundDacTrack    x = the note read when the timer runs out (294 + 3,443), 492 cycles
 082674 63   SoundModulate    x = past the wait (443 + 169, 24 cycles), a step (859 more, 123)
 082A1A 84   SoundPlayRequest x = an effect started (592 + 1,650, 4,880 a channel, 236, 697 each), a voice (6,808, 973)
-08342A 59   SoundTempo       x = a tempo frame, the ten tracks (419 + 3,733), 533 cycles
+08342A 0    SoundTempo       all of it in the C by instruction (the 68000's times, the median was 62, 38 without a tempo)
 082552 0    SoundFmTrack     all of it in the C by instruction (the 68000's times, the median was 302, the paths 58, 128, 178, 300)
+082324 0    SoundDriver      all of it in the C by instruction (the 68000's times, the median was 1,136)
 0835B0 211  SoundYm1         the instructions (the records' least, 1,477 master clocks), the YM2612's busy waits charged as the flag is polled (hal_native.c ym_read8)
 083618 211  SoundYm2         as SoundYm1
 084A70 0    SoundPsgTrack    all of it in the C by instruction (the 68000's times, the median was 286, the paths 58, 128, 288)
