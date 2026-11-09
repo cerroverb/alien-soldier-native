@@ -17,20 +17,12 @@
 mdrt *native_m;
 static uint16_t sr = 0x2700;            /* the 68k's status register, its interrupt mask */
 static uint64_t frame_base;             /* the player's master clock at this frame's start */
-static uint32_t t_bus;                  /* master clocks of the game's Z80 bus accesses since the frame's last routine began (the YM2612 writes' spacing) */
 static int at_main;                     /* in MainLoop's wait */
 static long handshakes;                 /* (this session's, not in a state) */
 
-#define BUS_ACCESS 56                   /* a 68k byte access through the Z80's bus, with its instruction */
-/* the 68k's time from one YM2612 write to the next, as the oracle's sound traces show it (the
- * driver's write routine), about 250 master clocks from a register's address to its data, 1,500
- * to 3,700 from the data to the next address. Written all at once, a key off and the key on after
- * it fall in one of the chip's samples and the note is not struck again. */
-#define YM_ADDRESS_TIME 250
-#define YM_DATA_TIME 2100
 
 static mdrt_vdp *vdp(void) { return mdrt_get_vdp(native_m); }
-static uint32_t now(void) { return mdrt_now(native_m) + t_bus; }
+static uint32_t now(void) { return mdrt_now(native_m); }   /* (the 68k's clock, the routines' cycles move it, cpu_charge) */
 
 static void run_to(uint64_t t)
 {
@@ -43,7 +35,6 @@ static void run_to(uint64_t t)
 /* the player catches up with the game, after the access's time */
 static void z80_now(void)
 {
-    t_bus += BUS_ACCESS;
     run_to(frame_base + now());
 }
 
@@ -70,7 +61,6 @@ void native_hal_start(mdrt *m)
     sr = 0x2700;
     at_main = 0;
     frame_base = 0;
-    t_bus = 0;
     z80_player_power_on();
     z80_player_ym = player_ym;
 }
@@ -99,7 +89,7 @@ size_t native_hal_save(uint8_t *out)
         memcpy(out, &sr, 2);
         memcpy(out + 2, &f, 8);
         memcpy(out + 10, &frame_base, 8);
-        memcpy(out + 18, &t_bus, 4);
+        memset(out + 18, 0, 4);                           /* (once the bus accesses' spacing, always 0) */
         memcpy(out + 22, &ym_busy_until, 8);
         memcpy(out + 30, &refresh_next, 8);
         memcpy(out + 38, &mclk_carry, 4);
@@ -116,7 +106,6 @@ int native_hal_load(const uint8_t *in, size_t size)
     uint8_t pending;
     memcpy(&sr, in, 2);
     memcpy(&frame_base, in + 10, 8);
-    memcpy(&t_bus, in + 18, 4);
     memcpy(&ym_busy_until, in + 22, 8);
     memcpy(&refresh_next, in + 30, 8);
     memcpy(&mclk_carry, in + 38, 4);
@@ -191,7 +180,9 @@ void psg_write(uint8_t v) { mdrt_psg_port(native_m, now(), v); }
 uint8_t ym_read8(uint16_t off)
 {
     (void)off;
+    z80_now();                                            /* (the Z80's DAC writes keep the chip busy too, one flag for both) */
     uint64_t t = frame_base + mdrt_now(native_m);
+    if (zp.ym_free > ym_busy_until) ym_busy_until = zp.ym_free;
     /* the poll loop's passes while busy, tst.b (a0) 8 with the Z80 bus's 1, bmi.s taken 10 (19
      * cycles, the oracle's SoundYm1/2 calls take 211 cycles, 231 with one pass, 265 with three) */
     if (t < ym_busy_until) cpu_charge((uint32_t)((ym_busy_until - t + 19 * 7 - 1) / (19 * 7)) * 19);
@@ -206,7 +197,6 @@ void ym_write8(uint16_t off, uint8_t v)
         ym_busy_until = (t + YM_CYCLE - 1) / YM_CYCLE * YM_CYCLE + 32 * YM_CYCLE;
         z80_player_ym_busy(frame_base + now());           /* (the player polls the busy flag) */
     }
-    t_bus += (off & 1) ? YM_DATA_TIME - BUS_ACCESS : YM_ADDRESS_TIME - BUS_ACCESS;
 }
 
 uint8_t z80_ram_read8(uint16_t off) { z80_now(); return z80_mem[off & 0x1FFF]; }
@@ -341,7 +331,6 @@ static void vblank_interrupt(void)
     handshakes++;
     run_to(frame_base + len);                             /* (if the runtime's tick has not) */
     frame_base += len;
-    t_bus = 0;                                            /* (the routines' cycles carry the clock, cpu_charge) */
     memset(fifo, 0, sizeof fifo);
     z80_player_frame();
     native_frame_done(native_frames());

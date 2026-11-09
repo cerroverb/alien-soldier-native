@@ -131,10 +131,10 @@ class Model:
             syms['VScrollPlane']: lambda ram, regs: 9 * 20 if regs[5] & 8 else 30 * 20 if regs[5] & 0x20 else 0,
             syms['SoundPlayRequest']: self.sound_request,
             # the YM2612's busy waits, which the native charges as the flag is polled (hal_native.c), their mean here, the records' mean less the instructions
-            syms['SoundYm1']: lambda ram, regs: 36,
+            syms['SoundYm1']: lambda ram, regs: 211 + 36,
             syms['SoundFmTrack']: self.fm_track,
             syms['SoundPsgTrack']: self.psg_track,
-            syms['SoundYm2']: lambda ram, regs: 42,
+            syms['SoundYm2']: lambda ram, regs: 211 + 42,
         }
 
     def move_objects(self, ram, regs):

@@ -57,8 +57,8 @@
 08342A 0    SoundTempo       all of it in the C by instruction (the 68000's times, the median was 62, 38 without a tempo)
 082552 0    SoundFmTrack     all of it in the C by instruction (the 68000's times, the median was 302, the paths 58, 128, 178, 300)
 082324 0    SoundDriver      all of it in the C by instruction (the 68000's times, the median was 1,136)
-0835B0 211  SoundYm1         the instructions (the records' least, 1,477 master clocks), the YM2612's busy waits charged as the flag is polled (hal_native.c ym_read8)
-083618 211  SoundYm2         as SoundYm1
+0835B0 0    SoundYm1         all of it in the C by instruction, around the chip's accesses (209 and the refresh, the oracle's least, 1,477 master clocks), the YM2612's busy waits as the flag is polled (hal_native.c ym_read8)
+083618 0    SoundYm2         as SoundYm1
 084A70 0    SoundPsgTrack    all of it in the C by instruction (the 68000's times, the median was 286, the paths 58, 128, 288)
 084B46 38   SoundPsgEnvelope x = a track with a volume envelope (269 + 1,003), 143 cycles
 00BA00 0    LoadColours      all of it in the C by instruction (the 68000's times, 80 and 34 a colour, the median was 620, a short list's)
