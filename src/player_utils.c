@@ -101,8 +101,10 @@ void ClearObjectsBut(uint16_t keep, uint16_t keep2)
  * `keep2` and the empty ones. */
 void ClearSlotsBut(uint16_t slot, uint16_t keep, uint16_t keep2, uint32_t fill, uint16_t count)
 {
+    /* (its loop branches back to its entry, its cost, 38, is a pass's, the rest charged here) */
     uint16_t a = slot, t = 0;
     for (int n = count; n >= 0; n--, a = (uint16_t)(a + 0x60)) {
+        if (n != count) cpu_charge(38);
         t = rd16(a);
         if (!t || t == keep || t == keep2) continue;
         for (int i = 0; i < 0x60; i += 4) wr32((uint16_t)(a + i), fill);
@@ -139,7 +141,9 @@ void ObjectsHarmless(void)
  * hurt (+$26, a byte, twice), its +$23. */
 void ObjectsBoxes(uint32_t list)
 {
-    for (;;) {
+    /* (its loop branches back to its entry, its cost, 238, is a pass's, the rest charged here) */
+    for (int pass = 0;; pass++) {
+        if (pass) cpu_charge(238);
         uint16_t obj = bus_rd16(list); list += 2;
         if (obj == 0xFFFE) return;
         wr8((uint16_t)(obj + 0x21), bus_rd8(list)); list += 1;

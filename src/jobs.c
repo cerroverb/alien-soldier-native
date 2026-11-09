@@ -29,7 +29,10 @@ static void wait_buffer(void)
 /* $00263E. Each command, a word (its kind, negative ends the list) and its arguments. */
 void RunCommands(uint32_t list)
 {
-    for (;;) {
+    /* (its loop branches back to its entry, the oracle's records count each command as a call,
+     * so its cost, 74, is a pass's, the hook charges the first, the rest here) */
+    for (int pass = 0;; pass++) {
+        if (pass) cpu_charge(74);
         uint16_t kind = bus_rd16(list);
         list += 2;
         if (kind & 0x8000) return;

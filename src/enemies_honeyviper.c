@@ -215,7 +215,9 @@ void HoneyviperLowest(uint16_t obj)
  * the lower half, bit 3 for the left half. -> a0 (the object after) */
 uint16_t HoneyviperHeadArt(uint16_t obj, uint16_t o, uint32_t arts, uint16_t n)
 {
+    /* (its loop branches back to its entry, its cost, 226, is a pass's, the rest charged here) */
     for (uint16_t k = 0; k <= n; k++) {
+        if (k) cpu_charge(226);
         uint16_t a = (uint16_t)(rd16(O(o, 0x56)) + rd16(O(obj, 0x5A))) & 0x1FE;
         set8(O(o, 0xE), 4);
         if ((int16_t)(a - 0x100) >= 0) clr8(O(o, 0xE), 4);
@@ -231,7 +233,9 @@ uint16_t HoneyviperHeadArt(uint16_t obj, uint16_t o, uint32_t arts, uint16_t n)
  * -> a0 */
 uint16_t HoneyviperSegmentArts(uint16_t obj, uint16_t o, uint32_t arts, uint16_t n)
 {
+    /* (its loop branches back to its entry, its cost, 166, is a pass's, the rest charged here) */
     for (uint16_t k = 0; k <= n; k++) {
+        if (k) cpu_charge(166);
         uint16_t a = (uint16_t)(rd16(O(o, 0x56)) + rd16(O(obj, 0x5A))) & 0x1FE;
         set8(O(o, 0xE), 3);
         if ((int16_t)(a - 0x180) < 0 && (int16_t)(a - 0x80) >= 0) clr8(O(o, 0xE), 3);

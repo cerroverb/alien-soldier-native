@@ -375,8 +375,9 @@ void RasterSetup(void)
 /* $026DE0. `n` + 1 rows of 32 bytes copied from `from` to `to`. */
 void CopyRows32(uint16_t to, uint16_t from, uint16_t n)
 {
+    /* (its loop branches back to its entry, its cost, 172, is a pass's, the rest charged here) */
     for (int k = n; k >= 0; k--)
-        for (int b = 0; b < 32; b += 4) {
+        for (int b = (k != n ? (cpu_charge(172), 0) : 0); b < 32; b += 4) {
             wr32(to, rd32(from));
             to += 4;
             from += 4;

@@ -570,8 +570,10 @@ void ClearSlots(uint16_t slot, uint16_t count)
 /* $01C042. The first free slot of count + 1 from *slot, 1 and *slot it, 0 and *slot past them. */
 int FindSlotFrom(uint16_t count, uint16_t *slot)
 {
+    /* (its loop branches back to its entry, its cost, 34, is a pass's, the rest charged here) */
     uint16_t a = *slot;
-    for (;;) {
+    for (int pass = 0;; pass++) {
+        if (pass) cpu_charge(34);
         if (!rd16(a)) { *slot = a; return 1; }
         a = (uint16_t)(a + 0x60);
         if (count-- == 0) break;

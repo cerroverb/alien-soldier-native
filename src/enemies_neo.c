@@ -993,7 +993,9 @@ void NeoFace(uint16_t obj)
  * and +$E, +8 and +$A from the three words at `desc`. -> the slot after them */
 uint16_t NeoParts(uint16_t slot, uint32_t desc, uint16_t n, uint16_t type, uint16_t attr)
 {
+    /* (its loop branches back to its entry, its cost, 112, is a pass's, the rest charged here) */
     for (uint16_t i = 0; i <= n; i++) {
+        if (i) cpu_charge(112);
         wr16(slot, type);
         wr8(O(slot, 0x20), 0x18);
         wr16(O(slot, 2), attr);
