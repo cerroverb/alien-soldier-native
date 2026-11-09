@@ -251,6 +251,18 @@ void FlowB1C(uint16_t obj);                                          /* $00DB7E 
 void FlowB20(uint16_t obj);                                          /* $00DBA0 a5 */
 void FlowB22(uint16_t obj);                                          /* $00DBBC a5 */
 
+/* ---- group A's remaining states (stages_flow.c) ---- */
+void FlowA10(uint16_t obj);                                          /* $00C98E a5 */
+void FlowA36(uint16_t obj);                                          /* $00CC20 a5 */
+void FlowA3E(uint16_t obj);                                          /* $00CC96 a5 */
+void TrainDarken(void);                                              /* $00CD66 */
+void FlowA44(uint16_t obj);                                          /* $00CD0A a5 */
+void RainStop(void);                                                 /* $00D1FE */
+void FlowA6A(uint16_t obj);                                          /* $00D2B6 a5 */
+void FlowA68(uint16_t obj);                                          /* $00D286 a5 */
+void FlowA66(uint16_t obj);                                          /* $00D1DA a5 */
+void FlowA64(uint16_t obj);                                          /* $00D140 a5 */
+
 /* ---- the rest of flow B, stages 13 to 16 (stages_flowb.c) ---- */
 uint16_t StarsPhase(uint16_t *phase, uint32_t *step);                /* $00E3C0 -> d0.w, a0, a1 */
 void StarsTile(void);                                                /* $00E34E */

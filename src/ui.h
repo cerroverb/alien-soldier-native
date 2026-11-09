@@ -28,6 +28,7 @@ uint16_t SinCos(uint16_t angle, uint16_t *d1);                       /* $008618 
 
 /* ---- the palette's cycles and effects in a stage (ui_palette.c) ---- */
 void TintList(uint16_t level, uint32_t *list);                       /* $003E5A d0.w -> a2 */
+void TintListBy(uint32_t *list, uint16_t red, uint16_t green, uint16_t blue);   /* ($003E5E, inside TintList) */
 int FadeListTowards(uint16_t target, uint32_t *list);                /* $003F3E d0.w -> !Z, a2 */
 void TintByLevel(void);                                              /* $004030 */
 void CycleNone(void);                                                /* $00410A */

@@ -18,6 +18,13 @@ void TintList(uint16_t level, uint32_t *list)
 {
     uint16_t red, green, blue;
     TintLevels(level, &red, &green, &blue);
+    TintListBy(list, red, green, blue);
+}
+
+/* ($003E5E, inside TintList) The colours the list names, each from its copy with the three
+ * components' changes added (red in bits 1-3, green in 5-7, blue in 9-11), clamped. */
+void TintListBy(uint32_t *list, uint16_t red, uint16_t green, uint16_t blue)
+{
     uint16_t count = bus_rd16(*list);
     *list += 2;
     do {
