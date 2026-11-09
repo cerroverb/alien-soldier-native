@@ -318,24 +318,38 @@ void JobDecodeToVram(void)
 /* $00295C. RLE into RAM to the source's end. */
 void JobRleToRam(void)
 {
+    /* charged by instruction (the 68000's times, 48, then 34 a chunk), the median, 134, was a
+     * short job's */
     uint32_t src = rd32(v_jobSrc), dst = rd32(v_jobDst), end = rd32(v_bitsLeft);
-    do RleChunk(end, &src, &dst); while (src < end);
+    cpu_charge_insn(3 * 16);
+    do {
+        cpu_charge_insn(18);
+        RleChunk(end, &src, &dst);
+        cpu_charge_insn(6 + (src < end ? 10 : 8));
+    } while (src < end);
+    cpu_charge_insn(16);
 }
 
 /* $002972. RLE to VRAM by DMA, $400 bytes at a time, the last chunk as long as it came out. */
 void JobRleToVram(void)
 {
+    /* charged by instruction (the 68000's times, 48, a chunk's 26 to RleChunk, 52 or 54 to
+     * QueueTileDma, the wait's last poll 20, the branch back 10) */
     uint32_t src = rd32(v_jobSrc), vram = rd32(v_jobDst), end = rd32(v_bitsLeft);
+    cpu_charge_insn(3 * 16);
     for (;;) {
         uint32_t buf = RAM_BASE | v_tilePixels;
-        cpu_charge(60);                                   /* a chunk's own work, the wait for the buffer aside (an estimate from the listing, the records' own time is that wait) */
+        cpu_charge_insn(8 + 18);
         RleChunk(end, &src, &buf);
         int last = src >= end;
+        cpu_charge_insn(last ? 6 + 10 + 4 + 8 + 8 + 18 : 6 + 12 + 8 + 8 + 18);
         uint16_t bytes = last ? (uint16_t)((uint16_t)buf - v_tilePixels) : RLE_CHUNK;
         buf = RAM_BASE | v_tilePixels;
         QueueTileDma(bytes, &buf, &vram);
         wait_buffer();
-        if (last) return;
+        cpu_charge_insn(12 + 8);                          /* the poll that finds the buffer taken */
+        if (last) { cpu_charge_insn(16); return; }
+        cpu_charge_insn(10);
     }
 }
 

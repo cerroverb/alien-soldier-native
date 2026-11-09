@@ -953,14 +953,27 @@ class Vdp:
 
     def command(self, cmd, at=0):
         """the 68k cycles a DMA command holds the 68k for, started at master clock `at` of the
-        frame (a VRAM word takes twice as long once the display runs, hal_native.c dma_command)"""
+        frame, line by line at each line's rate, as hal_native.c dma_command"""
         if not cmd & 0x80 or not self.regs[1] & 0x10 or self.regs[23] & 0x80:
             return 0
         words = (self.regs.get(19, 0) | self.regs.get(20, 0) << 8) or 0x10000
         cd = (cmd >> 30 & 3) | (cmd >> 2 & 0x3C)
-        active = at >= self.BLANK and self.regs[1] & 0x40
-        mclk = words * (6750 if active else 3353) // 100 if (cd & 7) == 1 else words * 1697 // 100
-        return mclk // 7
+        h40, on, vram = self.regs.get(12, 0x81) & 1, self.regs[1] & 0x40, (cd & 7) == 1
+        vint = 788 if h40 else 770
+        t = t0 = at % 896040
+        while words:
+            line = (t + vint) // 3420
+            start = line * 3420 - vint
+            blank = not on or line % 262 < 38
+            rate = (102 if h40 else 83) if blank and vram else (198 if h40 else 161) if blank else (9 if h40 else 8) if vram else (18 if h40 else 16)
+            can = (start + 3420 - t) * rate // 3420
+            if can >= words:
+                t += words * 3420 // rate
+                words = 0
+            else:
+                words -= can
+                t = start + 3420
+        return (t - t0) // 7
 
     def setreg(self, v):
         if v >> 14 == 2:
