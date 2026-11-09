@@ -151,10 +151,12 @@ uint32_t CmdRleToVram(uint32_t list)
             uint16_t at = v_tilePixels;
             sr = cpu_get_sr();
             cpu_set_sr(0x2700);
+            cpu_charge_insn(136);                         /* the last chunk's set-up ($279E-$27C8) and its end (the 68000's times) */
             vdp_ctrl16(0x8F02);
             reg_d2 = vram_write(vram);
             vdp_ctrl(reg_d2);
             do {
+                cpu_charge_insn(22); cpu_vdp_wait(1);     /* move.w (a2)+,(a5) 12, dbf 10, the VDP's slots */
                 vdp_data(rd16(at));
                 at += 2;
             } while (n-- != 0);
@@ -163,9 +165,13 @@ uint32_t CmdRleToVram(uint32_t list)
         }
         sr = cpu_get_sr();
         cpu_set_sr(0x2700);
+        cpu_charge_insn(132);                             /* a chunk's set-up ($2764-$278A) and its end ($2796-$279C) */
         vdp_ctrl16(0x8F02);
         vdp_ctrl(vram_write(vram));
-        for (uint16_t i = 0; i < RLE_CHUNK / 4; i++) vdp_data32(rd32((uint16_t)(v_tilePixels + 4 * i)));
+        for (uint16_t i = 0; i < RLE_CHUNK / 4; i++) {
+            cpu_charge_insn(22); cpu_vdp_wait(2);         /* move.l (a2)+,(a5) 12, dbf 10, the VDP's slots (20 a long measured with the display on) */
+            vdp_data32(rd32((uint16_t)(v_tilePixels + 4 * i)));
+        }
         cpu_set_sr(sr);
         vram += RLE_CHUNK;
     }
