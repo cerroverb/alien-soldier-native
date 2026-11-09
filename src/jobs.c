@@ -305,6 +305,7 @@ void JobRleToVram(void)
     uint32_t src = rd32(v_jobSrc), vram = rd32(v_jobDst), end = rd32(v_bitsLeft);
     for (;;) {
         uint32_t buf = RAM_BASE | v_tilePixels;
+        cpu_charge(60);                                   /* a chunk's own work, the wait for the buffer aside (an estimate from the listing, the records' own time is that wait) */
         RleChunk(end, &src, &buf);
         int last = src >= end;
         uint16_t bytes = last ? (uint16_t)((uint16_t)buf - v_tilePixels) : RLE_CHUNK;
@@ -321,7 +322,7 @@ void JobRleToVram(void)
 void RleChunk(uint32_t end, uint32_t *src, uint32_t *dst)
 {
     uint16_t limit = (uint16_t)(*dst + RLE_CHUNK);
-    do RleRun(src, dst); while (*src < end && limit > (uint16_t)*dst);
+    do { cpu_charge(51); RleRun(src, dst); } while (*src < end && limit > (uint16_t)*dst);   /* a run (the oracle, 898 + 356 master clocks each) */
 }
 
 /* $0029D4. One command byte c, and its data
@@ -338,18 +339,18 @@ void RleRun(uint32_t *src, uint32_t *dst)
         n = ((c >> 2) & 0x1F) + 1;
         uint16_t back = (uint16_t)(((c << 8 | bus_rd8(s++)) & 0x3FF) + 1);
         uint32_t from = d - back;
-        for (int i = 0; i <= n; i++) bus_wr8(d++, bus_rd8(from++));
+        for (int i = 0; i <= n; i++) { cpu_charge(22); bus_wr8(d++, bus_rd8(from++)); }   /* a byte (the oracle, 839 + 156 master clocks each) */
     } else if ((c & 0x60) == 0x20) {
         uint8_t v = bus_rd8(s++);
-        for (int i = 0; i <= n; i++) bus_wr8(d++, v);
+        for (int i = 0; i <= n; i++) { cpu_charge(18); bus_wr8(d++, v); }              /* (724 + 128 each) */
     } else if ((c & 0x60) == 0x60) {
         uint8_t v = bus_rd8(s++);
-        for (int i = 0; i <= n; i++) { bus_wr8(d++, v); bus_wr8(d++, bus_rd8(s++)); }
+        for (int i = 0; i <= n; i++) { cpu_charge(30); bus_wr8(d++, v); bus_wr8(d++, bus_rd8(s++)); }   /* (710 + 107 a byte out) */
     } else if (c & 0x40) {
         uint8_t v = bus_rd8(s++), w = bus_rd8(s++);
-        for (int i = 0; i <= n; i++) { bus_wr8(d++, v); bus_wr8(d++, w); }
+        for (int i = 0; i <= n; i++) { cpu_charge(26); bus_wr8(d++, v); bus_wr8(d++, w); }   /* (867 + 92 a byte out) */
     } else {
-        for (int i = 0; i < n; i++) bus_wr8(d++, bus_rd8(s++));
+        for (int i = 0; i < n; i++) { cpu_charge(22); bus_wr8(d++, bus_rd8(s++)); }    /* (640 + 156 each) */
     }
     *src = s; *dst = d;
 }
