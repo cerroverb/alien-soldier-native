@@ -171,24 +171,42 @@ void SoundDelay(void) {}
  * total level ($40-$4F) is kept in v_sndTotalLevels. */
 void SoundYm1(uint8_t reg, uint8_t value)
 {
+    /* charged by instruction around the chip's accesses (the oracle, 18 or 38 or 70 to the bus
+     * request, 12, 20, 32, 27 to the first poll, 17, 13, 4, 17, 13, 20, 16, an access to the Z80's
+     * bus 1 more, out/cycles/ymtime.py), so the polls meet the busy flag when the oracle's do */
+    uint32_t c = reg >= 0x50 ? 8 + 10 : reg < 0x40 ? 8 + 12 + 8 + 10 : 8 + 12 + 8 + 12 + 8 + 8 + 14;
     if (reg >= 0x40 && reg < 0x50) wr8((uint16_t)(v_sndTotalLevels + reg), value);
+    cpu_charge_insn(c + 12 + 20 + 32 + 27 + 9);           /* to the first poll's read */
     z80_take_ym();
     while (ym_read8(0) & 0x80) {}
+    cpu_charge_insn(8 + 13);                              /* bmi.s, the address's write */
     ym_write8(0, reg);
+    cpu_charge_insn(4 + 9);                               /* nop, the second poll's read */
     while (ym_read8(0) & 0x80) {}
+    cpu_charge_insn(8 + 13);                              /* bmi.s, the data's write */
     ym_write8(1, value);
+    cpu_charge_insn(20 + 16);
     z80_give();
 }
 
 /* $083618. Of the second part (channels 4-6) */
 void SoundYm2(uint8_t reg, uint8_t value)
 {
+    /* charged by instruction around the chip's accesses (the oracle, 18 or 38 or 70 to the bus
+     * request, 12, 20, 32, 27 to the first poll, 17, 13, 4, 17, 13, 20, 16, an access to the Z80's
+     * bus 1 more, out/cycles/ymtime.py), so the polls meet the busy flag when the oracle's do */
+    uint32_t c = reg >= 0x50 ? 8 + 10 : reg < 0x40 ? 8 + 12 + 8 + 10 : 8 + 12 + 8 + 12 + 8 + 8 + 14;
     if (reg >= 0x40 && reg < 0x50) wr8((uint16_t)(v_sndTotalLevels + 0x10 + reg), value);
+    cpu_charge_insn(c + 12 + 20 + 32 + 27 + 9);           /* to the first poll's read */
     z80_take_ym();
     while (ym_read8(0) & 0x80) {}
+    cpu_charge_insn(8 + 13);                              /* bmi.s, the address's write */
     ym_write8(2, reg);
+    cpu_charge_insn(4 + 9);                               /* nop, the second poll's read */
     while (ym_read8(0) & 0x80) {}
+    cpu_charge_insn(8 + 13);                              /* bmi.s, the data's write */
     ym_write8(3, value);
+    cpu_charge_insn(20 + 16);
     z80_give();
 }
 
