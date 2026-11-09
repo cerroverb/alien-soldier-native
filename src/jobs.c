@@ -283,35 +283,51 @@ void JobCopyToVram(void)
 /* $0028EA. v_jobLength tiles decoded into RAM. */
 void JobDecodeToRam(void)
 {
+    /* charged by instruction (the 68000's times, never timed by a record) */
     uint32_t src = rd32(v_jobSrc), dst = rd32(v_jobDst);
     uint16_t n = (uint16_t)(rd16(v_jobLength) - 1);
+    cpu_charge_insn(16 + 16 + 12 + 4);
     do {
+        cpu_charge_insn(18);
         src = DecodeTile(src);
+        cpu_charge_insn(18);
         dst = PackTile(dst);
+        cpu_charge_insn(n ? 10 : 14);
     } while (n-- != 0);
+    cpu_charge_insn(16);
 }
 
 /* $002906. v_jobLength tiles to VRAM, 16 at a time into v_jobBuffer, each lot DMAed in the
  * vertical blank before the next. */
 void JobDecodeToVram(void)
 {
+    /* charged by instruction (the 68000's times, never timed by a record), 16 tiles a buffer,
+     * each DMA'd by the vertical blank (the wait for it is hal_wait_vblank's) */
     uint32_t src = rd32(v_jobSrc), vram = rd32(v_jobDst);
     uint16_t left = rd16(v_jobLength);
+    cpu_charge_insn(16 + 16 + 12);
     for (;;) {
         uint32_t buf = RAM_BASE | v_jobBuffer;
         uint16_t tiles = (int16_t)left >= 16 ? 16 : left;
+        cpu_charge_insn(8 + 8 + 4 + ((int16_t)left >= 16 ? 10 : 12 + 4) + 4 + 16 + 4 + 4);
         uint16_t bytes = (uint16_t)(tiles * TILE_BYTES);
         left -= tiles;
         uint16_t n = (uint16_t)(tiles - 1);
         do {
+            cpu_charge_insn(18);
             src = DecodeTile(src);
+            cpu_charge_insn(18);
             buf = PackTile(buf);
+            cpu_charge_insn(n ? 10 : 14);
         } while (n-- != 0);
         reg_d2 |= 0xFFFF;                    /* the dbf counter's end */
         buf = RAM_BASE | v_jobBuffer;
+        cpu_charge_insn(4 + (left ? 12 : 10) + 8 + 18);
         QueueTileDma(bytes, &buf, &vram);
         wait_buffer();
-        if (!left) return;
+        cpu_charge_insn(12 + 8);                          /* the poll that finds the buffer taken */
+        if (!left) { cpu_charge_insn(16); return; }
+        cpu_charge_insn(10);
     }
 }
 
@@ -552,6 +568,9 @@ static uint32_t tile_row(int row)
 /* $002BDC */
 uint32_t PackTile(uint32_t dst)
 {
+    /* charged by instruction (the 68000's times, 174 a row), no record timed it, so it charged
+     * nothing (the weapon set-up's tiles, rush0's frames 1480-1505) */
+    cpu_charge_insn(8 + 4 + 8 * 174 + 4 + 16);
     for (int row = 0; row < 8; row++, dst += 4) bus_wr32(dst, tile_row(row));
     return dst;
 }
