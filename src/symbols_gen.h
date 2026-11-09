@@ -484,11 +484,13 @@
 #define SYM_sub_0E34E 0x00E34Eu
 #define SYM_sub_0E3C0 0x00E3C0u
 #define SYM_sub_0E42C 0x00E42Cu
+#define SYM_sub_0E4DC 0x00E4DCu
 #define SYM_sub_0E4DE 0x00E4DEu
 #define SYM_sub_0E4FA 0x00E4FAu
 #define SYM_sub_0E4FC 0x00E4FCu
 #define SYM_sub_0E512 0x00E512u
 #define SYM_sub_0E54E 0x00E54Eu
+#define SYM_sub_0E562 0x00E562u
 #define SYM_sub_0E570 0x00E570u
 #define SYM_sub_0E5B6 0x00E5B6u
 #define SYM_sub_0E5D0 0x00E5D0u
@@ -498,6 +500,18 @@
 #define SYM_sub_0E644 0x00E644u
 #define SYM_sub_0E656 0x00E656u
 #define SYM_sub_0E67A 0x00E67Au
+#define SYM_sub_0E686 0x00E686u
+#define SYM_sub_0E6AC 0x00E6ACu
+#define SYM_sub_0E6BA 0x00E6BAu
+#define SYM_sub_0E6D6 0x00E6D6u
+#define SYM_sub_0E6FC 0x00E6FCu
+#define SYM_sub_0E70A 0x00E70Au
+#define SYM_sub_0E72C 0x00E72Cu
+#define SYM_sub_0E752 0x00E752u
+#define SYM_sub_0E760 0x00E760u
+#define SYM_sub_0E782 0x00E782u
+#define SYM_sub_0E7A8 0x00E7A8u
+#define SYM_sub_0E7B6 0x00E7B6u
 #define SYM_sub_0E7D8 0x00E7D8u
 #define SYM_sub_0E830 0x00E830u
 #define SYM_sub_0E846 0x00E846u
@@ -511,17 +525,42 @@
 #define SYM_sub_0E90A 0x00E90Au
 #define SYM_sub_0E916 0x00E916u
 #define SYM_sub_0E930 0x00E930u
+#define SYM_sub_0E95C 0x00E95Cu
+#define SYM_sub_0E9A2 0x00E9A2u
+#define SYM_sub_0E9D0 0x00E9D0u
+#define SYM_sub_0EA06 0x00EA06u
+#define SYM_sub_0EA24 0x00EA24u
+#define SYM_sub_0EA3C 0x00EA3Cu
+#define SYM_sub_0EA76 0x00EA76u
+#define SYM_sub_0EA8C 0x00EA8Cu
+#define SYM_sub_0EAA4 0x00EAA4u
+#define SYM_sub_0EABA 0x00EABAu
+#define SYM_sub_0EADA 0x00EADAu
+#define SYM_sub_0EAF2 0x00EAF2u
+#define SYM_sub_0EB1A 0x00EB1Au
+#define SYM_sub_0EB48 0x00EB48u
+#define SYM_sub_0EB5C 0x00EB5Cu
 #define SYM_sub_0EC38 0x00EC38u
 #define SYM_sub_0EC86 0x00EC86u
 #define SYM_sub_0ECAA 0x00ECAAu
 #define SYM_sub_0ECCC 0x00ECCCu
 #define SYM_sub_0ECF4 0x00ECF4u
+#define SYM_sub_0ED32 0x00ED32u
+#define SYM_sub_0ED7E 0x00ED7Eu
+#define SYM_sub_0ED9A 0x00ED9Au
+#define SYM_sub_0EDE0 0x00EDE0u
+#define SYM_sub_0EE0A 0x00EE0Au
+#define SYM_sub_0EE36 0x00EE36u
 #define SYM_sub_0EED8 0x00EED8u
 #define SYM_sub_0EF28 0x00EF28u
 #define SYM_sub_0EF4C 0x00EF4Cu
+#define SYM_sub_0EF7A 0x00EF7Au
+#define SYM_sub_0EFAC 0x00EFACu
+#define SYM_sub_0EFE2 0x00EFE2u
 #define SYM_sub_0EFE8 0x00EFE8u
 #define SYM_sub_0F02C 0x00F02Cu
 #define SYM_sub_0F040 0x00F040u
+#define SYM_sub_0F05C 0x00F05Cu
 #define SYM_sub_0F08C 0x00F08Cu
 #define SYM_sub_0F0F0 0x00F0F0u
 #define SYM_sub_0F19A 0x00F19Au
@@ -549,6 +588,7 @@
 #define SYM_sub_0F686 0x00F686u
 #define SYM_sub_0F6A6 0x00F6A6u
 #define SYM_sub_0F6C4 0x00F6C4u
+#define SYM_sub_0F6F4 0x00F6F4u
 #define SYM_sub_0F6FA 0x00F6FAu
 #define SYM_sub_0F724 0x00F724u
 #define SYM_RedrawStage22Chunks 0x00F752u
@@ -557,15 +597,25 @@
 #define SYM_sub_0F89C 0x00F89Cu
 #define SYM_sub_0F8B4 0x00F8B4u
 #define SYM_sub_0F8D0 0x00F8D0u
+#define SYM_sub_0F8EA 0x00F8EAu
 #define SYM_sub_0F914 0x00F914u
 #define SYM_sub_0F950 0x00F950u
+#define SYM_sub_0F9B6 0x00F9B6u
+#define SYM_sub_0FA0E 0x00FA0Eu
+#define SYM_sub_0FA3A 0x00FA3Au
+#define SYM_sub_0FA5A 0x00FA5Au
 #define SYM_sub_0FA84 0x00FA84u
+#define SYM_sub_0FA88 0x00FA88u
 #define SYM_sub_0FA8A 0x00FA8Au
 #define SYM_sub_0FA94 0x00FA94u
 #define SYM_sub_0FAAA 0x00FAAAu
 #define SYM_sub_0FAE0 0x00FAE0u
+#define SYM_sub_0FAEC 0x00FAECu
 #define SYM_sub_0FAF8 0x00FAF8u
+#define SYM_sub_0FB08 0x00FB08u
+#define SYM_sub_0FB1E 0x00FB1Eu
 #define SYM_sub_0FB3A 0x00FB3Au
+#define SYM_sub_0FB60 0x00FB60u
 #define SYM_sub_0FB72 0x00FB72u
 #define SYM_sub_0FBA8 0x00FBA8u
 #define SYM_sub_0FBD8 0x00FBD8u
@@ -636,7 +686,7 @@
 #define SYM_StageGraphics7 0x01188Cu
 #define SYM_StageGraphics8 0x0118D6u
 #define SYM_StageGraphics9 0x011938u
-#define SYM_sub_119C8 0x0119C8u
+#define SYM_StageGraphics12 0x0119C8u
 #define SYM_StageGraphics13 0x011A5Cu
 #define SYM_StageGraphics16 0x011AB0u
 #define SYM_StageGraphics17 0x011AF4u
@@ -1106,36 +1156,36 @@
 #define SYM_StageIntro 0x01E264u
 #define SYM_StageIntroWait 0x01E364u
 #define SYM_IntroText 0x01E430u
-#define SYM_sub_1E76C 0x01E76Cu
-#define SYM_sub_1E7DE 0x01E7DEu
-#define SYM_sub_1E83E 0x01E83Eu
-#define SYM_sub_1E854 0x01E854u
-#define SYM_sub_1E86A 0x01E86Au
-#define SYM_sub_1E8F6 0x01E8F6u
-#define SYM_sub_1E924 0x01E924u
-#define SYM_sub_1E996 0x01E996u
-#define SYM_sub_1E9B0 0x01E9B0u
-#define SYM_sub_1E9D8 0x01E9D8u
-#define SYM_sub_1EA22 0x01EA22u
-#define SYM_sub_1EA9A 0x01EA9Au
-#define SYM_sub_1EAAE 0x01EAAEu
-#define SYM_sub_1EAFA 0x01EAFAu
-#define SYM_sub_1EB2C 0x01EB2Cu
-#define SYM_sub_1EB4E 0x01EB4Eu
-#define SYM_sub_1EB66 0x01EB66u
-#define SYM_sub_1EB9E 0x01EB9Eu
-#define SYM_sub_1EBB6 0x01EBB6u
-#define SYM_sub_1EC20 0x01EC20u
-#define SYM_sub_1EC2A 0x01EC2Au
-#define SYM_sub_1EC34 0x01EC34u
-#define SYM_sub_1ED38 0x01ED38u
-#define SYM_sub_1ED3C 0x01ED3Cu
-#define SYM_sub_1ED62 0x01ED62u
-#define SYM_sub_1ED7C 0x01ED7Cu
-#define SYM_sub_1EDC2 0x01EDC2u
-#define SYM_sub_1EE3C 0x01EE3Cu
-#define SYM_sub_1EE5A 0x01EE5Au
-#define SYM_sub_1EE66 0x01EE66u
+#define SYM_CutsceneInit 0x01E76Cu
+#define SYM_CutsceneFrame 0x01E7DEu
+#define SYM_CutsceneVariantInit 0x01E83Eu
+#define SYM_CutsceneVariantFrame 0x01E854u
+#define SYM_ShipInit 0x01E86Au
+#define SYM_ShipFrame 0x01E8F6u
+#define SYM_ShipBegin 0x01E924u
+#define SYM_ShipObject 0x01E996u
+#define SYM_ShipFade 0x01E9B0u
+#define SYM_ShipApproach 0x01E9D8u
+#define SYM_ShipLand 0x01EA22u
+#define SYM_ShipGround 0x01EA9Au
+#define SYM_ShipWalk 0x01EAAEu
+#define SYM_ShipDoor 0x01EAFAu
+#define SYM_ShipLiftOff 0x01EB2Cu
+#define SYM_ShipDone 0x01EB4Eu
+#define SYM_ShipSprites 0x01EB66u
+#define SYM_ShipSpriteRow 0x01EB9Eu
+#define SYM_ShipBob 0x01EBB6u
+#define SYM_ShipTintAll 0x01EC20u
+#define SYM_ShipTint 0x01EC2Au
+#define SYM_ShipGroundScroll 0x01EC34u
+#define SYM_ShipFlares 0x01ED38u
+#define SYM_ShipFlare 0x01ED3Cu
+#define SYM_ShipFlareRun 0x01ED62u
+#define SYM_ShipSpark 0x01ED7Cu
+#define SYM_CutsceneWalkInit 0x01EDC2u
+#define SYM_CutsceneWalkFrame 0x01EE3Cu
+#define SYM_CutsceneScaleInit 0x01EE5Au
+#define SYM_CutsceneScaleFrame 0x01EE66u
 #define SYM_WeaponSetupInit 0x01EE9Eu
 #define SYM_ClearSetupBuffers 0x01F002u
 #define SYM_DrawSetupScreen 0x01F02Eu
@@ -1258,46 +1308,54 @@
 #define SYM_DemoFrame 0x023CBAu
 #define SYM_DemoNextInput 0x023E16u
 #define SYM_DemoList 0x023E82u
-#define SYM_sub_2667C 0x02667Cu
-#define SYM_sub_26700 0x026700u
-#define SYM_sub_267CA 0x0267CAu
-#define SYM_sub_268D8 0x0268D8u
-#define SYM_sub_268E8 0x0268E8u
+#define SYM_ShipFloorInit 0x0260A2u
+#define SYM_ShipFloorFrame 0x0260CEu
+#define SYM_ScaleTiles 0x02667Cu
+#define SYM_ResampleColumn 0x026700u
+#define SYM_QueueScaledColumn 0x0267CAu
+#define SYM_RunCommandsKeep 0x0268D8u
+#define SYM_ClearScaleBuffer 0x0268E8u
 #define SYM_sub_268FA 0x0268FAu
 #define SYM_Object354At 0x02690Eu
-#define SYM_sub_26928 0x026928u
-#define SYM_sub_26942 0x026942u
-#define SYM_sub_2695C 0x02695Cu
-#define SYM_sub_26980 0x026980u
-#define SYM_sub_269B4 0x0269B4u
-#define SYM_sub_269C4 0x0269C4u
+#define SYM_Shockwave354 0x026928u
+#define SYM_Shockwave354Init 0x026942u
+#define SYM_Shockwave354Load 0x02695Cu
+#define SYM_Shockwave354Start 0x026980u
+#define SYM_Shockwave354Run 0x0269B4u
+#define SYM_Shockwave354Wave 0x0269C4u
 #define SYM_Object150At 0x0269E6u
-#define SYM_sub_26A00 0x026A00u
-#define SYM_sub_26A1A 0x026A1Au
-#define SYM_sub_26A34 0x026A34u
-#define SYM_sub_26A58 0x026A58u
-#define SYM_sub_26A8E 0x026A8Eu
-#define SYM_sub_26A9E 0x026A9Eu
-#define SYM_sub_26AEE 0x026AEEu
-#define SYM_sub_26B08 0x026B08u
-#define SYM_sub_26B2A 0x026B2Au
-#define SYM_sub_26B4C 0x026B4Cu
-#define SYM_sub_26B6E 0x026B6Eu
+#define SYM_Shockwave150 0x026A00u
+#define SYM_Shockwave150Init 0x026A1Au
+#define SYM_Shockwave150Load 0x026A34u
+#define SYM_Shockwave150Start 0x026A58u
+#define SYM_Shockwave150Run 0x026A8Eu
+#define SYM_Shockwave150Wave 0x026A9Eu
+#define SYM_ShockwaveEnd 0x026ACEu
+#define SYM_RasterSetup 0x026AEEu
+#define SYM_RasterSetup0 0x026B08u
+#define SYM_RasterSetup2 0x026B2Au
+#define SYM_RasterSetup8 0x026B4Cu
+#define SYM_RasterSetup4 0x026B6Eu
 #define SYM_RasterEffect 0x026B8Cu
-#define SYM_sub_26BA6 0x026BA6u
-#define SYM_sub_26BAE 0x026BAEu
+#define SYM_RasterWave 0x026BA6u
+#define SYM_RasterWaveB 0x026BAEu
 #define SYM_RasterNone 0x026BBAu
-#define SYM_sub_26BBC 0x026BBCu
-#define SYM_sub_26BD6 0x026BD6u
-#define SYM_sub_26CCA 0x026CCAu
-#define SYM_sub_26D80 0x026D80u
-#define SYM_sub_26DD6 0x026DD6u
-#define SYM_sub_26DE0 0x026DE0u
-#define SYM_sub_26E4C 0x026E4Cu
-#define SYM_sub_26EAC 0x026EACu
-#define SYM_sub_272BE 0x0272BEu
-#define SYM_sub_27302 0x027302u
-#define SYM_sub_274CA 0x0274CAu
+#define SYM_RasterWaveC 0x026BBCu
+#define SYM_WaveRamp 0x026BD6u
+#define SYM_WaveFill 0x026CCAu
+#define SYM_WaveTablesB 0x026D80u
+#define SYM_WaveTablesC 0x026DB4u
+#define SYM_CopyWaveRows 0x026DD6u
+#define SYM_CopyRows32 0x026DE0u
+#define SYM_ShockwaveFlash 0x026E4Cu
+#define SYM_ClearWaveBuffer 0x026EACu
+#define SYM_RasterWaveTables 0x0271BCu
+#define SYM_ShockwavePatternClear 0x0272A8u
+#define SYM_ShockwavePattern150 0x0272BEu
+#define SYM_ShockwavePattern354 0x027302u
+#define SYM_QueueShockwavePattern 0x027376u
+#define SYM_ShockwavePatternMask 0x0273BCu
+#define SYM_RasterWaveWide 0x0274CAu
 #define SYM_sub_275C6 0x0275C6u
 #define SYM_sub_27680 0x027680u
 #define SYM_sub_27692 0x027692u
@@ -4516,11 +4574,13 @@ static const struct sym rom_syms[] = {
     { 0x00E34Eu, "sub_0E34E" },
     { 0x00E3C0u, "sub_0E3C0" },
     { 0x00E42Cu, "sub_0E42C" },
+    { 0x00E4DCu, "sub_0E4DC" },
     { 0x00E4DEu, "sub_0E4DE" },
     { 0x00E4FAu, "sub_0E4FA" },
     { 0x00E4FCu, "sub_0E4FC" },
     { 0x00E512u, "sub_0E512" },
     { 0x00E54Eu, "sub_0E54E" },
+    { 0x00E562u, "sub_0E562" },
     { 0x00E570u, "sub_0E570" },
     { 0x00E5B6u, "sub_0E5B6" },
     { 0x00E5D0u, "sub_0E5D0" },
@@ -4530,6 +4590,18 @@ static const struct sym rom_syms[] = {
     { 0x00E644u, "sub_0E644" },
     { 0x00E656u, "sub_0E656" },
     { 0x00E67Au, "sub_0E67A" },
+    { 0x00E686u, "sub_0E686" },
+    { 0x00E6ACu, "sub_0E6AC" },
+    { 0x00E6BAu, "sub_0E6BA" },
+    { 0x00E6D6u, "sub_0E6D6" },
+    { 0x00E6FCu, "sub_0E6FC" },
+    { 0x00E70Au, "sub_0E70A" },
+    { 0x00E72Cu, "sub_0E72C" },
+    { 0x00E752u, "sub_0E752" },
+    { 0x00E760u, "sub_0E760" },
+    { 0x00E782u, "sub_0E782" },
+    { 0x00E7A8u, "sub_0E7A8" },
+    { 0x00E7B6u, "sub_0E7B6" },
     { 0x00E7D8u, "sub_0E7D8" },
     { 0x00E830u, "sub_0E830" },
     { 0x00E846u, "sub_0E846" },
@@ -4543,17 +4615,42 @@ static const struct sym rom_syms[] = {
     { 0x00E90Au, "sub_0E90A" },
     { 0x00E916u, "sub_0E916" },
     { 0x00E930u, "sub_0E930" },
+    { 0x00E95Cu, "sub_0E95C" },
+    { 0x00E9A2u, "sub_0E9A2" },
+    { 0x00E9D0u, "sub_0E9D0" },
+    { 0x00EA06u, "sub_0EA06" },
+    { 0x00EA24u, "sub_0EA24" },
+    { 0x00EA3Cu, "sub_0EA3C" },
+    { 0x00EA76u, "sub_0EA76" },
+    { 0x00EA8Cu, "sub_0EA8C" },
+    { 0x00EAA4u, "sub_0EAA4" },
+    { 0x00EABAu, "sub_0EABA" },
+    { 0x00EADAu, "sub_0EADA" },
+    { 0x00EAF2u, "sub_0EAF2" },
+    { 0x00EB1Au, "sub_0EB1A" },
+    { 0x00EB48u, "sub_0EB48" },
+    { 0x00EB5Cu, "sub_0EB5C" },
     { 0x00EC38u, "sub_0EC38" },
     { 0x00EC86u, "sub_0EC86" },
     { 0x00ECAAu, "sub_0ECAA" },
     { 0x00ECCCu, "sub_0ECCC" },
     { 0x00ECF4u, "sub_0ECF4" },
+    { 0x00ED32u, "sub_0ED32" },
+    { 0x00ED7Eu, "sub_0ED7E" },
+    { 0x00ED9Au, "sub_0ED9A" },
+    { 0x00EDE0u, "sub_0EDE0" },
+    { 0x00EE0Au, "sub_0EE0A" },
+    { 0x00EE36u, "sub_0EE36" },
     { 0x00EED8u, "sub_0EED8" },
     { 0x00EF28u, "sub_0EF28" },
     { 0x00EF4Cu, "sub_0EF4C" },
+    { 0x00EF7Au, "sub_0EF7A" },
+    { 0x00EFACu, "sub_0EFAC" },
+    { 0x00EFE2u, "sub_0EFE2" },
     { 0x00EFE8u, "sub_0EFE8" },
     { 0x00F02Cu, "sub_0F02C" },
     { 0x00F040u, "sub_0F040" },
+    { 0x00F05Cu, "sub_0F05C" },
     { 0x00F08Cu, "sub_0F08C" },
     { 0x00F0F0u, "sub_0F0F0" },
     { 0x00F19Au, "sub_0F19A" },
@@ -4581,6 +4678,7 @@ static const struct sym rom_syms[] = {
     { 0x00F686u, "sub_0F686" },
     { 0x00F6A6u, "sub_0F6A6" },
     { 0x00F6C4u, "sub_0F6C4" },
+    { 0x00F6F4u, "sub_0F6F4" },
     { 0x00F6FAu, "sub_0F6FA" },
     { 0x00F724u, "sub_0F724" },
     { 0x00F752u, "RedrawStage22Chunks" },
@@ -4589,15 +4687,25 @@ static const struct sym rom_syms[] = {
     { 0x00F89Cu, "sub_0F89C" },
     { 0x00F8B4u, "sub_0F8B4" },
     { 0x00F8D0u, "sub_0F8D0" },
+    { 0x00F8EAu, "sub_0F8EA" },
     { 0x00F914u, "sub_0F914" },
     { 0x00F950u, "sub_0F950" },
+    { 0x00F9B6u, "sub_0F9B6" },
+    { 0x00FA0Eu, "sub_0FA0E" },
+    { 0x00FA3Au, "sub_0FA3A" },
+    { 0x00FA5Au, "sub_0FA5A" },
     { 0x00FA84u, "sub_0FA84" },
+    { 0x00FA88u, "sub_0FA88" },
     { 0x00FA8Au, "sub_0FA8A" },
     { 0x00FA94u, "sub_0FA94" },
     { 0x00FAAAu, "sub_0FAAA" },
     { 0x00FAE0u, "sub_0FAE0" },
+    { 0x00FAECu, "sub_0FAEC" },
     { 0x00FAF8u, "sub_0FAF8" },
+    { 0x00FB08u, "sub_0FB08" },
+    { 0x00FB1Eu, "sub_0FB1E" },
     { 0x00FB3Au, "sub_0FB3A" },
+    { 0x00FB60u, "sub_0FB60" },
     { 0x00FB72u, "sub_0FB72" },
     { 0x00FBA8u, "sub_0FBA8" },
     { 0x00FBD8u, "sub_0FBD8" },
@@ -4668,7 +4776,7 @@ static const struct sym rom_syms[] = {
     { 0x01188Cu, "StageGraphics7" },
     { 0x0118D6u, "StageGraphics8" },
     { 0x011938u, "StageGraphics9" },
-    { 0x0119C8u, "sub_119C8" },
+    { 0x0119C8u, "StageGraphics12" },
     { 0x011A5Cu, "StageGraphics13" },
     { 0x011AB0u, "StageGraphics16" },
     { 0x011AF4u, "StageGraphics17" },
@@ -5138,36 +5246,36 @@ static const struct sym rom_syms[] = {
     { 0x01E264u, "StageIntro" },
     { 0x01E364u, "StageIntroWait" },
     { 0x01E430u, "IntroText" },
-    { 0x01E76Cu, "sub_1E76C" },
-    { 0x01E7DEu, "sub_1E7DE" },
-    { 0x01E83Eu, "sub_1E83E" },
-    { 0x01E854u, "sub_1E854" },
-    { 0x01E86Au, "sub_1E86A" },
-    { 0x01E8F6u, "sub_1E8F6" },
-    { 0x01E924u, "sub_1E924" },
-    { 0x01E996u, "sub_1E996" },
-    { 0x01E9B0u, "sub_1E9B0" },
-    { 0x01E9D8u, "sub_1E9D8" },
-    { 0x01EA22u, "sub_1EA22" },
-    { 0x01EA9Au, "sub_1EA9A" },
-    { 0x01EAAEu, "sub_1EAAE" },
-    { 0x01EAFAu, "sub_1EAFA" },
-    { 0x01EB2Cu, "sub_1EB2C" },
-    { 0x01EB4Eu, "sub_1EB4E" },
-    { 0x01EB66u, "sub_1EB66" },
-    { 0x01EB9Eu, "sub_1EB9E" },
-    { 0x01EBB6u, "sub_1EBB6" },
-    { 0x01EC20u, "sub_1EC20" },
-    { 0x01EC2Au, "sub_1EC2A" },
-    { 0x01EC34u, "sub_1EC34" },
-    { 0x01ED38u, "sub_1ED38" },
-    { 0x01ED3Cu, "sub_1ED3C" },
-    { 0x01ED62u, "sub_1ED62" },
-    { 0x01ED7Cu, "sub_1ED7C" },
-    { 0x01EDC2u, "sub_1EDC2" },
-    { 0x01EE3Cu, "sub_1EE3C" },
-    { 0x01EE5Au, "sub_1EE5A" },
-    { 0x01EE66u, "sub_1EE66" },
+    { 0x01E76Cu, "CutsceneInit" },
+    { 0x01E7DEu, "CutsceneFrame" },
+    { 0x01E83Eu, "CutsceneVariantInit" },
+    { 0x01E854u, "CutsceneVariantFrame" },
+    { 0x01E86Au, "ShipInit" },
+    { 0x01E8F6u, "ShipFrame" },
+    { 0x01E924u, "ShipBegin" },
+    { 0x01E996u, "ShipObject" },
+    { 0x01E9B0u, "ShipFade" },
+    { 0x01E9D8u, "ShipApproach" },
+    { 0x01EA22u, "ShipLand" },
+    { 0x01EA9Au, "ShipGround" },
+    { 0x01EAAEu, "ShipWalk" },
+    { 0x01EAFAu, "ShipDoor" },
+    { 0x01EB2Cu, "ShipLiftOff" },
+    { 0x01EB4Eu, "ShipDone" },
+    { 0x01EB66u, "ShipSprites" },
+    { 0x01EB9Eu, "ShipSpriteRow" },
+    { 0x01EBB6u, "ShipBob" },
+    { 0x01EC20u, "ShipTintAll" },
+    { 0x01EC2Au, "ShipTint" },
+    { 0x01EC34u, "ShipGroundScroll" },
+    { 0x01ED38u, "ShipFlares" },
+    { 0x01ED3Cu, "ShipFlare" },
+    { 0x01ED62u, "ShipFlareRun" },
+    { 0x01ED7Cu, "ShipSpark" },
+    { 0x01EDC2u, "CutsceneWalkInit" },
+    { 0x01EE3Cu, "CutsceneWalkFrame" },
+    { 0x01EE5Au, "CutsceneScaleInit" },
+    { 0x01EE66u, "CutsceneScaleFrame" },
     { 0x01EE9Eu, "WeaponSetupInit" },
     { 0x01F002u, "ClearSetupBuffers" },
     { 0x01F02Eu, "DrawSetupScreen" },
@@ -5290,46 +5398,54 @@ static const struct sym rom_syms[] = {
     { 0x023CBAu, "DemoFrame" },
     { 0x023E16u, "DemoNextInput" },
     { 0x023E82u, "DemoList" },
-    { 0x02667Cu, "sub_2667C" },
-    { 0x026700u, "sub_26700" },
-    { 0x0267CAu, "sub_267CA" },
-    { 0x0268D8u, "sub_268D8" },
-    { 0x0268E8u, "sub_268E8" },
+    { 0x0260A2u, "ShipFloorInit" },
+    { 0x0260CEu, "ShipFloorFrame" },
+    { 0x02667Cu, "ScaleTiles" },
+    { 0x026700u, "ResampleColumn" },
+    { 0x0267CAu, "QueueScaledColumn" },
+    { 0x0268D8u, "RunCommandsKeep" },
+    { 0x0268E8u, "ClearScaleBuffer" },
     { 0x0268FAu, "sub_268FA" },
     { 0x02690Eu, "Object354At" },
-    { 0x026928u, "sub_26928" },
-    { 0x026942u, "sub_26942" },
-    { 0x02695Cu, "sub_2695C" },
-    { 0x026980u, "sub_26980" },
-    { 0x0269B4u, "sub_269B4" },
-    { 0x0269C4u, "sub_269C4" },
+    { 0x026928u, "Shockwave354" },
+    { 0x026942u, "Shockwave354Init" },
+    { 0x02695Cu, "Shockwave354Load" },
+    { 0x026980u, "Shockwave354Start" },
+    { 0x0269B4u, "Shockwave354Run" },
+    { 0x0269C4u, "Shockwave354Wave" },
     { 0x0269E6u, "Object150At" },
-    { 0x026A00u, "sub_26A00" },
-    { 0x026A1Au, "sub_26A1A" },
-    { 0x026A34u, "sub_26A34" },
-    { 0x026A58u, "sub_26A58" },
-    { 0x026A8Eu, "sub_26A8E" },
-    { 0x026A9Eu, "sub_26A9E" },
-    { 0x026AEEu, "sub_26AEE" },
-    { 0x026B08u, "sub_26B08" },
-    { 0x026B2Au, "sub_26B2A" },
-    { 0x026B4Cu, "sub_26B4C" },
-    { 0x026B6Eu, "sub_26B6E" },
+    { 0x026A00u, "Shockwave150" },
+    { 0x026A1Au, "Shockwave150Init" },
+    { 0x026A34u, "Shockwave150Load" },
+    { 0x026A58u, "Shockwave150Start" },
+    { 0x026A8Eu, "Shockwave150Run" },
+    { 0x026A9Eu, "Shockwave150Wave" },
+    { 0x026ACEu, "ShockwaveEnd" },
+    { 0x026AEEu, "RasterSetup" },
+    { 0x026B08u, "RasterSetup0" },
+    { 0x026B2Au, "RasterSetup2" },
+    { 0x026B4Cu, "RasterSetup8" },
+    { 0x026B6Eu, "RasterSetup4" },
     { 0x026B8Cu, "RasterEffect" },
-    { 0x026BA6u, "sub_26BA6" },
-    { 0x026BAEu, "sub_26BAE" },
+    { 0x026BA6u, "RasterWave" },
+    { 0x026BAEu, "RasterWaveB" },
     { 0x026BBAu, "RasterNone" },
-    { 0x026BBCu, "sub_26BBC" },
-    { 0x026BD6u, "sub_26BD6" },
-    { 0x026CCAu, "sub_26CCA" },
-    { 0x026D80u, "sub_26D80" },
-    { 0x026DD6u, "sub_26DD6" },
-    { 0x026DE0u, "sub_26DE0" },
-    { 0x026E4Cu, "sub_26E4C" },
-    { 0x026EACu, "sub_26EAC" },
-    { 0x0272BEu, "sub_272BE" },
-    { 0x027302u, "sub_27302" },
-    { 0x0274CAu, "sub_274CA" },
+    { 0x026BBCu, "RasterWaveC" },
+    { 0x026BD6u, "WaveRamp" },
+    { 0x026CCAu, "WaveFill" },
+    { 0x026D80u, "WaveTablesB" },
+    { 0x026DB4u, "WaveTablesC" },
+    { 0x026DD6u, "CopyWaveRows" },
+    { 0x026DE0u, "CopyRows32" },
+    { 0x026E4Cu, "ShockwaveFlash" },
+    { 0x026EACu, "ClearWaveBuffer" },
+    { 0x0271BCu, "RasterWaveTables" },
+    { 0x0272A8u, "ShockwavePatternClear" },
+    { 0x0272BEu, "ShockwavePattern150" },
+    { 0x027302u, "ShockwavePattern354" },
+    { 0x027376u, "QueueShockwavePattern" },
+    { 0x0273BCu, "ShockwavePatternMask" },
+    { 0x0274CAu, "RasterWaveWide" },
     { 0x0275C6u, "sub_275C6" },
     { 0x027680u, "sub_27680" },
     { 0x027692u, "sub_27692" },
@@ -8066,14 +8182,15 @@ static const struct sym ram_syms[] = {
 /* routines of one instruction (a shared rts, a jump), their recorded calls need no port */
 static const uint32_t trivial_syms[] = {
     0x000A78u, 0x00410Au, 0x007558u, 0x00833Cu, 0x008C40u, 0x009320u, 0x00A368u, 0x00ABD0u,
-    0x00B788u, 0x00DB9Eu, 0x00DF8Eu, 0x00E4FAu, 0x012154u, 0x012184u, 0x012B68u, 0x014C68u,
-    0x014F96u, 0x017950u, 0x0184D6u, 0x019B32u, 0x01CB30u, 0x01F494u, 0x0214B4u, 0x021BBEu,
-    0x0223CAu, 0x026BBAu, 0x029F5Au, 0x02BCFCu, 0x02C35Eu, 0x02D61Au, 0x02D77Cu, 0x02E436u,
-    0x02E438u, 0x02F62Cu, 0x0304A4u, 0x03116Cu, 0x032F52u, 0x0330A4u, 0x033400u, 0x033662u,
-    0x0357E8u, 0x036AACu, 0x03C4DEu, 0x03D78Au, 0x040198u, 0x0403D6u, 0x040AF4u, 0x040BA8u,
-    0x043890u, 0x043944u, 0x046CCAu, 0x046DBAu, 0x046F38u, 0x046F7Eu, 0x0470BAu, 0x04743Eu,
-    0x047506u, 0x0476FEu, 0x048484u, 0x049A7Au, 0x049A7Cu, 0x049DB0u, 0x04A016u, 0x04A116u,
-    0x04A2FEu, 0x04A366u, 0x04B4B0u, 0x04B80Cu, 0x04BA64u, 0x04D53Au, 0x04D6E8u, 0x04E306u,
-    0x04E308u, 0x04EDB8u, 0x04EE9Au, 0x04F26Cu, 0x052EE2u, 0x0546FEu, 0x057D86u, 0x05A43Cu,
-    0x082802u, 0x082806u, 0x082808u, 0x08281Cu, 0x08281Eu, 0x082A82u, 0x082A86u, 0x0835A0u,
+    0x00B788u, 0x00DB9Eu, 0x00DF8Eu, 0x00E4DCu, 0x00E4FAu, 0x00EB5Cu, 0x00EFE2u, 0x00FA88u,
+    0x00FAECu, 0x00FB60u, 0x012154u, 0x012184u, 0x012B68u, 0x014C68u, 0x014F96u, 0x017950u,
+    0x0184D6u, 0x019B32u, 0x01CB30u, 0x01F494u, 0x0214B4u, 0x021BBEu, 0x0223CAu, 0x026BBAu,
+    0x029F5Au, 0x02BCFCu, 0x02C35Eu, 0x02D61Au, 0x02D77Cu, 0x02E436u, 0x02E438u, 0x02F62Cu,
+    0x0304A4u, 0x03116Cu, 0x032F52u, 0x0330A4u, 0x033400u, 0x033662u, 0x0357E8u, 0x036AACu,
+    0x03C4DEu, 0x03D78Au, 0x040198u, 0x0403D6u, 0x040AF4u, 0x040BA8u, 0x043890u, 0x043944u,
+    0x046CCAu, 0x046DBAu, 0x046F38u, 0x046F7Eu, 0x0470BAu, 0x04743Eu, 0x047506u, 0x0476FEu,
+    0x048484u, 0x049A7Au, 0x049A7Cu, 0x049DB0u, 0x04A016u, 0x04A116u, 0x04A2FEu, 0x04A366u,
+    0x04B4B0u, 0x04B80Cu, 0x04BA64u, 0x04D53Au, 0x04D6E8u, 0x04E306u, 0x04E308u, 0x04EDB8u,
+    0x04EE9Au, 0x04F26Cu, 0x052EE2u, 0x0546FEu, 0x057D86u, 0x05A43Cu, 0x082802u, 0x082806u,
+    0x082808u, 0x08281Cu, 0x08281Eu, 0x082A82u, 0x082A86u, 0x0835A0u,
 };

@@ -66,6 +66,7 @@ void StageGraphics4(void);                                           /* $011842 
 void StageGraphics7(void);                                           /* $01188C */
 void StageGraphics8(void);                                           /* $0118D6 */
 void StageGraphics9(void);                                           /* $011938 */
+void StageGraphics12(void);                                          /* $0119C8 */
 void StageGraphics13(void);                                          /* $011A5C */
 void StageGraphics16(void);                                          /* $011AB0 */
 void StageGraphics17(void);                                          /* $011AF4 */

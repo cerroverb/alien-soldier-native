@@ -13,8 +13,9 @@
 #define INTRO_TEXT 0x0047F2u
 #define STAGE_SOUND_TABLE 0x01E40Cu      /* a byte per stage, the sound at its start */
 
-/* the stage itself, mode $C, the weapon back, the timer, the stage's sound, its graphics */
-static void enter_stage(void)
+/* ($01E3DE, inside StageIntro) The stage itself, mode $C, the weapon back, the timer, the
+ * stage's sound, its graphics. */
+void EnterStage(void)
 {
     wr16(v_mode, 0xC);
     wr16(v_modeState, 0);
@@ -37,7 +38,7 @@ void StageIntro(void)
         ClearStageObjects();
         uint8_t music = rd8(STAGE_MUSIC);
         if (music) PlayMusic(music);
-        enter_stage();
+        EnterStage();
         return;
     }
     if (rd16(v_modeState) != 4) {
@@ -104,5 +105,5 @@ void StageIntroWait(void)
     int second = bit8(v_fadeComponents, 1);
     clr8(v_fadeComponents, 1);
     if (!second) return;
-    enter_stage();
+    EnterStage();
 }
