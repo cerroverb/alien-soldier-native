@@ -334,6 +334,7 @@ void ShotShadow(uint16_t obj)
         wr16((uint16_t)(obj + 0x10), 0x40);
         return;
     }
+    cpu_charge(130);                                      /* the copy (the oracle, 784 master clocks, 913 more when the shot is there) */
     wr16((uint16_t)(obj + 0x10), (uint16_t)(rd16((uint16_t)(src + 0x10)) - rd16((uint16_t)(src + 0x18))));
     wr16((uint16_t)(obj + 0x14), (uint16_t)(rd16((uint16_t)(src + 0x14)) - rd16((uint16_t)(src + 0x1C))));
     wr16((uint16_t)(obj + 0xE), rd16((uint16_t)(src + 0xE)));

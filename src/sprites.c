@@ -97,8 +97,8 @@ void BuildSprites(void)
     uint16_t n = rd16(v_drawCount);
     for (uint16_t i = 0; i < n; i++) {
         uint16_t obj = rd16((uint16_t)(v_drawList + 2 * i));
-        cpu_charge(154);                                  /* the loop's own work an object (the oracle, 25,643 + 1,078 master clocks each) */
         uint8_t f = rd8((uint16_t)(obj + 2));
+        cpu_charge((f & 0xC0) == 0xC0 ? 111 : 250);       /* the loop's own work an object (the oracle, 22,529 + 1,752 master clocks each, 975 less one drawn by its mapping) */
         if (!(f & 0x80)) {
             if ((f & 0x40) && (f & 0x20)) Animate(obj, rd32((uint16_t)(obj + 8)), hold);
             continue;
@@ -165,7 +165,7 @@ void DrawMapping(uint16_t obj, uint32_t map, uint16_t *count, uint16_t *at)
     if (flags & FLIP_H) x0 = (uint16_t)(x0 - 7);
     for (;;) {
         if ((int8_t)*count >= SPRITES_MAX) return;
-        cpu_charge(201);                                  /* a piece (the oracle, 1,509 + 1,408 master clocks each) */
+        cpu_charge(225);                                  /* a piece (the oracle, 1,298 + 1,573 master clocks each) */
         uint16_t tile = bus_rd16(map), size = bus_rd16(map + 2);
         int16_t y = (int8_t)bus_rd8(map + 4);
         if (flags & FLIP_V) y = (int16_t)(-y - (((size >> 5) & 0x18) + 8));
@@ -278,6 +278,7 @@ void DrawSpriteList(uint32_t list)
     uint16_t at = rd16(S_NEXT);
     if (!count) return;
     while ((int8_t)count < SPRITES_MAX) {
+        cpu_charge(75);                                   /* a sprite (the oracle, 1,638 + 525 master clocks each) */
         uint32_t first = bus_rd32(list), second = bus_rd32(list + 4);
         list += 8;
         wr32(at, first);

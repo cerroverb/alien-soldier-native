@@ -294,6 +294,7 @@ void FlashColours(uint32_t list)
     uint16_t count = bus_rd16(list);
     list += 2;
     do {
+        cpu_charge(189);                                  /* a colour (the oracle, 675 + 1,320 master clocks each, a frame without a flash costs the 675) */
         uint16_t at = bus_rd16(list), c = rd16((uint16_t)(at + 0x80));
         int16_t x;
         list += 2;

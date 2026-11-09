@@ -7,9 +7,14 @@ cost's median, least and most, and the total cost's median, for the native game'
 A frame's budget is 896,040 master clocks (NTSC). A frame whose vertical-blank code runs past it
 is a lag frame, the next vertical blank enters with v_frameReady 0 and takes its short path.
 
-usage, cycles.py FILE.cap... [--json OUT] [--costs OUT] [--top N]
+usage, cycles.py FILE.cap... [--json OUT] [--costs OUT] [--top N] [--stat median|mean]
 --costs writes the cost model the native game charges (tools/hybrid/costs.txt), a line a
-routine, its address, its own cost's median and the calls it was seen in.
+routine, its address, its own cost (--stat, the median, or the mean, which a frame's sum of
+charges wants when a routine's time is skewed by its branches) and the calls it was seen in.
+
+A record taken without the call log (its routine's callees not logged, as the vb_*.cap captures
+of the vertical blank) has the callees' time in its own, such records are left out for the
+routines seen with callees elsewhere.
 """
 import argparse, json, os, statistics, struct, sys
 sys.path.insert(0, os.path.dirname(__file__))
@@ -22,26 +27,46 @@ def span(t):
     return (t[1] - t[0]) + (t[3] - t[2]) * FRAME
 
 
+def read_all(path):
+    """the capture's bytes, what there is of one cut short (a capture still being written)"""
+    parts = []
+    with open_capture(path) as f:
+        try:
+            while True:
+                chunk = f.read(1 << 24)
+                if not chunk:
+                    break
+                parts.append(chunk)
+        except EOFError:
+            print('%s: cut short' % path, file=sys.stderr)
+    return b''.join(parts)
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('files', nargs='+')
     ap.add_argument('--json', default='')
     ap.add_argument('--costs', default='')
     ap.add_argument('--top', type=int, default=40)
+    ap.add_argument('--stat', choices=('median', 'mean'), default='median')
     a = ap.parse_args()
     names = {v: k for k, v in load_symbols().items()}
     own, total = {}, {}
+    alone, with_kids = {}, set()          # the records without the call log, by routine, the routines seen with callees
     for path in a.files:
-        with open_capture(path) as f:
-            data = f.read()
+        data = read_all(path)
         o = 0
         while o + 24 <= len(data):
             size = struct.unpack_from('<6I', data, o)[1]
+            if o + size > len(data):
+                break
             r = Record(data[o:o + size])
             o += size
             if r.time is None:
                 continue
-            calls = sorted((c for c in r.calls if c.time and c.pc < 0x20000000), key=lambda c: c.seq)
+            # the routines and the interrupts (a vertical blank's handler, pc | 0x20000000, with
+            # the frame's logic inside it, its time is not the interrupted routine's own)
+            calls = sorted((c for c in r.calls if c.time and not c.pc & 0xC0000000), key=lambda c: c.seq)
             # a block's children, the blocks of depth + 1 that start inside it (entry order)
             kids = {id(c): 0 for c in calls}
             stack = []
@@ -52,23 +77,35 @@ def main():
                     kids[id(stack[-1])] += span(c.time)
                 stack.append(c)
             for c in calls:
+                if c.pc & 0x20000000:
+                    continue
                 t = span(c.time)
                 own.setdefault(c.pc, []).append(t - kids[id(c)])
                 total.setdefault(c.pc, []).append(t)
             top = sum(span(c.time) for c in calls if c.depth == 1)
+            if not r.calls:
+                alone.setdefault(r.pc, []).append(span(r.time))
+                continue
+            if any(not c.pc & 0x20000000 for c in calls):
+                with_kids.add(r.pc)
             own.setdefault(r.pc, []).append(span(r.time) - top)
             total.setdefault(r.pc, []).append(span(r.time))
+    for pc, v in alone.items():
+        if pc not in with_kids:
+            own.setdefault(pc, []).extend(v)
+            total.setdefault(pc, []).extend(v)
+    stat = statistics.median if a.stat == 'median' else statistics.mean
     rows = []
     for pc, v in own.items():
-        rows.append((pc, names.get(pc, 'sub_%05X' % pc), len(v), statistics.median(v), min(v), max(v), statistics.median(total[pc])))
+        rows.append((pc, names.get(pc, 'sub_%05X' % pc), len(v), stat(v), min(v), max(v), statistics.median(total[pc])))
     rows.sort(key=lambda x: -x[3] * x[2])
     print('%-26s %7s %9s %9s %9s %9s' % ('routine', 'calls', 'own med', 'own min', 'own max', 'total med'))
     for pc, n, k, med, lo, hi, tmed in rows[:a.top]:
         print('%-26s %7d %9d %9d %9d %9d' % (n, k, med, lo, hi, tmed))
     if a.costs:
         with open(a.costs, 'w') as f:
-            f.write('# a routine a line: its address, the median of its own 68k cycles (master clocks / 7) a call,\n'
-                    '# the calls seen (tools/hybrid/cycles.py --costs, from timed captures)\n')
+            f.write('# a routine a line: its address, the %s of its own 68k cycles (master clocks / 7) a call,\n'
+                    '# the calls seen (tools/hybrid/cycles.py --costs --stat %s, from timed captures)\n' % (a.stat, a.stat))
             for pc, n, k, med, lo, hi, tmed in sorted(rows):
                 f.write('%06X %d %d %s\n' % (pc, max(0, int(med)) // 7, k, n))
     if a.json:

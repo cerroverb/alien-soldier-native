@@ -98,6 +98,7 @@ void KeepPlayerOnScreen(uint16_t obj)
 void MoveObjects(void)
 {
     if ((int8_t)rd8(v_paletteOff) < 0) return;
+    cpu_charge(623);                                      /* a frame that runs (the oracle, 260 + 4,360 master clocks, 737 an object that moves) */
     wr16(FLIP_BITS, rom16(0x01C972 + (uint16_t)((uint16_t)(rd16(v_gameFrames) << 1) & 6)));
     uint16_t dx = (uint16_t)(rd16(CAMERA) - rd16(CAMERA_LAST));
     uint16_t dy = (uint16_t)(rd16(CAMERA + 4) - rd16(CAMERA_LAST + 4));
@@ -125,6 +126,7 @@ void MoveObjects(void)
         flags = rd8((uint16_t)(obj + 2));
         reg_d2 = (reg_d2 & 0xFFFFFF00u) | flags;
         if (!flags) continue;
+        cpu_charge(105);
         if (flags & (1 << 3)) wr32((uint16_t)(obj + 0x10), rd32((uint16_t)(obj + 0x10)) + rd32((uint16_t)(obj + 0x18)));
         if (flags & (1 << 2)) wr32((uint16_t)(obj + 0x14), rd32((uint16_t)(obj + 0x14)) + rd32((uint16_t)(obj + 0x1C)));
         if (camera && (flags & 1)) {
