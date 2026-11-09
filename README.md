@@ -185,7 +185,8 @@ session does), `--load-at FRAME:FILE` loads a state at that frame as a session's
 in a session `--net-load FRAME:FILE` (the host's, a state for everyone) and `--net-save FRAME:FILE`
 (a state every machine played, as the window's Save state).
 
-## Where this stands (8 November 2026)
+## Where this stands (9 November 2026)
+
 
 This repository is being turned into **aliensoldier**, Alien Soldier (Mega Drive, Japanese
 cartridge, 2 MB, SHA-1 `8f6eb584ed9487b8504fbc21d86783f58e6c9cd6`) rebuilt in C on pulseman,
@@ -218,11 +219,10 @@ European release (slower).
   object loop at `$19992`), the modes at `$C7C` (37), the H-interrupt effects at `$1360` (23),
   the command lists' at `$2650` and the jobs' at `$288C`. The engine is Treasure's, the same
   family as Gunstar's, where Alien Soldier's code matches, gunstars' C is the template.
-- **Ported (step 3, in progress).** `make test`, 57,082 / 57,082 records pass (417 captures),
-  3,312 of the disassembly's 3,719 routines have C, of the 2,982 that ran, 233 are left, the
-  stage flows C and D and stage 3's resampling (`$CD0A`-`$F0F0`), the cutscenes (`$1E76C`-`$1ED7C`,
-  `$26700`-`$274CA`), the stage-times screen (`$1FBEC`-`$205AE`) and a few helpers
-  (`$E288`, `$E2F6`, `$119C8`, `$125EE`, `$269E6`, `$2690E`, `$2A85E`), being ported.
+- **Ported (step 3, done).** `make test`, 59,155 / 59,155 records pass (443 captures), 3,619 of
+  the disassembly's 3,864 routines have C, every one the recorded runs executed (the 33 left of
+  those are single `rts` entries or a broken table's mid-instruction targets). `native/missing.c`
+  is empty.
   - The engine below `$354A`, Start and the main loop, the vertical blank, the pads, the VDP's
     registers and DMAs, the H-interrupt effects, the jobs and command lists with their decoders,
     the clears and screen resets, the sprite builder, the palette loader, Random, the sound queue.
