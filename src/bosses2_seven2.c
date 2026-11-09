@@ -1009,7 +1009,7 @@ void Force3Target(void)
 }
 
 /* $0579F4. The tiles at $9500, 8 longs of $D0D0D0D0 and $DDDDDDDD by turns (the other way on
- * even frames), sent to VRAM $5FE0 (sub_1B78C), two of them and two colours of line 1 by the
+ * even frames), sent to VRAM $5FE0 (QueueDmaRam), two of them and two colours of line 1 by the
  * frame's parity. */
 void Force3ScrollTiles(void)
 {
@@ -1023,7 +1023,7 @@ void Force3ScrollTiles(void)
         wr32(a0, d0);
         wr32((uint16_t)(a0 + 4), d1);
     }
-    sub_1B78C(TILES, 0x5FE0, 0x8F02, 0x94009310u);
+    QueueDmaRam(0x5FE0, 0x94009310u, 0x8F02, TILES);
     if (!bit8(v_gameFrames + 1, 0)) {
         wr16(TILES + 8, 0xF000);
         wr16(TILES + 0x1A, 0xE000);

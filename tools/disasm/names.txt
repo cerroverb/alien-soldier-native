@@ -983,6 +983,7 @@
 01B410 PlayerDistance        # the player's place from the object, d1 dx, d0 its size, d2 dy
 01B44C ScaledSines
 01B784 QueueTileStage
+01B78C QueueDmaRam           # a DMA queued, RAM a0 to VRAM d0, the registers d3 and the length pair d4 (QueueTileStage falls in)
 01B8B8 PlayMusic
 01B8CA PlayStageMusic
 
@@ -1206,6 +1207,12 @@
 02B298 BurstingShot
 02B49E DescribedShotAt
 02B4BE DescribedShot0
+02AFDE SpawnShot50           # a type $50 shot in a0 from a5 at the angle d0, offsets d1, d2 (never ran)
+02B60C SpawnShot54           # a type $54 shot in a0 from a5 at the offsets d1, d2 (never ran)
+02B03A Shot50                # type $50, becomes the type $4C shot after +$4A frames (never ran)
+02B0BC Shot4C                # type $4C, a thrown shot that bursts on the ground or drops health (never ran)
+02B652 Shot54                # type $54, a dropped shot that lands and plays its picture script (never ran)
+02A76E ShotScript            # a shot's picture script at +$48 (never ran)
 02B542 SparkShot
 
 # ---- the scroll buffers' layouts

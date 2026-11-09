@@ -985,5 +985,3 @@ void Unused31C(uint16_t obj);                                        /* $02FC26 
 void Floater(uint16_t obj);                                          /* $02FCF6 a5 */
 
 /* ---- called, not ported yet (test/stubs_enemies.c has their recorded stand-ins) ---- */
-void sub_2AFDE(uint16_t slot, uint16_t obj, uint16_t angle, uint16_t dx, uint16_t dy);   /* a0, a5, d0.w, d1.w, d2.w, a type $50 shot */
-void sub_2B60C(uint16_t slot, uint16_t obj, uint16_t dx, uint16_t dy);   /* a0, a5, d1.w, d2.w, a type $54 shot */

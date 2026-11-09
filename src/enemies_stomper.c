@@ -775,7 +775,7 @@ void StomperBurst(uint16_t obj, uint32_t table)
     if (!FreeSlot28(&slot, &type)) return;
     uint16_t d0 = rom16(table), d1 = rom16(table + 2), d2 = rom16(table + 4);
     reg_d2 = (reg_d2 & 0xFFFF0000u) | d2;
-    sub_2AFDE(slot, obj, d0, d1, d2);
+    SpawnShot50(slot, obj, d0, d1, d2);
     QueueSoundUnless2(0xBB);
     if (!FreeSlot28(&slot, &type)) return;
     wr16(O(slot, 0x1C), 1);
@@ -783,7 +783,7 @@ void StomperBurst(uint16_t obj, uint32_t table)
     d1 = rom16(table + 6);
     d2 = rom16(table + 8);
     reg_d2 = (reg_d2 & 0xFFFF0000u) | d2;
-    sub_2B60C(slot, obj, d1, d2);
+    SpawnShot54(slot, obj, d1, d2);
 }
 
 /* $03909A. On even frames of the fire, a puff of smoke (the list at $2AD6C) at the table

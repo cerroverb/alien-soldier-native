@@ -1087,7 +1087,7 @@
 #define SYM_ScaledSines 0x01B44Cu
 #define SYM_ClearStageObjects 0x01B746u
 #define SYM_QueueTileStage 0x01B784u
-#define SYM_sub_1B78C 0x01B78Cu
+#define SYM_QueueDmaRam 0x01B78Cu
 #define SYM_DmaRamNow 0x01B7DCu
 #define SYM_PlayMusic 0x01B8B8u
 #define SYM_PlayStageMusic 0x01B8CAu
@@ -1428,7 +1428,7 @@
 #define SYM_AnimateEffectFalling 0x02A6D0u
 #define SYM_AnimateEffect 0x02A6D8u
 #define SYM_FrameScript 0x02A70Au
-#define SYM_sub_2A76E 0x02A76Eu
+#define SYM_ShotScript 0x02A76Eu
 #define SYM_Spark88Self 0x02A79Cu
 #define SYM_Spark88 0x02A79Eu
 #define SYM_Spark188 0x02A7A6u
@@ -1449,9 +1449,9 @@
 #define SYM_StageBlock 0x02A94Cu
 #define SYM_sub_2AA08 0x02AA08u
 #define SYM_sub_2AB4A 0x02AB4Au
-#define SYM_sub_2AFDE 0x02AFDEu
-#define SYM_sub_2B03A 0x02B03Au
-#define SYM_sub_2B0BC 0x02B0BCu
+#define SYM_SpawnShot50 0x02AFDEu
+#define SYM_Shot50 0x02B03Au
+#define SYM_Shot4C 0x02B0BCu
 #define SYM_AimedShotDefault 0x02B206u
 #define SYM_AimedShot 0x02B210u
 #define SYM_BurstingShot 0x02B298u
@@ -1459,8 +1459,8 @@
 #define SYM_DescribedShotAt 0x02B49Eu
 #define SYM_DescribedShot0 0x02B4BEu
 #define SYM_SparkShot 0x02B542u
-#define SYM_sub_2B60C 0x02B60Cu
-#define SYM_sub_2B652 0x02B652u
+#define SYM_SpawnShot54 0x02B60Cu
+#define SYM_Shot54 0x02B652u
 #define SYM_MineBob 0x02B6D4u
 #define SYM_MineHover 0x02B77Cu
 #define SYM_SpawnMineThrown 0x02B80Cu
@@ -5350,7 +5350,7 @@ static const struct sym rom_syms[] = {
     { 0x01B44Cu, "ScaledSines" },
     { 0x01B746u, "ClearStageObjects" },
     { 0x01B784u, "QueueTileStage" },
-    { 0x01B78Cu, "sub_1B78C" },
+    { 0x01B78Cu, "QueueDmaRam" },
     { 0x01B7DCu, "DmaRamNow" },
     { 0x01B8B8u, "PlayMusic" },
     { 0x01B8CAu, "PlayStageMusic" },
@@ -5691,7 +5691,7 @@ static const struct sym rom_syms[] = {
     { 0x02A6D0u, "AnimateEffectFalling" },
     { 0x02A6D8u, "AnimateEffect" },
     { 0x02A70Au, "FrameScript" },
-    { 0x02A76Eu, "sub_2A76E" },
+    { 0x02A76Eu, "ShotScript" },
     { 0x02A79Cu, "Spark88Self" },
     { 0x02A79Eu, "Spark88" },
     { 0x02A7A6u, "Spark188" },
@@ -5712,9 +5712,9 @@ static const struct sym rom_syms[] = {
     { 0x02A94Cu, "StageBlock" },
     { 0x02AA08u, "sub_2AA08" },
     { 0x02AB4Au, "sub_2AB4A" },
-    { 0x02AFDEu, "sub_2AFDE" },
-    { 0x02B03Au, "sub_2B03A" },
-    { 0x02B0BCu, "sub_2B0BC" },
+    { 0x02AFDEu, "SpawnShot50" },
+    { 0x02B03Au, "Shot50" },
+    { 0x02B0BCu, "Shot4C" },
     { 0x02B206u, "AimedShotDefault" },
     { 0x02B210u, "AimedShot" },
     { 0x02B298u, "BurstingShot" },
@@ -5722,8 +5722,8 @@ static const struct sym rom_syms[] = {
     { 0x02B49Eu, "DescribedShotAt" },
     { 0x02B4BEu, "DescribedShot0" },
     { 0x02B542u, "SparkShot" },
-    { 0x02B60Cu, "sub_2B60C" },
-    { 0x02B652u, "sub_2B652" },
+    { 0x02B60Cu, "SpawnShot54" },
+    { 0x02B652u, "Shot54" },
     { 0x02B6D4u, "MineBob" },
     { 0x02B77Cu, "MineHover" },
     { 0x02B80Cu, "SpawnMineThrown" },

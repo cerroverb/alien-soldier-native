@@ -5,8 +5,5 @@
 #include "native.h"
 
 #define MISSING(name) void name(void) { call68k_missing(SYM_##name); }
-void sub_2AFDE(uint16_t slot, uint16_t obj, uint16_t angle, uint16_t dx, uint16_t dy) { (void)slot; (void)angle; (void)dx; (void)dy; call_object_missing(SYM_sub_2AFDE, obj); }
-void sub_2B60C(uint16_t slot, uint16_t obj, uint16_t dx, uint16_t dy) { (void)slot; (void)dx; (void)dy; call_object_missing(SYM_sub_2B60C, obj); }
-void sub_1B78C(uint16_t src, uint16_t vram, uint16_t cmd, uint32_t regs) { (void)src; (void)vram; (void)cmd; (void)regs; call68k_missing(SYM_sub_1B78C); }
 #define MISSING_OBJ(name) void name(uint16_t obj) { call_object_missing(SYM_##name, obj); }
 
