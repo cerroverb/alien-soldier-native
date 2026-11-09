@@ -82,9 +82,10 @@ class Model:
             syms['CollideLists']: self.collide,
             syms['RunObjects']: lambda ram, regs: 125 * live_objects(ram),
             syms['BuildSprites']: lambda ram, regs: sum(111 if (f & 0xC0) == 0xC0 else 250 for f in self.draw_flags(ram)),
-            syms['MoveObjects']: lambda ram, regs: 623 + 105 * sum(1 for f in self.draw_flags(ram) if f) if ram[self.syms['v_paletteOff']] < 0x80 else 0,
+            syms['MoveObjects']: self.move_objects,
             syms['DrawMapping']: lambda ram, regs: self.pieces(regs[12], 6) * (1311 + (241 if w16(ram, (regs[13] + 0xE) & 0xFFFF) & 0x800 else 0) + (236 if w16(ram, (regs[13] + 0xE) & 0xFFFF) & 0x1000 else 0)) // 7,
             syms['ShotsHitTargets']: self.shots_targets,
+            syms['PlayerHitHostiles']: self.player_hostiles,
             syms['FlashColours']: self.flash,
             syms['RunShots']: lambda ram, regs: 804 + 119 * sum(1 for s in range(SHOTS, OBJECTS, 0x60) if ram[s] | ram[s + 1]) if ram[self.syms['v_paletteOff']] < 0x80 else 0,
             syms['SpecialHitsTargets']: self.special_targets,
@@ -110,6 +111,38 @@ class Model:
             syms['SoundYm1']: lambda ram, regs: 36,
             syms['SoundYm2']: lambda ram, regs: 42,
         }
+
+    def move_objects(self, ram, regs):
+        """the 68000's instruction times of MoveObjects' own code (frontend_game.c), the refresh added"""
+        if ram[self.syms['v_paletteOff']] & 0x80:
+            return 36
+        t = 12 + 10 + 12 + 12 + 8 + 8 + 22 + 12 + 12 + 12 + 12 + 12 + 12 + 20 + 20
+        dx = (w16(ram, 0xA900) - w16(ram, 0xA928)) & 0xFFFF
+        dy = (w16(ram, 0xA904) - w16(ram, 0xA92C)) & 0xFFFF
+        lock = ram[0xA959]
+        t += 16 + (12 if lock & 0x40 else 10) + 16 + (12 if lock & 0x80 else 10)
+        if lock & 0x40:
+            dx = 0
+        if lock & 0x80:
+            dy = 0
+        cam = dx or dy
+        t += 4 + 10 if dx else 4 + 8 + 4 + (8 if dy else 10)
+        t += (24 if cam else 16) + 8 + 12 + (8 + (3 if cam else 2) * 18 if ram[0xA402] else 10)
+        n = w16(ram, v_drawCount)
+        t += 12
+        if not n:
+            return t + 10 + 16
+        t += 8 + 4 + 8
+        for i, f in enumerate(self.draw_flags(ram)):
+            t += 8 + 12 + (10 if i < n - 1 else 14)
+            if not f:
+                t += 10
+                continue
+            t += 8 + 6 + 6 + (48 if f & 8 else 10) + (48 if f & 4 else 10)
+            if cam:
+                t += 6 + (48 if f & 1 else 10)
+        t += 16
+        return t + t // 64
 
     def draw_flags(self, ram):
         """the flags (+2) of the objects in the draw list"""
@@ -146,13 +179,198 @@ class Model:
         return c
 
     def shots_targets(self, ram, regs):
-        """63 a target checked by each of the four shots at a5 that collides (bit 6 of +$21)"""
-        targets = w16(ram, self.syms['v_targetCount'])
+        """the 68000's instruction times of ShotsHitTargets (player_collide.c), the refresh added,
+        the frame's RAM stands in for the routine's (the hits' writes are not applied)"""
+        syms = self.syms
+        targets = w16(ram, syms['v_targetCount'])
         if targets >= 0x8000:
-            return 0
-        shots = regs[13] & 0xFFFF
-        active = sum(1 for k in range(4) if w16(ram, (shots + 0xC0 * k) & 0xFFFF) and ram[(shots + 0xC0 * k + 0x21) & 0xFFFF] & 0x40)
-        return 63 * active * (targets + 1)
+            return 36
+        c = 12 + 10 + 4 + 4 + 4
+        s = regs[13] & 0xFFFF
+        for n in range(3, -1, -1):
+            c += 8
+            if not w16(ram, s) or not ram[(s + 0x21) & 0xFFFF] & 0x40:
+                c += (10 if not w16(ram, s) else 12 + 16 + 10) + 8 + (10 if n else 14)
+                s = (s + 0xC0) & 0xFFFF
+                continue
+            c += 12 + 12 + 4 + 4 + 4 + 12 + 4 + 4 + 4 + 8 + 12
+            x0 = (w16(ram, (s + 0x10) & 0xFFFF) - 8) & 0xFFFF
+            x1 = (x0 + 16) & 0xFFFF
+            y0 = (w16(ram, (s + 0x14) & 0xFFFF) - 8) & 0xFFFF
+            y1 = (y0 + 16) & 0xFFFF
+            for k in range(targets, -1, -1):
+                t = w16(ram, (syms['v_targetList'] + 2 * (targets - k)) & 0xFFFF)
+                c += 8 + 12
+                box = [(x1 - w16(ram, (t + 0x34) & 0xFFFF)) & 0xFFFF < 0x8000,
+                       (x0 - w16(ram, (t + 0x36) & 0xFFFF)) & 0xFFFF >= 0x8000,
+                       (y0 - w16(ram, (t + 0x32) & 0xFFFF)) & 0xFFFF >= 0x8000,
+                       (y1 - w16(ram, (t + 0x30) & 0xFFFF)) & 0xFFFF < 0x8000]
+                miss = False
+                for ok in box:
+                    if not ok:
+                        c += 10
+                        miss = True
+                        break
+                    c += 8 + 12
+                if miss:
+                    c += 10 if k else 14
+                    continue
+                f3s, f3t = ram[(s + 0x23) & 0xFFFF], ram[(t + 0x23) & 0xFFFF]
+                flash = ram[syms['v_flashFlags']]
+                if ram[(t + 0x21) & 0xFFFF] & 0x10:
+                    c += 10 + 16
+                    if not flash & 4:
+                        c += 8 + 12
+                        if not w16(ram, syms['v_bossHealth']):
+                            c += 10 + (10 if k else 14)
+                            continue
+                        c += 8
+                    else:
+                        c += 10
+                    c += 16
+                    if f3s & 2:
+                        c += 8 + 14
+                        if t != w16(ram, syms['v_homingTarget']):
+                            c += 10 + (10 if k else 14)
+                            continue
+                        c += 8
+                    else:
+                        c += 10
+                    c += 16
+                    if flash & 2:
+                        c += 10
+                        blocked = True
+                    elif f3t & 0x10:
+                        c += 12 + 16 + 10
+                        blocked = True
+                    else:
+                        c += 12 + 16 + 12 + 12 + 12 + 8 + 4
+                        blocked = bool(f3s & 0xF & f3t)
+                        c += 10 if blocked else 12
+                    if not blocked:
+                        c += 16 + (8 + 8 + 20 + 20 if f3t & 0x80 else 10) + 20 + 20 + 20 + 16
+                        c += 10 if f3s & 0x80 else 8 + 4 + 20
+                        mult = w16(ram, (t + 0x24) & 0xFFFF)
+                        c += 12 + 16 + 20 + 16 + 38 + 8 + 2 * bin(mult).count('1') + 16
+                        power = w16(ram, (s + 0x26) & 0xFFFF)
+                        down = (w16(ram, syms['v_bossHealth']) - (power * mult & 0xFFFF)) & 0xFFFF >= 0x8000
+                        c += 12 + 16 * 6 + 18 + 10 if down else 10
+                        break
+                else:
+                    c += 8 + 10 + 12
+                    if w16(ram, (t + 0x24) & 0xFFFF) >= 0x8000:
+                        c += 10 + (10 if k else 14)
+                        continue
+                    c += 12 + 16
+                    if f3t & 0x10:
+                        c += 10
+                        blocked = True
+                    else:
+                        c += 8 + 12 + 12 + 8 + 4
+                        blocked = bool(f3s & 0xF & f3t)
+                        c += 10 if blocked else 8
+                    if not blocked:
+                        c += 20 + 20 + 8 + 20 + 12 + 16 + 16
+                        left = (w16(ram, (t + 0x24) & 0xFFFF) - w16(ram, (s + 0x26) & 0xFFFF)) & 0xFFFF
+                        if left < 0x8000:
+                            c += 10 + 16 + (10 if f3s & 0x80 else 12 + 4 + 20 + 10)
+                            break
+                        c += 8 + 12 + 4 + 12 + 16
+                        if f3t & 0x40:
+                            c += 8 + 16 + (8 + 16 if w16(ram, syms['v_targets']) == 0 else 10)
+                        else:
+                            c += 10
+                        c += 16 + (10 if f3t & 0x80 else 12 + 18 + 10)
+                        break
+                c += 20 + 16 + 20 + 20 + 10
+                break
+            c += 8 + (10 if n else 14)
+            s = (s + 0xC0) & 0xFFFF
+        c += 16
+        return c + c // 64
+
+    def player_hostiles(self, ram, regs):
+        """the 68000's instruction times of PlayerHitHostiles (player_collide.c), the refresh added"""
+        syms = self.syms
+        if ram[syms['v_playerAction'] + 1] & 0x10:
+            return 42
+        c = 16 + 12 + 16 + (8 + 16 if (ram[syms['v_grabTimer']] - 1) & 0xFF >= 0x80 else 10) + 20 + 8 + 12
+        p = 0xA400
+        if not ram[p + 0x21]:
+            return c + 10 + 16
+        c += 12 + 4 * (12 + 4 + 12) + 8 + 12
+        k = w16(ram, syms['v_hostileCount'])
+        if k >= 0x8000:
+            return c + 10 + 16
+        c += 12
+
+        def sx(a):
+            v = ram[a]
+            return v - 0x100 if v & 0x80 else v
+        x0 = (sx(p + 0x2A) + w16(ram, p + 0x10)) & 0xFFFF
+        x1 = (sx(p + 0x2B) + w16(ram, p + 0x10)) & 0xFFFF
+        y0 = (sx(p + 0x28) + w16(ram, p + 0x14)) & 0xFFFF
+        y1 = (sx(p + 0x29) + w16(ram, p + 0x14)) & 0xFFFF
+        for i in range(k, -1, -1):
+            h = w16(ram, (syms['v_hostileList'] + 2 * (k - i)) & 0xFFFF)
+            c += 8 + 12
+            box = [(x1 - w16(ram, (h + 0x3C) & 0xFFFF)) & 0xFFFF < 0x8000,
+                   (x0 - w16(ram, (h + 0x3E) & 0xFFFF)) & 0xFFFF >= 0x8000,
+                   (y0 - w16(ram, (h + 0x3A) & 0xFFFF)) & 0xFFFF >= 0x8000,
+                   (y1 - w16(ram, (h + 0x38) & 0xFFFF)) & 0xFFFF < 0x8000]
+            miss = False
+            for ok in box:
+                if not ok:
+                    c += 10
+                    miss = True
+                    break
+                c += 12 + 12
+            c -= 0 if miss else 12 - 16
+            if not miss:
+                if ram[(h + 0x23) & 0xFFFF] & 0x20:
+                    c += 8 + 20 + 10
+                elif ram[p + 0x23] & 0x10:
+                    c += 10 + 16 + 10
+                else:
+                    c += 10 + 16 + 8 + 20 + 12 + 6
+                    kind = ram[(h + 0x21) & 0xFFFF]
+                    if kind & 0x40:
+                        c += 8 + 12 + 8 + 16 + 12 + 16
+                        damage = w16(ram, (h + 0x26) & 0xFFFF)
+                        health = w16(ram, syms['v_health'])
+                        if health == 1:
+                            c += 8 + 16 + 10
+                        else:
+                            c += 10 + 16 + (8 + 16 + 10 if (health - damage) & 0xFFFF >= 0x8000 else 10)
+                        c += 8 + 8 + 16 + 4 + 18 + 18 + (8 + 16 if w16(ram, syms['v_damage']) == 0x9999 else 10) + 24 + 12 + 20 + 16 + 16
+                        if kind & 2:
+                            c += 10 + 16
+                        else:
+                            lo, hi = 0x10, 0x3C
+                            c += 8 + 16 + 8 + 8 + 12
+                            if not w16(ram, syms['v_difficulty']):
+                                lo, hi = 0x20, 0x78
+                                c += 8 + 8 + 8
+                            else:
+                                c += 10
+                            c += 4
+                            if (lo - damage) & 0xFFFF < 0x8000:
+                                c += 8 + 12 + 16
+                            else:
+                                c += 10 + 4 + (8 + 12 + 16 if (hi - damage) & 0xFFFF >= 0x8000 else 10 + 12 + 16)
+                        return c + c // 64
+                    c += 10 + 6
+                    if not kind & 2:
+                        c += 10
+                    elif ram[syms['v_grabTimer']] < 0x80:
+                        c += 8 + 12 + 10
+                    elif not ram[p + 0x21] & 1:
+                        c += 8 + 12 + 8 + 16 + 8 + 10 + 10
+                    else:
+                        c += 8 + 12 + 8 + 16 + 10 + 20 + 20 + 20
+            c += 10 if i else 14
+        c += 16
+        return c + c // 64
 
     def special_targets(self, ram, regs):
         """164 a target checked by the special attack's object at $C5C0"""
