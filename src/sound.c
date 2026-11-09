@@ -153,8 +153,9 @@ static void z80_take(void)
 
 static void z80_give(void) { z80_busreq(0); }
 
-/* the Z80's bus, once the Z80 is not writing the YM2612 itself */
-static void z80_take_ym(void)
+/* the Z80's bus, once the Z80 is not writing the YM2612 itself (the pause's, its time in its
+ * caller's) */
+static void z80_take_ym_untimed(void)
 {
     for (;;) {
         z80_take();
@@ -162,6 +163,28 @@ static void z80_take_ym(void)
         z80_give();
         SoundDelay();
     }
+}
+
+/* the Z80's bus, once the Z80 is not writing the YM2612 itself, SoundYm1's and SoundYm2's head
+ * charged by instruction around the accesses, each at its instruction's start as the oracle's
+ * core makes them, `c` to move.w #$100 (the request), move.w, bset, bne.s to tst.b $A01F2A (its
+ * read), while the Z80 is between a YM2612 address and its data, tst.b (an access to the Z80's
+ * bus 1 more), beq.s to move.w #0 (the release), move.w, bsr.w, SoundDelay (its own), bra.s to
+ * the request again, then tst.b, beq.s taken, to the first poll's read */
+static void z80_take_ym(uint32_t c)
+{
+    cpu_charge_insn(c);
+    for (;;) {
+        z80_take();
+        cpu_charge_insn(20 + 24 + 8);
+        if (!z80_ram_read8(Z80_YM_BUSY)) break;
+        cpu_charge_insn(17 + 8);
+        z80_give();
+        cpu_charge_insn(20 + 18);
+        SoundDelay();
+        cpu_charge_insn(10);
+    }
+    cpu_charge_insn(17 + 10 + 9);
 }
 
 /* $08367E. Sixteen nops, time for the Z80 */
@@ -176,8 +199,7 @@ void SoundYm1(uint8_t reg, uint8_t value)
      * bus 1 more, out/cycles/ymtime.py), so the polls meet the busy flag when the oracle's do */
     uint32_t c = reg >= 0x50 ? 8 + 10 : reg < 0x40 ? 8 + 12 + 8 + 10 : 8 + 12 + 8 + 12 + 8 + 8 + 14;
     if (reg >= 0x40 && reg < 0x50) wr8((uint16_t)(v_sndTotalLevels + reg), value);
-    cpu_charge_insn(c + 12 + 20 + 32 + 27 + 9);           /* to the first poll's read */
-    z80_take_ym();
+    z80_take_ym(c + 12);                                  /* to the request */
     while (ym_read8(0) & 0x80) {}
     cpu_charge_insn(8 + 13);                              /* bmi.s, the address's write */
     ym_write8(0, reg);
@@ -197,8 +219,7 @@ void SoundYm2(uint8_t reg, uint8_t value)
      * bus 1 more, out/cycles/ymtime.py), so the polls meet the busy flag when the oracle's do */
     uint32_t c = reg >= 0x50 ? 8 + 10 : reg < 0x40 ? 8 + 12 + 8 + 10 : 8 + 12 + 8 + 12 + 8 + 8 + 14;
     if (reg >= 0x40 && reg < 0x50) wr8((uint16_t)(v_sndTotalLevels + 0x10 + reg), value);
-    cpu_charge_insn(c + 12 + 20 + 32 + 27 + 9);           /* to the first poll's read */
-    z80_take_ym();
+    z80_take_ym(c + 12);                                  /* to the request */
     while (ym_read8(0) & 0x80) {}
     cpu_charge_insn(8 + 13);                              /* bmi.s, the address's write */
     ym_write8(2, reg);
@@ -487,7 +508,7 @@ static void sound_pause(void)
     if (!(p & 0x80)) {
         wr8(v_soundPause, 0xFF);
         uint16_t sr = mask_irq();
-        z80_take_ym();                               /* (held until the first write gives it back) */
+        z80_take_ym_untimed();                       /* (held until the first write gives it back) */
         cpu_set_sr(sr);
         uint8_t levels[32];
         memcpy(levels, &ram[v_sndTotalLevels + 0x40], sizeof levels);
