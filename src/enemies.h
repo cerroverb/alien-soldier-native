@@ -872,7 +872,6 @@ void ShogunScript(uint16_t obj, uint32_t script);                    /* $03A172 
 void ShogunTween(uint16_t obj, uint32_t pose, uint16_t frames);      /* $03A2CC a5, a0, d3.w */
 
 /* ---- Madam Barbar, its grabbers and bouncers (enemies_barbar.c) ---- */
-void CameraBClamp(void);                                             /* $035614 */
 void Barbar(uint16_t obj);                                           /* $03A47C a5 */
 void BarbarInit(uint16_t obj);                                       /* $03A4FE a5 */
 void BarbarStart(uint16_t obj);                                      /* $03A51C a5 */

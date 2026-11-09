@@ -3522,7 +3522,6 @@
 03A2CC ShogunTween           # a0 a pose, d3 frames (sub_348AA, the offsets at $34C54)
 
 # ---- Madam Barbar, stages 3-4's boss (type $118), its grabbers ($120) and spitballs ($11C)
-035614 CameraBClamp          # plane B's camera x set to -$150 outside its frame (reached by jmp)
 03A47C Barbar                # type $118, the boss (the table at $3A4E4, offsets from $3A4FE)
 03A4FE BarbarInit
 03A51C BarbarStart           # the 28 parts (sub_343EE, $34E48, $34EBC, $34EDA)

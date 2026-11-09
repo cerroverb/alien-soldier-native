@@ -869,7 +869,7 @@ void FlailCamB(uint16_t obj)
 {
     wr16(v_camBX, (uint16_t)(0xBC - rd16(O(obj, 0x10))));
     wr16(v_camBY, (uint16_t)(rd16(O(obj, 0x14)) + 0x50));
-    CamBClamp();
+    CameraBClamp();
 }
 
 /* $039FF6. The flail on the part 6, its angle the part's less a half turn. */
