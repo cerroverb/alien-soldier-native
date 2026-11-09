@@ -18,5 +18,4 @@ void sub_2A85E(uint16_t slot) { (void)slot; call68k_missing(SYM_sub_2A85E); }
 MISSING(sub_0F752)
 MISSING(sub_1FBEC)
 MISSING(sub_125EE)
-MISSING(sub_3C110)
 MISSING_OBJ(sub_2A418)

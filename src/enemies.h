@@ -722,6 +722,126 @@ void AnglesTween(uint32_t targets, uint32_t offsets, uint16_t angles, uint16_t s
 void AnglesSet(uint32_t values, uint16_t angles, uint16_t n);        /* $0348CC a0, a1, d7.w */
 void AnglesStep(uint16_t angles, uint16_t n);                        /* $0348DC a0, d7.w */
 
+/* ---- the shelled boss's head and poses (enemies_shogun.c) ---- */
+void ShogunHeadPlace(uint16_t obj);                                  /* $03A010 a5 */
+void ShogunSmoke(uint16_t obj);                                      /* $03A122 a5 */
+void ShogunScript(uint16_t obj, uint32_t script);                    /* $03A172 a5, a1 */
+void ShogunTween(uint16_t obj, uint32_t pose, uint16_t frames);      /* $03A2CC a5, a0, d3.w */
+
+/* ---- Madam Barbar, its grabbers and bouncers (enemies_barbar.c) ---- */
+void CameraBClamp(void);                                             /* $035614 */
+void Barbar(uint16_t obj);                                           /* $03A47C a5 */
+void BarbarInit(uint16_t obj);                                       /* $03A4FE a5 */
+void BarbarStart(uint16_t obj);                                      /* $03A51C a5 */
+void BarbarEnter(uint16_t obj);                                      /* $03A604 a5 */
+void BarbarRoar(uint16_t obj);                                       /* $03A640 a5 */
+void BarbarWaitMessage(uint16_t obj);                                /* $03A66A a5 */
+void BarbarDying(uint16_t obj);                                      /* $03A6AE a5 */
+void BarbarDead(uint16_t obj);                                       /* $03A6F6 a5 */
+void BarbarRest(uint16_t obj);                                       /* $03A74A a5 */
+void BarbarIdle(uint16_t obj);                                       /* $03A79C a5 */
+void BarbarWalkLeft(uint16_t obj);                                   /* $03A806 a5 */
+void BarbarWalkRight(uint16_t obj);                                  /* $03A882 a5 */
+void BarbarBite(uint16_t obj);                                       /* $03A908 a5 */
+void BarbarSpawn(uint16_t obj);                                      /* $03A9CE a5 */
+void BarbarPlace(uint16_t obj);                                      /* $03A9F2 a5 */
+void BarbarWobble(uint16_t obj);                                     /* $03AA86 a5 */
+void BarbarLayers(uint16_t obj);                                     /* $03AAF2 a5 */
+void BarbarJaws(uint16_t obj);                                       /* $03AB16 a5 */
+void BarbarJaw(uint16_t at);                                         /* $03AB20 a0 */
+void BarbarStepSound(uint16_t obj);                                  /* $03AB4C a5 */
+void BarbarCamera(uint16_t obj);                                     /* $03AB64 a5 */
+void BarbarBlast(uint16_t obj);                                      /* $03AB82 a5 */
+void BarbarScript(uint16_t obj, uint32_t script);                    /* $03ABE4 a5, a1 */
+void BarbarTween(uint16_t obj, uint32_t pose, uint16_t frames);      /* $03AD8E a5, a0, d3.w */
+void BarbarPoseSet(uint16_t obj, uint32_t pose);                     /* $03ADA4 a5, a0 */
+void BarbarSpawnGrabber(uint16_t obj);                               /* $03ADB0 a5 */
+void Grabber(uint16_t obj);                                          /* $03AE36 a5 */
+uint16_t GrabberTileBelow(uint16_t obj, uint16_t *x, uint16_t *y, uint16_t *word);   /* $03B014 a5 -> d2.w, d0.w, d1.w, d3.w */
+void BarbarDust(uint16_t obj);                                       /* $03B01E a5 */
+void BarbarSpawnSpitball(uint16_t obj);                               /* $03B068 a5 */
+void Spitball(uint16_t obj);                                          /* $03B0C0 a5 */
+
+/* ---- Joker and its eggs (enemies_joker.c) ---- */
+void Joker(uint16_t obj);                                            /* $03B29E a5 */
+void JokerInit(uint16_t obj);                                        /* $03B30E a5 */
+void JokerColumns(uint16_t obj);                                     /* $03B330 a5 */
+void JokerIntroWait(uint16_t obj);                                   /* $03B420 a5 */
+void JokerIntroMessage(uint16_t obj);                                /* $03B434 a5 */
+void JokerIntroEnd(uint16_t obj);                                    /* $03B446 a5 */
+void JokerFadeOut(uint16_t obj);                                     /* $03B52E a5 */
+void JokerDieFall(uint16_t obj);                                     /* $03B56A a5 */
+void JokerFadeIn(uint16_t obj);                                      /* $03B5D4 a5 */
+void JokerGone(uint16_t obj);                                        /* $03B5E8 a5 */
+void JokerBlast(uint16_t obj);                                       /* $03B602 a5 */
+void JokerTint(uint16_t obj);                                        /* $03B68E a5 */
+void JokerRecoverStart(uint16_t obj);                                /* $03B6F8 a5 */
+void JokerRecover(uint16_t obj);                                     /* $03B704 a5 */
+void JokerStand(uint16_t obj);                                       /* $03B748 a5 */
+void JokerJump(uint16_t obj);                                        /* $03B7CE a5 */
+void JokerJumpStep(uint16_t obj);                                    /* $03B7E0 a5 */
+void JokerJumpFall(uint16_t obj);                                    /* $03B808 a5 */
+void JokerLand(uint16_t obj);                                        /* $03B84E a5 */
+void JokerHop(uint16_t obj);                                         /* $03B8BE a5 */
+void JokerLeap(uint16_t obj);                                        /* $03B91A a5 */
+void JokerStomp(uint16_t obj);                                       /* $03B978 a5 */
+void JokerSquat(uint16_t obj);                                       /* $03B9B4 a5 */
+void JokerSquashStep(uint16_t obj);                                  /* $03B9D0 a5 */
+void JokerSpring(uint16_t obj);                                      /* $03B9F0 a5 */
+void JokerPlace(uint16_t obj);                                       /* $03BA1A a5 */
+void JokerHeight(uint16_t obj);                                      /* $03BC7A a5 */
+void JokerSlow(uint16_t obj);                                        /* $03BC8E a5 */
+void JokerScript(uint16_t obj, uint32_t script);                     /* $03BCB4 a5, a1 */
+void JokerTween(uint16_t obj, uint32_t pose, uint16_t frames);       /* $03BDF4 a5, a0, d3.w */
+void JokerLayEgg(uint16_t obj);                                      /* $03BE16 a5 */
+void Egg(uint16_t obj);                                              /* $03BE84 a5 */
+
+/* ---- Flying Neo (enemies_neo.c) ---- */
+void Neo(uint16_t obj);                                              /* $03BFF6 a5 */
+void NeoInit(uint16_t obj);                                          /* $03C0D0 a5 */
+void NeoClearTiles(void);                                            /* $03C110 */
+void NeoRows(uint16_t obj);                                          /* $03C156 a5 */
+void NeoStart(uint16_t obj);                                         /* $03C168 a5 */
+void NeoEnter(uint16_t obj);                                         /* $03C29C a5 */
+void NeoRoar(uint16_t obj);                                          /* $03C2C0 a5 */
+void NeoWait(uint16_t obj);                                          /* $03C2DA a5 */
+void NeoDieBurst(uint16_t obj);                                      /* $03C31C a5 */
+void NeoPartsOff(uint16_t obj);                                      /* $03C356 a5 */
+void NeoPartBurst(uint16_t part);                                    /* $03C36A a0 */
+void NeoHitBox(uint16_t obj);                                        /* $03C390 a5 */
+void NeoDieBurstBack(uint16_t obj);                                  /* $03C3AE a5 */
+void NeoDieBody(uint16_t obj);                                       /* $03C3E2 a5 */
+void NeoDieSparks(uint16_t obj);                                     /* $03C428 a5 */
+void NeoDieWait(uint16_t obj);                                       /* $03C4CA a5 */
+void NeoDieScroll(uint16_t obj);                                     /* $03C4DE a5 */
+void NeoPlayerControlled(uint16_t obj);                              /* $03C4E2 a5 */
+void NeoFly(uint16_t obj);                                           /* $03C592 a5 */
+void NeoSteer(uint16_t obj, uint16_t dist, uint16_t dx);             /* $03C5BC a5, d0.w, d1.w */
+void NeoDashCheck(uint16_t obj, uint16_t dist, uint16_t rnd);        /* $03C660 a5, d0.w, d6.w */
+void NeoBob(uint16_t obj);                                           /* $03C688 a5 */
+void NeoTurn(uint16_t obj);                                          /* $03C71A a5 */
+void NeoReturn(uint16_t obj);                                        /* $03C7B2 a5 */
+void NeoSwoop(uint16_t obj);                                         /* $03C7F2 a5 */
+void NeoSwoopDown(uint16_t obj);                                     /* $03C870 a5 */
+void NeoSwoopUp(uint16_t obj);                                       /* $03C8EC a5 */
+void NeoDive(uint16_t obj);                                          /* $03C94A a5 */
+void NeoClawArt(uint16_t claw);                                      /* $03C9C0 a0 */
+uint16_t NeoTailDistance(uint16_t obj, uint16_t *dx);                /* $03C9E0 a5 -> d0.w, d1.w */
+void NeoPlace(uint16_t obj);                                         /* $03C9F0 a5 */
+void NeoTail(uint16_t obj);                                          /* $03CA3C a5 */
+void NeoFadeStep(uint16_t obj);                                      /* $03CB40 a5 */
+void NeoScroll(uint16_t obj);                                        /* $03CB98 a5 */
+void NeoBlankTiles(uint16_t obj);                                    /* $03CC56 a5 */
+void NeoHeading(uint16_t obj);                                       /* $03CDAE a5 */
+void NeoFace(uint16_t obj);                                          /* $03CE14 a5 */
+uint16_t NeoParts(uint16_t slot, uint32_t desc, uint16_t n, uint16_t type, uint16_t attr);   /* $03CECA a0, a1, d7.w, d0.w, d2.w -> a0 */
+void NeoScript(uint16_t obj, uint32_t script);                       /* $03CF0A a5, a1 */
+void NeoTween(uint16_t obj, uint32_t pose, uint16_t frames);         /* $03CFE8 a5, a0, d3.w */
+
+/* ---- objects no stage spawns (enemies_unused.c) ---- */
+void Unused31C(uint16_t obj);                                        /* $02FC26 a5 */
+void Floater(uint16_t obj);                                          /* $02FCF6 a5 */
+
 /* ---- called, not ported yet (test/stubs_enemies.c has their recorded stand-ins) ---- */
 int sub_0E2F6(uint16_t angle, uint16_t x, uint16_t y);              /* d4.w, d5.w, d6.w -> Z, a spark off at an angle, Z when a slot was found */
 void sub_2690E(uint16_t obj);                                        /* a5, a type $354 object at $C680 */
