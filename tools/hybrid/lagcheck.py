@@ -106,6 +106,9 @@ class Model:
                                                      else 31 * (24 if regs[3] & 0xFF == 2 else 0xC0 + 1 + (regs[1] & 0xFFFF if regs[1] & 0x8000 else 0)) if regs[5] & 0x10 else 0),
             syms['VScrollPlane']: lambda ram, regs: 9 * 20 if regs[5] & 8 else 30 * 20 if regs[5] & 0x20 else 0,
             syms['SoundPlayRequest']: self.sound_request,
+            # the YM2612's busy waits, which the native charges as the flag is polled (hal_native.c), their mean here, the records' mean less the instructions
+            syms['SoundYm1']: lambda ram, regs: 36,
+            syms['SoundYm2']: lambda ram, regs: 42,
         }
 
     def draw_flags(self, ram):
