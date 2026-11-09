@@ -108,6 +108,7 @@ void DrawCount42(void);                                              /* $01DF0E 
 void DrawCount44(void);                                              /* $01DF24 */
 
 /* ---- the enemies' shared helpers (frontend_combat.c) ---- */
+void SpawnGhost(uint16_t slot, uint16_t from, uint16_t frames, uint16_t blink);   /* ($02A03C, inside the callers' routines) a0, a1, d3.w, d4.w */
 void BlinkTimed(uint16_t obj);                                       /* $02A092 a5 */
 void FlickerFrame(uint16_t obj);                                     /* $02A128 a0 */
 void BigExplosion(uint16_t obj);                                     /* $02A2A4 a0 */
