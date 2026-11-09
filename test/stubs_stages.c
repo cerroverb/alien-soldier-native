@@ -4,4 +4,3 @@
 #include "stubs.h"
 
 STUB void sub_125EE(void) { TAKE(sub_125EE); replay_apply(c); }
-STUB void sub_3C110(void) { TAKE(sub_3C110); replay_apply(c); }

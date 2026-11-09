@@ -248,4 +248,3 @@ void FlowB22(uint16_t obj);                                          /* $00DBBC 
 
 /* ---- called, not ported yet (test/stubs_stages.c has their recorded stand-ins) ---- */
 void sub_125EE(void);
-void sub_3C110(void);
