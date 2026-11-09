@@ -59,6 +59,9 @@ void __cyg_profile_func_enter(void *fn, void *site)
     }
 }
 
+/* a state loaded, the game goes on from MainLoop's wait, where no routine is open */
+void native_cycles_reset(void) { depth = 0; cpu_charge_owner = 0; }
+
 void __cyg_profile_func_exit(void *fn, void *site)
 {
     (void)fn; (void)site;
