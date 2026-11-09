@@ -27,6 +27,8 @@ def main():
     ap.add_argument('--shots', default='')
     ap.add_argument('--every', type=int, default=0)
     ap.add_argument('--ramdump', default='', help='work RAM at the last frame (64 KB)')
+    ap.add_argument('--ramdir', default='', help='work RAM each frame up to --ramlast, a file a frame (64 KB each)')
+    ap.add_argument('--ramlast', type=int, default=0)
     a = ap.parse_args()
     lines = []
     for f, p1, p2 in (parse(a.script) if a.script else []):
@@ -36,6 +38,10 @@ def main():
                AS_POKE=a.poke, AS_HOLD=a.hold, AS_EVERY=str(a.every))
     if a.ramdump:
         env['AS_RAMDUMP'] = os.path.abspath(a.ramdump)
+    if a.ramdir:
+        os.makedirs(a.ramdir, exist_ok=True)
+        env['AS_RAMDIR'] = os.path.abspath(a.ramdir)
+        env['AS_RAMLAST'] = str(a.ramlast)
     if a.shots:
         os.makedirs(a.shots, exist_ok=True)
         env['AS_SHOTS'] = os.path.abspath(a.shots)
