@@ -313,8 +313,10 @@ European release (slower).
   sound driver's polls. On rush0 the work RAM at every vertical blank is the oracle's from the
   first served (45) to frame 82 (the decoders' buffers aside), the lag frames the oracle's through
   the logos and the stage's loading within a frame, and in play the offline evaluator
-  (`tools/hybrid/lagcheck.py`) predicts 11 of the oracle's 15 lag frames in frames 4000-6500 with
-  one false (median error 1.2% of a frame).
+  (`tools/hybrid/lagcheck.py`) sets the model against the oracle's frames 4000-6500 with a
+  median error of 0.6% of a frame (5,763 master clocks) and 9 to 11 of its 15 lag frames
+  predicted. MoveObjects, ShotsHitTargets, PlayerHitHostiles, DrawMapping and SoundFmTrack
+  charge the 68000's instruction times, every branch from the data.
   Measured first, Every record of the oracle now carries the
   68k's master clocks at its entry and return (`tools/hybrid/oracle_shim.c`, flags bit 5), and
   `tools/hybrid/cycles.py` gives each routine's own cost from them. On the cartridge a frame's
