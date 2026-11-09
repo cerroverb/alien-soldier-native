@@ -83,11 +83,15 @@ void DrawTextTall(uint16_t tile, uint16_t vram, uint32_t text)
  * the command aside). */
 uint16_t DrawText(uint16_t tile, uint16_t vram, uint32_t text)
 {
+    /* charged by instruction (the 68000's times), 62 a character, 30 a tile below */
     uint16_t n = text_row(tile, text);
     bottom_row(n);
+    cpu_charge_insn(12 + 4 + 62u * n + 4 + 26 + 4 + 4 + 12 + 30u * n + 4 + 4 + 18);
     QueueRowDma(n, vram);
     vram = (uint16_t)(vram + 0x80);
-    if ((int16_t)(uint16_t)((vram & 0xDFFF) - 0x5000) >= 0) vram = (uint16_t)(vram - 0x1000);
+    int wrap = (int16_t)(uint16_t)((vram & 0xDFFF) - 0x5000) >= 0;
+    if (wrap) vram = (uint16_t)(vram - 0x1000);
+    cpu_charge_insn(8 + 4 + 8 + 8 + (wrap ? 8 + 8 : 10) + 4 + 10);
     QueueRowDma(n, vram);
     return (uint16_t)(n * 2);                      /* (d3 as QueueRowDma leaves it, the length doubled) */
 }

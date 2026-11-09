@@ -581,17 +581,18 @@ uint32_t PackTile(uint32_t dst)
 /* $002C08. Through the data port at VRAM vram (its low word), returns the next tile's. */
 uint32_t WriteTileVram(uint32_t vram)
 {
-    /* charged by instruction (the 68000's times, 140 to the loop, 174 a row, 12 and 16 out, the
-     * oracle, 146, 176-178, 182 and 16), split at the mask so that a vertical blank falling
-     * inside waits for move.w (sp)+,sr as on the cartridge, the median was 1,596 */
+    /* charged by instruction (the 68000's times as the oracle's core tables them, 144 to the
+     * loop, 174 a row, 16 and 16 out), split at the mask so that a vertical blank falling inside
+     * waits for move.w (sp)+,sr as on the cartridge, the median was 1,596. The tile's interval
+     * on the oracle was 8 cycles longer than 140 and 12 made it (rush0, frame 940). */
     cpu_charge_insn(12 + 14);                             /* lea, move.w sr,-(sp) */
     uint16_t sr = cpu_get_sr();
     cpu_set_sr(0x2700);
-    cpu_charge_insn(140 - 26);
+    cpu_charge_insn(144 - 26);
     vdp_ctrl16(0x8F02);
     vdp_ctrl(vram_write(vram & 0xFFFF));
     for (int row = 0; row < 8; row++) { cpu_charge_insn(row < 7 ? 174 : 178); vdp_data32(tile_row(row)); }
-    cpu_charge_insn(12);                                  /* move.w (sp)+,sr, the interrupt is taken after it */
+    cpu_charge_insn(16);                                  /* move.w (sp)+,sr, the interrupt is taken after it */
     cpu_set_sr(sr);
     cpu_charge_insn(16);
     return vram + TILE_BYTES;

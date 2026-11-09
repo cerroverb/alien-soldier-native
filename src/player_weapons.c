@@ -210,22 +210,6 @@ void WeaponChoice(uint16_t obj)
 /* loc_192D0. The target's mark, four corners of the ready list at $A100 around the object's
  * box (inside the screen's $80-$1BF, $A0-$15F), closing in by the frame (8 steps of 2 from
  * $1A), drawn. */
-/* the 68000's time of divs.w <ea>,Dn (GPGX's getDivs68kCycles, as the oracle counts it), on
- * rush0 the oracle gave 152 and 154 for WeaponRanger's divs.w #$7D (quotients 1 and 0) */
-static uint32_t divs_cycles(int32_t dividend, int16_t divisor, uint32_t ea)
-{
-    if (!divisor) return ea;
-    uint32_t m = 6;
-    if (dividend < 0) m++;
-    uint32_t ad = (uint32_t)(dividend < 0 ? -dividend : dividend), av = (uint32_t)(divisor < 0 ? -divisor : divisor);
-    if ((ad >> 16) >= av) return (m + 2) * 2 + ea;      /* overflow */
-    m += 55;
-    if (divisor >= 0) m += dividend >= 0 ? -1 : 1;
-    uint32_t q = ad / av;
-    for (int i = 0; i < 15; i++) { if (!(q & 0x8000)) m++; q <<= 1; }
-    return m * 2 + ea;
-}
-
 static void mark_target(uint16_t a, uint32_t c)
 {
     uint16_t y = rd16((uint16_t)(a + 0x14)), x = rd16((uint16_t)(a + 0x10));

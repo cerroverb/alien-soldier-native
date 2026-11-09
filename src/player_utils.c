@@ -7,15 +7,20 @@
 
 #define SINE_QUARTER 0x01B494u   /* 65 words, a quarter turn */
 
-/* n slots from *slot, $60 apart, a free one (1, *type 0), or the last and its type (0) */
-static int slots_from(uint16_t *slot, uint16_t *type, int n, int16_t step)
+/* n slots from *slot, $60 apart, a free one (1, *type 0), or the last and its type (0).
+ * Charged by instruction (the 68000's times, `pre` before the first test), the searches are one
+ * run of unrolled tests, FreeSlot28 going on into FreeSlot20, FreeSlot8 and FreeSlot4, so each
+ * charges its whole search (28 a slot taken, 34 to the rts from a free one, 36 when none is) */
+static int slots_from(uint16_t *slot, uint16_t *type, int n, int16_t step, uint32_t pre)
 {
     uint16_t a = *slot;
-    for (int k = 0;; k++) {
+    int k;
+    for (k = 0;; k++) {
         *type = rd16(a);
         if (!*type || k == n - 1) break;
         a = (uint16_t)(a + step);
     }
+    cpu_charge_insn(pre + 28u * (uint32_t)k + (*type ? 36 : 34));
     *slot = a;
     return *type == 0;
 }
@@ -24,23 +29,23 @@ static int slots_from(uint16_t *slot, uint16_t *type, int n, int16_t step)
 int FreeSlot28(uint16_t *slot, uint16_t *type)
 {
     *slot = 0xCF80;
-    return slots_from(slot, type, 28, 0x60);
+    return slots_from(slot, type, 28, 0x60, 8);
 }
 
 /* $01C0A4. Of 20 from *slot. */
-int FreeSlot20(uint16_t *slot, uint16_t *type) { return slots_from(slot, type, 20, 0x60); }
+int FreeSlot20(uint16_t *slot, uint16_t *type) { return slots_from(slot, type, 20, 0x60, 0); }
 
 /* $01C11C. Of 8. */
-int FreeSlot8(uint16_t *slot, uint16_t *type) { return slots_from(slot, type, 8, 0x60); }
+int FreeSlot8(uint16_t *slot, uint16_t *type) { return slots_from(slot, type, 8, 0x60, 0); }
 
 /* $01C144. Of 4. */
-int FreeSlot4(uint16_t *slot, uint16_t *type) { return slots_from(slot, type, 4, 0x60); }
+int FreeSlot4(uint16_t *slot, uint16_t *type) { return slots_from(slot, type, 4, 0x60, 0); }
 
 /* $01C16A. Of the 28 from $D9A0 down. */
 int FreeSlot28Down(uint16_t *slot, uint16_t *type)
 {
     *slot = 0xD9A0;
-    return slots_from(slot, type, 28, -0x60);
+    return slots_from(slot, type, 28, -0x60, 8);
 }
 
 /* a dbf search, count + 1 slots from *slot, past the last when none is free */

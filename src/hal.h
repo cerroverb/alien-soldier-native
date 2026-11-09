@@ -64,4 +64,37 @@ void cpu_charge(uint32_t cycles);          /* a routine's 68k cycles onto the cl
 void cpu_charge_mclk(uint32_t mclk);       /* the same in master clocks (7 a cycle), the remainder kept */
 void cpu_charge_insn(uint32_t cycles);     /* cycles counted from the instructions' times, the bus refresh's 2 every 128 added (a measured time has them) */
 extern uint32_t cpu_charge_owner;          /* the routine (its 68k address) the charges belong to, for the trace */
+
+/* the 68000's time of divu.w as the oracle's core counts it (m68kops.h UseDivuCycles, the
+ * quotient within 16 bits), 76 and, a quotient bit at a time, 0, 2 or 4 more, the ea's time
+ * (m68ki_cycles, 0 for Dn, 4 for #imm) is the caller's. On overflow the core takes 10. */
+static inline uint32_t divu_cycles(uint32_t dst, uint16_t divisor)
+{
+    if (!divisor) return 0;
+    if (dst / divisor > 0xFFFF) return 10;
+    uint32_t c = 76, src = (uint32_t)divisor << 16;
+    for (int i = 0; i < 15; i++) {
+        if ((int32_t)dst < 0) { dst <<= 1; dst -= src; }
+        else { dst <<= 1; c += 4; if (dst >= src) { dst -= src; c -= 2; } }
+    }
+    return c;
+}
+
+/* the 68000's time of divs.w <ea>,Dn (GPGX's getDivs68kCycles, as the oracle counts it), the
+ * ea's time included, on rush0 the oracle gave 152 and 154 for WeaponRanger's divs.w #$7D
+ * (quotients 1 and 0) */
+static inline uint32_t divs_cycles(int32_t dividend, int16_t divisor, uint32_t ea)
+{
+    if (!divisor) return ea;
+    uint32_t m = 6;
+    if (dividend < 0) m++;
+    uint32_t ad = (uint32_t)(dividend < 0 ? -dividend : dividend), av = (uint32_t)(divisor < 0 ? -divisor : divisor);
+    if ((ad >> 16) >= av) return (m + 2) * 2 + ea;      /* overflow */
+    m += 55;
+    if (divisor >= 0) m += dividend >= 0 ? -1 : 1;
+    uint32_t q = ad / av;
+    for (int i = 0; i < 15; i++) { if (!(q & 0x8000)) m++; q <<= 1; }
+    return m * 2 + ea;
+}
+void cpu_charge_hint(uint32_t cycles);    /* an H-interrupt's handler ran (its instructions' cycles), its time and the exception's taken from the 68k's work */
 void cpu_vdp_wait(uint32_t words);         /* the 68k held for words written to the data port while the display runs (the VDP's slots) */
