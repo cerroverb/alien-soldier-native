@@ -37,7 +37,7 @@
 010496 87   HScrollPlane     x = lines filled (612 + 19,668 the 224, 13 cycles each) or copied from the table (41,857 the 192 and the shake's, 31 each)
 0104B0 87   VScrollPlane     x = the 20 columns filled (612 + 1,320, 9 cycles each) or copied (4,225, 30 each)
 013E9A 0    PlayerHitHostiles all of it in the C by instruction (the 68000's times, the median was 358)
-01400C 38   SpecialHitsTargets x = targets checked (271 + 1,150 each), 164 cycles each
+01400C 0    SpecialHitsTargets all of it in the C by instruction (the 68000's times, the fit, 38 and 164 a target, missed the hostiles' loop)
 017D46 0    WeaponRanger     all of it in the C by instruction (the 68000's times, divs as the oracle counts it, the median was 692)
 0183FE 0    FireRanger       all of it in the C by instruction (the 68000's times, the median was 140)
 018E92 111  ShotShadow       x = the shot copied (784 + 913), 130 cycles

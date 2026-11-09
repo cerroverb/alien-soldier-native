@@ -418,60 +418,114 @@ static void hurt(uint16_t hostile, uint16_t damage)
 /* $01400C. The special attack (the object at $C5C0, a 56x60 box) against what hurts the player
  * (told, $90 on +$22) and the targets, a boss part while the boss has health takes the attack's
  * power (+$26) times its +$24, another target, its vitality not negative, loses the power. */
+/* the 68000's time of a box test (4 cmp.w d16(An),Dn and their branches) that fails at test `fail`
+ * (0-3) or passes (4) */
+static uint32_t box_cycles(int fail)
+{
+    return fail < 4 ? (uint32_t)(fail * (12 + 8) + 12 + 10) : 4 * (12 + 8);
+}
+
+/* which of the box tests fails first (4, none), as in_target orders them */
+static int box_fail(uint16_t t, uint16_t x0, uint16_t x1, uint16_t y0, uint16_t y1, int hostile)
+{
+    int o = hostile ? 8 : 0;                              /* (the hostile box at +$38-$3E, the target's at +$30-$36) */
+    if ((int16_t)(x1 - rd16((uint16_t)(t + 0x34 + o))) < 0) return 0;
+    if ((int16_t)(x0 - rd16((uint16_t)(t + 0x36 + o))) >= 0) return 1;
+    if ((int16_t)(y0 - rd16((uint16_t)(t + 0x32 + o))) >= 0) return 2;
+    if ((int16_t)(y1 - rd16((uint16_t)(t + 0x30 + o))) < 0) return 3;
+    return 4;
+}
+
 void SpecialHitsTargets(void)
 {
+    /* charged by instruction (the 68000's times, the callees' time theirs), the fit, 38 and 164 a
+     * target, missed the hostiles' loop (rush0's frame 5072, 55,902 master clocks on the oracle) */
     uint16_t a = 0xC5C0;
-    if (!rd16(a) || !rd8((uint16_t)(a + 0x21))) return;
+    uint32_t c = 8 + 8;
+    if (!rd16(a)) { cpu_charge_insn(c + 10 + 16); return; }
+    c += 12 + 12;
+    if (!rd8((uint16_t)(a + 0x21))) { cpu_charge_insn(c + 10 + 16); return; }
+    c += 12 + 4 * 16 + 8 + 12;
     uint16_t x0 = (uint16_t)(rd16((uint16_t)(a + 0x10)) - 28), x1 = (uint16_t)(rd16((uint16_t)(a + 0x10)) + 28);
     uint16_t y0 = (uint16_t)(rd16((uint16_t)(a + 0x14)) - 30), y1 = (uint16_t)(rd16((uint16_t)(a + 0x14)) + 30);
     reg_d2 = 0xFFFF0000u | y0;   /* moveq #-30 */
     uint16_t list = v_hostileList;
     uint16_t k = rd16(v_hostileCount);
     if ((int16_t)k >= 0) {
+        c += 12;
         do {
             uint16_t h = rd16(list);
             list = (uint16_t)(list + 2);
-            if ((int16_t)(x1 - rd16((uint16_t)(h + 0x3C))) < 0 || (int16_t)(x0 - rd16((uint16_t)(h + 0x3E))) >= 0
-                || (int16_t)(y0 - rd16((uint16_t)(h + 0x3A))) >= 0 || (int16_t)(y1 - rd16((uint16_t)(h + 0x38))) < 0)
-                continue;
+            int f = box_fail(h, x0, x1, y0, y1, 1);
+            c += 8 + box_cycles(f) + (k ? 10 : 14);
+            if (f < 4) continue;
+            c += 20;
             wr8((uint16_t)(h + 0x22), rd8((uint16_t)(h + 0x22)) | 0x90);
         } while (k-- != 0);
-    }
+    } else c += 10;
+    c += 8 + 8 + 4 + 12;
     list = v_targetList;
     k = rd16(v_targetCount);
-    if ((int16_t)k < 0) return;
+    if ((int16_t)k < 0) { cpu_charge_insn(c + 10 + 16); return; }
+    c += 12;
     do {
-        cpu_charge(164);                                  /* a target checked (the oracle, 271 + 1,150 master clocks each) */
         uint16_t t = rd16(list);
         list = (uint16_t)(list + 2);
-        if (!in_target(t, x0, x1, y0, y1)) continue;
+        int f = box_fail(t, x0, x1, y0, y1, 0);
+        c += 8 + box_cycles(f) + (k ? 10 : 14);           /* (the fetch, the tests, dbf) */
+        if (f < 4) continue;
+        c += 12;
         if (obit(t, 0x21, 4)) {
-            if (!bit8(v_flashFlags, 2) && !rd16(v_bossHealth)) continue;
+            c += 10 + 16;
+            if (!bit8(v_flashFlags, 2)) {
+                c += 8 + 12;
+                if (!rd16(v_bossHealth)) { c += 10; continue; }
+                c += 8;
+            } else c += 10;
+            c += 20 + 16;
             obset(a, 0x22, 7);
-            if (bit8(v_flashFlags, 1) || obit(t, 0x23, 4)) continue;
+            if (bit8(v_flashFlags, 1)) { c += 10; continue; }
+            c += 8 + 16;
+            if (obit(t, 0x23, 4)) { c += 10; continue; }
+            cpu_charge_insn(c + 8 + 16 + 8 + 20);
+            c = 0;
             QueueSoundUnless2(0xAE);
             uint8_t power = rd8((uint16_t)(a + 0x21));
             wr8(v_specialHits, rd8(v_specialHits) | power);
             set8(v_specialHits, 0);
             set8(v_flashFlags, 0);
             wr8((uint16_t)(t + 0x22), rd8((uint16_t)(t + 0x22)) | power);
-            if (boss_damage(t, rd16((uint16_t)(a + 0x26)))) boss_down();
+            c += 20 + 12 + 16 + 20 + 20 + 16 + 12 + 20 + 16 + 38 + 8 + 2 * (uint32_t)__builtin_popcount(rd16((uint16_t)(t + 0x24))) + 16;
+            if (boss_damage(t, rd16((uint16_t)(a + 0x26)))) { cpu_charge_insn(c + 8 + 96 + 18); c = 10; boss_down(); }
+            else c += 10;
         } else {
-            if (ow(t, 0x24) < 0) continue;
+            c += 8 + 10 + 12;
+            if (ow(t, 0x24) < 0) { c += 10; continue; }
+            c += 12 + 20 + 20 + 16;
             wr8((uint16_t)(t + 0x22), rd8((uint16_t)(t + 0x22)) | 0x10);
             wr8((uint16_t)(a + 0x22), rd8((uint16_t)(a + 0x22)) | 0x80);
-            if (obit(t, 0x23, 4)) continue;
+            if (obit(t, 0x23, 4)) { c += 10; continue; }
+            cpu_charge_insn(c + 12 + 20 + 16 + 8 + 20);
+            c = 0;
             wr8((uint16_t)(t + 0x22), rd8((uint16_t)(t + 0x22)) | 0x50);
             QueueSoundUnless2(0xAE);
             obj_wr16(t, 0x24, (uint16_t)(rd16((uint16_t)(t + 0x24)) - rd16((uint16_t)(a + 0x26))));
-            if (ow(t, 0x24) >= 0) continue;
+            c += 20 + 12 + 16;
+            if (ow(t, 0x24) >= 0) { c += 10; continue; }
+            c += 12 + 16;
             if (obit(t, 0x23, 6)) {
+                c += 8 + 16;
                 wr16(v_targets, (uint16_t)(rd16(v_targets) - 1));
-                if ((int16_t)rd16(v_targets) < 0) wr16(v_targets, 0);
-            }
-            if (!obit(t, 0x23, 7)) CountKill();
+                if ((int16_t)rd16(v_targets) < 0) { c += 8 + 16; wr16(v_targets, 0); } else c += 10;
+            } else c += 10;
+            c += 16;
+            if (obit(t, 0x23, 7)) { c += 12; continue; }
+            cpu_charge_insn(c + 12 + 18);
+            c = 10;
+            CountKill();
         }
     } while (k-- != 0);
+    cpu_charge_insn(c + 16);
 }
 
 /* $014190. The strikers (each a 16x16 box) against the targets, as the special attack's but
