@@ -7,7 +7,9 @@ cost's median, least and most, and the total cost's median, for the native game'
 A frame's budget is 896,040 master clocks (NTSC). A frame whose vertical-blank code runs past it
 is a lag frame, the next vertical blank enters with v_frameReady 0 and takes its short path.
 
-usage, cycles.py FILE.cap... [--json OUT] [--top N]
+usage, cycles.py FILE.cap... [--json OUT] [--costs OUT] [--top N]
+--costs writes the cost model the native game charges (tools/hybrid/costs.txt), a line a
+routine, its address, its own cost's median and the calls it was seen in.
 """
 import argparse, json, os, statistics, struct, sys
 sys.path.insert(0, os.path.dirname(__file__))
@@ -24,6 +26,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('files', nargs='+')
     ap.add_argument('--json', default='')
+    ap.add_argument('--costs', default='')
     ap.add_argument('--top', type=int, default=40)
     a = ap.parse_args()
     names = {v: k for k, v in load_symbols().items()}
@@ -62,6 +65,12 @@ def main():
     print('%-26s %7s %9s %9s %9s %9s' % ('routine', 'calls', 'own med', 'own min', 'own max', 'total med'))
     for pc, n, k, med, lo, hi, tmed in rows[:a.top]:
         print('%-26s %7d %9d %9d %9d %9d' % (n, k, med, lo, hi, tmed))
+    if a.costs:
+        with open(a.costs, 'w') as f:
+            f.write('# a routine a line: its address, the median of its own 68k cycles (master clocks / 7) a call,\n'
+                    '# the calls seen (tools/hybrid/cycles.py --costs, from timed captures)\n')
+            for pc, n, k, med, lo, hi, tmed in sorted(rows):
+                f.write('%06X %d %d %s\n' % (pc, max(0, int(med)) // 7, k, n))
     if a.json:
         json.dump({('%06X' % pc): {'name': n, 'calls': k, 'own': med, 'min': lo, 'max': hi, 'total': tmed} for pc, n, k, med, lo, hi, tmed in rows},
                   open(a.json, 'w'), indent=1)

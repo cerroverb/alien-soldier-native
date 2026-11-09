@@ -60,9 +60,14 @@ ifeq ($(OS),Windows_NT)
 NETLIB  ?= -lws2_32                  # (netplay's sockets)
 endif
 aliensoldier: build/aliensoldier$(EXE)
-build/aliensoldier$(EXE): $(SRC) $(HDR) $(NATIVE) native/native.h build/ports_gen.inc build/build_id.h mdrt
+# the 68k's time, every routine of src/ charges its measured cycles as it is entered (native/cycles.c)
+CYCLEFLAGS := -finstrument-functions -finstrument-functions-exclude-file-list=native/,ext/,.h
+build/cycles_gen.inc: tools/hybrid/costs.txt tools/gen_cycles.py tools/protos.py $(HDR)
 	@mkdir -p build
-	$(CC) $(CFLAGS) -O2 -Isrc -Ibuild -Inative -I$(MDRT)/include $(shell pkg-config --cflags sdl2 2>/dev/null) \
+	$(PY) tools/gen_cycles.py --out $@
+build/aliensoldier$(EXE): $(SRC) $(HDR) $(NATIVE) native/native.h build/ports_gen.inc build/cycles_gen.inc build/build_id.h mdrt
+	@mkdir -p build
+	$(CC) $(CFLAGS) -O2 $(CYCLEFLAGS) -Isrc -Ibuild -Inative -I$(MDRT)/include $(shell pkg-config --cflags sdl2 2>/dev/null) \
 	    -o $@ $(SRC) $(NATIVE) $(MDRTLIBS) $(SDLLIBS) -lm $(CXXLIB) $(NETLIB)
 # the build's identity, which netplay's peers compare (the same code on both), the commit (its hash,
 # whatever tags it has, so a build from the tag agrees with the download), "-dirty" with changes
@@ -94,9 +99,9 @@ linux:
 	tools/build_linux.sh
 golden-cross: linux
 	$(PY) tools/golden.py check --bin build/linux-x64/aliensoldier
-build/ubsan/aliensoldier: $(SRC) $(HDR) $(NATIVE) native/native.h build/ports_gen.inc build/build_id.h mdrt
+build/ubsan/aliensoldier: $(SRC) $(HDR) $(NATIVE) native/native.h build/ports_gen.inc build/cycles_gen.inc build/build_id.h mdrt
 	@mkdir -p build/ubsan
-	$(CC) $(CFLAGS) -O2 -fsanitize=undefined -fno-sanitize-recover=undefined -Isrc -Ibuild -Inative -I$(MDRT)/include \
+	$(CC) $(CFLAGS) -O2 $(CYCLEFLAGS) -fsanitize=undefined -fno-sanitize-recover=undefined -Isrc -Ibuild -Inative -I$(MDRT)/include \
 	    $(shell pkg-config --cflags sdl2 2>/dev/null) -o $@ $(SRC) $(NATIVE) $(MDRTLIBS) $(SDLLIBS) -lm $(CXXLIB) $(NETLIB)
 golden-ubsan: build/ubsan/aliensoldier
 	$(PY) tools/golden.py check --bin build/ubsan/aliensoldier

@@ -7,6 +7,7 @@
  * flag at $1FFD, before it writes the chip) the player runs on meanwhile, as beside a real 68k.
  * The runtime's sound tick runs the player through the rest of the frame. */
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 #include "game.h"
 #include "hal.h"
@@ -16,7 +17,7 @@
 mdrt *native_m;
 static uint16_t sr = 0x2700;            /* the 68k's status register, its interrupt mask */
 static uint64_t frame_base;             /* the player's master clock at this frame's start */
-static uint32_t t_bus;                  /* master clocks of the game's Z80 bus accesses this frame */
+static uint32_t t_bus;                  /* master clocks of the game's Z80 bus accesses since the frame's last routine began (the YM2612 writes' spacing) */
 static int at_main;                     /* in MainLoop's wait */
 static long handshakes;                 /* (this session's, not in a state) */
 
@@ -142,27 +143,70 @@ uint16_t io_read16(uint32_t addr) { return io16(addr); }
 uint32_t io_read32(uint32_t addr) { return (uint32_t)io16(addr) << 16 | io16(addr + 2); }
 void tmss_write(uint32_t v) { (void)v; }                                 /* (no TMSS, the VDP is unlocked) */
 
+static int vblank_pending;              /* the frame ended while level 6 was masked */
+static int vblank_depth;                /* vertical blanks being served (one inside another, a lag frame) */
+
+static void vblank_interrupt(void);
+
 uint16_t cpu_get_sr(void) { return sr; }
-void cpu_set_sr(uint16_t v) { sr = v; }
+void cpu_set_sr(uint16_t v)
+{
+    sr = v;
+    if (vblank_pending && (sr & 0x700) < 0x600) { vblank_pending = 0; vblank_interrupt(); }
+}
 
 /* a busy loop, the time it takes (dbf, ~10 cycles a turn) */
-void cpu_spin(uint32_t loops) { mdrt_charge(native_m, loops * 10); }
+void cpu_spin(uint32_t loops) { cpu_charge(loops * 10); }
 
-/* the frame's end, the handshake, then the next frame's vertical blank interrupt */
-void hal_wait_vblank(void)
+/* a routine's 68k cycles (native/cycles.c). When they reach the frame's end the vertical blank
+ * interrupt comes now, inside whatever runs (the frame's logic, it goes on after, a lag frame,
+ * a background job, the frame is served from inside it), the cycles left over into the next
+ * frame, while level 6 is masked it waits for the mask to drop. */
+static uint32_t overrun;                /* the cycles the logic ran past the frame (the trace) */
+void cpu_charge(uint32_t cycles)
 {
-    uint32_t len = mdrt_frame_mclks(native_m), end = now();
-    int main_wait = at_main;
-    at_main = 0;
+    while (cycles) {
+        uint32_t left = (mdrt_frame_mclks(native_m) - mdrt_now(native_m)) / 7;
+        if (!mdrt_charge(native_m, cycles)) return;
+        cycles = cycles > left ? cycles - left : 0;
+        if (vblank_depth >= 4) return;
+        overrun = cycles;
+        vblank_interrupt();                               /* (masked, the frame passes, the interrupt waits) */
+    }
+}
+
+/* the frame's end, the picture shown, the runtime's handshake, then this frame's vertical blank
+ * interrupt (its short path when the last one's logic is still running, v_frameReady) */
+static void vblank_interrupt(void)
+{
+    uint32_t len = mdrt_frame_mclks(native_m);
     if (mdrt_wait_vblank(native_m)) native_quit();
     handshakes++;
     run_to(frame_base + len);                             /* (if the runtime's tick has not) */
     frame_base += len;
-    t_bus = end > len ? end - len : 0;                    /* (the game's writes ran past the frame) */
+    t_bus = 0;                                            /* (the routines' cycles carry the clock, cpu_charge) */
     z80_player_frame();
     native_frame_done(native_frames());
-    if (mdrt_vdp_reg(vdp(), 1) & 0x20) VBlank();
+    static int trace = -1;
+    if (trace < 0) trace = getenv("ALIENSOLDIER_TRACE") != NULL;
+    vblank_depth++;
+    if (!(mdrt_vdp_reg(vdp(), 1) & 0x20)) {}
+    else if ((sr & 0x700) >= 0x600) vblank_pending = 1;  /* (level 6 masked, served when the mask drops) */
+    else {
+        if (trace && !rd8(v_frameReady)) fprintf(stderr, "frame %ld: lag (the logic runs %u cycles into this frame)\n", native_frames(), (unsigned)overrun);
+        VBlank();
+    }
+    overrun = 0;
+    vblank_depth--;
     mdrt_vblank_end(native_m);
+}
+
+/* MainLoop's wait for the frame's end */
+void hal_wait_vblank(void)
+{
+    int main_wait = at_main;
+    at_main = 0;
+    vblank_interrupt();
     native_script_reset();                                /* (alone, a script's RESET, as a session's host's) */
     native_net_wait(main_wait);                           /* (netplay, a rollback goes on from MainLoop, a reset from power on) */
     native_states_wait(main_wait);                        /* (a state saved or loaded, state.c) */
