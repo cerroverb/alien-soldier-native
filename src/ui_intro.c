@@ -634,9 +634,12 @@ void Intro(void)
  * into the palette and its copy, the list's end, and (*copy) the copy's. */
 uint32_t LoadColours(uint32_t list, uint32_t *copy)
 {
+    /* charged by instruction (the 68000's times, 80, 34 a colour), the median was 620, a short
+     * list's (a 64-colour list is 2,276) */
     uint16_t at = (uint16_t)(v_palette + bus_rd8(list));
     uint16_t n = bus_rd8(list + 1);
     list += 2;
+    cpu_charge_insn(80 + (n + 1u) * 34 + 4 + 16);
     do {
         wr16(at, bus_rd16(list));
         wr16((uint16_t)(at + 0x80), bus_rd16(list));
