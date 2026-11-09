@@ -514,30 +514,43 @@ void SoundCmdFadeOut(void)
  * reach silence stop, after the last step, everything stops. */
 void SoundFadeOut(void)
 {
-    if (!rd8(v_sndFadeSteps)) return;
+    /* charged by instruction (the 68000's times, the callees' time theirs), the median, 42, was
+     * the no-fade path, a fade's step is several hundred (rush0's frame 935, 924 on the oracle) */
+    if (!rd8(v_sndFadeSteps)) { cpu_charge_insn(4 + 12 + 10 + 16); return; }
     if (rd8(v_sndFadeDelay)) {
+        cpu_charge_insn(4 + 12 + 8 + 12 + 8 + 16 + 16);
         wr8(v_sndFadeDelay, (uint8_t)(rd8(v_sndFadeDelay) - 1));
         return;
     }
     wr8(v_sndFadeSteps, (uint8_t)(rd8(v_sndFadeSteps) - 1));
     if (!rd8(v_sndFadeSteps)) {
+        /* the stop, SoundYm's call, the $E4 longs cleared, SoundKeyOffAll's call, the branch on to
+         * the PSG's silence (that part's time, sound_stop_all's callees') */
+        cpu_charge_insn(4 + 12 + 8 + 12 + 10 + 16 + 10 + 4 + 4 + 18 + 8 + 8 + 0xE4 * (20 + 10) - 10 + 14 + 16 + 18 + 10);
         sound_stop_all();
         return;
     }
     wr8(v_sndFadeDelay, 3);
+    uint32_t c = 4 + 12 + 8 + 12 + 10 + 16 + 12 + 16 + 8 + 4;
     uint16_t t = T_FM1;
     for (int i = 0; i < 6; i++, t += TRACK_SIZE) {
-        if (!playing(t)) continue;
+        c += 8 + 12 + (i < 5 ? 10 : 14);                  /* tst.b, adda.w, dbf */
+        if (!playing(t)) { c += 10; continue; }
         tr8w(t, TR_VOLUME, (uint8_t)(tr8(t, TR_VOLUME) + 1));
-        if (tr8(t, TR_VOLUME) & 0x80) clr8(t, TB_PLAYING);
-        else SoundFmVolume(t);
+        c += 8 + 16;
+        if (tr8(t, TR_VOLUME) & 0x80) { c += 8 + 16 + 10; clr8(t, TB_PLAYING); }
+        else { cpu_charge_insn(c + 10 + 18); c = 0; SoundFmVolume(t); }
     }
+    c += 4;
     for (int i = 0; i < 3; i++, t += TRACK_SIZE) {
-        if (!playing(t)) continue;
+        c += 8 + 12 + (i < 2 ? 10 : 14);
+        if (!playing(t)) { c += 10; continue; }
         tr8w(t, TR_VOLUME, (uint8_t)(tr8(t, TR_VOLUME) + 1));
-        if (tr8(t, TR_VOLUME) >= 0x10) clr8(t, TB_PLAYING);
-        else SoundPsgSetVolume(t, tr8(t, TR_VOLUME));
+        c += 8 + 16 + 16;
+        if (tr8(t, TR_VOLUME) >= 0x10) { c += 8 + 16 + 10; clr8(t, TB_PLAYING); }
+        else { cpu_charge_insn(c + 10 + 12 + 18); c = 0; SoundPsgSetVolume(t, tr8(t, TR_VOLUME)); }
     }
+    cpu_charge_insn(c + 16);
 }
 
 /* the music's FM and PSG tracks quieter by v_sndDuckFm and v_sndDuckPsg (an FM track whose

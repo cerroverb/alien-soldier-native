@@ -26,6 +26,7 @@ def main():
     ap.add_argument('--no-calls', action='store_true', help='do not log nested calls')
     ap.add_argument('--poke', default='', help='RAM words to write: "FRAME:ADDR=VAL,...;FRAME:..." (hex)')
     ap.add_argument('--hold', default='', help='RAM words written before every frame: "ADDR=VAL,..." (hex)')
+    ap.add_argument('--hold-if', default='', help='as --hold while the word at WADDR is WVAL: "WADDR=WVAL:ADDR=VAL,..." (hex; the native game\'s --hold-if)')
     ap.add_argument('--max-log', type=int, default=128, help='MB of call log per record; a longer capture is dropped (memory)')
     ap.add_argument('--spread', action='store_true', help='capture call numbers 1,2,3,4,6,8,12,16,... of each routine instead of the first N')
     ap.add_argument('--novel', action='store_true', help='capture every call, keep those that run an instruction or a branch direction no kept record of the routine ran')
@@ -58,12 +59,17 @@ def main():
     script = Player(a.script)
     pokes = parse_pokes(a.poke)
     hold = parse_hold(a.hold)
+    hold_if = []
+    if a.hold_if:
+        cond, rest = a.hold_if.split(':', 1)
+        wa, wv = (int(x, 16) for x in cond.split('='))
+        hold_if = [(wa, wv, ad, v) for ad, v in parse_hold(rest)]
     for f in range(a.frames):
         if a.from_frame and f == a.from_frame:
             for fn in fns:
                 o.bp(fn)
         script.at(o, f)
-        for ad, v in list(pokes.get(f, ())) + list(hold):
+        for ad, v in list(pokes.get(f, ())) + list(hold) + [(ad, v) for wa, wv, ad, v in hold_if if o.peek_w(wa) == wv]:
             if o.peek_w(ad) != v:
                 o.lib.oracle_capture_taint()           # an open record would not replay
             o.poke_w(ad, v)

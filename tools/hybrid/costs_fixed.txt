@@ -53,6 +53,7 @@
 0823D6 42   SoundDacTrack    x = the note read when the timer runs out (294 + 3,443), 492 cycles
 082674 63   SoundModulate    x = past the wait (443 + 169, 24 cycles), a step (859 more, 123)
 082A1A 84   SoundPlayRequest x = an effect started (592 + 1,650, 4,880 a channel, 236, 697 each), a voice (6,808, 973)
+0833BC 0    SoundFadeOut     all of it in the C by instruction (the 68000's times, the median, 42, was the no-fade path)
 08342A 0    SoundTempo       all of it in the C by instruction (the 68000's times, the median was 62, 38 without a tempo)
 082552 0    SoundFmTrack     all of it in the C by instruction (the 68000's times, the median was 302, the paths 58, 128, 178, 300)
 082324 0    SoundDriver      all of it in the C by instruction (the 68000's times, the median was 1,136)
