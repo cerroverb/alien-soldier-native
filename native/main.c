@@ -170,10 +170,10 @@ static long script_reset = -1;          /* alone, the frame a script's RESET was
 static void script_source(void *user, uint16_t b[2])
 {
     (void)user;
-    long frame = native_frames();
+    long frame = native_frames() + 1;                    /* (the handshake sets the coming frame's pads, its vertical blank reads them, as the oracle's script's frame N is read by frame N's) */
     b[0] = script_buttons(0, frame);
     b[1] = script_buttons(1, frame);
-    if (b[0] & MDRT_NET_RESET_BIT) script_reset = frame + 1;   /* (the buttons are the next frame's) */
+    if (b[0] & MDRT_NET_RESET_BIT) script_reset = frame;
     b[0] &= (uint16_t)~MDRT_NET_RESET_BIT;               /* (no pad's button) */
 }
 
