@@ -1380,14 +1380,15 @@ int16_t Force1PlayerSide(uint16_t obj, uint16_t *dist, uint16_t *dx)
     return (int16_t)*dx < 0 ? 1 : -1;
 }
 
-/* $056036. The facing from the player's side, $100 when it is to the right. */
-void Force1FacePlayer(uint16_t obj)
+/* $056036. The facing from the player's side, $100 when it is to the right, d0 the distance. */
+uint16_t Force1FacePlayer(uint16_t obj)
 {
     uint16_t d1, d2;
     uint32_t d3;
-    PlayerDistance(obj, &d1, &d2, &d3);
+    uint16_t d0 = PlayerDistance(obj, &d1, &d2, &d3);
     setw(obj, 0x54, 0);
     if ((int16_t)d1 >= 0) setw(obj, 0x54, 0x100);
+    return d0;
 }
 
 /* $05604C. The frame, the script, the parts' angles from the tweened values, the metasprite on
