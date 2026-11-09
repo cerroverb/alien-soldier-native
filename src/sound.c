@@ -1087,9 +1087,11 @@ void SoundSetDuration(uint16_t t, uint8_t n)
  * the note fill, the envelopes and the modulation start again. */
 void SoundNoteStart(uint16_t t, uint32_t data)
 {
+    /* charged by instruction (the 68000's times), the median, 276, was the modulated note's */
     wr32((uint16_t)(t + TR_DATA), data);
     tr8w(t, TR_TIMER, tr8(t, TR_DURATION));
-    if (flags(t) & TF_TIE) return;
+    if (flags(t) & TF_TIE) { cpu_charge_insn(16 + 20 + 12 + 10 + 16); return; }
+    cpu_charge_insn(16 + 20 + 12 + 8 + 20 + 48 + 16 + (tr8(t, TR_ENVELOPE) & 0x80 ? 8 + 16 + 48 + 8 + 8 + 12 + 16 : 10) + 16);
     tr8w(t, TR_FILL, tr8(t, TR_FILL_START));
     tr8w(t, TR_VOL_POS, 0);
     tr8w(t, TR_ENV_POS, 0);
@@ -1279,37 +1281,67 @@ void SoundFmTrack(uint16_t t)
  * duration (else the last one). Returns 1 when a command stopped the track. */
 int SoundFmNextNote(uint16_t t)
 {
+    /* charged by instruction (the 68000's times, the callees' time theirs, SoundNoteStart's
+     * though it is reached by bra.w), the median, 158, was the oracle's own time with
+     * SoundNoteStart's in it */
     uint32_t data = rd32((uint16_t)(t + TR_DATA));
     clr8(t, TB_REST);
+    cpu_charge_insn(16 + 16);
     uint8_t b;
-    while ((b = next(&data)) >= 0xE0)
+    for (;;) {
+        b = next(&data);
+        if (b < 0xE0) break;
+        cpu_charge_insn(4 + 8 + 8 + 8 + 18);
         if (SoundCommand(t, b, &data)) return 1;
+        cpu_charge_insn(10);
+    }
+    cpu_charge_insn(4 + 8 + 8 + 10 + 18);
     SoundNoteOff(t);
     if (b & 0x80) {
+        cpu_charge_insn(4 + 8 + 18);
         SoundFmNote(t, b, data);
         b = next(&data);
         if (b & 0x80) {
+            cpu_charge_insn(8 + 8 + 8 + 10);
             SoundNoteStart(t, data - 1);
             return 0;
         }
-    }
+        cpu_charge_insn(8 + 10 + 18);
+    } else cpu_charge_insn(4 + 10 + 18);
     SoundSetDuration(t, b);
+    cpu_charge_insn(10);
     SoundNoteStart(t, data);
     return 0;
 }
 
 /* $0825B2. A note's FM frequency (block and number) from its octave and key, transposed, $80 a
  * rest (and the note starts there). */
+/* the 68000's time of divu.w as the oracle's core counts it (m68kops.h UseDivuCycles), 76 and,
+ * a quotient bit at a time, 0, 2 or 4 more */
+static uint32_t divu_cycles(uint32_t dst, uint16_t divisor)
+{
+    uint32_t c = 76, src = (uint32_t)divisor << 16;
+    for (int i = 0; i < 15; i++) {
+        if ((int32_t)dst < 0) { dst <<= 1; dst -= src; }
+        else { dst <<= 1; c += 4; if (dst >= src) { dst -= src; c -= 2; } }
+    }
+    return c;
+}
+
 void SoundFmNote(uint16_t t, uint8_t note, uint32_t data)
 {
+    /* charged by instruction (the 68000's times, divu as the oracle counts it), a rest runs on
+     * into SoundNoteStart (its time charged there) */
     uint8_t n = (uint8_t)(note - 0x80);
     if (!n) {
+        cpu_charge_insn(8 + 10 + 16 + 16);
         set8(t, TB_REST);
         wr16((uint16_t)(t + TR_FREQ), 0);
         SoundNoteStart(t, data);
         return;
     }
     n = (uint8_t)(n + tr8(t, TR_TRANSPOSE)) & 0x7F;
+    cpu_charge_insn(8 + 8 + 12 + 16 + 4 + divu_cycles(n, 12) + 4 + 8 + 8 + 14 + 4 + 8 + 4 + 28 + 4 + 12 + 16);
     wr16((uint16_t)(t + TR_FREQ), (uint16_t)(rom16(FM_FREQS + 2u * (n % 12)) | (n / 12 & 7) << 11));
 }
 
@@ -1472,16 +1504,32 @@ void SoundLoadVoice(uint16_t t, uint16_t voice, uint32_t table)
  * it was), unless taken or the volume is past 127. */
 void SoundFmVolume(uint16_t t)
 {
-    if (flags(t) & TF_TAKEN) return;
-    uint32_t v = voice_at(voices(t), tr8(t, TR_VOICE)) + 21;
+    /* charged by instruction (the 68000's times, the voice's offset is a loop, 18 a voice, the
+     * callees' time theirs), the median, 460, was one voice's */
+    if (flags(t) & TF_TAKEN) { cpu_charge_insn(12 + 10 + 16); return; }
+    uint32_t c = 12 + 8 + 4 + 12 + 16 + 12;
+    uint8_t group = rd8(v_sndGroup);
+    c += !group ? 10 : 8 + 16 + 12 + (group & 0x80 ? 10 : 8 + 16);
+    uint8_t voice = tr8(t, TR_VOICE);
+    c += 4 + (!voice ? 10 : 8 + 8 + voice * (8u + 10) + 4);
+    uint32_t v = voice_at(voices(t), voice) + 21;
     uint8_t carriers = rom8(CARRIERS + (tr8(t, TR_ALGORITHM) & 7)), volume = tr8(t, TR_VOLUME);
-    if (volume & 0x80) return;
+    c += 12 + 8 + 12 + 8 + 14 + 12;
+    if (volume & 0x80) { cpu_charge_insn(c + 10 + 16); return; }
+    c += 8 + 4;
     for (int i = 0; i < 4; i++) {
         uint8_t reg = rom8(TL_REGS + (uint32_t)i), tl = bus_rd8(v + (uint32_t)i);
         int carrier = carriers & 1;
         carriers >>= 1;
-        if (carrier && tl + volume < 0x100) SoundYmChannel(t, reg, (uint8_t)(tl + volume));
+        c += 8 + 8 + 8 + (i < 3 ? 10 : 14);
+        if (!carrier) { c += 10; continue; }
+        c += 8 + 4;
+        if (tl + volume >= 0x100) { c += 10; continue; }
+        cpu_charge_insn(c + 8 + 18);
+        c = 0;
+        SoundYmChannel(t, reg, (uint8_t)(tl + volume));
     }
+    cpu_charge_insn(c + 16);
 }
 
 /* ---- PSG tracks ------------------------------------------------------------------------------- */

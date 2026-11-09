@@ -98,6 +98,11 @@ class Model:
             syms['Logos']: lambda ram, regs: 12 + 8 + 16 + 10 + 20 * 7 + 18 + 32,
             syms['LogosState']: lambda ram, regs: 50,
             syms['SoundFadeOut']: self.fade_out,
+            # (charged by instruction in the native, the evaluator keeps their medians)
+            syms['SoundFmNextNote']: lambda ram, regs: 158,
+            syms['SoundFmNote']: lambda ram, regs: 294,
+            syms['SoundNoteStart']: lambda ram, regs: 276,
+            syms['SoundFmVolume']: lambda ram, regs: 460,
             syms['OffsetTiles']: self.offset_tiles,
             syms['RebaseTiles']: lambda ram, regs: (lambda c: c + c // 64)(((regs[7] & 0xFFFF) + 1) * (4 + 16 * 38 + 4 + 10) + 4 + 16),
             syms['SoundDriver']: self.sound_driver,
