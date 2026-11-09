@@ -94,11 +94,18 @@ int FreeOrSpareSlot(uint16_t *slot, uint16_t *type)
 /* $01C288. Every object of the 61 from $C620 cleared but types `keep` and `keep2`. */
 void ClearObjectsBut(uint16_t keep, uint16_t keep2)
 {
-    uint16_t a = 0xC620, t = 0;
-    for (int n = 60; n >= 0; n--, a = (uint16_t)(a + 0x60)) {
+    ClearSlotsBut(0xC620, keep, keep2, 0, 60);
+}
+
+/* $01C290. `count`+1 slots from `slot` on filled with `fill`, but those of types `keep` and
+ * `keep2` and the empty ones. */
+void ClearSlotsBut(uint16_t slot, uint16_t keep, uint16_t keep2, uint32_t fill, uint16_t count)
+{
+    uint16_t a = slot, t = 0;
+    for (int n = count; n >= 0; n--, a = (uint16_t)(a + 0x60)) {
         t = rd16(a);
         if (!t || t == keep || t == keep2) continue;
-        for (int i = 0; i < 0x60; i += 4) wr32((uint16_t)(a + i), 0);
+        for (int i = 0; i < 0x60; i += 4) wr32((uint16_t)(a + i), fill);
     }
     reg_d2 = (reg_d2 & 0xFFFF0000u) | t;   /* d2.w, the last slot's type */
 }

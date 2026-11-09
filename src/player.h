@@ -160,6 +160,7 @@ int FreeSlotC680(uint16_t *slot, uint16_t *type);                    /* $01C014 
 int FreeSlotDB20(uint16_t *slot, uint16_t *type);                    /* $01C028 -> Z, a0, d0.w */
 int FreeOrSpareSlot(uint16_t *slot, uint16_t *type);                 /* $01C304 -> Z, a0, d0.w */
 void ClearObjectsBut(uint16_t keep, uint16_t keep2);                 /* $01C288 d0.w, d1.w */
+void ClearSlotsBut(uint16_t slot, uint16_t keep, uint16_t keep2, uint32_t fill, uint16_t count);   /* $01C290 a0, d0.w, d1.w, d3, d7.w */
 void ClearSlotAt(uint16_t slot);                                     /* $01C398 a0 */
 void ClearStageObjects(void);                                        /* $01B746 */
 void ObjectsHarmless(void);                                          /* $01B980 */
