@@ -42,8 +42,8 @@ static void JointsSet(uint32_t layout, uint16_t joints)
 }
 
 /* (loc_35614, reached by jmp) Plane B's camera kept to x -$150..$7F and y $E0..$1CF (or y
- * under -$30), off them its x goes to -$150. */
-static void CamBClamp(void)
+ * under -$30), off them its x goes to -$150. Shared with stage 6's boss (enemies_stomper.c). */
+void CamBClamp(void)
 {
     uint16_t x = rd16(v_camBX), y = rd16(v_camBY);
     if ((int16_t)x < 0) {

@@ -2824,6 +2824,148 @@
 0348CC AnglesSet
 0348DC AnglesStep
 
+# ---- the two-footed boss of stage 0 and the attract demo
+0374C6 Biped                 # type $30, the table at $3750E from $37542, its poses tween the angles at $9400
+037542 BipedClear
+037558 BipedBuild
+0375E4 BipedIntroWait
+0375FE BipedIntroMessage
+037648 BipedSway             # state $24, which nothing sets
+037680 BipedStand
+0376D0 BipedChoose
+037788 BipedTired
+0377CA BipedStepPoseA
+0377F6 BipedStepA
+037892 BipedStepPoseB
+0378BE BipedStepB
+03795A BipedStepStart
+037982 BipedStomp
+0379AA BipedCrouch
+037A04 BipedJump
+037A60 BipedLand
+037A94 BipedCrouch2
+037AE2 BipedLeap
+037B80 BipedSlide
+037BEE BipedLunge
+037C5E BipedLungeEnd
+037C8C BipedCrouch3
+037CAA BipedThrowPose
+037CD6 BipedThrow
+037D9A BipedDie
+037E00 BipedDeathFlash
+037E2A BipedDeathPose
+037E6C BipedFade
+037E8C BipedUpdateBlink
+037EB0 BipedUpdate
+037EB8 BipedBlink
+037ED2 BipedStateFoot
+037EDC BipedStateFoot2
+037F26 BipedDebris
+037F78 BipedTint
+037F7E BipedFace
+037FA0 BipedFaceSet
+037FEC BipedBall
+0380A4 BipedBallRun          # type $158
+03811A BipedPose             # a1, a sequence of (hold.b, frames.b, pose offset.w), $80 xx a sound, $FFFF a loop, $FFFE the end
+0382BC BipedTween
+0382F8 BipedSwapLegs
+
+# ---- stage 6's stomping boss, its shells and pieces
+038518 Stomper               # type $B4, the table at $38576 from $3859C, its poses tween the six angles at $9400
+0385A4 StomperClear
+0385CA StomperBuild
+0386EE StomperWalk           # states 4 and $20
+03878A StomperStep           # state 6
+038844 StomperStep2          # states 8 and $1C
+038932 StomperFire           # state $1E, never ran
+0389CA StomperRiseStart
+0389DC StomperRise
+0389F4 StomperDrop
+038A1E StomperRoar
+038A8C StomperRoarWait
+038AB0 StomperIntro
+038B5C StomperDie
+038BA6 StomperCamB
+038BC0 StomperDeathDebris
+038C66 StomperDeathFade
+038CBE StomperFadeOut
+038CD2 StomperGone
+038CEA StomperTint
+038CF4 StomperGlow
+038D1C StomperLanded
+038D4C StomperSprites
+038E08 StomperUpdate
+038E1C StomperShot
+038EA2 StomperShell          # type $138
+03902C StomperBurst          # never ran
+03909A StomperSmoke          # never ran
+0390F0 StomperPiece          # type $B8
+0391CC StomperPose           # a1, a sequence of (hold.b, frames.b, pose offset.w), $FFFF a loop, $FFFE the end
+03923E StomperAngles
+0392B0 StomperTween
+0392C6 StomperAnglesSet
+0393A6 StomperLayoutRow
+0393BE StomperChunks
+
+# ---- stage 2's ring of orbs
+033F30 OrbRing               # type $190, eight orbs (types $10 from $C680) on a spinning, tilting ring, the table at $34184
+033F56 OrbRingSound
+033F84 OrbRingDeath
+034028 OrbRingHit
+034040 OrbRingSpin
+0340B0 OrbRingBob
+0340DA OrbRingPlace
+034178 OrbRingState
+034198 OrbRingInit
+034270 OrbRingNone
+034274 OrbRingStart
+03429E OrbRingArrive
+0342BE OrbRingTilt
+0342D6 OrbRingWait
+0342F6 OrbRingFire
+034340 OrbRingSlow
+03439C OrbRingPause
+0343AA OrbRingSpeedUp
+
+# ---- stage 2's boss with the flail
+0394D8 Flail                 # type $F4, the table at $39522 from $3954C, its poses tween the fifteen angles at $9400
+03954C FlailClear
+039572 FlailBuild
+0396D2 FlailWalkIn
+039720 FlailIntro
+039758 FlailIntroMessage
+0397C4 FlailDie
+03987C FlailDeathFlash
+03989E FlailFade
+0398B4 FlailGone
+0398FE FlailIdle             # state $A, the choice
+0399A8 FlailTired
+0399E8 FlailWalk
+039A6A FlailJumpStart
+039A8A FlailCrouch
+039ABE FlailJump
+039B04 FlailCrouchPose
+039B38 FlailWindUp
+039B70 FlailDash
+039C4C FlailSpin
+039CAE FlailSpinEnd
+039D02 FlailLeapPose
+039D44 FlailLeap
+039DEA FlailLand
+039E20 FlailWalkPose
+039E5A FlailUpdateAim
+039E5E FlailUpdate
+039E76 FlailFace
+039E90 FlailFlipLeft
+039EC0 FlailPriority
+039F20 FlailBlink
+039F3A FlailCamB
+039FF6 FlailAimBack
+03A010 FlailHead
+03A122 FlailDebris
+03A172 FlailPose             # a1, a sequence of (hold.b, frames.b, pose offset.w), $FFFF a loop, $FFFE the end, $3A2E6 is one (data)
+03A2CC FlailTween
+
 # ---- work RAM
 FFF700 v_dmaCommand          # a DMA's command, written out from here as two words
 FFF704 v_frameReady          # set at the reset's end

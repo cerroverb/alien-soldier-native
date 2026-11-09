@@ -8,6 +8,7 @@
 /* ---- the jumps through the state tables (bosses_common.c) ---- */
 void BossState(uint16_t obj, uint32_t table, uint32_t base);         /* (a helper, word offsets from base) */
 void BossStateRel(uint16_t obj, uint32_t table);                     /* (a helper, each entry from itself) */
+void CamBClamp(void);                                                /* (loc_35614, reached by jmp, bosses_tiger.c) */
 
 /* ---- the Caterpillar (bosses_caterpillar.c) ---- */
 void Caterpillar(uint16_t obj);                                      /* $03D0AE a5 */
