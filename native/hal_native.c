@@ -143,12 +143,27 @@ void vdp_data(uint16_t v) { mdrt_vdp_data16(vdp(), v); }
 void vdp_data32(uint32_t v) { mdrt_vdp_data32(vdp(), v); }
 
 void psg_write(uint8_t v) { mdrt_psg_port(native_m, now(), v); }
-uint8_t ym_read8(uint16_t off) { (void)off; return 0; }                  /* never busy */
+/* The YM2612 is busy for 32 of its cycles (42 master clocks each) after a data write, from the
+ * write rounded up to its cycle (the oracle's sound.c). The driver polls the flag before each
+ * write (tst.b (a0), bmi.s), a poll while busy takes the 68k to the flag's clearing. */
+#define YM_CYCLE 42
+static uint64_t ym_busy_until;
+uint8_t ym_read8(uint16_t off)
+{
+    (void)off;
+    uint64_t t = frame_base + mdrt_now(native_m);
+    if (t < ym_busy_until) cpu_charge((uint32_t)((ym_busy_until - t + 6) / 7));
+    return 0;
+}
 void ym_write8(uint16_t off, uint8_t v)
 {
     z80_now();
     mdrt_ym_write(native_m, now(), off & 3, v);
-    if (off & 1) z80_player_ym_busy(frame_base + now());   /* (the player polls the busy flag) */
+    if (off & 1) {
+        uint64_t t = frame_base + mdrt_now(native_m);
+        ym_busy_until = (t + YM_CYCLE - 1) / YM_CYCLE * YM_CYCLE + 32 * YM_CYCLE;
+        z80_player_ym_busy(frame_base + now());           /* (the player polls the busy flag) */
+    }
     t_bus += (off & 1) ? YM_DATA_TIME - BUS_ACCESS : YM_ADDRESS_TIME - BUS_ACCESS;
 }
 
