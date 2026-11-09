@@ -1635,6 +1635,11 @@ void Force1Blade(uint16_t obj)
 /* $056924. The blade's six parts on screen, mirrored by d3. */
 void Force1BladeDraw(uint16_t obj, uint16_t flip)
 {
+    /* charged by instruction (moveq, jmp MetaUpdateD3), MetaUpdateD3 has no cost of its own (its
+     * time this routine's on the oracle), and the helpers it shares with MetaPlaceFrom and
+     * MetaScreen charge their own copies of its loops, 16 cycles short of its, the median was
+     * 2,950, and with those charges on top it counted the work twice */
+    cpu_charge_insn(4 + 12 + 16);
     MetaUpdateD3(obj, 4, flip);
 }
 

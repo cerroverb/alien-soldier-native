@@ -92,13 +92,19 @@ void RunObjects(void)
  * (v_spawnList, none while it is negative or v_camDX is). */
 void SpawnObjects(void)
 {
+    /* charged by instruction (the 68000's times, SpawnObject's time its own), 42 with no list,
+     * 62 moving back, else 118 and 72 a spawn, the median was 118 */
     uint32_t entry = rd32(v_spawnList);
-    if ((int32_t)entry < 0) return;
-    if ((int16_t)rd16(v_camDX) < 0) return;
+    if ((int32_t)entry < 0) { cpu_charge_insn(16 + 10 + 16); return; }
+    if ((int16_t)rd16(v_camDX) < 0) { cpu_charge_insn(16 + 8 + 12 + 10 + 16); return; }
+    cpu_charge_insn(16 + 8 + 12 + 8 + 4);
     while ((int16_t)(rd16(v_camX) + 0x140) >= (int16_t)bus_rd16(entry)) {
+        cpu_charge_insn(12 + 8 + 8 + 8 + 18);
         SpawnObject(entry);
+        cpu_charge_insn(8 + 10);
         entry += SPAWN_END;
     }
+    cpu_charge_insn(12 + 8 + 8 + 10 + 16 + 16);
     wr32(v_spawnList, entry);
 }
 

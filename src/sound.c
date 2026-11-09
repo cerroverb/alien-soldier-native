@@ -1129,15 +1129,17 @@ int SoundNoteFill(uint16_t t)
  * `steps`, then delta turns round. */
 void SoundModulate(uint16_t t)
 {
-    if (!(tr8(t, TR_ENVELOPE) & 0x80)) return;
+    /* charged by instruction (the 68000's times), 42 off, 76 waiting, 86 between steps, 180 at
+     * the turn, 214 a step, the fit was 63, 24 more past the wait and 123 on a step */
+    if (!(tr8(t, TR_ENVELOPE) & 0x80)) { cpu_charge_insn(42); return; }
     if (tr8(t, TR_MOD_WAIT)) {
+        cpu_charge_insn(76);
         tr8w(t, TR_MOD_WAIT, (uint8_t)(tr8(t, TR_MOD_WAIT) - 1));
         return;
     }
-    cpu_charge(24);                                       /* (the oracle, 443 master clocks, 169 more past the wait, 859 more on a step) */
     tr8w(t, TR_MOD_SPEED, (uint8_t)(tr8(t, TR_MOD_SPEED) - 1));
-    if (tr8(t, TR_MOD_SPEED)) return;
-    cpu_charge(123);
+    if (tr8(t, TR_MOD_SPEED)) { cpu_charge_insn(86); return; }
+    cpu_charge_insn(tr8(t, TR_MOD_STEPS) ? 214 : 180);
     uint32_t mod = rd32((uint16_t)(t + TR_MOD_DATA));
     tr8w(t, TR_MOD_SPEED, bus_rd8(mod + 1));
     if (!tr8(t, TR_MOD_STEPS)) {
@@ -1461,10 +1463,14 @@ void SoundPan3Start(uint16_t t) { SoundPanRestart(t); }
 /* $08280A. Each frame, modes 2 and 3 step the animation. */
 void SoundPanStep(uint16_t t)
 {
+    /* charged by instruction (the 68000's times, the step reached by the jmp its own), 22 to the
+     * rest's rts, 58 to the jmp, the median was 58 */
     if (flags(t) & TF_REST) {
+        cpu_charge_insn(12 + 10);
         SoundPan0Step(t);
         return;
     }
+    cpu_charge_insn(12 + 8 + 4 + 12 + 8 + 14);
     uint8_t mode = tr8(t, TR_PAN_MODE);
     switch (mode) {
     case 0: SoundPan0Step(t); return;
@@ -1481,8 +1487,17 @@ void SoundPan0Step(uint16_t t) { (void)t; }
 void SoundPan1Step(uint16_t t) { (void)t; }
 
 /* $082820, $082822 */
-void SoundPan2Step(uint16_t t) { pan_step(t); }
-void SoundPan3Step(uint16_t t) { pan_step(t); }
+/* SoundPan2Step's and SoundPan3Step's own time (the 68000's times, from bra.s to rts, SoundWritePan's
+ * its own), 200 between steps, 264 a step, 302 one that starts again, 116 one held at the end */
+static uint32_t pan_step_cycles(uint16_t t)
+{
+    if (tr8(t, TR_PAN_TIMER) != tr8(t, TR_PAN_RATE)) return 200;
+    if ((int8_t)(tr8(t, TR_PAN_LIMIT) - tr8(t, TR_PAN_POS)) >= 0) return 264;
+    return tr8(t, TR_PAN_MODE) == 2 ? 116 : 302;
+}
+
+void SoundPan2Step(uint16_t t) { cpu_charge_insn(pan_step_cycles(t)); pan_step(t); }
+void SoundPan3Step(uint16_t t) { cpu_charge_insn(pan_step_cycles(t)); pan_step(t); }
 
 /* The voice table the track's voice numbers index, the song's, an effect's own, or the special
  * effects'. */

@@ -14,24 +14,53 @@ static void set_colour(uint16_t at, uint16_t c)
 
 /* $003E5A. The colours a list names (at *list, a count less one, then their addresses), each
  * from its copy with the level added to all three components (0 to 14), *list left after it. */
-void TintList(uint16_t level, uint32_t *list)
+/* one component of a colour with a change added, kept within 0 and `top` (its field's mask),
+ * the 68000's time of the clamp, 22 under 0, 28 within, `over` past */
+static uint16_t tint_part(uint16_t colour, uint16_t mask, uint16_t add, uint16_t top, uint32_t over, uint32_t *c)
 {
-    uint16_t red, green, blue;
-    TintLevels(level, &red, &green, &blue);
-    TintListBy(list, red, green, blue);
+    int16_t v = (int16_t)((colour & mask) + add);
+    if (v < 0) { v = 0; *c += 22; }
+    else if (v > (int16_t)top) { v = (int16_t)top; *c += over; }
+    else *c += 28;
+    uint16_t nibble = mask == 0x00E ? 0x00F : mask == 0x0E0 ? 0x0F0 : 0xF00;
+    return (uint16_t)((colour & (uint16_t)~nibble) | (uint16_t)v);
 }
 
-/* ($003E5E, inside TintList) The colours the list names, each from its copy with the three
- * components' changes added (red in bits 1-3, green in 5-7, blue in 9-11), clamped. */
-void TintListBy(uint32_t *list, uint16_t red, uint16_t green, uint16_t blue)
+/* the list's colours tinted, TintColour's code inline as the 68k has it (no call), `timed`
+ * charges its instructions (TintList's loop, 36 to the first clamp, 28 between, 30 after) */
+static void tint_list(uint32_t *list, uint16_t red, uint16_t green, uint16_t blue, int timed)
 {
+    uint32_t c = 8 + 4 + 16;                              /* move.w (a2)+,d5, the last dbf, rts */
     uint16_t count = bus_rd16(*list);
     *list += 2;
     do {
         uint16_t at = bus_rd16(*list);
         *list += 2;
-        wr16(at, TintColour(rd16((uint16_t)(at + 0x80)), 0xE000, red, green, blue));
+        uint16_t col = rd16((uint16_t)(at + 0x80));
+        c += 36 + 28 + 28 + 30;
+        col = tint_part(col, 0x00E, red, 0x00E, 30, &c);
+        col = tint_part(col, 0x0E0, green, 0x0E0, 34, &c);
+        col = tint_part(col, 0xE00, blue, 0xE00, 34, &c);
+        wr16(at, col);
     } while (count-- != 0);
+    if (timed) cpu_charge_insn(c);
+}
+
+void TintList(uint16_t level, uint32_t *list)
+{
+    /* charged by instruction (the 68000's times, TintLevels' its own), the median was 1,896 */
+    uint16_t red, green, blue;
+    cpu_charge_insn(18);
+    TintLevels(level, &red, &green, &blue);
+    tint_list(list, red, green, blue, 1);
+}
+
+/* ($003E5E, inside TintList) The colours the list names, each from its copy with the three
+ * components' changes added (red in bits 1-3, green in 5-7, blue in 9-11), clamped. Its time is
+ * its caller's (no routine of its own on the oracle). */
+void TintListBy(uint32_t *list, uint16_t red, uint16_t green, uint16_t blue)
+{
+    tint_list(list, red, green, blue, 0);
 }
 
 /* one component's step towards the target's, 1 when it moved */

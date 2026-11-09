@@ -123,12 +123,35 @@ static void part_place(uint16_t part, uint16_t parent, uint16_t angle, uint16_t 
 /* The n+1 parts from `first` placed around their parents (+$4A), the angle the part's +$56
  * plus the root's, its rotated art (8 frames, from -$10), the radius its +$54 plus the root's
  * +$50 (d5), the mirror `flip` (d3). d2, the last radius. */
+/* muls.w's time as the oracle's core counts it (m68kops.h UseMulsCycles), 38 and 2 for each 01
+ * or 10 in the source's bits */
+static uint32_t muls_cycles(uint16_t src)
+{
+    uint32_t c = 38;
+    for (uint16_t t = (uint16_t)((src << 1) ^ src); t; t >>= 1) if (t & 1) c += 2;
+    return c;
+}
+
 static void meta_place_from(uint16_t root, uint16_t first, uint16_t n, uint16_t flip)
 {
+    /* charged by instruction (the 68000's times, muls as the oracle counts it), 72 and each part
+     * by its art, angle, mirror and radius (the fit was 423 a part) */
     uint16_t base = rd16(O(root, 0x56)), grow = rd16(O(root, 0x50)), radius = 0;
     uint16_t part = first;
+    cpu_charge_insn(56 + 4 + 16);
     for (uint16_t i = 0; i <= n; i++) {
-        cpu_charge(423);                                  /* a part (the oracle, 296 + 2,963 master clocks each) */
+        uint32_t c = 32;
+        uint16_t a = (uint16_t)(rd16(O(part, 0x56)) + base);
+        if (!rd32(O(part, 0x4C))) c += 10;
+        else {
+            uint16_t at = (uint16_t)(a + rd16(O(part, 0x50)) - 0x10) & 0x1FE;
+            c += 8 + 60 + ((int16_t)(at - 0x100) >= 0 ? 10 : 16) + 8 + ((int16_t)(flip - 0x100) < 0 ? 10 : 16) + 86;
+        }
+        uint16_t r = (uint16_t)(rd16(O(part, 0x54)) + grow);
+        c += 16 + ((int16_t)r >= 0 ? 10 : 12) + 54;
+        if ((int16_t)r < 0) r = 0;
+        c += 2 * muls_cycles((uint16_t)(r << 2)) + 88 + 10;
+        cpu_charge_insn(c);
         uint16_t angle = (uint16_t)(rd16(O(part, 0x56)) + base);
         part_rotation(part, angle, flip, 0x10, 3, 0x1C);
         radius = part_radius(part, grow);
@@ -318,6 +341,8 @@ void AnglesSet(uint32_t values, uint16_t angles, uint16_t n)
 /* $0348DC. n+1 angles at `angles` stepped. */
 void AnglesStep(uint16_t angles, uint16_t n)
 {
+    /* charged by instruction (the 68000's times, 24 and 42 an angle), the median was 622 (14) */
+    cpu_charge_insn(24 + 42u * ((uint32_t)n + 1));
     for (uint16_t i = 0; i <= n; i++) {
         wr16(angles, (uint16_t)(rd16(angles) + rd16(O(angles, 2))));
         angles = O(angles, 4);

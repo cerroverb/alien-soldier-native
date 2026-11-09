@@ -104,6 +104,23 @@ class Model:
             syms['ClearSlots']: lambda ram, regs: (lambda c: c + c // 64)(24 + ((regs[7] & 0xFFFF) + 1) * 298),
             syms['SoundFadeOut']: self.fade_out,
             syms['FloorNearRows']: self.floor_near_rows,
+            syms['FloorFarRows']: self.floor_far_rows,
+            syms['Animate']: self.animate,
+            syms['PlayerBox']: lambda ram, regs: (lambda c: c + c // 64)(38 if not w16(ram, 0xA45C) else 218 if ram[0xA40E] & 0x10 else 116),
+            syms['PlayerAim']: self.player_aim,
+            syms['PlayerSprites']: self.player_sprites,
+            syms['HealthPickup']: self.health_pickup,
+            syms['TintList']: self.tint_list,
+            syms['SoundPanStep']: lambda ram, regs: 22 if ram[regs[13] & 0xFFFF] & 2 else 58,
+            syms['SoundModulate']: self.modulate,
+            syms['Force1BladeDraw']: self.force1_blade_draw,
+            syms['DrawChunks']: self.draw_chunks,
+            syms['SpawnObjects']: self.spawn_objects,
+            syms['AnimateEffect']: self.animate_effect,
+            syms['AnglesStep']: lambda ram, regs: (lambda c: c + c // 64)(24 + 42 * ((regs[7] & 0xFFFF) + 1)),
+            syms['SoundPan2Step']: self.pan_step,
+            syms['SoundPan3Step']: self.pan_step,
+            syms['ShotsHitTerrain']: self.shots_terrain,
             # (charged by instruction in the native, the evaluator keeps their medians)
             syms['SoundFmNextNote']: lambda ram, regs: 158,
             syms['SoundFmNote']: lambda ram, regs: 294,
@@ -117,7 +134,7 @@ class Model:
             syms['FlashColours']: self.flash,
             syms['RunShots']: lambda ram, regs: 804 + 119 * sum(1 for s in range(SHOTS, OBJECTS, 0x60) if ram[s] | ram[s + 1]) if ram[self.syms['v_paletteOff']] < 0x80 else 0,
             syms['SpecialHitsTargets']: self.special_targets,
-            syms['MetaPlaceFrom']: lambda ram, regs: 423 * ((regs[7] & 0xFFFF) + 1),
+            syms['MetaPlaceFrom']: self.meta_place_from,
             syms['ReadPads']: lambda ram, regs: 150 + 150 // 64,
             syms['CheckPause']: lambda ram, regs: 48 if not ram[0xF705] & 0x40 else 12 + 10 + 12 + 4 + 10 + (24 if ram[0xF705] & 1 else 10) + 10 + (24 if ram[0xF705] & 2 else 10) + 4 + 10 + 16,
             syms['RunJobs']: lambda ram, regs: 38 if not w16(ram, 0xF720) else 12 + 12 + 16 + 68 + 16 + 16,
@@ -138,7 +155,6 @@ class Model:
             syms['SoundPsgSetVolume']: self.psg_set_volume,
             syms['MetaScreen']: lambda ram, regs: (lambda c: c + c // 64)(6 * 12 + ((regs[7] & 0xFFFF) + 1) * 74 + 4 + 16),
             syms['SoundDacTrack']: self.dac_track,
-            syms['SoundModulate']: self.modulate,
             syms['SoundTempo']: lambda ram, regs: (38 if not ram[self.syms['v_sndTempo']] else 62 if ram[self.syms['v_sndTempoCount']] != 1 else 80 + sum(26 + (24 if ram[0xF840 + 0x30 * k] & 0x80 else 10) for k in range(10)) + 4 + 16),
             syms['SoundPsgEnvelope']: lambda ram, regs: 143 if ram[(regs[13] + TR_VOICE) & 0xFFFF] else 0,
             syms['ShotShadow']: self.shadow,
@@ -278,7 +294,7 @@ class Model:
             f = ram[(obj + 2) & 0xFFFF]
             c += 8 + 12 + (10 if i + 1 < n else 14)
             if not f & 0x80:
-                c += 10 + (10 if not f else 8 + 4 + 10 if not f & 0x40 else 8 + 4 + 8 + 4 + 10 if not f & 0x20 else 8 + 4 + 8 + 4 + 8 + 16 + 16 + 10 + self.costs.get(self.syms['Animate'], 0))   # (Animate by bra, its time is this routine's in the records)
+                c += 10 + (10 if not f else 8 + 4 + 10 if not f & 0x40 else 8 + 4 + 8 + 4 + 10 if not f & 0x20 else 8 + 4 + 8 + 4 + 8 + 16 + 16 + 10 + 100)   # (Animate by bra, its time is this routine's in the records)
             elif not f & 0x40:                            # a plain sprite (sprites.c draw_sprite), the count taken as under the limit
                 c += 8 + 4 + 10 + 8 + 8 + 12 + 4 + 12 + 12
                 y = (self.sx8(ram[(obj + 0xB) & 0xFFFF]) + w16(ram, (obj + 0x14) & 0xFFFF)) & 0xFFFF
@@ -449,6 +465,247 @@ class Model:
                     dst -= src
                     c -= 2
         return c
+
+    def shots_terrain(self, ram, regs):
+        """the 68000's instruction times of ShotsHitTerrain (player_collide.c), the 4 slots from
+        a5, $C0 apart"""
+        s = regs[13] & 0xFFFF
+        cx, cy = (w16(ram, 0xA900) - 0x80) & 0xFFFF, (w16(ram, 0xA904) + 0x80) & 0xFFFF
+        c = 76 + 3 * 10 + 14 + 4 * 8 + 16
+        for n in range(4):
+            a = (s + 0xC0 * n) & 0xFFFF
+            if not w16(ram, a):
+                c += 18
+            elif not ram[a + 0x21] & 0x40:
+                c += 46
+            elif ram[a + 0x23] & 0x40:
+                c += 70
+            else:
+                x = (w16(ram, a + 0x10) + cx) & 0xFFFF
+                x = (x - 0x10000 if x & 0x8000 else x) >> 2 & 0x7E
+                cell = (x + (((w16(ram, a + 0x14) - cy) << 4) & 0x1F80)) & 0xFFFF
+                tile = w16(ram, cell) & 0x7FF
+                kind = ram[0x7800 + tile]
+                c += 190 if not kind else 202 if (kind - 4) & 0x80 else 220
+        return c + c // 64
+
+    def meta_place_from(self, ram, regs):
+        """the 68000's instruction times of MetaPlaceFrom (enemies_meta.c), the root at a5, d7 + 1
+        parts from a4, $60 apart"""
+        def muls(src):
+            t, c = ((src << 1) ^ src) & 0xFFFF, 38
+            while t:
+                c += 2 * (t & 1)
+                t >>= 1
+            return c
+        root, part, n = regs[13] & 0xFFFF, regs[12] & 0xFFFF, regs[7] & 0xFFFF
+        flip, base, grow = w16(ram, root + 0x54), w16(ram, root + 0x56), w16(ram, root + 0x50)
+        c = 76
+        for _ in range(n + 1):
+            c += 32
+            a = (w16(ram, part + 0x56) + base) & 0xFFFF
+            if not (w16(ram, part + 0x4C) | w16(ram, part + 0x4E)):
+                c += 10
+            else:
+                at = (a + w16(ram, part + 0x50) - 0x10) & 0x1FE
+                c += 8 + 60 + (10 if at >= 0x100 else 16) + 8 + (10 if (flip - 0x100) & 0x8000 else 16) + 86
+            r = (w16(ram, part + 0x54) + grow) & 0xFFFF
+            c += 16 + (12 if r & 0x8000 else 10) + 54
+            r = 0 if r & 0x8000 else r
+            c += 2 * muls((r << 2) & 0xFFFF) + 88 + 10
+            part = (part + 0x60) & 0xFFFF
+        return c + c // 64
+
+    @staticmethod
+    def pan_step(ram, regs):
+        """the 68000's instruction times of SoundPan2Step / SoundPan3Step (sound.c), the track at a5"""
+        t = regs[13] & 0xFFFF
+        if ram[t + 0x24] != ram[t + 0x23]:
+            c = 200
+        elif not (ram[t + 0x22] - ram[t + 0x21]) & 0x80:
+            c = 264
+        else:
+            c = 116 if ram[t + 0x1F] == 2 else 302
+        return c + c // 64
+
+    def draw_chunks(self, ram, regs):
+        """the 68000's instruction times of DrawChunks (stages_scroll.c), the descriptor at a0"""
+        a = regs[8] & 0xFFFFFF
+        rd8 = lambda x: ram[x & 0xFFFF] if x >= 0xFF0000 else self.rom[x]
+        w, h = rd8(a + 4), rd8(a + 5)
+        c = 182 + (h + 1) * (942 + 480 * (w + 1)) + 4 + 12 + 16
+        c += 8 + 94 + 4 * (h + 1) * (8 + 4 * (w + 1) * 32 + 4 + 22) + 4 + 16 if rd8(a + 1) & 1 else 26
+        return c + c // 64
+
+    def spawn_objects(self, ram, regs):
+        """the 68000's instruction times of SpawnObjects' own code (player_objects.c)"""
+        rd = lambda x: w16(ram, x & 0xFFFF) if x >= 0xFF0000 else w16(self.rom, x)
+        e = w16(ram, 0xA20E) << 16 | w16(ram, 0xA210)
+        if e & 0x80000000:
+            return 42
+        if w16(ram, 0xA910) & 0x8000:
+            return 63
+        lim, c = (w16(ram, 0xA900) + 0x140) & 0xFFFF, 48 + 70
+        sx = lambda v: v - 0x10000 if v & 0x8000 else v
+        for _ in range(16):
+            if sx(lim) < sx(rd(e & 0xFFFFFF)):
+                break
+            c += 72
+            e += 12
+        return c + c // 64
+
+    def animate_effect(self, ram, regs):
+        """the 68000's instruction times of AnimateEffect (frontend_combat.c), the object at a5"""
+        o = regs[13] & 0xFFFF
+        if (w16(ram, o + 0x4C) - 1) & 0xFFFF:
+            return 42
+        a = (w16(ram, o + 0x48) << 16 | w16(ram, o + 0x4A)) & 0xFFFFFF
+        v = w16(ram, a & 0xFFFF) if a >= 0xFF0000 else w16(self.rom, a)
+        c = 98 if v & 0x8000 else 172
+        return c + c // 64
+
+    @staticmethod
+    def modulate(ram, regs):
+        """the 68000's instruction times of SoundModulate (sound.c), the track at a5"""
+        t = regs[13] & 0xFFFF
+        if not ram[t + 0x0A] & 0x80:
+            c = 42
+        elif ram[t + 0x18]:
+            c = 76
+        elif (ram[t + 0x19] - 1) & 0xFF:
+            c = 86
+        else:
+            c = 214 if ram[t + 0x1B] else 180
+        return c + c // 64
+
+    def force1_blade_draw(self, ram, regs):
+        """Force1BladeDraw's own on the oracle, moveq, jmp, and MetaUpdateD3 (no routine of its
+        own), MetaPlaceFrom's loop over the 5 parts from a5+$60 with the mirror d3, then the
+        screen loop over 6"""
+        o = regs[13] & 0xFFFF
+        r = list(regs)
+        r[12], r[7] = (o + 0x60) & 0xFFFF, 4
+        saved = w16(ram, o + 0x54)
+        ram[o + 0x54], ram[o + 0x55] = (regs[3] >> 8) & 0xFF, regs[3] & 0xFF
+        place = self.meta_place_from(ram, r)
+        ram[o + 0x54], ram[o + 0x55] = saved >> 8, saved & 0xFF
+        place -= (place - (place // 65)) // 64 if False else 0
+        c = 4 + 12 + 92 + 6 * 74 + 4 + 16 + 68 + 4
+        return place - (76 + (76 // 64)) + c + c // 64
+
+    def tint_list(self, ram, regs):
+        """the 68000's instruction times of TintList's own code (ui_palette.c), the list at a2,
+        the level d0 (TintLevels' time its own)"""
+        rd = lambda x: w16(ram, x & 0xFFFF) if x >= 0xFF0000 else w16(self.rom, x)
+        a, lv = regs[10] & 0xFFFFFF, regs[0] & 0xFFFF
+        adds = ((lv, 0xE, 30), ((lv << 4) & 0xFFFF, 0xE0, 34), ((lv << 8) & 0xFFFF, 0xE00, 34))
+        n = rd(a); a += 2
+        c = 18 + 8 + 4 + 16
+        for _ in range((n & 0xFFFF) + 1):
+            col = w16(ram, (rd(a) + 0x80) & 0xFFFF); a += 2
+            c += 36 + 28 + 28 + 30
+            for add, mask, over in adds:
+                v = ((col & mask) + add) & 0xFFFF
+                c += 22 if v & 0x8000 else over if v > mask else 28
+        return c + c // 64
+
+    def health_pickup(self, ram, regs):
+        """the 68000's instruction times of HealthPickup's own code (enemies_pickups.c), the object
+        at a5 (a pickup taken, its tail not followed, 120 taken as its mean)"""
+        o = regs[13] & 0xFFFF
+        t = (w16(ram, o + 0x4A) - 1) & 0xFFFF
+        if t & 0x8000:
+            return 62
+        c = 40 + (10 if not (t - 0x20) & 0x8000 else 8 + 20 + 16 + (10 if ram[self.syms['v_gameFrames'] + 1] & 1 else 28)) + 20
+        f = ram[o + 0x22]
+        if f & 0x80:
+            c += 28
+            if not f & 0x10:
+                c += 40 + 32 + 120
+                return c + c // 64
+        c += 10 + 186
+        return c + c // 64
+
+    def player_sprites(self, ram, regs):
+        """the 68000's instruction times of PlayerSprites (player_move.c), the list at a1 (8-byte
+        entries to one with bit 15), the parts at a2 (8 bytes each to one with bit 15)"""
+        rd = lambda x: w16(ram, x & 0xFFFF) if x >= 0xFF0000 else w16(self.rom, x)
+        a1, a2, c = regs[9] & 0xFFFFFF, regs[10] & 0xFFFFFF, 78
+        for _ in range(64):
+            w = rd(a1); a1 += 8
+            if w & 0x8000:
+                c += 190
+                break
+            c += 102
+        for _ in range(64):
+            p = rd(a2); a2 += 8
+            if p & 0x8000:
+                c += 86
+                break
+            c += 72
+        return c + c // 64
+
+    def player_aim(self, ram, regs):
+        """the 68000's instruction times of PlayerAim (player.c), the player at $A400"""
+        sy, p = self.syms, 0xA400
+        if w16(ram, sy['v_inputScript']):
+            return 38
+        d = ram[p + 0x69]
+        if w16(ram, sy['v_shotMode']):
+            if not d & 0x10:
+                return 97
+            c = 48 + 34
+        else:
+            if not ram[p + 0x6A] & 0x10:
+                return 99
+            c = 48 + 36
+        f = ram[p + 0xE]
+        if d & 4:
+            c, f, d = c + 60, f & ~8, d & ~8
+        elif d & 8:
+            c, f, d = c + 70, f | 8, d & ~4
+        else:
+            c += 40
+        d &= 0xF
+        c += (36 + (50 if f & 8 else 38)) if not d else 60
+        return c + c // 64
+
+    def animate(self, ram, regs):
+        """the 68000's instruction times of Animate (sprites.c), the object at a5, the script at
+        a4, d3's sign (the frame's RAM, the script read from ROM)"""
+        o, a4 = regs[13] & 0xFFFF, regs[12] & 0xFFFFFF
+        rd = lambda x: w16(ram, x & 0xFFFF) if x >= 0xFF0000 else w16(self.rom, x)
+        t = w16(ram, o + 0xC)
+        if t & 0x80:
+            c = 54
+        elif not t & 0xFF:
+            c = 102
+        elif regs[3] & 0x80000000:
+            c = 96
+        elif (t - 1) & 0xFFFF:
+            c = 98
+        else:
+            c = 142 if rd(a4 + 6) else 164
+        return c + c // 64
+
+    def floor_far_rows(self, ram, regs):
+        """the 68000's instruction times of FloorFarRows (stages_flowd.c) from its RAM in"""
+        ph = (w16(ram, 0x8066) << 16 | w16(ram, 0x8068)) + 0xFFF88000 & 0xFFFFFFFF
+        d0 = ph >> 16
+        c = 76
+        if not d0 & 0x8000:
+            d0 = (d0 - 0x40) & 0xFFFF
+            c += 18 + (20 if not d0 & 0x8000 else 10)
+            if not d0 & 0x8000:
+                ph = d0 << 16 | ph & 0xFFFF
+        else:
+            d0 = (d0 + 0x40) & 0xFFFF
+            c += 16 + (22 if d0 & 0x8000 else 18)
+            if d0 & 0x8000:
+                ph = d0 << 16 | ph & 0xFFFF
+        dividend = ph - (1 << 32) if ph & 0x80000000 else ph
+        c += 16 + self.divs_cycles(dividend, 0x7000, 4) + 4 + 24 + 8 + 16 + 4 + 96 * 34 + 4 + 16 + 24 + 12 + 14 + 4 + 24 * 18 + 4 + 12 + 8 + 16
+        return c + c // 64
 
     def floor_near_rows(self, ram, regs):
         """the 68000's instruction times of FloorNearRows (stages_flowd.c) from its RAM in"""
@@ -852,13 +1109,13 @@ class Model:
         return c + c // 64
 
     def offset_tiles(self, ram, regs):
-        """the 68000's instruction times of OffsetTiles, d7 + 1 rows of 16 words at a0"""
-        at, n = regs[8] & 0xFFFF, (regs[7] & 0xFFFF) + 1
-        c = 16
-        for r in range(n):
-            c += 4 + 4 + 10
-            for k in range(16):
-                c += 74 if w16(ram, (at + 2 * (16 * r + k)) & 0xFFFF) & 0x7FF else 64
+        """the 68000's instruction times of OffsetTiles, one row of 16 words at a0 a call (its
+        outer dbf branches back to the entry, so the records count each row as a call), the last
+        (d7 0) with the rts"""
+        at, n = regs[8] & 0xFFFF, regs[7] & 0xFFFF
+        c = 4 + 4 + (10 if n else 14 + 16)
+        for k in range(16):
+            c += 74 if w16(ram, (at + 2 * k) & 0xFFFF) & 0x7FF else 64
         return c + c // 64
 
     def fade_out(self, ram, regs):
@@ -1192,13 +1449,6 @@ class Model:
                 c += 10 if left < 0x8000 else 28 + (24 + (24 if w16(ram, syms['v_targets']) == 0 else 10) if ram[(t + 0x23) & 0xFFFF] & 0x40 else 10) + 16 + (12 if ram[(t + 0x23) & 0xFFFF] & 0x80 else 40)
         c += 16
         return c + c // 64
-
-    def modulate(self, ram, regs):
-        """24 past the modulation's wait, 123 more on a step (the track at a5)"""
-        t = regs[13] & 0xFFFF
-        if not ram[t + TR_ENVELOPE] & 0x80 or ram[t + TR_MOD_WAIT]:
-            return 0
-        return 24 + (123 if ram[t + TR_MOD_SPEED] == 1 else 0)
 
     def bus8(self, ram, a):
         a &= 0xFFFFFF
