@@ -302,7 +302,7 @@ void FlailDeathFlash(uint16_t obj)
     wr16(O(obj, COUNT), (uint16_t)(rd16(O(obj, COUNT)) - 1));
     if ((int16_t)rd16(O(obj, COUNT)) < 0) {
         next_state(obj);
-        sub_269E6(obj);
+        Object150At(obj);
         wr8(v_scrollModeA, 4);
     }
     TigerTint(obj);

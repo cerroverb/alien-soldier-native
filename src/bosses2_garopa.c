@@ -112,7 +112,7 @@ void GaropaRock(uint16_t obj)
 }
 
 /* $050D50. Type $418, a door at world x $1F0, gone when $9DBA is clear, when struck (bit 4 of
- * +$22) it breaks with a sound and a shake (its chunks redrawn, sub_0F752, before the camera
+ * +$22) it breaks with a sound and a shake (its chunks redrawn, RedrawStage22Chunks, before the camera
  * reaches $1F0). Otherwise the player, within $18 of its y (above or below by +$48), is kept to
  * its left, placed 2 before it and stopped, unless +$4C (set once the player was past it). */
 void GaropaDoor(uint16_t obj)
@@ -124,7 +124,7 @@ void GaropaDoor(uint16_t obj)
     if (bit8((uint16_t)(obj + 0x22), 4)) {
         QueueSoundUnless2(0xBC);
         wr16(0xA010, 6);
-        if (minus(rd16(v_camX), 0x1F0)) sub_0F752();
+        if (minus(rd16(v_camX), 0x1F0)) RedrawStage22Chunks();
         set8((uint16_t)(obj + 2), 4);
         return;
     }
@@ -437,13 +437,13 @@ void GaropaState1C(uint16_t obj)
 }
 
 /* (loc_4FD80, in state $1E) The jump toward the player, on the easiest difficulty a pickup
- * (sub_2A0D6) at ($1A8, $C8), state $A with a jump ahead, 1 or 3 doors, $40 frames, the target
+ * (Pickup424Spawn) at ($1A8, $C8), state $A with a jump ahead, 1 or 3 doors, $40 frames, the target
  * x $140, the head facing right, state $A run at once. */
 static void jump_near(uint16_t obj)
 {
     if (!rd16(v_difficulty)) {
         uint16_t a0;
-        if (sub_2A0D6(&a0)) {
+        if (Pickup424Spawn(&a0)) {
             wr16((uint16_t)(a0 + 0x10), 0x1A8);
             wr16((uint16_t)(a0 + 0x14), 0xC8);
         }
@@ -463,7 +463,7 @@ static void jump_far(uint16_t obj)
 {
     if (!rd16(v_difficulty)) {
         uint16_t a0;
-        if (sub_2A0D6(&a0)) {
+        if (Pickup424Spawn(&a0)) {
             wr16((uint16_t)(a0 + 0x10), 0x1A8);
             wr16((uint16_t)(a0 + 0x14), 0x130);
         }
@@ -1295,13 +1295,13 @@ void GaropaDying(uint16_t obj)
 }
 
 /* $050F3E. State $10, $A0 frames, plane A's scroll mode 4, the Valkirie's entrance
- * (sub_269E6). */
+ * (Object150At). */
 void GaropaState10(uint16_t obj)
 {
     next_state(obj);
     setw(obj, TIMER, 0xA0);
     wr8(v_scrollModeA, 4);
-    sub_269E6(obj);
+    Object150At(obj);
 }
 
 /* $050F54. State $12, at $80 frames left the sound queue's countdown, the palette tinted 2

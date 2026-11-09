@@ -56,12 +56,16 @@ void StageJobs(uint32_t list);                                       /* $012734 
 void LoadCommonGraphics(void);                                       /* $01176A */
 int16_t FontRowDma(void);                                            /* $0111DA -> d0.w */
 void LoadStageGraphics(void);                                        /* $011722 */
+void DmaRamNow(uint32_t src, uint32_t length_regs, uint16_t vram);   /* $01B7DC a0, d4, d5.w */
+void ResampleTiles(void);                                            /* $012648 */
+void ResampleStage20Tiles(void);                                     /* $0125EE */
 void StageGraphics0(void);                                           /* $011780 */
 void StageGraphics3(void);                                           /* $0117E2 */
 void StageGraphics4(void);                                           /* $011842 */
 void StageGraphics7(void);                                           /* $01188C */
 void StageGraphics8(void);                                           /* $0118D6 */
 void StageGraphics9(void);                                           /* $011938 */
+void StageGraphics12(void);                                          /* $0119C8 */
 void StageGraphics13(void);                                          /* $011A5C */
 void StageGraphics16(void);                                          /* $011AB0 */
 void StageGraphics17(void);                                          /* $011AF4 */
@@ -246,5 +250,209 @@ void FlowB1C(uint16_t obj);                                          /* $00DB7E 
 void FlowB20(uint16_t obj);                                          /* $00DBA0 a5 */
 void FlowB22(uint16_t obj);                                          /* $00DBBC a5 */
 
+/* ---- group A's remaining states (stages_flow.c) ---- */
+void FlowA10(uint16_t obj);                                          /* $00C98E a5 */
+void FlowA36(uint16_t obj);                                          /* $00CC20 a5 */
+void FlowA3E(uint16_t obj);                                          /* $00CC96 a5 */
+void TrainDarken(void);                                              /* $00CD66 */
+void FlowA44(uint16_t obj);                                          /* $00CD0A a5 */
+void RainStop(void);                                                 /* $00D1FE */
+void FlowA6A(uint16_t obj);                                          /* $00D2B6 a5 */
+void FlowA68(uint16_t obj);                                          /* $00D286 a5 */
+void FlowA66(uint16_t obj);                                          /* $00D1DA a5 */
+void FlowA64(uint16_t obj);                                          /* $00D140 a5 */
+
+/* ---- the rest of flow B, stages 13 to 16 (stages_flowb.c) ---- */
+uint16_t StarsPhase(uint16_t *phase, uint32_t *step);                /* $00E3C0 -> d0.w, a0, a1 */
+void StarsTile(void);                                                /* $00E34E */
+void StarsDrift(void);                                               /* $00DCEE */
+void FlowB08(uint16_t obj);                                          /* $00DA34 a5 */
+void FlowB12(uint16_t obj);                                          /* $00DAA4 a5 */
+void FlowB24(uint16_t obj);                                          /* $00DBCE a5 */
+void FlowB26(uint16_t obj);                                          /* $00DBF4 a5 */
+void FlowB2A(uint16_t obj);                                          /* $00DC88 a5 */
+void FlowB28(uint16_t obj);                                          /* $00DC70 a5 */
+void FlowB34(uint16_t obj);                                          /* $00DD0E a5 */
+void FlowB2C(uint16_t obj);                                          /* $00DCC0 a5 */
+void FlowB36(uint16_t obj);                                          /* $00DD2E a5 */
+void FlowB38(uint16_t obj);                                          /* $00DD5E a5 */
+void FlowB3A(uint16_t obj);                                          /* $00DDA6 a5 */
+void FlowB3C(uint16_t obj);                                          /* $00DDE8 a5 */
+void FlowB3E(uint16_t obj);                                          /* $00DE00 a5 */
+void FlowB42(uint16_t obj);                                          /* $00DE4E a5 */
+void FlowB40(uint16_t obj);                                          /* $00DE44 a5 */
+void FlowB44(uint16_t obj);                                          /* $00DE60 a5 */
+void FlowB46(uint16_t obj);                                          /* $00DE8E a5 */
+void FlowB48(uint16_t obj);                                          /* $00DEA2 a5 */
+void FlowB4A(uint16_t obj);                                          /* $00DEAA a5 */
+void FlowB4C(uint16_t obj);                                          /* $00DECA a5 */
+void FlowB4E(uint16_t obj);                                          /* $00DEEE a5 */
+void FlowB50(uint16_t obj);                                          /* $00DF26 a5 */
+void FlowB52(uint16_t obj);                                          /* $00DF34 a5 */
+void FlowB54(uint16_t obj);                                          /* $00DF3C a5 */
+void FlowB58(uint16_t obj);                                          /* $00DF8E a5 */
+void FlowB56(uint16_t obj);                                          /* $00DF6C a5 */
+void FlowB5A(uint16_t obj);                                          /* $00DF92 a5 */
+void FlowB5C(uint16_t obj);                                          /* $00DFD2 a5 */
+void FlowB5E(uint16_t obj);                                          /* $00DFDE a5 */
+void FlowB62(uint16_t obj);                                          /* $00E084 a5 */
+void FlowB60(uint16_t obj);                                          /* $00E056 a5 */
+void FlowB64(uint16_t obj);                                          /* $00E09A a5 */
+void FlowB68(uint16_t obj);                                          /* $00E110 a5 */
+void FlowB66(uint16_t obj);                                          /* $00E0A2 a5 */
+void FlowB6A(uint16_t obj);                                          /* $00E11C a5 */
+void DescentSprites(void);                                           /* $00E1F2 */
+void FlowB6C(uint16_t obj);                                          /* $00E1C0 a5 */
+void FlowB70(uint16_t obj);                                          /* $00E1D6 a5 */
+void FlowB72(uint16_t obj);                                          /* $00E1E8 a5 */
+void FlowB74(uint16_t obj);                                          /* $00E256 a5 */
+
+/* ---- flow C, stages 17 to 19 (stages_flowc.c) ---- */
+void StageFlowC(uint16_t obj);                                       /* $00E42C a5 */
+void ParallaxEighth(void);                                           /* $00E67A */
+void FlowC00(uint16_t obj);                                          /* $00E4DE a5 */
+void FlowC02(uint16_t obj);                                          /* $00E4FC a5 */
+void FlowC04(uint16_t obj);                                          /* $00E512 a5 */
+void FlowC06(uint16_t obj);                                          /* $00E54E a5 */
+void FlowC08(uint16_t obj);                                          /* $00E562 a5 */
+void FlowC0A(uint16_t obj);                                          /* $00E570 a5 */
+void FlowC0C(uint16_t obj);                                          /* $00E5B6 a5 */
+void FlowC0E(uint16_t obj);                                          /* $00E5D0 a5 */
+void FlowC10(uint16_t obj);                                          /* $00E5EA a5 */
+void FlowC12(uint16_t obj);                                          /* $00E602 a5 */
+void FlowC14(uint16_t obj);                                          /* $00E636 a5 */
+void FlowC16(uint16_t obj);                                          /* $00E644 a5 */
+void FlowC18(uint16_t obj);                                          /* $00E656 a5 */
+void FlowC28(uint16_t obj);                                          /* $00E686 a5 */
+void FlowC2A(uint16_t obj);                                          /* $00E6AC a5 */
+void FlowC2C(uint16_t obj);                                          /* $00E6BA a5 */
+void FlowC30(uint16_t obj);                                          /* $00E6D6 a5 */
+void FlowC32(uint16_t obj);                                          /* $00E6FC a5 */
+void FlowC34(uint16_t obj);                                          /* $00E70A a5 */
+void FlowC38(uint16_t obj);                                          /* $00E72C a5 */
+void FlowC3A(uint16_t obj);                                          /* $00E752 a5 */
+void FlowC3C(uint16_t obj);                                          /* $00E760 a5 */
+void FlowC40(uint16_t obj);                                          /* $00E782 a5 */
+void FlowC42(uint16_t obj);                                          /* $00E7A8 a5 */
+void FlowC44(uint16_t obj);                                          /* $00E7B6 a5 */
+void FillShaftRows(void);                                            /* $00EFE8 */
+void ClearShaftBytes(void);                                          /* $00F02C */
+void FillShaftTop(void);                                             /* $00F040 */
+void ClearShaftTop(void);                                            /* $00F05C */
+void FlowC70(uint16_t obj);                                          /* $00E7D8 a5 */
+void FlowC72(uint16_t obj);                                          /* $00E830 a5 */
+void FlowC74(uint16_t obj);                                          /* $00E846 a5 */
+void FlowC76(uint16_t obj);                                          /* $00E858 a5 */
+void FlowC78(uint16_t obj);                                          /* $00E876 a5 */
+void ShaftDropA(void);                                               /* $00EC38 */
+void ShaftDropB(void);                                               /* $00ECAA */
+void ShaftDropRowB(void);                                            /* $00EC86 */
+void FlowC7A(uint16_t obj);                                          /* $00E892 a5 */
+void FlowC7C(uint16_t obj);                                          /* $00E8AA a5 */
+void FlowC7E(uint16_t obj);                                          /* $00E8C0 a5 */
+void ShaftTilesB(void);                                              /* $00EED8 */
+void EndSpeedToZero(void);                                           /* $00F08C */
+void FlowC80(uint16_t obj);                                          /* $00E8DC a5 */
+int ShaftRowsB(void);                                                /* $00EF28 -> N */
+void FlowC82(uint16_t obj);                                          /* $00E8FA a5 */
+void FlowC84(uint16_t obj);                                          /* $00E90A a5 */
+void ShaftRise(void);                                                /* $00ECCC */
+void FlowC86(uint16_t obj);                                          /* $00E916 a5 */
+void ShaftBob(void);                                                 /* $00ECF4 */
+void FlowC88(uint16_t obj);                                          /* $00E930 a5 */
+void FlowC8A(uint16_t obj);                                          /* $00E95C a5 */
+void CentreCamera60(void);                                           /* $00E9A2 */
+void FlyRiseA(void);                                                 /* $00ED32 */
+void FlyFollowA(void);                                               /* $00ED7E */
+void FlyDropB(void);                                                 /* $00ED9A */
+void FlyUpA(void);                                                   /* $00EDE0 */
+void FlyUpB(void);                                                   /* $00EE0A */
+void FlyUpB2(void);                                                  /* $00EE36 */
+void FlowC8C(uint16_t obj);                                          /* $00E9D0 a5 */
+void FlowC8E(uint16_t obj);                                          /* $00EA06 a5 */
+void FlowC90(uint16_t obj);                                          /* $00EA24 a5 */
+void FlowC92(uint16_t obj);                                          /* $00EA3C a5 */
+void NarrowFollow(uint16_t obj);                                     /* $00EA8C a5 */
+void FlowC94(uint16_t obj);                                          /* $00EA76 a5 */
+void FlowC96(uint16_t obj);                                          /* $00EAA4 a5 */
+void FlyPaletteJobs(void);                                           /* $00EF7A */
+void FlowC98(uint16_t obj);                                          /* $00EABA a5 */
+int FlyTilesA(void);                                                 /* $00EFAC -> N */
+void FlowC9A(uint16_t obj);                                          /* $00EADA a5 */
+void FlowC9C(uint16_t obj);                                          /* $00EAF2 a5 */
+void FlowC9E(uint16_t obj);                                          /* $00EB1A a5 */
+void FlowCA0(uint16_t obj);                                          /* $00EB48 a5 */
+void FlyChunks(void);                                                /* $00EF4C */
+
+/* ---- flow D, stages 20 to 24 (stages_flowd.c) ---- */
+void SpaceScroll(void);                                              /* $00FB72 */
+void FloorScroll(void);                                              /* $00FBD8 */
+void FloorEase(void);                                                /* $00FBA8 */
+void DriftY(void);                                                   /* $00FB3A */
+void FlowD02(uint16_t obj);                                          /* $00F1EC a5 */
+void FlowD00(uint16_t obj);                                          /* $00F19A a5 */
+void FlowD04(uint16_t obj);                                          /* $00F218 a5 */
+void FlowD06(uint16_t obj);                                          /* $00F242 a5 */
+void FlowD08(uint16_t obj);                                          /* $00F26C a5 */
+void FloorTint(void);                                                /* $00FD08 */
+void FloorTintDown(void);                                            /* $00FCF4 */
+void FlowD0A(uint16_t obj);                                          /* $00F288 a5 */
+void FlowD2C(uint16_t obj);                                          /* $00F304 a5 */
+void FloorFarRows(void);                                             /* $00FC8C */
+void FloorNearRows(void);                                            /* $00FD32 */
+void FlowD0C(uint16_t obj);                                          /* $00F31C a5 */
+void FlowD0E(uint16_t obj);                                          /* $00F350 a5 */
+void FlowD10(uint16_t obj);                                          /* $00F3E0 a5 */
+void FloorFarToB(void);                                              /* $00FC74 */
+void FlowD12(uint16_t obj);                                          /* $00F402 a5 */
+void WallRow(void);                                                  /* $00FE68 */
+void FlowD14(uint16_t obj);                                          /* $00F42C a5 */
+void FlowD16(uint16_t obj);                                          /* $00F448 a5 */
+void FlowD18(uint16_t obj);                                          /* $00F484 a5 */
+void FlowD1A(uint16_t obj);                                          /* $00F4C6 a5 */
+void FlowD1C(uint16_t obj);                                          /* $00F528 a5 */
+void LandScroll(void);                                               /* $00F788 */
+void LandingLight(uint16_t slot);                                    /* $00FEC0 a0 */
+void LandingLights(void);                                            /* $00FEA0 */
+void FlowD1E(uint16_t obj);                                          /* $00F560 a5 */
+void FlowD20(uint16_t obj);                                          /* $00F58E a5 */
+void FlowD22(uint16_t obj);                                          /* $00F5EE a5 */
+void WrapScroll22(void);                                             /* $00F724 */
+void FlowD24(uint16_t obj);                                          /* $00F624 a5 */
+void FlowD2E(uint16_t obj);                                          /* $00F662 a5 */
+void FlowD26(uint16_t obj);                                          /* $00F67C a5 */
+void SlowScroll22(void);                                             /* $00F6FA */
+void FlowD28(uint16_t obj);                                          /* $00F686 a5 */
+void FlowD2A(uint16_t obj);                                          /* $00F6A6 a5 */
+void FlowD30(uint16_t obj);                                          /* $00F6C4 a5 */
+void FlowD32(uint16_t obj);                                          /* $00F6F4 a5 */
+void PlatformScroll(void);                                           /* $00F914 */
+void FlowD40(uint16_t obj);                                          /* $00F7FA a5 */
+void FlowD42(uint16_t obj);                                          /* $00F89C a5 */
+void FlowD44(uint16_t obj);                                          /* $00F8B4 a5 */
+void FlowD46(uint16_t obj);                                          /* $00F8D0 a5 */
+void FlowD48(uint16_t obj);                                          /* $00F8EA a5 */
+void Platform(uint16_t obj);                                         /* $00F950 a5 */
+void FlowD4E(uint16_t obj);                                          /* $00F9B6 a5 */
+void FlowD50(uint16_t obj);                                          /* $00FA0E a5 */
+void FlowD52(uint16_t obj);                                          /* $00FA3A a5 */
+void FlowD54(uint16_t obj);                                          /* $00FA5A a5 */
+void FlowD62(uint16_t obj);                                          /* $00FA84 a5 */
+void ParallaxSixteenth(void);                                        /* $00FAF8 */
+void FlowD78(uint16_t obj);                                          /* $00FA94 a5 */
+void FlowD76(uint16_t obj);                                          /* $00FA8A a5 */
+void FlowD7A(uint16_t obj);                                          /* $00FAAA a5 */
+void FlowD7C(uint16_t obj);                                          /* $00FAE0 a5 */
+void FlowD7E(uint16_t obj);                                          /* $00FAEC a5 */
+void FlowD8A(uint16_t obj);                                          /* $00FB08 a5 */
+void FlowD8C(uint16_t obj);                                          /* $00FB1E a5 */
+void LandingLightRun(uint16_t obj);                                  /* $00FEDE a5 */
+void StageFlowD(uint16_t obj);                                       /* $00F0F0 a5 */
+
+/* ---- pieces the flows and the bosses scatter (stages_pieces.c) ---- */
+void FourSparksBucket(uint8_t bucket, uint16_t x, uint16_t y);       /* $00E28A d3.b, d5.w, d6.w */
+void FourSparks(uint16_t x, uint16_t y);                             /* $00E288 d5.w, d6.w */
+int SparkAtAngle(uint16_t angle, uint16_t x, uint16_t y);            /* $00E2F6 d4.w, d5.w, d6.w -> Z */
+void RedrawStage22Chunks(void);                                      /* $00F752 */
+
 /* ---- called, not ported yet (test/stubs_stages.c has their recorded stand-ins) ---- */
-void sub_125EE(void);

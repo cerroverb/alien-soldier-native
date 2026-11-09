@@ -1025,7 +1025,7 @@ void ZLeoDeathTint(uint16_t obj)
 }
 
 /* $0529CE. (never run) The death's debris, a sound, in a free slot one time in 8 a piece
- * (sub_2A85E), else a spark moving by four times a random word, one of two pictures, placed at
+ * (FallingPiece174), else a spark moving by four times a random word, one of two pictures, placed at
  * random within $40 and $20 of the body. */
 void ZLeoDebris(uint16_t obj)
 {
@@ -1033,7 +1033,7 @@ void ZLeoDebris(uint16_t obj)
     uint16_t a0, type;
     if (!FreeSlot28Down(&a0, &type)) return;
     if (!(rd16(v_random) & 7)) {
-        sub_2A85E(a0);
+        FallingPiece174(a0);
     } else {
         Spark160(a0);
         wr32((uint16_t)(a0 + 0x18), (uint32_t)((int32_t)(int16_t)rd16(v_random) << 2));
@@ -1437,7 +1437,7 @@ void ZLeoThrownClaw(uint16_t obj)
 }
 
 /* $0533D6. (never run) A pickup's fall, lines 0 and 1 tinted 3 steps of $6000, a sound, a
- * carrier (type $478) in a free slot at y $4E0 and a pickup (type $424, sub_2A0BE) in another at
+ * carrier (type $478) in a free slot at y $4E0 and a pickup (type $424, Pickup424Look) in another at
  * y $14C, both at a random x within $38 of the player's, the carrier drifts at a random
  * eighth, toward x $120 at 6. */
 void ZLeoSpawnPickup(uint16_t obj)
@@ -1464,7 +1464,7 @@ void ZLeoSpawnPickup(uint16_t obj)
     wr16(a0, 0x424);
     wr16((uint16_t)(a0 + 2), 0x8080);
     wr8((uint16_t)(a0 + 0x20), 4);
-    sub_2A0BE(a0);
+    Pickup424Look(a0);
     wr16((uint16_t)(a0 + 0x48), 0x20);
     wr32((uint16_t)(a3 + 0x56), (uint32_t)(int32_t)(int16_t)(rd16(v_random) & 0xE000));
     wr16((uint16_t)(a0 + 0x14), 0x14C);

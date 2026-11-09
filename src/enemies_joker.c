@@ -235,7 +235,7 @@ void JokerFadeOut(uint16_t obj)
     wr16(O(obj, 8), 0);
     ClearObjectsBut(0x15C, 0);
     wr8(v_scrollModeA, 4);
-    uint16_t a0 = sub_269E6(obj);
+    uint16_t a0 = Object150At(obj);
     wr16(O(a0, 0x14), (uint16_t)(rd16(O(a0, 0x14)) + 0x10));
 }
 
@@ -274,7 +274,7 @@ void JokerBlast(uint16_t obj)
     uint16_t a0, type;
     if (!FreeSlot28Down(&a0, &type)) return;
     if (!(rd16(v_random) & 7)) {
-        sub_2A85E(a0);
+        FallingPiece174(a0);
     } else {
         Spark160(a0);
         set8(O(a0, 3), 7);

@@ -348,7 +348,7 @@ void ScoresIn(void)
 void Scores(void)
 {
     wr16(v_gameFrames, (uint16_t)(rd16(v_gameFrames) + 1));
-    sub_1FBEC();
+    StageTimes();
     DrawHiScore();
     DrawScore();
     ScrollTables();

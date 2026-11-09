@@ -840,7 +840,7 @@ void LongneckStart(uint16_t obj)
 /* $036990. State $20, the death's frame, $C0 frames, the palette tinted up over the last $1C,
  * then gone from the screen (+2 0), $40 frames and $30 more, the H-interrupt effect, the
  * scroll layout and plane B's mode back, every object but types $24 and $134 cleared, a type
- * $354 object (sub_2690E) and the tint at 28. */
+ * $354 object (Object354At) and the tint at 28. */
 void LongneckDeath(uint16_t obj)
 {
     LongneckDeathFrame(obj);
@@ -860,7 +860,7 @@ void LongneckDeath(uint16_t obj)
     wr16(v_scrollLayout, 0);
     wr8(v_scrollModeB, 4);
     ClearObjectsBut(0x24, 0x134);
-    sub_2690E(obj);
+    Object354At(obj);
     TintPalette(28);
 }
 

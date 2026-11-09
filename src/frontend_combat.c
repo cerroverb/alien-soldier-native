@@ -366,3 +366,81 @@ void FlashingSparkFalling(uint16_t obj)
     wr32((uint16_t)(obj + 0x1C), rd32((uint16_t)(obj + 0x1C)) + 0x3000);
     FlashingSpark(obj);
 }
+
+/* $02A418. The object itself a spark $88 with the picture $E953C, still in x, rising 4 a frame,
+ * in bucket 4, both planes shake by 4, sound $BC. Never ran in the recorded runs, from the
+ * listing. */
+void Spark88Shake(uint16_t obj)
+{
+    Spark88(obj);
+    wr32((uint16_t)(obj + 8), 0x0E953Cu);
+    wr32((uint16_t)(obj + 0x18), 0);
+    wr32((uint16_t)(obj + 0x1C), 0xFFFC0000u);
+    wr8((uint16_t)(obj + 0x20), 4);
+    wr16(v_shakeLevelA, 4);
+    wr16(v_shakeLevelB, 4);
+    QueueSoundUnless2(0xBC);
+}
+
+/* $02A0BE. The slot a0 looks like a pickup of type $424, attributes $C6B4, frame $900, $F4F8 at
+ * +$A, bucket 0. Never ran, from the listing. */
+void Pickup424Look(uint16_t slot)
+{
+    wr16((uint16_t)(slot + 0xE), 0xC6B4);
+    wr16((uint16_t)(slot + 8), 0x900);
+    wr16((uint16_t)(slot + 0xA), 0xF4F8);
+    wr8((uint16_t)(slot + 0x20), 0);
+}
+
+/* $02A0D6. A pickup of type $424 in a free slot (Z when one was found, the slot in *slot), with
+ * Pickup424Look's words and $40 frames at +$48. Never ran, from the listing. */
+int Pickup424Spawn(uint16_t *slot)
+{
+    uint16_t type;
+    if (!FreeSlot28Down(slot, &type)) return 0;
+    wr16(*slot, 0x424);
+    wr16((uint16_t)(*slot + 0xE), 0xC6B4);
+    wr16((uint16_t)(*slot + 8), 0x900);
+    wr16((uint16_t)(*slot + 0xA), 0xF4F8);
+    wr8((uint16_t)(*slot + 0x20), 0);
+    wr16((uint16_t)(*slot + 0x48), 0x40);
+    return 1;
+}
+
+/* $02A102. Type $424, shown while +$48 counts down (hidden on the frames bit 2 of +$49 is set),
+ * then deleted. Never ran, from the listing. */
+void Pickup424(uint16_t obj)
+{
+    wr16((uint16_t)(obj + 0x48), (uint16_t)(rd16((uint16_t)(obj + 0x48)) - 1));
+    if ((int16_t)rd16((uint16_t)(obj + 0x48)) < 0) {
+        set8((uint16_t)(obj + 2), 4);
+        return;
+    }
+    set8((uint16_t)(obj + 2), 7);
+    if (bit8((uint16_t)(obj + 0x49), 2)) clr8((uint16_t)(obj + 2), 7);
+}
+
+/* $02A85E. The slot a0 a falling piece of type $174, flags $EDC0, the picture $E95A4 with the
+ * shots' priority, its x speed the random word times 8, its y speed up by the random byte's
+ * low two bits (whole units in the high word). Never ran, from the listing. */
+void FallingPiece174(uint16_t slot)
+{
+    wr16(slot, 0x174);
+    wr16((uint16_t)(slot + 2), 0xEDC0);
+    wr16((uint16_t)(slot + 0xE), 0x480);
+    wr32((uint16_t)(slot + 8), 0x0E95A4u);
+    wr16((uint16_t)(slot + 0xC), 0);
+    wr16((uint16_t)(slot + 0xE), rd16((uint16_t)(slot + 0xE)) | rd16(LAYER));
+    wr8((uint16_t)(slot + 0x21), 0);
+    wr32((uint16_t)(slot + 0x18), (uint32_t)((int32_t)(int16_t)rd16(v_random) << 3));
+    wr16((uint16_t)(slot + 0x1C), (uint16_t)(0 - (rd8(v_random) & 3)));
+}
+
+/* $02A8A2. Type $174, falls (4 more a frame), deleted once its animation count reaches $80.
+ * Never ran, from the listing. */
+void FallingPiece174Run(uint16_t obj)
+{
+    wr32((uint16_t)(obj + 0x1C), rd32((uint16_t)(obj + 0x1C)) + 0x40000u);
+    if ((int16_t)(rd16((uint16_t)(obj + 0xC)) - 0x80) < 0) return;
+    wr16((uint16_t)(obj + 2), 0x1000);
+}
