@@ -80,10 +80,14 @@ class Model:
         self.ported = set(ported)
         self.terms = {
             syms['CollideLists']: self.collide,
-            syms['RunObjects']: lambda ram, regs: 125 * live_objects(ram),
-            syms['BuildSprites']: lambda ram, regs: sum(111 if (f & 0xC0) == 0xC0 else 250 for f in self.draw_flags(ram)),
+            syms['RunObjects']: self.run_objects,
+            syms['BuildSprites']: self.build_sprites,
+            syms['ShotHoming']: self.shot_homing,
             syms['MoveObjects']: self.move_objects,
             syms['DrawMapping']: self.draw_mapping,
+            syms['DrawMappingDma']: self.draw_mapping_dma,
+            syms['DrawPlayerSprites']: self.draw_player_sprites,
+            syms['VBlankDma']: self.vblank_dma,
             syms['ShotsHitTargets']: self.shots_targets,
             syms['PlayerHitHostiles']: self.player_hostiles,
             syms['FlashColours']: self.flash,
@@ -194,6 +198,151 @@ class Model:
                 c += 12 + 12 + 12 + 12 + 12 + 18 + 12 + (8 + 16 + 12 if ram[self.syms['v_sndFm3Special']] else 10) + 4 + 22 + 8 + 18 + 4 + 8 + 18 + 16
         return c + c // 64
 
+    def run_objects(self, ram, regs):
+        """the 68000's instruction times of RunObjects' own code (player_objects.c), the refresh
+        added, the objects' flags and places are the frame's (their routines run in between)"""
+        c = 8
+        for s in range(OBJECTS, OBJECTS_END, 0x60):
+            c += 8 + 8 + 10 + (10 if s + 0x60 < OBJECTS_END else 8)
+            t = w16(ram, s)
+            if not t:
+                c += 10
+                continue
+            c += 8 + 8 + (10 if t == 0x10 else 8 + 4 + 16 + 16) + 16
+            f = ram[s + 2]
+            if f & 0x10:
+                c += 10 + 18 + 10
+            elif not f & 2:
+                c += 8 + 16 + 10 + 12 + 8 + 12
+            elif (w16(ram, s + 0x10) - 0x60) & 0xFFFF > 0x180:
+                c += 8 + 16 + 8 + 12 + 8 + 8 + 10 + 18 + 10
+            elif (w16(ram, s + 0x14) - 0x40) & 0xFFFF <= 0x130:
+                c += 8 + 16 + 8 + 12 + 8 + 8 + 8 + 12 + 8 + 8 + 10 + 12 + 8 + 12
+            else:
+                c += 8 + 16 + 8 + 12 + 8 + 8 + 8 + 12 + 8 + 8 + 8 + 18 + 10
+        c += 16
+        return c + c // 64
+
+    def build_sprites(self, ram, regs):
+        """the 68000's instruction times of BuildSprites' own code (sprites.c), the refresh added,
+        the sprite count is taken as under the limit, a plain sprite as on screen"""
+        c = 12 + (12 + 18 if not ram[self.syms['v_spritesStarted']] else 10) + 12 + 24 + 12 + 12 + 8 + 18 + 12
+        flags = self.draw_flags(ram)
+        n = len(flags)
+        c += 10 if not n else 12 + 4 + 8
+        for i, f in enumerate(flags):
+            c += 8 + 12 + (10 if i + 1 < n else 14)
+            if not f & 0x80:
+                c += 10 + (10 if not f else 8 + 4 + 10 if not f & 0x40 else 8 + 4 + 8 + 4 + 10 if not f & 0x20 else 8 + 4 + 8 + 4 + 8 + 16 + 16 + 10)
+            elif not f & 0x40:
+                c += 8 + 4 + 10 + 8 + 8 + 12 + 4 + 12 + 12 + 10 + 8 + 8 + 12 + 4 + 12 + 8 + 8 + 8 + 12 + 8 + 4 + 12 + 12 + 8 + 12 + 4 + 4 + 8 + 16 + 8 + 12 + 10
+            else:
+                c += 8 + 4 + 12 + 16 + 4 + (8 + 18 if f & 0x20 else 10) + 4 + 18 + 4
+        c += 12 + 12 + 10 + 8 + 12 + 12 + 4 + 8 + 12 + (10 if w16(ram, self.syms['v_reservedSprites']) else 12 + 4) + 12 + 8 + 4
+        used = sum(1 for k in range(64) if w16(ram, 0xBE04 + 4 * k))   # (the buckets as the last frame left them)
+        c += used * (8 + 8 + 12 + 8 + 8) + (64 - used) * (8 + 10 + 8) + 63 * 10 + 14 + 16 + 16 + 16
+        return c + c // 64
+
+    def shot_homing(self, ram, regs):
+        """the 68000's instruction times of ShotHoming (player_shots.c) from the shot's bytes at
+        the frame's start, the steering's branches are taken as the middle path"""
+        syms = self.syms
+        s = regs[13] & 0xFFFF
+        f22, f23 = ram[(s + 0x22) & 0xFFFF], ram[(s + 0x23) & 0xFFFF]
+        if f22 & 0x80 or f23 & 0x10:
+            return (20 + 10 if f22 & 0x80 else 20 + 8 + 20 + 8) + 16 + 24 + 24 + 24 + 12
+        c = 20 + 8 + 20 + 10 + 16
+        timer = (w16(ram, (s + 0x48) & 0xFFFF) - 1) & 0xFFFF
+        if timer >= 0x8000:
+            c += 12 + 16
+            if timer < 0xFFF1:
+                return c + 8 + 20 + 16
+            c += 10 + 4 + 16
+            odd = ram[syms['v_gameFrames'] + 1] & 1
+            bit = bool(s & 0x20)
+            c += 10 + 10 + (8 if bit else 10) if odd else 12 + 10 + (8 + 10 if bit else 10)
+            if odd == bit:
+                c += 12 + (8 + 12 + 10 if not w16(ram, syms['v_homingTarget']) else 10 + 14 + 4 + 12 + 12 + 12 + 12 + 20 + 8 + 12 + 12)
+                c += 8 + 12 + 8 + 4 + 12 + 8 + 8 + 9 + 16 + 5
+        else:
+            c += 10
+        shift = w16(ram, syms['v_homingShift']) & 63
+        c += 12 + 8 + 12 + 8 + 16 + 18 + 18 + 12 + 2 * (8 + 2 * shift) + 16 + 16 + 12
+        c += 10 if timer >= 0x8000 else 8 + 4
+        c += 8 + 14 + 12 + 12 + 12 + 8 + (10 if timer >= 0x8000 and timer & 0xE < 4 else 8) + 16 + 16 + 16
+        return c + c // 64
+
+    def draw_mapping_dma(self, ram, regs):
+        """the 68000's instruction times of DrawMappingDma (sprites.c), the refresh added, the
+        sprite count is taken as under the limit, the pieces' x as on screen"""
+        obj = regs[13] & 0xFFFF
+        attr = w16(ram, (obj + 0xE) & 0xFFFF)
+        c = 12 + 4 + 8 + 8 + 12 + 12 + 12 + (10 if ram[(obj + 3) & 0xFFFF] & 0x80 else 8 + 12)
+        y0 = w16(ram, (obj + 0x14) & 0xFFFF)
+        if not ram[(obj + 3) & 0xFFFF] & 0x80:
+            y0 = (y0 - w16(ram, self.syms['v_cameraY'])) & 0xFFFF
+        if y0 >= 0x200:
+            return c + 8 + 10 + 16
+        if w16(ram, (obj + 0x10) & 0xFFFF) >= 0x220:
+            return c + 8 + 8 + 8 + 10 + 16
+        c += 8 + 8 + 8 + 8 + 12 + 8 + 4 + 12 + 12 + 10 + (10 + 8 + 4 if attr & 0x800 else 8 + 8 + 10)
+        a4 = regs[12] & 0xFFFFFF
+        while True:
+            c += 8 + 8 + 8 + 12 + 12 + 4 + 4 + 4 + 8 + 4 + 10 + (8 + 52 if attr & 0x1000 else 10) + 4 + 8 + 4 + 8 + 4 + 8 + 4 + 4 + 8 + 8 + 4 + 8
+            if attr & 0x800:
+                c += 4 + 12 + 4 + 8 + 4
+            c += 4 + 8 + 8 + 10 + 8 + 4
+            if a4 >= len(self.rom) or self.rom[a4] & 0x80:
+                c += 8
+                break
+            c += 10
+            a4 += 8
+        c += 12 + 16
+        return c + c // 64
+
+    def draw_player_sprites(self, ram, regs):
+        """the 68000's instruction times of DrawPlayerSprites' own code (sprites.c), the refresh
+        added, the DMA list's length is the last frame's (+$E0 on)"""
+        obj = regs[13] & 0xFFFF
+        f = w16(ram, (obj + 2) & 0xFFFF)
+        if not f & 0x8000:
+            return 12 + 12 + 8 + 16 + 10 if f else 12 + 12 + 10 + 16
+        if not (w16(ram, (obj + 8) & 0xFFFF) | w16(ram, (obj + 10) & 0xFFFF)):
+            return 12 + 10 + 16 + 10 + 16
+        c = 12 + 10 + 16 + 12 + 4 + 18 + 10
+        if f & 0x20:
+            return c + 10
+        c += 12 + 8 + 18 + 12 + 16 + 18 + 8 + 6 + 12 + 12 + 12       # (the mapping taken as new, the list queued)
+        n = 1
+        c += n * (12 + 20 + 6 + 8) + 12 + 16
+        return c + c // 64
+
+    def vblank_dma(self, ram, regs):
+        """the 68000's instruction times of VBlankDma (vdp.c) beside its DMAs, the refresh added"""
+        syms = self.syms
+        c = 14 + 16 + 12 + 12 + 12 + 8 + 12 + 20 + 36 + 24 + 32 + 12
+        if not ram[syms['v_displayOn']]:
+            c += 12 + 12 + 20 + 12 + 12 + 4 + 4 + 4 + 8 + 32 * 22 + 4 + 10
+        else:
+            c += 10 + 12 + 20 + 36 + 24 + 32
+        c += 8 + 12 + 6
+        q = w16(ram, syms['v_dmaQueue'])
+        if q != 0xF400:
+            n = (0xF400 - q) // 16
+            c += 12 + n * (60 + 24 + 6 + 10) - 2 + 12 + 12
+        else:
+            c += 10
+        r11 = ram[syms['v_vdpRegs'] + 23]
+        c += 12 + 16 + (10 + 20 if r11 & 2 else 8 + 20 + 10) + 36 + 24 + 32
+        c += 12 + 16 + (10 + 20 if r11 & 4 else 8 + 20 + 10) + 36 + 24 + 32
+        for at in (0x84A0, 0x8560, 0x8500):
+            c += 8 + 8 + (8 + 60 + 24 if w16(ram, at) else 10)
+        c += 12
+        t = w16(ram, 0xA21E)
+        c += 8 + 16 + 8 + 16 + 8 + 60 + 24 if t == 1 else 8 + 16 + 10 if t else 10
+        c += 12 + 14 + 8 + 16 + 16 + 16
+        return c + c // 64
+
     def draw_flags(self, ram):
         """the flags (+2) of the objects in the draw list"""
         n = w16(ram, v_drawCount)
@@ -214,19 +363,32 @@ class Model:
         return n
 
     def collide(self, ram, regs):
-        """130 an object, 189 more a hostile listed this frame (one slot in two), 210 a target"""
-        c = 0
-        parity = ram[self.syms['v_gameFrames'] + 1] & 1
-        for n, s in enumerate(range(OBJECTS, OBJECTS_END, 0x60)):
+        """the 68000's instruction times of CollideLists (player_collide.c), the refresh added"""
+        c = 5 * 8 + 4 + 6 * 12 + 8 + 4
+        odd = ram[self.syms['v_gameFrames'] + 1] & 1
+        for k, s in enumerate(range(OBJECTS, OBJECTS_END, 0x60)):
+            n = 59 - k
+            c += 8 + 8 + (10 if n else 14)
             if not ram[s] | ram[s + 1]:
+                c += 10
                 continue
+            c += 12 + 12 + 12 + 12 + 4 + 8
             kind = ram[s + 0x21]
-            c += 130
-            if kind & 0x42 and parity != ((59 - n) & 1):
-                c += 189
+            if kind & 0x42:
+                c += 8 + 16 + (10 + 10 + (10 if n & 1 else 8) if odd else 8 + 10 + (8 + 10 if n & 1 else 10))
+                if odd != (n & 1):
+                    c += 8 + 16 + 16 + 4 * 32 + (8 + 16 if ram[s + 0x23] & 0x20 else 10)
+            else:
+                c += 10
+            c += 4 + 8
             if kind & 0x90:
-                c += 210
-        return c
+                c += 8 + 8 + 16 + 10 + 4 * 32 + (8 + 8 + 16 if kind & 0x10 else 10)
+            else:
+                c += 10
+            c += 10 + (8 + 20 + 20 + 12 + 12 + 8 + 16 if kind & 0x20 else 10)
+            c += 10 + (8 + 8 + 16 if kind & 1 else 10)
+        c += 16
+        return c + c // 64
 
     def shots_targets(self, ram, regs):
         """the 68000's instruction times of ShotsHitTargets (player_collide.c), the refresh added,
@@ -392,7 +554,7 @@ class Model:
                             c += 8 + 16 + 10
                         else:
                             c += 10 + 16 + (8 + 16 + 10 if (health - damage) & 0xFFFF >= 0x8000 else 10)
-                        c += 8 + 8 + 16 + 4 + 18 + 18 + (8 + 16 if w16(ram, syms['v_damage']) == 0x9999 else 10) + 24 + 12 + 20 + 16 + 16
+                        c += 8 + 8 + 16 + 4 + 18 + 18 + (8 + 16 if w16(ram, syms['v_damage']) == 0x9999 else 10) + 28 + 12 + 20 + 16 + 16
                         if kind & 2:
                             c += 10 + 16
                         else:
@@ -641,12 +803,14 @@ def frame_cost(rec, costs, model, detail=None):
                 kids[stack[-1][0]] = kids.get(stack[-1][0], 0) + span(t)
             kids.setdefault(i, 0)
             d = detail.setdefault(cpc, [0, 0, 0]); d[1] += c; d[2] += 1
-            detail.setdefault('_own', []).append((i, cpc, t))
+            detail.setdefault('_own', []).append((i, cpc, t, c))
         stack.append((i, depth, diff))
     if detail is not None:
         top = top_irq
-        for i, cpc, t in detail.pop('_own'):
+        for i, cpc, t, c in detail.pop('_own'):
             detail[cpc][0] += span(t) - kids[i]
+            if '_percall' in detail:
+                detail['_percall'].append((cpc, span(t) - kids[i], c))
             if calls[i][1] == 1:
                 top += span(t)
         d = detail.setdefault(pc, [0, 0, 0]); d[0] += span(time) - top; d[1] += costs.get(pc, 0) * 7; d[2] += 1
@@ -667,6 +831,7 @@ def main():
     ap.add_argument('--missed', action='store_true')
     ap.add_argument('--frame', type=int, default=-1, help='print this frame\'s routines, own time against the model')
     ap.add_argument('--near', type=int, default=100000, help='a heavy frame: within this many master clocks of the frame (--residuals)')
+    ap.add_argument('--term', default='', help='a routine: its own time against its model, call by call')
     a = ap.parse_args()
     syms = load_symbols()
     names = {v: k for k, v in syms.items()}
@@ -676,6 +841,7 @@ def main():
     NEED_REGS.update(pc for pc, t in model.terms.items())
     lo, hi = (int(x) for x in a.frames.split('-')) if a.frames else (0, 1 << 30)
     errs, missed, false, hit, heavy, lag_actual, nrec, uncosted = [], [], [], 0, {}, 0, 0, {}
+    term_pc, percall = (syms[a.term] if a.term else None), []
     for path in a.files:
         rows = []                                         # (record, actual, predicted, v_frameReady at entry)
         for rec in records(path):
@@ -687,7 +853,12 @@ def main():
                 if rows and rows[-1][1] <= FRAME and rows[-1][0][1] >= frame - 1:   # (not in a sampled capture, --stride)
                     rows[-1] = rows[-1][:1] + (FRAME + 1,) + rows[-1][2:]
                 continue
-            act, pred = frame_cost(rec, costs, model)
+            if term_pc is not None:
+                d = {'_percall': []}
+                act, pred = frame_cost(rec, costs, model, d)
+                percall += [(frame, own, mod) for cpc, own, mod in d['_percall'] if cpc == term_pc]
+            else:
+                act, pred = frame_cost(rec, costs, model)
             rows.append((rec, act, pred, ready))
             if frame == a.frame:
                 d = {}
@@ -723,6 +894,13 @@ def main():
             print('  missed %s frame %d: actual %d predicted %d' % (os.path.basename(path), frame, pa, pp))
         for path, frame, pa, pp in false:
             print('  false  %s frame %d: actual %d predicted %d' % (os.path.basename(path), frame, pa, pp))
+    if term_pc is not None and percall:
+        diffs = sorted(own - mod for _, own, mod in percall)
+        n = len(diffs)
+        print('%s: %d calls, own - model master clocks: median %d, mean %d, 10%% %d, 90%% %d (cycles: median %.1f)'
+              % (a.term, n, diffs[n // 2], sum(diffs) // n, diffs[n // 10], diffs[n * 9 // 10], diffs[n // 2] / 7))
+        for frame, own, mod in sorted(percall, key=lambda r: -abs(r[1] - r[2]))[:8]:
+            print('  frame %d: own %d model %d (%+d)' % (frame, own, mod, own - mod))
     if a.residuals:
         rows = sorted(heavy.items(), key=lambda kv: -kv[1][0])[:a.residuals]
         print('%-8s %-24s %10s %10s %10s %6s   (over the lag and near-lag frames)' % ('addr', 'routine', 'sum|own-mod|', 'own', 'model', 'calls'))

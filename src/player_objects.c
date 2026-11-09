@@ -60,13 +60,32 @@ void ObjectsFrame(void)
  * is kept or freed as the others'. */
 void RunObjects(void)
 {
+    /* charged by instruction (the 68000's times, the routines' jsr (a0) 16, DeleteObject's bsr.w
+     * 18, their time theirs), the fit was 20,414 master clocks and 877 an object */
+    uint32_t c = 8;
     for (uint16_t obj = OBJECTS; obj < OBJECTS_END; obj = (uint16_t)(obj + 0x60)) {
         uint16_t type = rd16(obj);
-        if (!type) continue;
-        cpu_charge(125);                                  /* the loop's own work an object (the oracle, 20,414 + 877 master clocks each) */
-        if (type != 0x10) run_type(obj, type);
+        c += 8 + 8 + 10 + ((uint16_t)(obj + 0x60) < OBJECTS_END ? 10 : 8);   /* move.w, lea, cmpa.w, bcs.s */
+        if (!type) { c += 10; continue; }
+        c += 8 + 8;
+        if (type != 0x10) { c += 8 + 4 + 16 + 16; run_type(obj, type); } else c += 10;
+        c += 16;
+        if (bit8((uint16_t)(obj + 2), 4)) c += 10 + 18 + 10;
+        else {
+            c += 8 + 16;
+            if (!bit8((uint16_t)(obj + 2), 1)) c += 10 + 12 + 8 + 12;
+            else {
+                c += 8 + 12 + 8 + 8;
+                if ((uint16_t)(rd16((uint16_t)(obj + 0x10)) - 0x60) > 0x180) c += 10 + 18 + 10;
+                else {
+                    c += 8 + 12 + 8 + 8;
+                    c += (uint16_t)(rd16((uint16_t)(obj + 0x14)) - 0x40) <= 0x130 ? 10 + 12 + 8 + 12 : 8 + 18 + 10;
+                }
+            }
+        }
         keep_or_free(obj, 0x60, 0x180);
     }
+    cpu_charge_insn(c + 16);
 }
 
 /* $01A2FA. Every spawn whose x is at most the camera's + $140, from the list's cursor

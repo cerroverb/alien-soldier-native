@@ -270,7 +270,17 @@ void ShotBurst(uint16_t obj)
  * v_homingTable's for its angle (+$56), shifted right by v_homingShift. */
 void ShotHoming(uint16_t obj)
 {
-    if (take_bit((uint16_t)(obj + 0x22), 7) || take_bit((uint16_t)(obj + 0x23), 4)) {
+    /* charged by instruction (the 68000's times, asr.l by a count 8 + 2 a step, Atan2's jsr 20,
+     * the jmp to Spark188 12, the callees' time theirs), the median was 474 */
+    uint32_t c = 20;
+    int restart;
+    if (take_bit((uint16_t)(obj + 0x22), 7)) { restart = 1; c += 10; }
+    else {
+        restart = take_bit((uint16_t)(obj + 0x23), 4);
+        c += 8 + 20 + (restart ? 8 : 10);
+    }
+    if (restart) {
+        cpu_charge_insn(c + 16 + 24 + 24 + 24 + 12);
         wr16((uint16_t)(obj + 0x48), 3);
         wr32((uint16_t)(obj + 8), 0x0E9680);
         wr32((uint16_t)(obj + 0x18), 0);
@@ -278,15 +288,22 @@ void ShotHoming(uint16_t obj)
         Spark188(obj);
         return;
     }
+    c += 16;
     wr16((uint16_t)(obj + 0x48), (uint16_t)(rd16((uint16_t)(obj + 0x48)) - 1));
     if ((int16_t)rd16((uint16_t)(obj + 0x48)) < 0) {
-        if ((int16_t)(rd16((uint16_t)(obj + 0x48)) - 0xFFF1) < 0) { free_me(obj); return; }
+        c += 12 + 16;
+        if ((int16_t)(rd16((uint16_t)(obj + 0x48)) - 0xFFF1) < 0) { cpu_charge_insn(c + 8 + 20 + 16); free_me(obj); return; }
+        c += 10 + 4 + 16;
         int odd = rd8(v_gameFrames + 1) & 1;
+        c += odd ? 10 + 10 + ((obj & 0x20) ? 8 : 10) : 12 + 10 + ((obj & 0x20) ? 8 + 10 : 10);
         if (odd == !!(obj & 0x20)) {
             uint16_t target = rd16(v_homingTarget), want;
+            c += 12;
             if (!target) {
+                c += 8 + 12 + 10;
                 want = rd16(v_random);
             } else {
+                c += 10 + 14 + 4 + 12 + 12 + 12 + 12 + 20 + 8 + 12 + 12;   /* (bclr #0,d0, 14) */
                 uint16_t t = target & (uint16_t)~1;
                 uint32_t dy = (uint16_t)(rd16((uint16_t)(t + 0x14)) - rd16((uint16_t)(obj + 0x14))), a0;
                 uint16_t angle = Atan2((uint16_t)(rd16((uint16_t)(t + 0x10)) - rd16((uint16_t)(obj + 0x10))), &dy, &a0);
@@ -294,34 +311,40 @@ void ShotHoming(uint16_t obj)
                 want = (uint16_t)(((uint16_t)((int16_t)angle >> 1) & 0xFF00) | rd8(v_scratch));
             }
             want &= 0x7C;
+            c += 8 + 12 + 8 + 4 + 12;
             uint16_t step = (uint16_t)((rd16(v_random) & 6) + 6);
             uint16_t d = (uint16_t)(want - rd16((uint16_t)(obj + 0x56)));
             int left;
-            if ((int16_t)d < 0) left = (int16_t)(d - 0xFFC0) < 0;
-            else left = (int16_t)(d - 0x40) < 0;
-            if (left) wr16((uint16_t)(obj + 0x56), (uint16_t)(rd16((uint16_t)(obj + 0x56)) + step));
-            else wr16((uint16_t)(obj + 0x56), (uint16_t)(rd16((uint16_t)(obj + 0x56)) - step));
+            if ((int16_t)d < 0) { left = (int16_t)(d - 0xFFC0) < 0; c += 10 + 8 + (left ? 10 : 8); }
+            else { left = (int16_t)(d - 0x40) < 0; c += 8 + 8 + (left ? 8 : 10); }
+            if (left) { c += 16 + 10; wr16((uint16_t)(obj + 0x56), (uint16_t)(rd16((uint16_t)(obj + 0x56)) + step)); }
+            else { c += 16; wr16((uint16_t)(obj + 0x56), (uint16_t)(rd16((uint16_t)(obj + 0x56)) - step)); }
         }
-    }
+    } else c += 10;
     uint16_t angle = rd16((uint16_t)(obj + 0x56)) & 0x7E;
     wr16((uint16_t)(obj + 0x56), angle);
     angle &= 0x7C;
     uint32_t t = rd32(v_homingTable);
     uint16_t shift = rd16(v_homingShift);
     reg_d2 = (reg_d2 & 0xFFFF0000u) | shift;
+    c += 12 + 8 + 12 + 8 + 16 + 18 + 18 + 12 + 2 * (8 + 2 * (shift & 63)) + 16 + 16 + 12;
     wr32((uint16_t)(obj + 0x1C), asr32(bus_rd32(t + angle), shift));
     wr32((uint16_t)(obj + 0x18), asr32(bus_rd32(t + 0x20 + angle), shift));
     uint16_t f = rd16((uint16_t)(obj + 0x48));
-    if ((int16_t)f >= 0) f = 4;
+    if ((int16_t)f >= 0) { f = 4; c += 8 + 4; } else c += 10;
     f &= 0xE;
+    c += 8 + 14 + 12 + 12 + 12 + 8;
     wr16((uint16_t)(obj + 0xE), rom16(0x018E82u + f) | rd16(v_shotPriority) | rd16(v_shotFlip));
     if ((int16_t)(f - 4) < 0) {
+        c += 10 + 16 + 16 + 16;
         wr16((uint16_t)(obj + 8), 0x500);
         wr16((uint16_t)(obj + 0xA), 0xF8F8);
     } else {
+        c += 8 + 16 + 16 + 16;
         wr16((uint16_t)(obj + 8), 0xA00);
         wr16((uint16_t)(obj + 0xA), 0xF4F4);
     }
+    cpu_charge_insn(c);
 }
 
 /* $018E92. Types $70 and $A0, the shadow of the shot $300 slots below (on odd frames $360), one
