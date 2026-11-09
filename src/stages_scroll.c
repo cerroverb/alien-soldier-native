@@ -345,6 +345,7 @@ void DrawRowOnB(void)
 static void screen_row(uint16_t x, uint16_t y, uint32_t desc, uint16_t buffer)
 {
     for (int n = 0; n < 16; n++) {
+        cpu_charge(copied(desc) ? 426 + 122 : 426);   /* a chunk's instructions (the 68000's times, $10B20-$10BC0, 426 cycles, 122 more with the RAM copy) */
         uint8_t b = bus_rd8(layout_of(desc) + (uint16_t)((x >> 8) + ((y >> 3) & 0x3E0)));
         uint16_t at = (uint16_t)(((x >> 5) & 7) + ((y >> 2) & 0x38) + (b << 6));
         uint16_t chunk = (uint16_t)(bus_rd8(blocks_of(desc) + at) << 5);

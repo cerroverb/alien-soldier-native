@@ -7,13 +7,12 @@
  * GCC's -finstrument-functions (the Makefile, on src/ only) calls the hook on every function,
  * one without a cost (a static block, a helper) charges nothing, its time being in its caller's
  * own cost. The table is sorted by function the first time it is needed. */
-#include <stdio.h>
 #include <stdlib.h>
 #include "game.h"
 #include "hal.h"
 #include "native.h"
 
-typedef struct { void (*fn)(void); uint32_t cycles; uint32_t addr; } Cost;
+typedef struct { void (*fn)(void); uint32_t enter, leave; uint32_t addr; } Cost;   /* the cycles charged at entry (its own time before its first callee) and at return (the rest) */
 
 static Cost costs[] = {
 #include "cycles_gen.inc"
@@ -32,6 +31,11 @@ void __cyg_profile_func_enter(void *fn, void *site);
 __attribute__((no_instrument_function))
 void __cyg_profile_func_exit(void *fn, void *site);
 
+/* the routines being run, a stack of their table indexes (-1 for a function without a cost, whose
+ * charges are its caller's), for the charge at return and the trace's attribution */
+static int32_t stack[1024];
+static unsigned depth;
+
 void __cyg_profile_func_enter(void *fn, void *site)
 {
     (void)site;
@@ -39,19 +43,33 @@ void __cyg_profile_func_enter(void *fn, void *site)
         qsort(costs, sizeof costs / sizeof *costs, sizeof *costs, by_fn);
         sorted = 1;
     }
+    int32_t found = -1;
     size_t lo = 0, hi = sizeof costs / sizeof *costs;
     while (lo < hi) {
         size_t mid = (lo + hi) / 2;
-        if ((void *)costs[mid].fn == fn) {
-            static int trace = -1;
-            if (trace < 0) trace = getenv("ALIENSOLDIER_TRACE_CHARGES") != NULL;
-            if (trace) fprintf(stderr, "charge %06X %u\n", costs[mid].addr, costs[mid].cycles);
-            cpu_charge(costs[mid].cycles);
-            return;
-        }
+        if ((void *)costs[mid].fn == fn) { found = (int32_t)mid; break; }
         if ((void *)costs[mid].fn < fn) lo = mid + 1;
         else hi = mid;
     }
+    if (depth < sizeof stack / sizeof *stack) stack[depth] = found;
+    depth++;
+    if (found >= 0) {
+        cpu_charge_owner = costs[found].addr;
+        cpu_charge(costs[found].enter);
+    }
 }
 
-void __cyg_profile_func_exit(void *fn, void *site) { (void)fn; (void)site; }
+void __cyg_profile_func_exit(void *fn, void *site)
+{
+    (void)fn; (void)site;
+    if (!depth) return;
+    depth--;
+    if (depth >= sizeof stack / sizeof *stack) return;
+    int32_t k = stack[depth];
+    if (k >= 0) {
+        cpu_charge_owner = costs[k].addr;
+        cpu_charge(costs[k].leave);
+    }
+    for (unsigned d = depth; d-- > 0;)                  /* the caller's attribution back */
+        if (stack[d] >= 0) { cpu_charge_owner = costs[stack[d]].addr; break; }
+}

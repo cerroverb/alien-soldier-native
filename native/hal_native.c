@@ -212,13 +212,22 @@ void cpu_spin(uint32_t loops) { cpu_charge(loops * 10); }
  * interrupt comes now, inside whatever runs (the frame's logic, it goes on after, a lag frame,
  * a background job, the frame is served from inside it), the cycles left over into the next
  * frame, while level 6 is masked it waits for the mask to drop. */
+static uint32_t mclk_carry;             /* master clocks charged below a cycle, kept for the next */
+void cpu_charge_mclk(uint32_t mclk)
+{
+    mclk += mclk_carry;
+    mclk_carry = mclk % 7;
+    cpu_charge(mclk / 7);
+}
+
 static uint32_t overrun;                /* the cycles the logic ran past the frame (the trace) */
+uint32_t cpu_charge_owner;              /* the routine (its 68k address) whose cost is being charged, the trace's */
 static uint64_t charged;                /* the cycles charged since the last vertical blank (the trace) */
 void cpu_charge(uint32_t cycles)
 {
     static int trace = -1;
     if (trace < 0) trace = getenv("ALIENSOLDIER_TRACE_CHARGES") != NULL;
-    if (trace) fprintf(stderr, "charge %u\n", cycles);
+    if (trace) fprintf(stderr, "charge %u @%06X t=%u\n", cycles, cpu_charge_owner, (unsigned)mdrt_now(native_m));
     charged += cycles;
     while (cycles) {
         uint32_t left = (mdrt_frame_mclks(native_m) - mdrt_now(native_m)) / 7;
@@ -262,8 +271,11 @@ static void vblank_serve(void)
     static int trace = -1;
     if (trace < 0) trace = getenv("ALIENSOLDIER_TRACE") != NULL;
     if (trace && !rd8(v_frameReady)) fprintf(stderr, "frame %ld: lag (the logic runs %u cycles into this frame)\n", native_frames(), (unsigned)overrun);
+    if (trace && getenv("ALIENSOLDIER_TRACE_CYCLES")) fprintf(stderr, "frame %ld: vblank at %u sr %04X divider %04X ready %d\n", native_frames(), (unsigned)mdrt_now(native_m), sr, rd16(v_frameDivider), rd8(v_frameReady));
     native_ram_dump(native_frames());
+    mdrt_vdp_set_vblank(vdp(), 1);                        /* the blank's flag, which the handler waits on (it is clear when the interrupt was deferred past the blank's start) */
     VBlank();
+    mdrt_vdp_set_vblank(vdp(), 0);
 }
 
 /* MainLoop's wait for the frame's end */
