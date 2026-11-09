@@ -444,3 +444,141 @@ void FallingPiece174Run(uint16_t obj)
     if ((int16_t)(rd16((uint16_t)(obj + 0xC)) - 0x80) < 0) return;
     wr16((uint16_t)(obj + 2), 0x1000);
 }
+
+/* $02AFDE. A type $50 shot in `slot` from the object, its angle d0 at +$48 (+$4A 1), at the
+ * object's place plus (dx, dy), the attribute one of the eight at $2B02A by the angle's
+ * eighth (the flips), with the layer bit of $808A, art $A00, size $F4F4. Never ran in the
+ * recorded play (the stomper's fire state), from the listing. */
+void SpawnShot50(uint16_t slot, uint16_t obj, uint16_t angle, uint16_t dx, uint16_t dy)
+{
+    wr16(slot, 0x50);
+    wr16((uint16_t)(slot + 0x48), angle);
+    wr16((uint16_t)(slot + 0x4A), 1);
+    wr16((uint16_t)(slot + 2), 0x8100);
+    wr16((uint16_t)(slot + 0x10), (uint16_t)(dx + rd16((uint16_t)(obj + 0x10))));
+    wr16((uint16_t)(slot + 0x14), (uint16_t)(dy + rd16((uint16_t)(obj + 0x14))));
+    uint16_t i = (uint16_t)(((angle + 8) & 0x70) >> 3);
+    wr16((uint16_t)(slot + 0xE), rom16(0x02B02Au + i));
+    wr16((uint16_t)(slot + 8), 0xA00);
+    wr16((uint16_t)(slot + 0xA), 0xF4F4);
+    wr16((uint16_t)(slot + 0xE), rd16((uint16_t)(slot + 0xE)) | (uint16_t)(rd16(LAYER) & 0x8000));
+}
+
+/* $02B60C. A type $54 shot in `slot` from the object, its script at $2ACD0 plus the random
+ * word's bits 3-4 (one of four), +$4C 1, its state, kind byte and +$5E 0, at the object's
+ * place plus (dx, dy). Never ran in the recorded play, from the listing. */
+void SpawnShot54(uint16_t slot, uint16_t obj, uint16_t dx, uint16_t dy)
+{
+    wr16(slot, 0x54);
+    wr16((uint16_t)(slot + 2), 0x8D40);
+    wr32((uint16_t)(slot + 0x48), 0x2ACD0u + (rd16(v_random) & 0x18));
+    wr16((uint16_t)(slot + 0x4C), 1);
+    wr16((uint16_t)(slot + 4), 0);
+    wr8((uint16_t)(slot + 0x21), 0);
+    wr16((uint16_t)(slot + 0x5E), 0);
+    wr16((uint16_t)(slot + 0x10), (uint16_t)(dx + rd16((uint16_t)(obj + 0x10))));
+    wr16((uint16_t)(slot + 0x14), (uint16_t)(dy + rd16((uint16_t)(obj + 0x14))));
+}
+
+/* $02A76E. A shot's picture script (+$48 the entry, +$4C its frames left), when the count runs
+ * out the next entry's attribute (with the layer bits of $808A), art and size, a negative count
+ * is a jump to the long after it. Never ran in the recorded play, from the listing. */
+void ShotScript(uint16_t obj)
+{
+    wr16((uint16_t)(obj + 0x4C), (uint16_t)(rd16((uint16_t)(obj + 0x4C)) - 1));
+    if (rd16((uint16_t)(obj + 0x4C))) return;
+    for (;;) {
+        uint32_t a0 = rd32((uint16_t)(obj + 0x48));
+        uint16_t count = rom16(a0);
+        wr16((uint16_t)(obj + 0x4C), count);
+        if ((int16_t)count < 0) {
+            wr32((uint16_t)(obj + 0x48), rom32(a0 + 2));
+            continue;
+        }
+        wr16((uint16_t)(obj + 8), rom16(a0 + 4));
+        wr16((uint16_t)(obj + 0xA), rom16(a0 + 6));
+        wr32((uint16_t)(obj + 0x48), a0 + 8);
+        wr16((uint16_t)(obj + 0xE), rom16(a0 + 2) | rd16(LAYER));
+        return;
+    }
+}
+
+/* $02B03A. Type $50 (SpawnShot50), after +$4A frames the shot becomes type $4C, a hostile
+ * (+$21 $40, box $F808 both ways, +$26 $50) moving along its angle (+$48) by the table at
+ * $2B166 (dx, dy of the sixteenth turns), its attribute from the sixteen at $2B09C with the layer
+ * bit, art 0, size $FCFC. Never ran in the recorded play, from the listing. */
+void Shot50(uint16_t obj)
+{
+    wr16((uint16_t)(obj + 0x4A), (uint16_t)(rd16((uint16_t)(obj + 0x4A)) - 1));
+    if ((int16_t)rd16((uint16_t)(obj + 0x4A)) >= 0) return;
+    wr16(obj, 0x4C);
+    wr16((uint16_t)(obj + 2), 0x8D00);
+    wr8((uint16_t)(obj + 0x21), 0x40);
+    wr32((uint16_t)(obj + 0x2C), 0xF808F808u);
+    wr16((uint16_t)(obj + 0x26), 0x50);
+    uint16_t d0 = rd16((uint16_t)(obj + 0x48));
+    wr32((uint16_t)(obj + 0x1C), rom32(0x02B166u + d0));
+    wr32((uint16_t)(obj + 0x18), rom32(0x02B166u + 0x20 + d0));
+    d0 = (uint16_t)(((d0 + 4) & 0x78) >> 2);
+    wr16((uint16_t)(obj + 0xE), rom16(0x02B09Cu + d0));
+    wr16((uint16_t)(obj + 8), 0);
+    wr16((uint16_t)(obj + 0xA), 0xFCFC);
+    wr16((uint16_t)(obj + 0xE), rd16((uint16_t)(obj + 0xE)) | (uint16_t)(rd16(LAYER) & 0x8000));
+}
+
+/* $02B0BC. Type $4C (the shot Shot50 becomes), off the screen's middle (x $88-$1B7, y $A8-$157)
+ * it is freed, on it, while $808C is negative with +$22 bit 7 set and bit 4 clear it waits for
+ * the ground (TileAt), else it is freed and, dropping health first when $808C is not negative or
+ * bit 7 is clear, bursts, a piece from FreeSlot28Down at its place, thrown by the table at $2B166
+ * (a quarter of the entry at its angle plus a random sixteenth), the effect list at $2AD16.
+ * Never ran in the recorded play, from the listing. */
+void Shot4C(uint16_t obj)
+{
+    uint16_t x = rd16((uint16_t)(obj + 0x10)), y = rd16((uint16_t)(obj + 0x14));
+    if ((int16_t)(x - 0x88) < 0 || (int16_t)(x - 0x1B8) >= 0 || (int16_t)(y - 0xA8) < 0 || (int16_t)(y - 0x158) >= 0) {
+        set8((uint16_t)(obj + 2), 4);
+        return;
+    }
+    if ((int16_t)rd16(0x808C) >= 0 || !bit8((uint16_t)(obj + 0x22), 7)) {
+        DropHealthHere(obj);
+    } else if (!bit8((uint16_t)(obj + 0x22), 4)) {
+        uint16_t word;
+        if (!TileAt(x, y, &word)) return;
+        set8((uint16_t)(obj + 2), 4);
+    } else {
+        set8((uint16_t)(obj + 2), 4);
+    }
+    uint16_t slot, type;
+    if (!FreeSlot28Down(&slot, &type)) return;
+    wr16((uint16_t)(slot + 0x10), x);
+    wr16((uint16_t)(slot + 0x14), y);
+    uint16_t d0 = (uint16_t)(((rd16(v_random) & 0x3C) + rd16((uint16_t)(obj + 0x48)) - 0x5C) & 0x7C);
+    wr32((uint16_t)(slot + 0x1C), (uint32_t)((int32_t)rom32(0x02B166u + d0) >> 2));
+    wr32((uint16_t)(slot + 0x18), (uint32_t)((int32_t)rom32(0x02B166u + 0x20 + d0) >> 2));
+    SpawnEffect(slot, 0x02AD16u);
+}
+
+/* $02B652. Type $54 (SpawnShot54), off the screen's rows (y under $80 or at $15C and over) it is
+ * freed, else, until it has landed (+$5E), on ground (TileAt) it lands, +$5E 1, dx 0, dy a
+ * random $6000-$7FFC quartered by four, the way dy pointed, then its picture script and gravity
+ * ($8000 a frame on dy). Never ran in the recorded play, from the listing. */
+void Shot54(uint16_t obj)
+{
+    uint16_t y = rd16((uint16_t)(obj + 0x14));
+    if ((int16_t)(y - 0x80) < 0 || (int16_t)(y - 0x15C) >= 0) {
+        set8((uint16_t)(obj + 2), 4);
+        return;
+    }
+    if (!rd16((uint16_t)(obj + 0x5E))) {
+        uint16_t word;
+        if (TileAt(rd16((uint16_t)(obj + 0x10)), y, &word)) {
+            wr16((uint16_t)(obj + 0x5E), (uint16_t)(rd16((uint16_t)(obj + 0x5E)) + 1));
+            wr32((uint16_t)(obj + 0x1C), 0);
+            uint32_t d0 = (uint32_t)(uint16_t)((rd16(v_random) & 0xFFFC) - 0x6000) << 2;
+            if ((int16_t)rd16((uint16_t)(obj + 0x18)) < 0) d0 = (uint32_t)-(int32_t)d0;
+            wr32((uint16_t)(obj + 0x18), d0);
+        }
+    }
+    ShotScript(obj);
+    wr32((uint16_t)(obj + 0x1C), rd32((uint16_t)(obj + 0x1C)) + 0x8000);
+}

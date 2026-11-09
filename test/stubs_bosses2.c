@@ -8,10 +8,3 @@
 
 /* the shared metasprite code at $343CE-$348DC, called by Wolf Garopa */
 /* the chunks drawn at Seven Force's end (the stage flow's, $EF4C) */
-/* a DMA queued from a0 to VRAM d0 (form 3's scroll tiles, never run) */
-STUB void sub_1B78C(uint16_t src, uint16_t vram, uint16_t cmd, uint32_t regs)
-{
-    TAKE(sub_1B78C);
-    ARG16(R_A0, src, sub_1B78C); ARG16(R_D0, vram, sub_1B78C); ARG16(R_D3, cmd, sub_1B78C); ARG32(R_D4, regs, sub_1B78C);
-    replay_apply(c);
-}

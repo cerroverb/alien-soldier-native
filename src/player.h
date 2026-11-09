@@ -168,7 +168,7 @@ void ObjectsBoxes(uint32_t list);                                    /* $01B9A0 
 uint16_t TableWord5A43E(uint16_t i);                                 /* $01B404 d0.w -> d0.w */
 uint16_t PlayerDistance(uint16_t obj, uint16_t *dx, uint16_t *dy, uint32_t *one);   /* $01B410 a5 -> d0.w, d1.w, d2.w, d3 */
 void ScaledSines(uint16_t scale, uint32_t dst, uint16_t obj);        /* $01B44C d0.w, a0, a5 */
-void QueueDmaRam(uint16_t vram, uint32_t length, uint16_t reg, uint32_t src);   /* (loc_1B78C, d0, d4, d3, a0) */
+void QueueDmaRam(uint16_t vram, uint32_t length, uint16_t reg, uint32_t src);   /* $01B78C d0.w, d4, d3.w, a0 */
 void QueueTileStage(uint16_t vram, uint32_t length);                 /* $01B784 d0.w, d4 */
 void PlayMusic(uint8_t id);                                          /* $01B8B8 d0.b */
 void PlayStageMusic(void);                                           /* $01B8CA */

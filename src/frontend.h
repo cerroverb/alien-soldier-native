@@ -145,6 +145,12 @@ void Pickup424Look(uint16_t slot);                                   /* $02A0BE 
 int Pickup424Spawn(uint16_t *slot);                                  /* $02A0D6 -> Z, a0 */
 void Pickup424(uint16_t obj);                                        /* $02A102 a5 */
 void FallingPiece174(uint16_t slot);                                 /* $02A85E a0 */
+void SpawnShot50(uint16_t slot, uint16_t obj, uint16_t angle, uint16_t dx, uint16_t dy);   /* $02AFDE a0, a5, d0.w, d1.w, d2.w */
+void SpawnShot54(uint16_t slot, uint16_t obj, uint16_t dx, uint16_t dy);   /* $02B60C a0, a5, d1.w, d2.w */
+void ShotScript(uint16_t obj);                                       /* $02A76E a5 */
+void Shot50(uint16_t obj);                                           /* $02B03A a5 */
+void Shot4C(uint16_t obj);                                           /* $02B0BC a5 */
+void Shot54(uint16_t obj);                                           /* $02B652 a5 */
 void FallingPiece174Run(uint16_t obj);                               /* $02A8A2 a5 */
 
 /* ---- the cutscenes and their raster effects (frontend_cutscene.c) ---- */

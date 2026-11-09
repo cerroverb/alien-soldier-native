@@ -869,4 +869,3 @@ void Force7Script(uint32_t script, uint16_t obj);                     /* $059B72
 void Force7Tween(uint32_t frame, uint16_t steps, uint16_t obj);       /* $059C06 a0, d3.w, a5 */
 
 /* ---- called, not ported yet (test/stubs_bosses2.c has their recorded stand-ins) ---- */
-void sub_1B78C(uint16_t src, uint16_t vram, uint16_t cmd, uint32_t regs);   /* a0, d0.w, d3.w, d4, a DMA queued */
