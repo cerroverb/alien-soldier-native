@@ -24,11 +24,16 @@
 /* `words` zero words to VRAM from the command, the interrupts masked */
 static void clear_vram(uint32_t command, uint16_t words)
 {
+    /* charged by instruction (the 68000's times, move.w d1,(a0) 8 and dbf 10 a word) and by the
+     * VDP's slots while the display runs (cpu_vdp_wait) */
+    cpu_charge_insn(14);
     uint16_t sr = cpu_get_sr();
     cpu_set_sr(0x2700);
+    cpu_charge_insn(12 + 12 + 20 + 28 + 8 + 8);
     vdp_ctrl16(0x8F02);
     vdp_ctrl(command);
-    for (uint16_t i = 0; i < words; i++) vdp_data(0);
+    for (uint16_t i = 0; i < words; i++) { cpu_charge_insn(i + 1u < words ? 18 : 22); cpu_vdp_wait(1); vdp_data(0); }
+    cpu_charge_insn(16);
     cpu_set_sr(sr);
 }
 
@@ -46,9 +51,11 @@ void IntroInit(void)
     wr16(0xA904, 0);
     wr16(0xA900, 0);
     wr16(0xA90C, 0);
+    cpu_charge_insn(20 + 20 + 16 + 16 + 16 + 20 + 3 * 16 + 20);
     ScrollTables();
     wr16(v_mode, (uint16_t)(rd16(v_mode) + 4));
     wr16(v_modeState, 0);
+    cpu_charge_insn(16 + 16 + 16);
 }
 
 /* the opening's end ($005102), a fade to white, a sound, then state $18 */

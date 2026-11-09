@@ -83,13 +83,14 @@ static int vblank_depth;                /* vertical blanks being served (one ins
 static uint64_t ym_busy_until;          /* the YM2612 busy to this master clock (ym_write8) */
 static uint64_t refresh_next;           /* the player's master clock of the next bus refresh (cpu_charge_insn) */
 static uint32_t mclk_carry;             /* master clocks charged below a cycle, kept for the next (cpu_charge_mclk) */
-static uint32_t fifo_at;                /* when the VDP's FIFO takes its last word (cpu_vdp_wait) */
+static uint32_t fifo[4];                /* the VDP's FIFO, when each entry is read out, master clocks into the frame (cpu_vdp_wait) */
+static uint8_t fifo_idx;                /* the oldest entry */
 static uint16_t ctrl_first;             /* the first word of a VDP command written in two, else 0 */
 
 /* a state's, the status register, the frame count (the console's own state has it too, the one
  * a load goes by), the clock, the clock model's (the chip's busy time, the next refresh, the
  * master clocks below a cycle, the FIFO, a half-written command, a vertical blank deferred) */
-#define HAL_STATE (2 + 8 + 8 + 4 + 8 + 8 + 4 + 4 + 2 + 1)
+#define HAL_STATE (2 + 8 + 8 + 4 + 8 + 8 + 4 + 16 + 2 + 1 + 1)
 size_t native_hal_save(uint8_t *out)
 {
     if (out) {
@@ -102,9 +103,10 @@ size_t native_hal_save(uint8_t *out)
         memcpy(out + 22, &ym_busy_until, 8);
         memcpy(out + 30, &refresh_next, 8);
         memcpy(out + 38, &mclk_carry, 4);
-        memcpy(out + 42, &fifo_at, 4);
-        memcpy(out + 46, &ctrl_first, 2);
-        memcpy(out + 48, &pending, 1);
+        memcpy(out + 42, fifo, 16);
+        memcpy(out + 58, &ctrl_first, 2);
+        memcpy(out + 60, &pending, 1);
+        memcpy(out + 61, &fifo_idx, 1);
     }
     return HAL_STATE;
 }
@@ -118,9 +120,11 @@ int native_hal_load(const uint8_t *in, size_t size)
     memcpy(&ym_busy_until, in + 22, 8);
     memcpy(&refresh_next, in + 30, 8);
     memcpy(&mclk_carry, in + 38, 4);
-    memcpy(&fifo_at, in + 42, 4);
-    memcpy(&ctrl_first, in + 46, 2);
-    memcpy(&pending, in + 48, 1);
+    memcpy(fifo, in + 42, 16);
+    memcpy(&ctrl_first, in + 58, 2);
+    memcpy(&pending, in + 60, 1);
+    memcpy(&fifo_idx, in + 61, 1);
+    fifo_idx &= 3;
     vblank_pending = pending;
     vblank_depth = 0;
     native_cycles_reset();                                /* (the load goes on from MainLoop's wait, the routines' stack is empty there) */
@@ -228,21 +232,45 @@ uint16_t io_read16(uint32_t addr) { return io16(addr); }
 uint32_t io_read32(uint32_t addr) { return (uint32_t)io16(addr) << 16 | io16(addr + 2); }
 void tmss_write(uint32_t v) { (void)v; }                                 /* (no TMSS, the VDP is unlocked) */
 
-/* Words written to the VDP's data port while the display runs, the VDP takes one from its FIFO
- * every VDP_SLOT master clocks of the active display (the external slots of a line, less the
- * refresh's), and the 68k is held once the FIFO's four are full, in the vertical blank, from the
- * frame's start to ACTIVE_FROM, it keeps up with the 68k. From the oracle's ClearTilesVram ($6000
- * words), 3,147,144 master clocks with the display off, 7,279,510 on. */
-#define VDP_SLOT 200
-#define ACTIVE_FROM (38 * 3420)
+/* Words written to the VDP's data port while the display runs, as the oracle's core times them
+ * (ref/gpgx/core/vdp_ctrl.c, vdp_68k_data_w_m5), the VDP reads its 4-entry FIFO out at fixed
+ * access slots of each line (18 a line in H40, 16 in H32), a word to VRAM takes two slots, so the
+ * 68k is held once the FIFO is full until its oldest entry is out. In the vertical blank (the
+ * status' bit 3, line 224 to the frame's end) and with the display off the writes are free. The
+ * frame here starts at the vertical interrupt, 788 master clocks into line 224 (770 in H32). */
+static const uint16_t fifo_h32[] = {
+    230, 510, 810, 970, 1130, 1450, 1610, 1770, 2090, 2250, 2410, 2730, 2890, 3050, 3350, 3370,
+    3420 + 230, 3420 + 510, 3420 + 810, 3420 + 970, 3420 + 1130, 3420 + 1450, 3420 + 1610, 3420 + 1770,
+    3420 + 2090, 3420 + 2250, 3420 + 2410, 3420 + 2730 };
+static const uint16_t fifo_h40[] = {
+    352, 820, 948, 1076, 1332, 1460, 1588, 1844, 1972, 2100, 2356, 2484, 2612, 2868, 2996, 3124, 3364, 3380,
+    3420 + 352, 3420 + 820, 3420 + 948, 3420 + 1076, 3420 + 1332, 3420 + 1460, 3420 + 1588, 3420 + 1844,
+    3420 + 1972, 3420 + 2100, 3420 + 2356, 3420 + 2484 };
 void cpu_vdp_wait(uint32_t words)
 {
     if (!(mdrt_vdp_reg(vdp(), 1) & 0x40)) return;
-    uint32_t t = mdrt_now(native_m);
-    if (t < ACTIVE_FROM) return;
-    if (fifo_at < t) fifo_at = t;
-    fifo_at += VDP_SLOT * words;
-    if (fifo_at > t + 4 * VDP_SLOT) cpu_charge((fifo_at - t - 4 * VDP_SLOT) / 7);
+    int h40 = mdrt_vdp_reg(vdp(), 12) & 1;
+    const uint16_t *timing = h40 ? fifo_h40 : fifo_h32;
+    uint32_t vint = h40 ? 788 : 770;
+    while (words--) {
+        uint32_t now = mdrt_now(native_m);
+        if (now + vint < 38 * 3420) continue;             /* (the vertical blank, lines 224-261) */
+        uint32_t cycles = now;
+        uint32_t last = fifo[(fifo_idx + 3) & 3];
+        if (cycles < last) {
+            if (cycles < fifo[fifo_idx]) {                /* full, the 68k waits for the oldest */
+                uint64_t base = frame_base;
+                cpu_charge((((fifo[fifo_idx] + 6) / 7) * 7 - cycles) / 7);
+                if (frame_base != base) { words++; continue; }   /* (the wait ran into the next frame, whose start emptied the FIFO, the word again from there) */
+            }
+            cycles = last;
+        }
+        uint32_t line = (cycles + vint) / 3420 * 3420 - vint;
+        unsigned slot = 0;
+        while (cycles - line >= timing[slot]) slot++;
+        fifo[fifo_idx] = line + timing[slot + 1];         /* (a VRAM word, two slots, fifo_byte_access) */
+        fifo_idx = (fifo_idx + 1) & 3;
+    }
 }
 
 static void vblank_interrupt(void);
@@ -312,7 +340,7 @@ static void vblank_interrupt(void)
     run_to(frame_base + len);                             /* (if the runtime's tick has not) */
     frame_base += len;
     t_bus = 0;                                            /* (the routines' cycles carry the clock, cpu_charge) */
-    fifo_at = 0;
+    memset(fifo, 0, sizeof fifo);
     z80_player_frame();
     native_frame_done(native_frames());
     native_load_now();                                    /* (--load-state, at the first frame) */
