@@ -96,7 +96,7 @@ typedef struct {
 
 static uint8_t bp_map[ROM_SIZE / 8];     /* capture breakpoints */
 static uint8_t fn_map[ROM_SIZE / 8];     /* routine entries logged as nested calls */
-static struct { uint32_t pc, hits, captured; } bptab[BPTAB];
+static struct { uint32_t pc, hits, captured, t_last, frame_last; } bptab[BPTAB];   /* t_last, frame_last, the clock at the last hit (oracle_bp_time) */
 static uint32_t *coverage;
 static int coverage_on;
 static uint32_t frame_no;
@@ -329,6 +329,7 @@ static void enter_frame(uint32_t pc) {
   int k = bp_slot(pc);
   if (k < 0) return;
   bptab[k].hits++;
+  bptab[k].t_last = now_cycles(); bptab[k].frame_last = frame_no;
   if (!cap || depth >= MAXDEPTH || bptab[k].captured >= cap_max_per_bp) return;
   if (!cap_novel && cap_stride > 1 && (bptab[k].hits % cap_stride) != 0) return;
   if (!cap_novel && cap_spread && !geometric(bptab[k].hits)) return;
@@ -662,6 +663,8 @@ void oracle_fn_set(uint32_t pc, int on) { map_set(fn_map, pc, on); }
 void oracle_fn_set_many(const uint32_t *pcs, int n) { for (int i = 0; i < n; i++) map_set(fn_map, pcs[i], 1); }
 void oracle_fn_clear_all(void) { memset(fn_map, 0, sizeof fn_map); }
 uint32_t oracle_bp_hits(uint32_t pc) { int k = bp_slot(pc); return k < 0 ? 0 : bptab[k].hits; }
+/* the master clocks since power on at the breakpoint's last hit (896040 a frame) */
+uint64_t oracle_bp_time(uint32_t pc) { int k = bp_slot(pc); return k < 0 ? 0 : (uint64_t)bptab[k].frame_last * 896040u + bptab[k].t_last; }
 uint32_t oracle_bp_captured(uint32_t pc) { int k = bp_slot(pc); return k < 0 ? 0 : bptab[k].captured; }
 void oracle_set_frame(uint32_t n) { frame_no = n; }
 void oracle_set_irq_pcs(const uint32_t *pcs, int n) { n_irq_pcs = n > 8 ? 8 : n; for (int i = 0; i < n_irq_pcs; i++) irq_pcs[i] = pcs[i] & 0xFFFFFF; }
