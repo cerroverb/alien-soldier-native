@@ -61,6 +61,7 @@ void RunObjects(void)
     for (uint16_t obj = OBJECTS; obj < OBJECTS_END; obj = (uint16_t)(obj + 0x60)) {
         uint16_t type = rd16(obj);
         if (!type) continue;
+        cpu_charge(125);                                  /* the loop's own work an object (the oracle, 20,414 + 877 master clocks each) */
         if (type != 0x10) run_type(obj, type);
         keep_or_free(obj, 0x60, 0x180);
     }

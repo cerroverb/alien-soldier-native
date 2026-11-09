@@ -62,7 +62,7 @@ endif
 aliensoldier: build/aliensoldier$(EXE)
 # the 68k's time, every routine of src/ charges its measured cycles as it is entered (native/cycles.c)
 CYCLEFLAGS := -finstrument-functions -finstrument-functions-exclude-file-list=native/,ext/,.h
-build/cycles_gen.inc: tools/hybrid/costs.txt tools/gen_cycles.py tools/protos.py $(HDR)
+build/cycles_gen.inc: tools/hybrid/costs.txt tools/hybrid/costs_fixed.txt tools/gen_cycles.py tools/protos.py $(HDR)
 	@mkdir -p build
 	$(PY) tools/gen_cycles.py --out $@
 build/aliensoldier$(EXE): $(SRC) $(HDR) $(NATIVE) native/native.h build/ports_gen.inc build/cycles_gen.inc build/build_id.h mdrt

@@ -80,8 +80,10 @@ void Start(void)
     if (!warm) {
         uint16_t sum = 0;
         for (uint32_t a = 0x200; a <= CHECKSUM_END; a += 2) sum = (uint16_t)(sum + rom16(a));
+        cpu_charge(24 * ((CHECKSUM_END + 2 - 0x200) / 2));   /* add.w (a0)+,d1 8, cmp.l 6, bcc.s 10 a word, 37 frames */
         if (checksum_check && sum != rom16(HEADER_CHECKSUM)) red_screen();
         for (uint16_t a = 0xFF00; a; a++) wr8(a, 0);
+        cpu_charge(22 * 0x40);                                /* move.l d1,(a1)+ 12, dbf 10 a long */
         wr32(0xFF10, TREA);
         wr32(0xFF14, SURE);
         wr8(v_consoleVersion, io_read8(IO_VERSION));
@@ -105,11 +107,13 @@ void Start(void)
     wr16(0xFF62, 0);
     while (vdp_status() & 2) {}                  /* a DMA still running */
     for (uint32_t a = 0; a < 0xFF00; a++) ram[a] = 0;
+    cpu_charge(22 * 0x3FC0);                     /* move.l d0,(a0)+ 12, dbf 10 a long, 3 frames */
     VdpInitRegs();
     IoInit();
     FrameInit();
     while (z80_busreq_bset()) {}
     for (uint16_t a = 0; a < 0x2000; a += 4) z80_ram_write32(a, 0);
+    cpu_charge(22 * 0x800);                      /* move.l d0,(a0)+ 12, dbf 10 a long (the Z80 bus's waits aside) */
     SoundInit();
     wr8(v_soundQueue, 4);
     SoundDriver();
