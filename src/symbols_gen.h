@@ -2432,44 +2432,46 @@
 #define SYM_PentapodPose 0x04150Cu
 #define SYM_PentapodBuildParts 0x0417D8u
 #define SYM_PentapodPlaceParts 0x04185Eu
-#define SYM_sub_418FC 0x0418FCu
-#define SYM_sub_41984 0x041984u
-#define SYM_sub_419B8 0x0419B8u
-#define SYM_sub_41AAA 0x041AAAu
-#define SYM_sub_41AC2 0x041AC2u
-#define SYM_sub_41AD4 0x041AD4u
-#define SYM_sub_41B02 0x041B02u
-#define SYM_sub_41CE6 0x041CE6u
-#define SYM_sub_41D36 0x041D36u
-#define SYM_sub_41D54 0x041D54u
-#define SYM_sub_41D58 0x041D58u
-#define SYM_sub_41D82 0x041D82u
-#define SYM_sub_41DBE 0x041DBEu
-#define SYM_sub_41DC6 0x041DC6u
-#define SYM_sub_41DFE 0x041DFEu
-#define SYM_sub_41E52 0x041E52u
-#define SYM_sub_41E74 0x041E74u
-#define SYM_sub_41E8E 0x041E8Eu
-#define SYM_sub_41EC8 0x041EC8u
-#define SYM_sub_41ED6 0x041ED6u
-#define SYM_sub_41F2E 0x041F2Eu
-#define SYM_sub_41F6A 0x041F6Au
-#define SYM_sub_41FA8 0x041FA8u
-#define SYM_sub_42020 0x042020u
-#define SYM_sub_42044 0x042044u
-#define SYM_sub_4205E 0x04205Eu
-#define SYM_sub_42106 0x042106u
-#define SYM_sub_42118 0x042118u
-#define SYM_sub_42150 0x042150u
-#define SYM_sub_421B0 0x0421B0u
-#define SYM_sub_421F2 0x0421F2u
-#define SYM_sub_42224 0x042224u
+#define SYM_Tetrapod 0x0418FCu
+#define SYM_TetrapodInit 0x041984u
+#define SYM_TetrapodBuild 0x0419B8u
+#define SYM_TetrapodMessage 0x041AAAu
+#define SYM_TetrapodMessageWait 0x041AC2u
+#define SYM_TetrapodWalkStart 0x041AD4u
+#define SYM_TetrapodWalk 0x041B02u
+#define SYM_TetrapodTarget 0x041CE6u
+#define SYM_TetrapodLimbSelect 0x041D36u
+#define SYM_TetrapodLimbStep 0x041D54u
+#define SYM_TetrapodLimbPose 0x041D58u
+#define SYM_TetrapodLimbJoints 0x041D82u
+#define SYM_TetrapodShoot 0x041DBEu
+#define SYM_TetrapodShootNow 0x041DC6u
+#define SYM_TetrapodShot 0x041DFEu
+#define SYM_TetrapodTurnStart 0x041E46u
+#define SYM_TetrapodTurn 0x041E52u
+#define SYM_TetrapodRetreatStart 0x041E74u
+#define SYM_TetrapodRetreat 0x041E8Eu
+#define SYM_TetrapodLungeStart 0x041E9Cu
+#define SYM_TetrapodLunge 0x041EC8u
+#define SYM_TetrapodLimbsSettle 0x041ED6u
+#define SYM_TetrapodRest 0x041F2Eu
+#define SYM_TetrapodRecover 0x041F6Au
+#define SYM_TetrapodStandOn 0x041FA8u
+#define SYM_TetrapodLimbRadii 0x042020u
+#define SYM_TetrapodRadii 0x042044u
+#define SYM_TetrapodSwing 0x04205Eu
+#define SYM_TetrapodReachAll 0x042106u
+#define SYM_TetrapodReach 0x042118u
+#define SYM_TetrapodDefeatFall 0x042150u
+#define SYM_TetrapodDefeatWait 0x0421B0u
+#define SYM_TetrapodDefeatSink 0x0421F2u
+#define SYM_TetrapodDefeatEnd 0x042224u
 #define SYM_sub_4234A 0x04234Au
-#define SYM_sub_423CE 0x0423CEu
-#define SYM_sub_42570 0x042570u
+#define SYM_TetrapodChunks 0x0423CEu
+#define SYM_TetrapodCamera 0x042570u
 #define SYM_sub_4266E 0x04266Eu
-#define SYM_sub_42740 0x042740u
-#define SYM_sub_42770 0x042770u
+#define SYM_TetrapodBeamInit 0x042740u
+#define SYM_TetrapodBeam 0x042770u
 #define SYM_AngleByteTo 0x0427ECu
 #define SYM_WeightedPick 0x04286Au
 #define SYM_StingSinCos 0x042882u
@@ -6394,44 +6396,46 @@ static const struct sym rom_syms[] = {
     { 0x04150Cu, "PentapodPose" },
     { 0x0417D8u, "PentapodBuildParts" },
     { 0x04185Eu, "PentapodPlaceParts" },
-    { 0x0418FCu, "sub_418FC" },
-    { 0x041984u, "sub_41984" },
-    { 0x0419B8u, "sub_419B8" },
-    { 0x041AAAu, "sub_41AAA" },
-    { 0x041AC2u, "sub_41AC2" },
-    { 0x041AD4u, "sub_41AD4" },
-    { 0x041B02u, "sub_41B02" },
-    { 0x041CE6u, "sub_41CE6" },
-    { 0x041D36u, "sub_41D36" },
-    { 0x041D54u, "sub_41D54" },
-    { 0x041D58u, "sub_41D58" },
-    { 0x041D82u, "sub_41D82" },
-    { 0x041DBEu, "sub_41DBE" },
-    { 0x041DC6u, "sub_41DC6" },
-    { 0x041DFEu, "sub_41DFE" },
-    { 0x041E52u, "sub_41E52" },
-    { 0x041E74u, "sub_41E74" },
-    { 0x041E8Eu, "sub_41E8E" },
-    { 0x041EC8u, "sub_41EC8" },
-    { 0x041ED6u, "sub_41ED6" },
-    { 0x041F2Eu, "sub_41F2E" },
-    { 0x041F6Au, "sub_41F6A" },
-    { 0x041FA8u, "sub_41FA8" },
-    { 0x042020u, "sub_42020" },
-    { 0x042044u, "sub_42044" },
-    { 0x04205Eu, "sub_4205E" },
-    { 0x042106u, "sub_42106" },
-    { 0x042118u, "sub_42118" },
-    { 0x042150u, "sub_42150" },
-    { 0x0421B0u, "sub_421B0" },
-    { 0x0421F2u, "sub_421F2" },
-    { 0x042224u, "sub_42224" },
+    { 0x0418FCu, "Tetrapod" },
+    { 0x041984u, "TetrapodInit" },
+    { 0x0419B8u, "TetrapodBuild" },
+    { 0x041AAAu, "TetrapodMessage" },
+    { 0x041AC2u, "TetrapodMessageWait" },
+    { 0x041AD4u, "TetrapodWalkStart" },
+    { 0x041B02u, "TetrapodWalk" },
+    { 0x041CE6u, "TetrapodTarget" },
+    { 0x041D36u, "TetrapodLimbSelect" },
+    { 0x041D54u, "TetrapodLimbStep" },
+    { 0x041D58u, "TetrapodLimbPose" },
+    { 0x041D82u, "TetrapodLimbJoints" },
+    { 0x041DBEu, "TetrapodShoot" },
+    { 0x041DC6u, "TetrapodShootNow" },
+    { 0x041DFEu, "TetrapodShot" },
+    { 0x041E46u, "TetrapodTurnStart" },
+    { 0x041E52u, "TetrapodTurn" },
+    { 0x041E74u, "TetrapodRetreatStart" },
+    { 0x041E8Eu, "TetrapodRetreat" },
+    { 0x041E9Cu, "TetrapodLungeStart" },
+    { 0x041EC8u, "TetrapodLunge" },
+    { 0x041ED6u, "TetrapodLimbsSettle" },
+    { 0x041F2Eu, "TetrapodRest" },
+    { 0x041F6Au, "TetrapodRecover" },
+    { 0x041FA8u, "TetrapodStandOn" },
+    { 0x042020u, "TetrapodLimbRadii" },
+    { 0x042044u, "TetrapodRadii" },
+    { 0x04205Eu, "TetrapodSwing" },
+    { 0x042106u, "TetrapodReachAll" },
+    { 0x042118u, "TetrapodReach" },
+    { 0x042150u, "TetrapodDefeatFall" },
+    { 0x0421B0u, "TetrapodDefeatWait" },
+    { 0x0421F2u, "TetrapodDefeatSink" },
+    { 0x042224u, "TetrapodDefeatEnd" },
     { 0x04234Au, "sub_4234A" },
-    { 0x0423CEu, "sub_423CE" },
-    { 0x042570u, "sub_42570" },
+    { 0x0423CEu, "TetrapodChunks" },
+    { 0x042570u, "TetrapodCamera" },
     { 0x04266Eu, "sub_4266E" },
-    { 0x042740u, "sub_42740" },
-    { 0x042770u, "sub_42770" },
+    { 0x042740u, "TetrapodBeamInit" },
+    { 0x042770u, "TetrapodBeam" },
     { 0x0427ECu, "AngleByteTo" },
     { 0x04286Au, "WeightedPick" },
     { 0x042882u, "StingSinCos" },

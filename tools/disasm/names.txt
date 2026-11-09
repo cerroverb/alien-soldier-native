@@ -2046,6 +2046,46 @@
 0427EC AngleByteTo           # the angle (a turn of $100) from a5 to a4, bit 6 set by the tail at $42864
 04286A WeightedPick          # a random entry of a table of weights, a0 at its offset word
 
+# ---- the four-limbed walking boss of type $1C8, the Pentapod's sibling, no recorded run reaches it
+0418FC Tetrapod              # type $1C8, a tree of 31 parts (PentapodBuildParts) and a beam of 8 at +$BA0
+041984 TetrapodInit          # state 0
+0419B8 TetrapodBuild         # state 2
+041AAA TetrapodMessage       # state 4
+041AC2 TetrapodMessageWait   # state 6
+041AD4 TetrapodWalkStart     # state 8, reached through the random table at $41E36 too
+041B02 TetrapodWalk          # state $A, steps from limb to limb ($C678 the standing one)
+041CE6 TetrapodTarget        # the player's side ($C7FC) and distance, a random count ($C7FD)
+041D36 TetrapodLimbSelect    # the limb a pose byte names (the offsets at $41FA0)
+041D54 TetrapodLimbStep      # a limb's pose with the radius $20
+041D58 TetrapodLimbPose      # a limb's pose from a table over d3 frames
+041D82 TetrapodLimbJoints    # a limb's five segments toward the angles at a0
+041DBE TetrapodShoot         # on the harder settings
+041DC6 TetrapodShootNow      # a random tip shoots at the player
+041DFE TetrapodShot          # AimedShotDefault from a tip (no slot, the 68k returns with a word left pushed)
+041E46 TetrapodTurnStart     # reached through the random table at $41E36
+041E52 TetrapodTurn          # state $18
+041E74 TetrapodRetreatStart  # reached through the random table at $41E36
+041E8E TetrapodRetreat       # state $12
+041E9C TetrapodLungeStart    # reached through the random table at $41E36
+041EC8 TetrapodLunge         # state $C
+041ED6 TetrapodLimbsSettle   # states $E, $14
+041F2E TetrapodRest          # states $10, $16
+041F6A TetrapodRecover       # state $1C
+041FA8 TetrapodStandOn       # the body's place from the standing limb's tip
+04205E TetrapodSwing         # state $1A, the second phase
+042020 TetrapodLimbRadii
+042044 TetrapodRadii
+042106 TetrapodReachAll
+042118 TetrapodReach         # the limbs' reach (+$58) toward $C67A plus four words at a3
+042150 TetrapodDefeatFall    # state $1E
+0421B0 TetrapodDefeatWait    # state $20
+0421F2 TetrapodDefeatSink    # state $22
+042224 TetrapodDefeatEnd     # state $24
+0423CE TetrapodChunks
+042570 TetrapodCamera
+042740 TetrapodBeamInit
+042770 TetrapodBeam
+
 # ---- Sunset Sting, stage 14's boss (type $1EC), its core ($20C), arms ($1F0), tails ($1F4) and trail ($1F8)
 042882 StingSinCos           # the sines of d0 (a turn of $400), d1, and d0 a quarter on
 0428A0 StingVector           # the sines times d2
