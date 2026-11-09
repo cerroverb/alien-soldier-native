@@ -37,3 +37,6 @@
 010AFA 6300 DrawScreen      x = chunks (512, 426 cycles each in screen_row, 122 more with the RAM copy, the 68000's times, the oracle, 1,649,135 and 2,099,535 master clocks), the rows' DMAs charged by the VDP
 010C18 366 DrawNextRow     x = chunks (16, as DrawScreen), the median 7182 less them
 002A68 228  DecodeTile      the paths in the C from the 68000's times (movem.l in and out, the state words, rts here)
+01127E 618  LoadGameTiles   its DMA ($2000 words at once) charged as the VDP takes the command, the instructions and the bus waits here
+011292 530  LoadGameTilesD400 as LoadGameTiles ($500 words)
+01B7DC 568  DmaRamNow       as LoadGameTiles (the length in d4)

@@ -118,7 +118,10 @@ static void dma_command(uint32_t cmd, uint32_t words)
     if (!(cmd & 0x80) || !(mdrt_vdp_reg(vdp(), 1) & 0x10) || (mdrt_vdp_reg(vdp(), 23) & 0x80)) return;
     if (!words) words = 0x10000;
     unsigned cd = (cmd >> 30 & 3) | (cmd >> 2 & 0x3C);
-    uint32_t mclk = (cd & 7) == 1 ? 277 + words * 3342 / 100 : words * 234 / 10;
+    /* a word to VRAM takes 33.42 master clocks in the blank (the display off too), 67.5 while
+     * the display runs (LoadGameTiles' $2000 words, 274,682 in the blank, 553,056 in the game) */
+    int active = (mdrt_vdp_reg(vdp(), 1) & 0x40) && mdrt_now(native_m) >= 38 * 3420;
+    uint32_t mclk = (cd & 7) == 1 ? 277 + words * (active ? 6750 : 3342) / 100 : words * 234 / 10;
     cpu_charge(mclk / 7);
 }
 
@@ -212,6 +215,21 @@ void cpu_spin(uint32_t loops) { cpu_charge(loops * 10); }
  * interrupt comes now, inside whatever runs (the frame's logic, it goes on after, a lag frame,
  * a background job, the frame is served from inside it), the cycles left over into the next
  * frame, while level 6 is masked it waits for the mask to drop. */
+/* The Mega Drive's 68k loses 2 cycles to the bus refresh every 128, the oracle adds them to the
+ * first instruction starting at or past the refresh's time, and sets the next 128 cycles on. A
+ * cost measured on the oracle has them, one counted from the instructions' times gets them here,
+ * from the clock. After time charged otherwise (a measured cost, a DMA) the next refresh is taken
+ * half a period on, the expectation. */
+static uint64_t refresh_next;           /* the player's master clock of the next refresh */
+void cpu_charge_insn(uint32_t cycles)
+{
+    uint64_t t = frame_base + mdrt_now(native_m), end = t + (uint64_t)cycles * 7;
+    uint32_t extra = 0;
+    if (refresh_next < t) refresh_next = t + 64 * 7;
+    while (refresh_next < end) { extra += 2; end += 2 * 7; refresh_next += 128 * 7; }
+    cpu_charge(cycles + extra);
+}
+
 static uint32_t mclk_carry;             /* master clocks charged below a cycle, kept for the next */
 void cpu_charge_mclk(uint32_t mclk)
 {
