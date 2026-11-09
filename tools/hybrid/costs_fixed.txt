@@ -10,6 +10,8 @@
 0022C4 0    DrawMapping      all of it in the C by instruction (the 68000's times, the fit was 1,751 + 1,311 master clocks a piece, 241 more across, 236 down)
 002384 0    DrawMappingDma   all of it in the C by instruction (the 68000's times, the median was 2,292, four pieces)
 00258C 0    DrawSpriteList   all of it in the C by instruction (the 68000's times, 148 a sprite, the fit of 1,638 + 525 a sprite was half the truth)
+002700 0    CmdDecodeToVram  all of it in the C by instruction (the 68000's times, 98 and ClearTilePixels' bsr.w, 46 a tile, the median was 3,670, a command's)
+0026D4 0    CmdDecodeToRam   as CmdDecodeToVram
 002972 40   JobRleToVram     x = chunks (60 cycles each, an estimate from the listing, its records' own time is the wait for the buffer's DMA, hal_wait_vblank in the native)
 00317C 202  ClearTilesVram  x = words ($6000), 128 master clocks each in clear_vram (3,147,144 with the display off), the VDP's slots when it runs (cpu_vdp_wait)
 00320C 145  ClearPlaneA     x = words ($800), as ClearTilesVram (263,158 with the display off)
@@ -51,6 +53,7 @@
 083618 211  SoundYm2         as SoundYm1
 084A70 0    SoundPsgTrack    all of it in the C by instruction (the 68000's times, the median was 286, the paths 58, 128, 288)
 084B46 38   SoundPsgEnvelope x = a track with a volume envelope (269 + 1,003), 143 cycles
+00BA00 0    LoadColours      all of it in the C by instruction (the 68000's times, 80 and 34 a colour, the median was 620, a short list's)
 010AFA 6300 DrawScreen      x = chunks (512, 426 cycles each in screen_row, 122 more with the RAM copy, the 68000's times, the oracle, 1,649,135 and 2,099,535 master clocks), the rows' DMAs charged by the VDP
 010C18 366 DrawNextRow     x = chunks (16, as DrawScreen), the median 7182 less them
 002A68 228  DecodeTile      the paths in the C from the 68000's times (movem.l in and out, the state words, rts here)

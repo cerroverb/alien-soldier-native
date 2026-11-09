@@ -102,12 +102,17 @@ static uint32_t tiles_start(uint32_t src, uint16_t *count)
 /* $0026D4. Source (long), RAM destination (word), tiles, packed into RAM. */
 uint32_t CmdDecodeToRam(uint32_t list)
 {
+    /* charged by instruction as CmdDecodeToVram (the same set-up and loop in the listing) */
     uint32_t dst = 0xFFFF0000u | bus_rd16(list + 4);
     uint16_t n;
+    cpu_charge_insn(12 + 4 + 8 + 4 + 4 + 8 + 8 + 4 + 22 + 12 + 12 + 18);
     uint32_t src = tiles_start(bus_rd32(list), &n);
     do {
+        cpu_charge_insn(18);
         src = DecodeTile(src);
+        cpu_charge_insn(18);
         dst = PackTile(dst);
+        cpu_charge_insn(n ? 10 : 14 + 16);
     } while (n-- != 0);
     return list + 6;
 }
@@ -115,12 +120,18 @@ uint32_t CmdDecodeToRam(uint32_t list)
 /* $002700. Source (long), VRAM destination (word), tiles, written to VRAM. */
 uint32_t CmdDecodeToVram(uint32_t list)
 {
+    /* charged by instruction (the 68000's times, the set-up 98 and ClearTilePixels' bsr.w, a
+     * tile's two bsr.w and dbf 46), the median was 3,670, a whole command's */
     uint32_t vram = 0xFFFF0000u | bus_rd16(list + 4);
     uint16_t n;
+    cpu_charge_insn(12 + 4 + 8 + 4 + 4 + 8 + 8 + 4 + 22 + 12 + 12 + 18);
     uint32_t src = tiles_start(bus_rd32(list), &n);
     do {
+        cpu_charge_insn(18);
         src = DecodeTile(src);
+        cpu_charge_insn(18);
         vram = WriteTileVram(vram);
+        cpu_charge_insn(n ? 10 : 14 + 16);
     } while (n-- != 0);
     return list + 6;
 }
@@ -457,7 +468,7 @@ uint32_t DecodeTile(uint32_t src)
         wr16(px, fill);
         px += 2;
         if (c & 1) {
-            cpu_charge_insn(58);
+            cpu_charge_insn(56);                                          /* (bset #15,d5, 10 on the oracle, not the table's 12) */
             uint16_t at = 0;
             for (;;) {
                 cpu_charge_insn(b.left > 2 ? 28 : b.left == 2 ? 62 : 66);     /* a mark's 2 bits */
