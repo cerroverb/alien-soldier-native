@@ -111,3 +111,67 @@ void SetObjectScript(uint16_t obj, uint16_t i)
 {
     wr32((uint16_t)(obj + 8), (uint16_t)(i + (uint16_t)(i << 1)) + 0x008630u);
 }
+
+/* ---- two objects of the screens, never run in the recorded runs, from the listing ---- */
+
+/* $009274. Type $30C, the count at +$40 down, at 0 its speeds cleared, the picture $E953C, a
+ * spark $88 of itself with sound $BB, else deleted once its y is under $60. */
+void TimedBurst(uint16_t obj)
+{
+    wr16((uint16_t)(obj + 0x40), (uint16_t)(rd16((uint16_t)(obj + 0x40)) - 1));
+    if (rd16((uint16_t)(obj + 0x40)) == 0) {
+        wr32((uint16_t)(obj + 0x18), 0);
+        wr32((uint16_t)(obj + 0x1C), 0);
+        wr32((uint16_t)(obj + 8), 0x0E953Cu);
+        Spark88Self(obj);
+        QueueSoundUnless2(0xBB);
+        return;
+    }
+    if (rd16((uint16_t)(obj + 0x14)) >= 0x60) return;
+    wr16((uint16_t)(obj + 2), 0x1000);
+}
+
+/* $0092C2. Type $310's state 0, once its y reaches $F0, $60 frames, its speeds kept at +$40
+ * and +$44 and cleared, state 2 (state 6 for the object in slot $C6E0). */
+void PausingFall0(uint16_t obj)
+{
+    if (rd16((uint16_t)(obj + 0x14)) < 0xF0) return;
+    wr16((uint16_t)(obj + 0x48), 0x60);
+    wr32((uint16_t)(obj + 0x40), rd32((uint16_t)(obj + 0x1C)));
+    wr32((uint16_t)(obj + 0x44), rd32((uint16_t)(obj + 0x18)));
+    wr32((uint16_t)(obj + 0x1C), 0);
+    wr32((uint16_t)(obj + 0x18), 0);
+    wr16((uint16_t)(obj + 4), (uint16_t)(rd16((uint16_t)(obj + 4)) + 2));
+    if (obj != 0xC6E0) return;
+    wr16((uint16_t)(obj + 4), (uint16_t)(rd16((uint16_t)(obj + 4)) + 4));
+}
+
+/* $0092F8. State 2, the frames down, at 0 the speeds back. */
+void PausingFall2(uint16_t obj)
+{
+    wr16((uint16_t)(obj + 0x48), (uint16_t)(rd16((uint16_t)(obj + 0x48)) - 1));
+    if (rd16((uint16_t)(obj + 0x48))) return;
+    wr32((uint16_t)(obj + 0x1C), rd32((uint16_t)(obj + 0x40)));
+    wr32((uint16_t)(obj + 0x18), rd32((uint16_t)(obj + 0x44)));
+}
+
+/* $00930E. State 4, deleted once its y reaches $190. */
+void PausingFall4(uint16_t obj)
+{
+    if (rd16((uint16_t)(obj + 0x14)) < 0x190) return;
+    wr16((uint16_t)(obj + 2), 0x1000);
+}
+
+/* $0092AE. Type $310, its state (the offsets at $92BA, each from its own word, state 6 does
+ * nothing). */
+void PausingFall(uint16_t obj)
+{
+    uint16_t state = rd16((uint16_t)(obj + 4));
+    switch (state) {
+    case 0: PausingFall0(obj); break;
+    case 2: PausingFall2(obj); break;
+    case 4: PausingFall4(obj); break;
+    case 6: break;
+    default: call_object(0x0092BAu + state + (uint32_t)(int16_t)rom16(0x0092BAu + state), obj);
+    }
+}

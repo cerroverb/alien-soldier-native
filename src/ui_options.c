@@ -208,6 +208,26 @@ done:
     sound_number(rom16(0x05A43E + (uint16_t)((e << 1) & 0x1FE)), 0x493E, 0);
 }
 
+/* ($00988E, inside OptionsInput) A sound ($AD) on left or right pressed, the repeat's frames
+ * reset while neither is held, else counted down, the line's routine (the table at $98D4 by
+ * ITEM) with the buttons pressed (`press`, A and C). */
+static void options_line_input(uint8_t press)
+{
+    if (rd8(v_padPressed) & 0x0C) QueueSound(0xAD);
+    if (!(rd8(v_padHeld) & 0x04) && !(rd8(v_padHeld) & 0x08)) wr16(REPEAT, 0x20);
+    else if (rd16(REPEAT)) wr16(REPEAT, (uint16_t)(rd16(REPEAT) - 1));
+    uint32_t to = 0x0098E0 + (uint32_t)(int32_t)(int16_t)rom16(0x0098D4 + rd16(ITEM));
+    switch (to) {
+    case 0x0098E0: OptionsLine0(); break;
+    case 0x0098F8: OptionsLine1(press); break;
+    case 0x009C4C: OptionsMusic(press); break;
+    case 0x009CFC: OptionsEffect(press); break;
+    case 0x009DA0: OptionsLine2(); break;
+    case 0x009DB8: OptionsLine3(); break;
+    default: call68k(to); break;
+    }
+}
+
 /* $0097EE. The options' input, the cursor sliding to its line, or up and down, else the line's
  * routine (the table at $98D4) with A or C pressed, B a sound only. */
 void OptionsInput(void)
@@ -256,19 +276,7 @@ void OptionsInput(void)
         return;
     }
     press &= 0x60;
-    if (rd8(v_padPressed) & 0x0C) QueueSound(0xAD);
-    if (!(rd8(v_padHeld) & 0x04) && !(rd8(v_padHeld) & 0x08)) wr16(REPEAT, 0x20);
-    else if (rd16(REPEAT)) wr16(REPEAT, (uint16_t)(rd16(REPEAT) - 1));
-    uint32_t to = 0x0098E0 + (uint32_t)(int32_t)(int16_t)rom16(0x0098D4 + rd16(ITEM));
-    switch (to) {
-    case 0x0098E0: OptionsLine0(); break;
-    case 0x0098F8: OptionsLine1(press); break;
-    case 0x009C4C: OptionsMusic(press); break;
-    case 0x009CFC: OptionsEffect(press); break;
-    case 0x009DA0: OptionsLine2(); break;
-    case 0x009DB8: OptionsLine3(); break;
-    default: call68k(to); break;
-    }
+    options_line_input(press);
 }
 
 /* $00A346. The cursor's object at (x, y), its script. */
@@ -352,6 +360,133 @@ static void palette_black(void)
 {
     for (int i = 0; i < 64; i++) wr32((uint16_t)(v_palette + 4 * i), 0);
     wr16(0xFF2A, 4);
+}
+
+/* ---- a second options screen (modes $4C and $50), never reached in the recorded runs, from
+ * the listing. Its four items (EXTRA_ITEM, 0 to 6) are lines 6 to $C of the lines' table
+ * (the words at $9F84), the cursor at the y of the words at $A15E. ---- */
+
+#define EXTRA_ITEM 0x805Eu               /* word, the item, times 2 (0 to 6) */
+#define EXTRA_LINES 0x009F84u            /* 4 words, the line of each item */
+#define EXTRA_CURSOR_Y 0x00A15Eu         /* 5 words, the cursor's y by item */
+
+/* $009EF6. Its input, with the cursor sliding, 2 a frame to its item's y (snapped within 2),
+ * else up and down move the item (within 0 and 6, a sound when it moved) and set the line and
+ * the cursor sliding, the line's routine with the buttons. */
+void OptionsExtraInput(void)
+{
+    OptionsFlash();
+    if (bit8(MOVING, 0)) {
+        reg_d2 &= 0xFFFF0000u;
+        uint16_t to = rom16(EXTRA_CURSOR_Y + rd16(EXTRA_ITEM));
+        uint16_t d = (uint16_t)(to - rd16(CURSOR + 0x14));
+        if ((int16_t)d < 0) {
+            if ((int16_t)(d - 0xFFFE) < 0) {
+                wr16(CURSOR + 0x14, (uint16_t)(rd16(CURSOR + 0x14) - 2));
+                return;
+            }
+        } else if ((int16_t)(d - 2) >= 0) {
+            wr16(CURSOR + 0x14, (uint16_t)(rd16(CURSOR + 0x14) + 2));
+            return;
+        }
+        wr16(CURSOR + 0x14, to);
+        clr8(MOVING, 0);
+        return;
+    }
+    uint16_t d0 = rd16(EXTRA_ITEM);
+    int sound = 0;
+    if (rd8(v_padPressed) & 0x01) {
+        set8(MOVING, 0);
+        wr16(FLASH, 0x10);
+        wr16(REPEAT, 0x20);
+        d0 -= 2;
+        if ((int16_t)d0 >= 0) sound = 1;
+        else d0 = 0;
+    }
+    if (!sound && (rd8(v_padPressed) & 0x02)) {
+        set8(MOVING, 0);
+        wr16(FLASH, 0x10);
+        wr16(REPEAT, 0x20);
+        d0 += 2;
+        if ((int16_t)(d0 - 6) < 0) sound = 1;
+        else d0 = 6;
+    }
+    if (sound) QueueSound(0xDB);
+    wr16(EXTRA_ITEM, d0);
+    wr16(ITEM, rom16(EXTRA_LINES + d0));
+    wr8(PRESSED, rd8(v_padPressed));
+    wr8(HELD, rd8(v_padHeld));
+    options_line_input((uint8_t)(rd8(v_padPressed) & 0x60));
+}
+
+/* $009E88. Mode $50, its frame, the fade out's end goes to mode $54 with the palette black,
+ * with no fade running Start sounds $C4 and fades to white, the objects, the input, the
+ * sprites, the fade, the scroll tables. */
+void OptionsExtra(void)
+{
+    if (bit8(v_fadeComponents, 1)) {
+        clr8(v_fadeComponents, 1);
+        wr16(v_mode, 0x54);
+        wr16(v_modeState, 0);
+        palette_black();
+        return;
+    }
+    if (rd16(v_fadeMode) == 0 && (rd8(v_padPressed) & 0x80)) {
+        QueueSound(0xC4);
+        wr16(v_fadeMode, 2);
+        wr16(v_fadeLevel, 0);
+    }
+    MoveObjects();
+    SpritesStart();
+    DrawListStart();
+    RunObjects();
+    OptionsExtraInput();
+    DrawListEnd();
+    BuildSprites();
+    FadeStep();
+    ScrollTables();
+}
+
+/* $009DD0. Mode $4C, state 0 the screen's reset, its commands ($A1F8), a fade from black, the
+ * display off, the game's tiles, then mode $50 with plane A's screen drawn at ($800, 0), the
+ * colours at $BA4A, the display on, the camera at (0, -$10) and the scroll tables, the flash,
+ * the line and the item 0, the repeat $20, the cursor at ($118, $CA) with the script $A36A,
+ * the buttons cleared, then the frame. */
+void OptionsExtraInit(void)
+{
+    if (rd16(v_modeState) == 0) {
+        ScreenReset();
+        RunCommands(0x00A1F8u);
+        wr16(v_fadeMode, 4);
+        wr16(v_fadeLevel, 0xFFF4);
+        wr8(v_fadeComponents, 0);
+        FadeStep();
+        clr8((uint16_t)(v_vdpRegs + 3), 6);
+        wr8(v_displayOn, 0);
+        wr16(v_modeState, (uint16_t)(rd16(v_modeState) + 2));
+        LoadGameTiles();
+        return;
+    }
+    wr16(v_mode, (uint16_t)(rd16(v_mode) + 4));
+    wr16(v_modeState, 0);
+    DrawScreenA(0x800, 0);
+    uint32_t copy;
+    LoadColours(0x00BA4Au, &copy);
+    FadeStep();
+    wr8(0xF7F5, 0);
+    set8((uint16_t)(v_vdpRegs + 3), 6);
+    wr8(v_displayOn, 0x80);
+    wr16(v_camY, 0xFFF0);
+    wr16(v_camX, 0);
+    ScrollTables();
+    wr16(FLASH, 0);
+    wr16(ITEM, 0);
+    wr16(EXTRA_ITEM, 0);
+    wr16(REPEAT, 0x20);
+    OptionsCursor(0x118, 0xCA, 0x00A36Au);
+    wr8(PRESSED, 0);
+    wr8(HELD, 0);
+    OptionsExtra();
 }
 
 /* $009774. Mode $20, the options' frame, Start fades to white and back to the title. */

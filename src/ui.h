@@ -88,6 +88,11 @@ void PaletteFromList(uint32_t lists);                                /* $00B900 
 
 /* ---- pieces of the screens between the stages (ui_screens.c) ---- */
 void DrawSpriteGrid(void);                                           /* $00769A */
+void TimedBurst(uint16_t obj);                                       /* $009274 a5 */
+void PausingFall(uint16_t obj);                                      /* $0092AE a5 */
+void PausingFall0(uint16_t obj);                                     /* $0092C2 a5 */
+void PausingFall2(uint16_t obj);                                     /* $0092F8 a5 */
+void PausingFall4(uint16_t obj);                                     /* $00930E a5 */
 void MaskFill(void);                                                 /* $0077BA */
 uint16_t MaskBit(uint16_t i, uint32_t *word, uint32_t *command);     /* $007988 d0.w -> d2.w, a2, d6 */
 void MaskHide(void);                                                 /* $0078C0 */
@@ -116,6 +121,9 @@ void QueueRowDmaTo(uint16_t count, uint16_t vram);                   /* $00A00E 
 void OptionsFlash(void);                                             /* $00A168 */
 void OptionsCursor(uint16_t x, uint16_t y, uint32_t script);         /* $00A346 d0.w, d1.w, d2 */
 void OptionsNone(void);                                              /* $00A368 */
+void OptionsExtraInit(void);                                         /* $009DD0 */
+void OptionsExtra(void);                                             /* $009E88 */
+void OptionsExtraInput(void);                                        /* $009EF6 */
 
 /* ---- the password screen (ui_options.c) ---- */
 void PasswordInit(void);                                             /* $00A3A0 */
