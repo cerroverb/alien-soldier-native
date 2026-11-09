@@ -48,6 +48,7 @@ void cpu_set_sr(uint16_t v) { sr = v; replay_io_write(SR_PSEUDO, 2, v); }
 uint32_t cpu_charge_owner;
 void cpu_charge(uint32_t cycles) { (void)cycles; }
 void cpu_charge_mclk(uint32_t mclk) { (void)mclk; }
+void cpu_charge_insn(uint32_t cycles) { (void)cycles; }
 void cpu_vdp_wait(uint32_t words) { (void)words; }
 
 /* a wait for the vertical blank, the one the 68k took in its wait loop, replayed. With none

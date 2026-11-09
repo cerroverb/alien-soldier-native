@@ -36,6 +36,7 @@ class Oracle(Core):
         lib.oracle_bp_set.argtypes = [C.c_uint32, C.c_int]
         lib.oracle_bp_hits.argtypes = [C.c_uint32]; lib.oracle_bp_hits.restype = C.c_uint32
         lib.oracle_bp_time.argtypes = [C.c_uint32]; lib.oracle_bp_time.restype = C.c_uint64
+        lib.oracle_bp_times.argtypes = [C.c_uint32, C.POINTER(C.c_uint64)]; lib.oracle_bp_times.restype = C.c_uint32
         lib.oracle_bp_captured.argtypes = [C.c_uint32]; lib.oracle_bp_captured.restype = C.c_uint32
         lib.oracle_set_frame.argtypes = [C.c_uint32]
         lib.oracle_fn_set.argtypes = [C.c_uint32, C.c_int]
@@ -97,6 +98,12 @@ class Oracle(Core):
     def bp_time(self, name_or_addr):
         """master clocks since power on at the breakpoint's last hit"""
         return self.lib.oracle_bp_time(self.addr(name_or_addr))
+
+    def bp_times(self, name_or_addr):
+        """the master clocks of the breakpoint's last hits (up to 32), oldest first"""
+        buf = (C.c_uint64 * 32)()
+        n = self.lib.oracle_bp_times(self.addr(name_or_addr), buf)
+        return list(buf)[:n]
 
     def captured(self, name_or_addr):
         return self.lib.oracle_bp_captured(self.addr(name_or_addr))
