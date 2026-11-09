@@ -46,32 +46,60 @@ void LogosInit(void)
  * else the objects, the state's routine, the sprites, the fade. */
 void Logos(void)
 {
-    if ((int16_t)rd16(v_jobKind) >= 0 && rd16(v_modeState) >= 4 && (rd8(v_padPressed) & 0x80)) {
-        if (rd16(v_modeState) == 6 && rd16(LOGO_STATE) == 0xC) return;
-        wr16(v_mode, 0x28);
-        IntroEnd();
-        return;
-    }
+    /* charged by instruction (the 68000's times), each call's jsr where it runs (the median, 266,
+     * was charged at the return, after the frame's work, the tile job started 1,000 master
+     * clocks early) */
+    uint32_t c = 12;
+    if ((int16_t)rd16(v_jobKind) >= 0) {
+        c += 8 + 16;
+        if (rd16(v_modeState) >= 4) {
+            c += 8 + 20;
+            if (rd8(v_padPressed) & 0x80) {
+                c += 10 + 16;
+                if (rd16(v_modeState) == 6) {
+                    c += 8 + 20;
+                    if (rd16(LOGO_STATE) == 0xC) { cpu_charge_insn(c + 10 + 16); return; }
+                    c += 8;
+                } else c += 10;
+                cpu_charge_insn(c + 16 + 12);
+                wr16(v_mode, 0x28);
+                IntroEnd();
+                return;
+            }
+            c += 12;
+        } else c += 10;
+    } else c += 10;
+    cpu_charge_insn(c + 20);
     MoveObjects();
+    cpu_charge_insn(20);
     SpritesStart();
+    cpu_charge_insn(20);
     DrawListStart();
+    cpu_charge_insn(20);
     RunObjects();
+    cpu_charge_insn(18);
     LogosState();
+    cpu_charge_insn(20);
     DrawListEnd();
+    cpu_charge_insn(20);
     BuildSprites();
+    cpu_charge_insn(20);
     FadeStep();
     wr16(v_gameFrames, (uint16_t)(rd16(v_gameFrames) + 1));
+    cpu_charge_insn(16 + 16);
 }
 
 /* $01CF62. Mode 8's state routine. */
 void LogosState(void)
 {
+    cpu_charge_insn(12 + 14 + 16 + 8);                    /* (the 68000's times, the median was 52) */
     call68k(0x01CF82 + (uint32_t)(int16_t)rom16(MODE8_STATES + rd16(v_modeState)));
 }
 
 /* $01D120. Colours 1-15 of line 3 to line 0, of line 7 to line 4 (the palette's second half). */
 void CopyPaletteLines(void)
 {
+    cpu_charge_insn(4 * 8 + 8 + 15 * (12 + 12 + 10) - 10 + 14 + 16);   /* (the 68000's times, no record timed it) */
     for (uint16_t i = 0; i < 0x1E; i += 2) {
         wr16((uint16_t)(v_palette + 0x02 + i), rd16((uint16_t)(v_palette + 0x62 + i)));
         wr16((uint16_t)(v_palette + 0x82 + i), rd16((uint16_t)(v_palette + 0xE2 + i)));
@@ -112,28 +140,42 @@ static void LogoGrid(uint16_t columns, uint16_t rows)
  * on. */
 void SegaLogo(void)
 {
+    /* charged by instruction (the 68000's times, each call's jsr where it runs), no record timed
+     * this routine (it runs once, inside the frame-60 vertical blank that lasts to frame 90), so
+     * it charged nothing, its $800-long loop over RAM (102,404 cycles) included */
+    cpu_charge_insn(20 + 16 + 20);
     clr8((uint16_t)(v_vdpRegs + 3), 6);
     wr8(v_displayOn, 0);
     LoadGameTiles();
     uint32_t copy;
+    cpu_charge_insn(12 + 20);
     LoadColours(0x00BA4A, &copy);
+    cpu_charge_insn(12 + 20);
     RunCommands(0x00A1B6);
+    cpu_charge_insn(12 + 8 + 8 + 8 + 20);
     OffsetTiles(0x2020, 0x8000, 0xFF00, 0xBF);
+    cpu_charge_insn(18);
     CopyPaletteLines();
+    cpu_charge_insn(12 + 8 + 0x800 * (12 + 16 + 12 + 10) - 10 + 14);
     for (uint16_t a = 0x4000; a < 0x6000; a += 4) wr32(a, rd32(a) | 0xE000E000);
     wr16(0xA908, 0x600);
     wr16(0xA90C, 0);
+    cpu_charge_insn(12 + 8 + 8 + 12 + 12 + 20);
     DrawScreen(0x600, 0, 0x011336);
     for (uint16_t a = 0; a < 0x40; a += 4) wr32(a, 0xFFFFFFFF);
+    cpu_charge_insn(12 + 4 + 8 + 16 * (12 + 10) - 10 + 14 + 5 * 20 + 28 + 2 * 20 + 20 + 20 + 20);   /* (and DrawSpriteGrid's jsr) */
     LogoGrid(0, 2);
     wr16(LOGO_STATE, 0);
     wr16(0x0178, 0);
+    cpu_charge_insn(20 + 20 + 8 + 20);
     QueueSound(0x87);
     wr16(v_modeState, (uint16_t)(rd16(v_modeState) + 2));
     wr16(v_fadeMode, 4);
     wr16(v_fadeLevel, 0xFFF4);
     wr16(v_fadeComponents, 0xE000);
+    cpu_charge_insn(16 + 3 * 16 + 20);
     FadeStep();
+    cpu_charge_insn(12 + 8 + 4 + 8 * (20 + 10) - 10 + 14 + 12 + 2 * 12 + 12 + 10 + 16 + 3 * 16 + 3 * 12 + 12 + 20 + 12 + 16);
     for (uint16_t i = 0; i < 0x20; i += 4) wr32((uint16_t)(v_palette + 0xC0 + i), rom32(0x0E8000 + i));
     uint16_t q = rd16(v_dmaQueue);
     uint32_t src = 0x0E8080 >> 1;
@@ -153,6 +195,7 @@ void SegaLogo(void)
     LogoObject(0xC200, 0x0E98B0, 0xE8);
     set8((uint16_t)(v_vdpRegs + 3), 6);
     wr8(v_displayOn, 0x80);
+    cpu_charge_insn(8 + 12 + 16 + 16 + 16 + 24 + 16 + 16 + 20 + 16 + 16);
 }
 
 /* the logo shown a bit more, at the whole of it, held LOGO_TIMER frames */

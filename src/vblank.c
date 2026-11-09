@@ -128,8 +128,13 @@ void CheckPause(void)
 /* $000C16. The game's frame, the timers, then the routine the mode table names for v_mode. */
 void GameFrame(void)
 {
-    if (rd16(v_modeTimer)) wr16(v_modeTimer, (uint16_t)(rd16(v_modeTimer) - 1));
+    /* charged by instruction (the 68000's times), all of it before the mode's routine, which it
+     * jumps to (the median, 108, was charged at the return, after the mode's whole frame) */
+    if (rd16(v_modeTimer)) { cpu_charge_insn(12 + 8 + 16); wr16(v_modeTimer, (uint16_t)(rd16(v_modeTimer) - 1)); }
+    else cpu_charge_insn(12 + 10);
     wr16(v_vblankCount, (uint16_t)(rd16(v_vblankCount) + 1));
+    cpu_charge_insn(16 + 10 + 20);
     DemoFrame();
+    cpu_charge_insn(12 + 18 + 8);
     call68k(rom32(MODE_TABLE + rd16(v_mode)));
 }

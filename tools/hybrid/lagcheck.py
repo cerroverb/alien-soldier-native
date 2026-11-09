@@ -91,6 +91,13 @@ class Model:
             syms['VBlankDma']: self.vblank_dma,
             syms['VdpWriteReg0']: lambda ram, regs: 66 if ram[self.syms['v_displayOn']] else 82,
             VBLANK: self.vblank_own,
+            syms['GameFrame']: lambda ram, regs: (36 if w16(ram, self.syms['v_modeTimer']) else 22) + 46 + 38,
+            syms['SpritesStart']: lambda ram, regs: (lambda c: c + c // 64)(4 + 8 + 12 + 64 * 26 + 4 + 12 + (10 if w16(ram, self.syms['v_reservedSprites']) else 16) + 76),
+            syms['DrawListStart']: lambda ram, regs: 38 if ram[self.syms['v_paletteOff']] & 0x80 else 56,
+            syms['DrawListEnd']: lambda ram, regs: 38 if ram[self.syms['v_paletteOff']] & 0x80 else 80,
+            syms['Logos']: lambda ram, regs: 12 + 8 + 16 + 10 + 20 * 7 + 18 + 32,
+            syms['LogosState']: lambda ram, regs: 50,
+            syms['OffsetTiles']: self.offset_tiles,
             syms['SoundDriver']: self.sound_driver,
             syms['ShotsHitTargets']: self.shots_targets,
             syms['PlayerHitHostiles']: self.player_hostiles,
@@ -529,6 +536,16 @@ class Model:
             c += 8 + 34 + 24 + 8 + 56 + 24 + 8 + 16 + 18 + 124 + 20
         else:
             c += 10 + 12 + 10 + 16 + 18 + 18 + 18 + 20 + 34 + 24 + 8 + 56 + 24 + 8 + 16 + 18 + 18 + 20 + 18 + 16 + 124 + 20
+        return c + c // 64
+
+    def offset_tiles(self, ram, regs):
+        """the 68000's instruction times of OffsetTiles, d7 + 1 rows of 16 words at a0"""
+        at, n = regs[8] & 0xFFFF, (regs[7] & 0xFFFF) + 1
+        c = 16
+        for r in range(n):
+            c += 4 + 4 + 10
+            for k in range(16):
+                c += 74 if w16(ram, (at + 2 * (16 * r + k)) & 0xFFFF) & 0x7FF else 64
         return c + c // 64
 
     def draw_flags(self, ram):

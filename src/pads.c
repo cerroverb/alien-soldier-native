@@ -33,6 +33,7 @@ void ReadPads(void)
     ReadPad1();
     c += 18;
     ReadPad2();
+    c += 24 + 10;                                         /* (the release spins once on the oracle too, 576 cycles from ReadPad2 to VBlankDma, out/cycles/f60time.py) */
     while (!z80_busreq_bclr()) c += 24 + 10;
     cpu_charge_insn(c + 24 + 8 + 16);
 }

@@ -607,15 +607,24 @@ void RebaseTiles(uint16_t at, uint16_t base, uint16_t n)
  * by `add` (within 11 bits), the flips kept, the rest (priority, palette) from `base`. */
 void OffsetTiles(uint16_t at, uint16_t base, uint16_t add, uint16_t n)
 {
+    /* charged by instruction (the 68000's times, 74 a word with a tile, 64 without, 4 and 10 a
+     * row of 16), the median, 1,210, was a short call's, and the logo's $C0 rows take 215,000
+     * cycles on the oracle (out/cycles/segatime.py) */
+    uint32_t c = 0;
     do {
+        c += 4;
         for (int k = 0; k < 16; k++, at = (uint16_t)(at + 2)) {
             uint16_t v = rd16(at);
             uint16_t flips = v & 0x1800, tile = v & 0x7FF;
+            c += tile ? 74 : 64;
             if (tile) tile = (uint16_t)((tile + add) & 0x7FF);
             reg_d2 = (reg_d2 & 0xFFFF0000u) | (uint16_t)((tile | flips) + base);
             wr16(at, (uint16_t)reg_d2);
         }
+        c += 4 + (n ? 10 : 14);                           /* (the inner dbf's last 14, the outer dbf) */
+        if (c >= 4096) { cpu_charge_insn(c); c = 0; }     /* (charged as it goes, a vertical blank falls inside) */
     } while (n-- != 0);
+    cpu_charge_insn(c + 16);
 }
 
 /* $010AFA. A whole screen (32 rows from (x, y)) straight to the VDP, a row at a time through

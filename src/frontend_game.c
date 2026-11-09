@@ -26,14 +26,16 @@ uint16_t StageBcd(void)
 /* $01C8F2. The draw list emptied (unless the frame is frozen). */
 void DrawListStart(void)
 {
-    if ((int8_t)rd8(v_paletteOff) < 0) return;
+    if ((int8_t)rd8(v_paletteOff) < 0) { cpu_charge_insn(12 + 10 + 16); return; }
+    cpu_charge_insn(12 + 12 + 16 + 16);                   /* (the 68000's times) */
     wr16(DRAW_END, 0xED00);
 }
 
 /* $01C902. The draw list's count from its end (unless the frame is frozen). */
 void DrawListEnd(void)
 {
-    if ((int8_t)rd8(v_paletteOff) < 0) return;
+    if ((int8_t)rd8(v_paletteOff) < 0) { cpu_charge_insn(12 + 10 + 16); return; }
+    cpu_charge_insn(12 + 12 + 12 + 8 + 8 + 12 + 16);      /* (the 68000's times) */
     wr16(v_drawCount, (uint16_t)((uint16_t)(rd16(DRAW_END) - 0xED00) >> 1));
 }
 

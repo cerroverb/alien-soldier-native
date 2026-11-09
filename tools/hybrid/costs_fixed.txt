@@ -6,6 +6,7 @@
 # varying time, 1,491 master clocks the median, 1,730 and 1,770 the means).
 000D12 0    VBlankDma        all of it in the C by instruction (the 68000's times), its DMAs charged as the VDP takes their commands (hal_native.c dma_command), the fit was 1,214 beside them
 00208E 0    DrawPlayerSprites all of it in the C by instruction (the 68000's times, the median was 540)
+0021F0 0    SpritesStart     all of it in the C by instruction (the 68000's times, the median was 1,824)
 002016 0    BuildSprites     all of it in the C by instruction (the 68000's times, the fit was 22,529 master clocks and 1,752 an object, 975 one drawn by its mapping)
 0022C4 0    DrawMapping      all of it in the C by instruction (the 68000's times, the fit was 1,751 + 1,311 master clocks a piece, 241 more across, 236 down)
 002384 0    DrawMappingDma   all of it in the C by instruction (the 68000's times, the median was 2,292, four pieces)
@@ -23,6 +24,7 @@
 0039AA 0    FadeStep         all of it in the C by instruction (the 68000's times, the median was 38, a fading frame about 3,170)
 000A7A 0    VBlank           all of it in the C by instruction (the 68000's times, one bus spin a request, 56 a write to the Z80's RAM as the oracle times it), the median was 982
 000EDC 0    VdpWriteReg0     all of it in the C by instruction (the 68000's times, the median was 66, 82 with the display off)
+000C16 0    GameFrame        all of it in the C by instruction, before the mode's routine it jumps to (the median was 108)
 000B82 0    CheckPause       all of it in the C by instruction (the 68000's times, the median was 124, 48 outside a game)
 002866 0    RunJobs          all of it in the C by instruction (the 68000's times, the median was 94, 38 with no job)
 003462 0    RemapButtons     all of it in the C by instruction (the 68000's times, CopyBit's third copy run into, the median was 126, 42 outside a game)
@@ -40,6 +42,10 @@
 019992 38   RunShots         x = a frame that runs (272 + 5,629, 804 cycles), the shots in the slots (832 each, 119)
 018D5E 0    ShotHoming       all of it in the C by instruction (the 68000's times, asr.l by the count at $802A, the median was 474)
 01A29C 0    RunObjects       all of it in the C by instruction (the 68000's times, the fit was 20,414 and 877 an object)
+01C8F2 0    DrawListStart    in the C by instruction (56, 38 frozen)
+01C902 0    DrawListEnd      in the C by instruction (80, 38 frozen)
+01CF16 0    Logos            all of it in the C by instruction, each call's jsr where it runs (the median was 266)
+01CF62 0    LogosState       in the C by instruction (50, the median was 52)
 01C97A 0    MoveObjects      all of it in the C by instruction (the 68000's times, the oracle's own time is the count plus the bus refresh)
 03483E 0    MetaScreen       all of it in the C by instruction (the 68000's times, 72 and 74 a part, d7 + 1 parts, the median was 1,670)
 03450E 42   MetaPlaceFrom    x = parts placed (296 + 2,963 each), 423 cycles each (only 10 parts seen, a and b from the loop's shape)
@@ -54,8 +60,10 @@
 084A70 0    SoundPsgTrack    all of it in the C by instruction (the 68000's times, the median was 286, the paths 58, 128, 288)
 084B46 38   SoundPsgEnvelope x = a track with a volume envelope (269 + 1,003), 143 cycles
 00BA00 0    LoadColours      all of it in the C by instruction (the 68000's times, 80 and 34 a colour, the median was 620, a short list's)
+0111B4 0    OffsetTiles      all of it in the C by instruction (74 a word with a tile, 64 without, the median of 1,210 was a short call's)
 010AFA 6300 DrawScreen      x = chunks (512, 426 cycles each in screen_row, 122 more with the RAM copy, the 68000's times, the oracle, 1,649,135 and 2,099,535 master clocks), the rows' DMAs charged by the VDP
 010C18 366 DrawNextRow     x = chunks (16, as DrawScreen), the median 7182 less them
+002C08 0    WriteTileVram    all of it in the C by instruction, split at its interrupt mask (the 68000's times, the median was 1,596)
 002A68 228  DecodeTile      the paths in the C from the 68000's times (movem.l in and out, the state words, rts here)
 01127E 618  LoadGameTiles   its DMA ($2000 words at once) charged as the VDP takes the command, the instructions and the bus waits here
 011292 530  LoadGameTilesD400 as LoadGameTiles ($500 words)
