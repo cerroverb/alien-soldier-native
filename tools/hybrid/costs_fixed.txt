@@ -63,6 +63,7 @@
 084A70 0    SoundPsgTrack    all of it in the C by instruction (the 68000's times, the median was 286, the paths 58, 128, 288)
 084B46 38   SoundPsgEnvelope x = a track with a volume envelope (269 + 1,003), 143 cycles
 00BA00 0    LoadColours      all of it in the C by instruction (the 68000's times, 80 and 34 a colour, the median was 620, a short list's)
+01119E 0    RebaseTiles      all of it in the C by instruction (38 a word, the median, 636, was one row's)
 0111B4 0    OffsetTiles      all of it in the C by instruction (74 a word with a tile, 64 without, the median of 1,210 was a short call's)
 010AFA 6300 DrawScreen      x = chunks (512, 426 cycles each in screen_row, 122 more with the RAM copy, the 68000's times, the oracle, 1,649,135 and 2,099,535 master clocks), the rows' DMAs charged by the VDP
 010C18 366 DrawNextRow     x = chunks (16, as DrawScreen), the median 7182 less them

@@ -99,6 +99,7 @@ class Model:
             syms['LogosState']: lambda ram, regs: 50,
             syms['SoundFadeOut']: self.fade_out,
             syms['OffsetTiles']: self.offset_tiles,
+            syms['RebaseTiles']: lambda ram, regs: (lambda c: c + c // 64)(((regs[7] & 0xFFFF) + 1) * (4 + 16 * 38 + 4 + 10) + 4 + 16),
             syms['SoundDriver']: self.sound_driver,
             syms['ShotsHitTargets']: self.shots_targets,
             syms['PlayerHitHostiles']: self.player_hostiles,
