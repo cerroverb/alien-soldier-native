@@ -198,6 +198,19 @@ static int load(const char *path)
 
 /* at every wait, once the frame's vertical blank code has run, at_main, MainLoop's. A load goes
  * on from MainLoop (native_restart does not return). */
+/* --load-state, at the first frame's end (before MainLoop's first wait, which the reset's 45 frames
+ * precede), so the run goes on from the state's frame at once */
+void native_load_now(void)
+{
+    if (!m || !load_path) return;
+    const char *p = load_path;
+    load_path = NULL;
+    if (load(p) == 0) {
+        printf("aliensoldier: state loaded from %s (frame %ld)\n", p, native_frames());
+        native_restart();
+    }
+}
+
 void native_states_wait(int at_main)
 {
     if (!m) return;
@@ -209,14 +222,6 @@ void native_states_wait(int at_main)
     }
     const char *path = mdrt_request_path(m);
     if (pending[0] && frame > pending_until) pending[0] = 0;   /* (not in play, the platform gives up on it) */
-    if (load_path) {                                      /* --load-state */
-        const char *p = load_path;
-        load_path = NULL;
-        if (load(p) == 0) {
-            printf("aliensoldier: state loaded from %s (frame %ld)\n", p, native_frames());
-            native_restart();
-        }
-    }
     if (load_at >= 0 && frame == load_at) {               /* --load-at, as netplay loads the host's */
         load_at = -1;
         if (load(load_at_path) == 0) {
