@@ -306,10 +306,16 @@ European release (slower).
   takes their command (33.4 master clocks a word to VRAM), the loops of CollideLists, RunObjects,
   BuildSprites, DrawMapping and the reset a fitted cost a count (`costs_fixed.txt` holds their
   fixed parts), `cpu_charge` (hal_native.c) serves the vertical blank the moment the clock reaches
-  the frame's end, inside the logic, the next VBlank finds `v_frameReady` 0, a lag frame. On rush0
-  the native lag frames match the oracle's at the boot (43-94 vs 47-95), the stage's loading
-  (931-979 vs 930-976, 1023-1057, 1470-1499) but not yet in play (frames 4700-6200, 1 vs 15), the
-  routines whose time varies with their data are being fitted by their counts. Measured first, Every record of the oracle now carries the
+  the frame's end, inside the logic, the next VBlank finds `v_frameReady` 0, a lag frame. The
+  reset, the VRAM clears, DrawScreen and the RLE and tile decoders charge the 68000's instruction
+  times with the bus refresh (2 cycles every 128, as the oracle's core), a DMA to VRAM costs 33.42
+  master clocks a word in the blank, 67.5 while the display runs, the YM2612's busy flag holds the
+  sound driver's polls. On rush0 the work RAM at every vertical blank is the oracle's from the
+  first served (45) to frame 82 (the decoders' buffers aside), the lag frames the oracle's through
+  the logos and the stage's loading within a frame, and in play the offline evaluator
+  (`tools/hybrid/lagcheck.py`) predicts 11 of the oracle's 15 lag frames in frames 4000-6500 with
+  one false (median error 1.2% of a frame).
+  Measured first, Every record of the oracle now carries the
   68k's master clocks at its entry and return (`tools/hybrid/oracle_shim.c`, flags bit 5), and
   `tools/hybrid/cycles.py` gives each routine's own cost from them. On the cartridge a frame's
   vertical-blank code (the game's logic) costs about 720,000 of the frame's 896,040 master clocks
@@ -331,10 +337,10 @@ European release (slower).
   60 s), it is for one final run at the end. The owner has a SuperStation One that runs Nuked-MD's FPGA
   core at full speed, a fallback for whole runs (the same inputs, the lag frames compared from
   its video). Genesis Plus GX stays the everyday oracle.
-- **Step 4, begun.** `make aliensoldier` builds `build/aliensoldier` on pulseman,
-  `tools/native_sweep.sh` plays the 52 evidence runs, stage0 plays its 30,000 frames, the attract
-  mode reaches its stage 14 demo (frame 27,320), the game script frame 29,618 (stage 1's flow),
-  every other run stops at a stage-flow, cutscene or helper routine of the list above. `native/missing.c`
+- **Step 4.** `make aliensoldier` builds `build/aliensoldier` on pulseman, `tools/native_sweep.sh`
+  plays all 52 evidence runs to their end (the attract mode and the game script 60,000 frames,
+  every stage 30,000, every rush 60,000). Golden runs, `make golden` records them, `make
+  golden-check` compares a build against them frame by frame. `native/missing.c`
   stops the game at a routine not ported yet. Differences from the oracle so far, all timing
   the oracle's Start takes 45 frames before the first vertical blank is served (the checksum of
   `$60000` words, the clears) and each logo step a few frames more (the screen reset's VRAM clear
