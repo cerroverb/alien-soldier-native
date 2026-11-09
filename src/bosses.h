@@ -526,6 +526,57 @@ void StringerShell(uint16_t obj);                                    /* $045946 
 void StringerShellPiece(uint16_t obj);                               /* $045A5A a5 */
 void StringerPiece(uint16_t obj);                                    /* $045A90 a5 */
 
+/* ---- Sunset Sting (bosses_sting.c) ---- */
+uint16_t StingSinCos(uint16_t angle, uint16_t *d1);                 /* $042882 d0.w -> d0.w, d1.w */
+uint32_t StingVector(uint16_t angle, uint16_t scale, uint32_t *d1);  /* $0428A0 d0.w, d2.w -> d0, d1 */
+uint32_t StingStop(uint16_t obj);                                    /* $0428A8 a5 -> d0 */
+int StingOut(uint16_t obj);                                          /* $0428B4 a5 -> Z */
+void StingScroll(uint16_t obj);                                      /* $0428E0 a5 */
+void SunsetSting(uint16_t obj);                                      /* $042A10 a5 */
+void StingState(uint16_t obj);                                       /* $042A8C a5 */
+void StingStart(uint16_t obj);                                       /* $042ADE a5 */
+void StingEnter(uint16_t obj);                                       /* $042BE4 a5 */
+void StingHover(uint16_t obj);                                       /* $042CC0 a5 */
+void StingSink(uint16_t obj);                                        /* $042D88 a5 */
+void StingLeap(uint16_t obj);                                        /* $042DDA a5 */
+void StingSpin(uint16_t obj);                                        /* $042EC8 a5 */
+void StingCoreX(uint16_t obj);                                       /* $042F6C a5 */
+void StingSwing(uint16_t obj, uint16_t limit);                       /* $042F82 a5, d7.w */
+void StingSpinBack(uint16_t obj);                                    /* $042FA6 a5 */
+void StingSettle(uint16_t obj);                                      /* $043048 a5 */
+void StingRecover(uint16_t obj);                                     /* $04309E a5 */
+void StingDefeat(uint16_t obj);                                      /* $04310C a5 */
+void StingDefeatShake(uint16_t obj);                                 /* $0431A4 a5 */
+void StingDefeatSpark(uint16_t obj);                                 /* $0431C2 a5 */
+void StingDefeatFade(uint16_t obj);                                  /* $043226 a5 */
+void StingDefeatEnd(uint16_t obj);                                   /* $043294 a5 */
+void StingTint(uint16_t obj);                                        /* $0432B0 a5 */
+void StingLimbArt(uint16_t angle, uint32_t table, uint16_t obj);     /* $0432D0 d0.w, a0, a5 */
+void StingArm(uint16_t obj);                                         /* $04333A a5 */
+void StingArmState(uint16_t obj);                                    /* $043368 a5 */
+void StingArmStart(uint16_t obj);                                    /* $043382 a5 */
+void StingArmGo(uint16_t obj);                                       /* $043392 a5 */
+void StingArmOrbit(uint16_t obj);                                    /* $043396 a5 */
+void StingArmFall(uint16_t obj);                                     /* $043430 a5 */
+void StingArmGone(uint16_t obj);                                     /* $0434D8 a5 */
+void StingArmBack(uint16_t obj);                                     /* $0434E2 a5 */
+void StingArmEnd(uint16_t obj);                                      /* $0434F6 a5 */
+void StingTail(uint16_t obj);                                        /* $043506 a5 */
+void StingTailState(uint16_t obj);                                   /* $043566 a5 */
+void StingTailStart(uint16_t obj);                                   /* $043582 a5 */
+void StingTailGo(uint16_t obj);                                      /* $043592 a5 */
+void StingTailOrbit(uint16_t obj);                                   /* $043596 a5 */
+void StingTailDrop(uint16_t obj);                                    /* $04361A a5 */
+void StingTailFall(uint16_t obj);                                    /* $043738 a5 */
+void StingTailRide(uint16_t obj);                                    /* $043764 a5 */
+void StingTailBack(uint16_t obj);                                    /* $043816 a5 */
+void StingTailEnd(uint16_t obj);                                     /* $043830 a5 */
+void StingCore(uint16_t obj);                                        /* $043858 a5 */
+void StingCoreState(uint16_t obj);                                   /* $04389E a5 */
+void StingCoreStart(uint16_t obj);                                   /* $0438AE a5 */
+void StingTrail(uint16_t obj);                                       /* $0438CE a5 */
+void StingTrailSpawn(uint16_t obj);                                  /* $0438E6 a5 */
+
 /* ---- objects of the range that belong to no boss (bosses_misc.c) ---- */
 void Bouncer(uint16_t obj);                                          /* $03F114 a5 */
 void BouncerLand(uint16_t obj);                                      /* $03F182 a5 */

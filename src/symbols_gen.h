@@ -2466,57 +2466,57 @@
 #define SYM_sub_42770 0x042770u
 #define SYM_sub_427EC 0x0427ECu
 #define SYM_sub_4286A 0x04286Au
-#define SYM_sub_42882 0x042882u
-#define SYM_sub_428A0 0x0428A0u
-#define SYM_sub_428A8 0x0428A8u
-#define SYM_sub_428B4 0x0428B4u
-#define SYM_sub_428E0 0x0428E0u
-#define SYM_sub_42A10 0x042A10u
-#define SYM_sub_42A8C 0x042A8Cu
+#define SYM_StingSinCos 0x042882u
+#define SYM_StingVector 0x0428A0u
+#define SYM_StingStop 0x0428A8u
+#define SYM_StingOut 0x0428B4u
+#define SYM_StingScroll 0x0428E0u
+#define SYM_SunsetSting 0x042A10u
+#define SYM_StingState 0x042A8Cu
 #define SYM_sub_42ABA 0x042ABAu
-#define SYM_sub_42ADE 0x042ADEu
-#define SYM_sub_42BE4 0x042BE4u
-#define SYM_sub_42CC0 0x042CC0u
-#define SYM_sub_42D88 0x042D88u
-#define SYM_sub_42DDA 0x042DDAu
-#define SYM_sub_42EC8 0x042EC8u
-#define SYM_sub_42F6C 0x042F6Cu
-#define SYM_sub_42F82 0x042F82u
-#define SYM_sub_42FA6 0x042FA6u
-#define SYM_sub_43048 0x043048u
-#define SYM_sub_4309E 0x04309Eu
-#define SYM_sub_4310C 0x04310Cu
-#define SYM_sub_431A4 0x0431A4u
-#define SYM_sub_431C2 0x0431C2u
-#define SYM_sub_43226 0x043226u
-#define SYM_sub_43294 0x043294u
-#define SYM_sub_432B0 0x0432B0u
-#define SYM_sub_432D0 0x0432D0u
-#define SYM_sub_4333A 0x04333Au
-#define SYM_sub_43368 0x043368u
-#define SYM_sub_43382 0x043382u
-#define SYM_sub_43392 0x043392u
-#define SYM_sub_43396 0x043396u
-#define SYM_sub_43430 0x043430u
-#define SYM_sub_434D8 0x0434D8u
-#define SYM_sub_434E2 0x0434E2u
-#define SYM_sub_434F6 0x0434F6u
-#define SYM_sub_43506 0x043506u
-#define SYM_sub_43566 0x043566u
-#define SYM_sub_43582 0x043582u
-#define SYM_sub_43592 0x043592u
-#define SYM_sub_43596 0x043596u
-#define SYM_sub_4361A 0x04361Au
-#define SYM_sub_43738 0x043738u
-#define SYM_sub_43764 0x043764u
-#define SYM_sub_43816 0x043816u
-#define SYM_sub_43830 0x043830u
-#define SYM_sub_43858 0x043858u
+#define SYM_StingStart 0x042ADEu
+#define SYM_StingEnter 0x042BE4u
+#define SYM_StingHover 0x042CC0u
+#define SYM_StingSink 0x042D88u
+#define SYM_StingLeap 0x042DDAu
+#define SYM_StingSpin 0x042EC8u
+#define SYM_StingCoreX 0x042F6Cu
+#define SYM_StingSwing 0x042F82u
+#define SYM_StingSpinBack 0x042FA6u
+#define SYM_StingSettle 0x043048u
+#define SYM_StingRecover 0x04309Eu
+#define SYM_StingDefeat 0x04310Cu
+#define SYM_StingDefeatShake 0x0431A4u
+#define SYM_StingDefeatSpark 0x0431C2u
+#define SYM_StingDefeatFade 0x043226u
+#define SYM_StingDefeatEnd 0x043294u
+#define SYM_StingTint 0x0432B0u
+#define SYM_StingLimbArt 0x0432D0u
+#define SYM_StingArm 0x04333Au
+#define SYM_StingArmState 0x043368u
+#define SYM_StingArmStart 0x043382u
+#define SYM_StingArmGo 0x043392u
+#define SYM_StingArmOrbit 0x043396u
+#define SYM_StingArmFall 0x043430u
+#define SYM_StingArmGone 0x0434D8u
+#define SYM_StingArmBack 0x0434E2u
+#define SYM_StingArmEnd 0x0434F6u
+#define SYM_StingTail 0x043506u
+#define SYM_StingTailState 0x043566u
+#define SYM_StingTailStart 0x043582u
+#define SYM_StingTailGo 0x043592u
+#define SYM_StingTailOrbit 0x043596u
+#define SYM_StingTailDrop 0x04361Au
+#define SYM_StingTailFall 0x043738u
+#define SYM_StingTailRide 0x043764u
+#define SYM_StingTailBack 0x043816u
+#define SYM_StingTailEnd 0x043830u
+#define SYM_StingCore 0x043858u
 #define SYM_sub_43890 0x043890u
-#define SYM_sub_4389E 0x04389Eu
-#define SYM_sub_438AE 0x0438AEu
-#define SYM_sub_438CE 0x0438CEu
-#define SYM_sub_438E6 0x0438E6u
+#define SYM_StingCoreState 0x04389Eu
+#define SYM_StingCoreStart 0x0438AEu
+#define SYM_StingTrail 0x0438CEu
+#define SYM_StingTrailSpawn 0x0438E6u
 #define SYM_sub_43930 0x043930u
 #define SYM_sub_43944 0x043944u
 #define SYM_Viblack 0x04398Cu
@@ -6422,57 +6422,57 @@ static const struct sym rom_syms[] = {
     { 0x042770u, "sub_42770" },
     { 0x0427ECu, "sub_427EC" },
     { 0x04286Au, "sub_4286A" },
-    { 0x042882u, "sub_42882" },
-    { 0x0428A0u, "sub_428A0" },
-    { 0x0428A8u, "sub_428A8" },
-    { 0x0428B4u, "sub_428B4" },
-    { 0x0428E0u, "sub_428E0" },
-    { 0x042A10u, "sub_42A10" },
-    { 0x042A8Cu, "sub_42A8C" },
+    { 0x042882u, "StingSinCos" },
+    { 0x0428A0u, "StingVector" },
+    { 0x0428A8u, "StingStop" },
+    { 0x0428B4u, "StingOut" },
+    { 0x0428E0u, "StingScroll" },
+    { 0x042A10u, "SunsetSting" },
+    { 0x042A8Cu, "StingState" },
     { 0x042ABAu, "sub_42ABA" },
-    { 0x042ADEu, "sub_42ADE" },
-    { 0x042BE4u, "sub_42BE4" },
-    { 0x042CC0u, "sub_42CC0" },
-    { 0x042D88u, "sub_42D88" },
-    { 0x042DDAu, "sub_42DDA" },
-    { 0x042EC8u, "sub_42EC8" },
-    { 0x042F6Cu, "sub_42F6C" },
-    { 0x042F82u, "sub_42F82" },
-    { 0x042FA6u, "sub_42FA6" },
-    { 0x043048u, "sub_43048" },
-    { 0x04309Eu, "sub_4309E" },
-    { 0x04310Cu, "sub_4310C" },
-    { 0x0431A4u, "sub_431A4" },
-    { 0x0431C2u, "sub_431C2" },
-    { 0x043226u, "sub_43226" },
-    { 0x043294u, "sub_43294" },
-    { 0x0432B0u, "sub_432B0" },
-    { 0x0432D0u, "sub_432D0" },
-    { 0x04333Au, "sub_4333A" },
-    { 0x043368u, "sub_43368" },
-    { 0x043382u, "sub_43382" },
-    { 0x043392u, "sub_43392" },
-    { 0x043396u, "sub_43396" },
-    { 0x043430u, "sub_43430" },
-    { 0x0434D8u, "sub_434D8" },
-    { 0x0434E2u, "sub_434E2" },
-    { 0x0434F6u, "sub_434F6" },
-    { 0x043506u, "sub_43506" },
-    { 0x043566u, "sub_43566" },
-    { 0x043582u, "sub_43582" },
-    { 0x043592u, "sub_43592" },
-    { 0x043596u, "sub_43596" },
-    { 0x04361Au, "sub_4361A" },
-    { 0x043738u, "sub_43738" },
-    { 0x043764u, "sub_43764" },
-    { 0x043816u, "sub_43816" },
-    { 0x043830u, "sub_43830" },
-    { 0x043858u, "sub_43858" },
+    { 0x042ADEu, "StingStart" },
+    { 0x042BE4u, "StingEnter" },
+    { 0x042CC0u, "StingHover" },
+    { 0x042D88u, "StingSink" },
+    { 0x042DDAu, "StingLeap" },
+    { 0x042EC8u, "StingSpin" },
+    { 0x042F6Cu, "StingCoreX" },
+    { 0x042F82u, "StingSwing" },
+    { 0x042FA6u, "StingSpinBack" },
+    { 0x043048u, "StingSettle" },
+    { 0x04309Eu, "StingRecover" },
+    { 0x04310Cu, "StingDefeat" },
+    { 0x0431A4u, "StingDefeatShake" },
+    { 0x0431C2u, "StingDefeatSpark" },
+    { 0x043226u, "StingDefeatFade" },
+    { 0x043294u, "StingDefeatEnd" },
+    { 0x0432B0u, "StingTint" },
+    { 0x0432D0u, "StingLimbArt" },
+    { 0x04333Au, "StingArm" },
+    { 0x043368u, "StingArmState" },
+    { 0x043382u, "StingArmStart" },
+    { 0x043392u, "StingArmGo" },
+    { 0x043396u, "StingArmOrbit" },
+    { 0x043430u, "StingArmFall" },
+    { 0x0434D8u, "StingArmGone" },
+    { 0x0434E2u, "StingArmBack" },
+    { 0x0434F6u, "StingArmEnd" },
+    { 0x043506u, "StingTail" },
+    { 0x043566u, "StingTailState" },
+    { 0x043582u, "StingTailStart" },
+    { 0x043592u, "StingTailGo" },
+    { 0x043596u, "StingTailOrbit" },
+    { 0x04361Au, "StingTailDrop" },
+    { 0x043738u, "StingTailFall" },
+    { 0x043764u, "StingTailRide" },
+    { 0x043816u, "StingTailBack" },
+    { 0x043830u, "StingTailEnd" },
+    { 0x043858u, "StingCore" },
     { 0x043890u, "sub_43890" },
-    { 0x04389Eu, "sub_4389E" },
-    { 0x0438AEu, "sub_438AE" },
-    { 0x0438CEu, "sub_438CE" },
-    { 0x0438E6u, "sub_438E6" },
+    { 0x04389Eu, "StingCoreState" },
+    { 0x0438AEu, "StingCoreStart" },
+    { 0x0438CEu, "StingTrail" },
+    { 0x0438E6u, "StingTrailSpawn" },
     { 0x043930u, "sub_43930" },
     { 0x043944u, "sub_43944" },
     { 0x04398Cu, "Viblack" },
