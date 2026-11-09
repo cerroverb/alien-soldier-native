@@ -351,11 +351,17 @@ void DrawPlayerSprites(uint16_t obj, uint16_t *count, uint16_t *at)
  * $FFFF), each into its bucket, nothing while the table is empty. */
 void DrawSpriteList(uint32_t list)
 {
+    /* charged by instruction (the 68000's times, 148 a sprite), the fit was 1,638 master clocks
+     * and 525 a sprite, half the sprite's true time */
     uint8_t count = rd8(S_COUNT);
     uint16_t at = rd16(S_NEXT);
-    if (!count) return;
-    while ((int8_t)count < SPRITES_MAX) {
-        cpu_charge(75);                                   /* a sprite (the oracle, 1,638 + 525 master clocks each) */
+    if (!count) { cpu_charge_insn(4 + 12 + 12 + 10 + 16); return; }
+    uint32_t c = 4 + 12 + 12 + 12;
+    int more = 1;                                         /* (the list goes on, the limit is checked) */
+    while (more) {
+        c += 8;
+        if ((int8_t)count >= SPRITES_MAX) { c += 10; break; }
+        c += 8 + 20 + 10 + 8 + 4 + 12 + 12 + 4 + 8 + 20 + 12 + 12;
         uint32_t first = bus_rd32(list), second = bus_rd32(list + 4);
         list += 8;
         wr32(at, first);
@@ -366,10 +372,12 @@ void DrawSpriteList(uint32_t list)
         wr32((uint16_t)(at + 4), second);
         at += 8;
         wr16(bucket, at);
-        if (bus_rd16(list) == 0xFFFF) break;
+        if (bus_rd16(list) == 0xFFFF) { c += 8; more = 0; }
+        else c += 10;
     }
     wr16(S_NEXT, at);
     wr8(S_COUNT, count);
+    cpu_charge_insn(c + 12 + 12 + 4 + 16);
 }
 
 /* $001FC8. Four palette lines from a list of pointers (0, the line left as it is) into the

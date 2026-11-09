@@ -792,15 +792,19 @@ class Model:
         return words * (13 + (24 if on else 0))
 
     def sprite_list(self, ram, regs):
-        """75 a sprite of the list at a0 (8 bytes each, to a word $FFFF), up to the table's $50"""
+        """the 68000's instruction times of DrawSpriteList (sprites.c), 148 a sprite of the list at
+        a0 (in RAM or ROM), the count taken as under the limit"""
         count = ram[0xBE00]
         if not count:
-            return 0
-        a, n = regs[8] & 0xFFFFFF, 0
-        while n < 0x50 - count and self.bus16(ram, a) != 0xFFFF:
+            return 54
+        a0 = regs[8] & 0xFFFFFF
+        c = 4 + 12 + 12 + 12
+        n = 0
+        while n < 0x50 and self.bus16(ram, a0) != 0xFFFF:
             n += 1
-            a += 8
-        return 75 * n
+            a0 += 8
+        c += n * 148 - 2 + 12 + 12 + 4 + 16
+        return c + c // 64
 
     def shadow(self, ram, regs):
         """130 when the shot $300 slots below ($360 on odd frames) is the shadow's"""
