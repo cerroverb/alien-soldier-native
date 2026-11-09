@@ -95,6 +95,7 @@ class Model:
             syms['RunShots']: lambda ram, regs: 804 + 119 * sum(1 for s in range(SHOTS, OBJECTS, 0x60) if ram[s] | ram[s + 1]) if ram[self.syms['v_paletteOff']] < 0x80 else 0,
             syms['SpecialHitsTargets']: self.special_targets,
             syms['MetaPlaceFrom']: lambda ram, regs: 423 * ((regs[7] & 0xFFFF) + 1),
+            syms['MetaScreen']: lambda ram, regs: (lambda c: c + c // 64)(6 * 12 + ((regs[7] & 0xFFFF) + 1) * 74 + 4 + 16),
             syms['SoundDacTrack']: lambda ram, regs: 492 if ram[(regs[13] + TR_TIMER) & 0xFFFF] == 1 else 0,
             syms['SoundModulate']: self.modulate,
             syms['SoundTempo']: lambda ram, regs: 533 if ram[self.syms['v_sndTempo']] and ram[self.syms['v_sndTempoCount']] == 1 else 0,
@@ -260,7 +261,8 @@ class Model:
             else:
                 c += 8 + 4 + 12 + 16 + 4 + (8 + 18 if f & 0x20 else 10) + 4 + 18 + 4
         c += 12 + 12 + 10 + 8 + 12 + 12 + 4 + 8 + 12 + (10 if w16(ram, self.syms['v_reservedSprites']) else 12 + 4) + 12 + 8 + 4
-        used = sum(1 for k in range(64) if w16(ram, 0xBE04 + 4 * k))   # (the buckets as the last frame left them)
+        used = {ram[0xA420] & 0xFC} | {ram[(w16(ram, v_drawList + 2 * i) + 0x20) & 0xFFFF] & 0xFC for i in range(n) if ram[(w16(ram, v_drawList + 2 * i) + 2) & 0xFFFF] & 0x80}
+        used = len(used)                                  # (the buckets this frame's sprites fall in, SpritesStart emptied them)
         c += used * (8 + 8 + 12 + 8 + 8) + (64 - used) * (8 + 10 + 8) + 63 * 10 + 14 + 16 + 16 + 16
         return c + c // 64
 

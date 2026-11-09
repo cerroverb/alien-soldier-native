@@ -31,6 +31,7 @@
 018D5E 0    ShotHoming       all of it in the C by instruction (the 68000's times, asr.l by the count at $802A, the median was 474)
 01A29C 0    RunObjects       all of it in the C by instruction (the 68000's times, the fit was 20,414 and 877 an object)
 01C97A 0    MoveObjects      all of it in the C by instruction (the 68000's times, the oracle's own time is the count plus the bus refresh)
+03483E 0    MetaScreen       all of it in the C by instruction (the 68000's times, 72 and 74 a part, d7 + 1 parts, the median was 1,670)
 03450E 42   MetaPlaceFrom    x = parts placed (296 + 2,963 each), 423 cycles each (only 10 parts seen, a and b from the loop's shape)
 0823D6 42   SoundDacTrack    x = the note read when the timer runs out (294 + 3,443), 492 cycles
 082674 63   SoundModulate    x = past the wait (443 + 169, 24 cycles), a step (859 more, 123)

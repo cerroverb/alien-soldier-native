@@ -200,6 +200,7 @@ void MetaPlaceScaled(uint16_t root, uint16_t n)
  * (+$48) and parent's (+$4A), from those objects' screen positions. -> d2 */
 void MetaScreen(uint16_t root, uint16_t first, uint16_t n)
 {
+    /* charged by instruction (the 68000's times, 72 and 74 a part), the median was 1,670 */
     uint16_t x0 = rd16(O(root, 0x48)), y0 = rd16(O(root, 0x4A));
     uint16_t dx = (uint16_t)(rd16(O(x0, 0x10)) - rd16(O(x0, 0x40)));
     uint16_t dy = (uint16_t)(rd16(O(y0, 0x14)) - rd16(O(y0, 0x44)));
@@ -211,6 +212,7 @@ void MetaScreen(uint16_t root, uint16_t first, uint16_t n)
         part = O(part, 0x60);
     }
     reg_d2 = (reg_d2 & 0xFFFF0000u) | y;
+    cpu_charge_insn(6 * 12 + (n + 1u) * (4 + 12 + 12 + 4 + 12 + 12 + 8 + 10) + 4 + 16);
 }
 
 /* loc_34838, the root and its n+1 parts on screen, n from v_scratch */
