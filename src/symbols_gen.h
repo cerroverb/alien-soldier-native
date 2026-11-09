@@ -263,11 +263,11 @@
 #define SYM_sub_08EAC 0x008EACu
 #define SYM_sub_08F90 0x008F90u
 #define SYM_sub_090AA 0x0090AAu
-#define SYM_sub_09274 0x009274u
-#define SYM_sub_092AE 0x0092AEu
-#define SYM_sub_092C2 0x0092C2u
-#define SYM_sub_092F8 0x0092F8u
-#define SYM_sub_0930E 0x00930Eu
+#define SYM_TimedBurst 0x009274u
+#define SYM_PausingFall 0x0092AEu
+#define SYM_PausingFall0 0x0092C2u
+#define SYM_PausingFall2 0x0092F8u
+#define SYM_PausingFall4 0x00930Eu
 #define SYM_sub_09320 0x009320u
 #define SYM_TitleInit 0x009322u
 #define SYM_Title 0x009478u
@@ -283,9 +283,9 @@
 #define SYM_OptionsEffect 0x009CFCu
 #define SYM_OptionsLine2 0x009DA0u
 #define SYM_OptionsLine3 0x009DB8u
-#define SYM_sub_09DD0 0x009DD0u
-#define SYM_sub_09E88 0x009E88u
-#define SYM_sub_09EF6 0x009EF6u
+#define SYM_OptionsExtraInit 0x009DD0u
+#define SYM_OptionsExtra 0x009E88u
+#define SYM_OptionsExtraInput 0x009EF6u
 #define SYM_QueueRowDmaTo 0x00A00Eu
 #define SYM_OptionsFlash 0x00A168u
 #define SYM_TitleBlink 0x00A190u
@@ -4373,11 +4373,11 @@ static const struct sym rom_syms[] = {
     { 0x008EACu, "sub_08EAC" },
     { 0x008F90u, "sub_08F90" },
     { 0x0090AAu, "sub_090AA" },
-    { 0x009274u, "sub_09274" },
-    { 0x0092AEu, "sub_092AE" },
-    { 0x0092C2u, "sub_092C2" },
-    { 0x0092F8u, "sub_092F8" },
-    { 0x00930Eu, "sub_0930E" },
+    { 0x009274u, "TimedBurst" },
+    { 0x0092AEu, "PausingFall" },
+    { 0x0092C2u, "PausingFall0" },
+    { 0x0092F8u, "PausingFall2" },
+    { 0x00930Eu, "PausingFall4" },
     { 0x009320u, "sub_09320" },
     { 0x009322u, "TitleInit" },
     { 0x009478u, "Title" },
@@ -4393,9 +4393,9 @@ static const struct sym rom_syms[] = {
     { 0x009CFCu, "OptionsEffect" },
     { 0x009DA0u, "OptionsLine2" },
     { 0x009DB8u, "OptionsLine3" },
-    { 0x009DD0u, "sub_09DD0" },
-    { 0x009E88u, "sub_09E88" },
-    { 0x009EF6u, "sub_09EF6" },
+    { 0x009DD0u, "OptionsExtraInit" },
+    { 0x009E88u, "OptionsExtra" },
+    { 0x009EF6u, "OptionsExtraInput" },
     { 0x00A00Eu, "QueueRowDmaTo" },
     { 0x00A168u, "OptionsFlash" },
     { 0x00A190u, "TitleBlink" },

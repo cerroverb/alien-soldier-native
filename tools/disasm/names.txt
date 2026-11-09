@@ -313,6 +313,11 @@
 007988 MaskBit
 0078C0 MaskHide              # a bit of the mask at $FF0000 set again, its tile by DMA
 007924 MaskShow              # a bit of it cleared
+009274 TimedBurst            # type $30C, bursts into a spark $88 after +$40 frames, or deleted above y $60 (never ran)
+0092AE PausingFall           # type $310, falls to y $F0, pauses $60 frames, falls on to $190 (the offsets at $92BA)
+0092C2 PausingFall0
+0092F8 PausingFall2
+00930E PausingFall4
 0081B4 SetObjectScript       # the object's script, entry d1 of the table at $8630
 
 # ---- the title (modes $14, $18)
@@ -337,6 +342,9 @@
 00A168 OptionsFlash
 00A346 OptionsCursor
 00A368 OptionsNone
+009DD0 OptionsExtraInit      # mode $4C, a second options screen (items 6-$C of the lines, never ran)
+009E88 OptionsExtra          # mode $50, its frame
+009EF6 OptionsExtraInput     # its cursor and items (the words at $9F84, $A15E)
 
 # ---- the password screen (modes $44, $48)
 00A3A0 PasswordInit
