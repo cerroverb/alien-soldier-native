@@ -39,8 +39,10 @@ static uint16_t camera(uint16_t obj) { return (rd8((uint16_t)(obj + 3)) & 0x80) 
  * its first-sprite word), the reserved sprites (v_reservedSprites, at least 1) kept. */
 void SpritesStart(void)
 {
+    /* charged by instruction (the 68000's times), the median was 1,824 */
     for (int k = 0; k < BUCKETS; k++) wr32((uint16_t)(S_BUCKETS + 4 * k), (uint32_t)(S_BUCKETS + 6 + 4 * k));
     uint16_t reserved = rd16(v_reservedSprites);
+    cpu_charge_insn(4 + 8 + 12 + BUCKETS * (12 + 4 + 10) + 4 + 12 + (reserved ? 10 : 12 + 4) + 12 + 12 + 8 + 12 + 16 + 16);
     if (!reserved) reserved = 1;
     wr8(S_COUNT, (uint8_t)reserved);
     wr16(S_NEXT, (uint16_t)(v_sprites + 8 * reserved));
