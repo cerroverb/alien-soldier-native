@@ -60,3 +60,4 @@ void hal_wait_vblank_main(void);
 /* a busy loop that only takes time, `loops` turns of a dbf (about 10 cycles each). With the
  * interrupts masked, the vertical blanks it spans are lost but one (stage 5's ~21 frames) */
 void cpu_spin(uint32_t loops);
+void cpu_charge(uint32_t cycles);          /* a routine's 68k cycles onto the clock (the native game, native/cycles.c) */
