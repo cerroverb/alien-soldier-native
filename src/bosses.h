@@ -472,9 +472,198 @@ void ViblackChainSpawn(uint16_t obj);                                /* $0443A4 
 void ViblackChainPart(uint16_t slot, uint16_t obj);                  /* $044484 a0, a5 */
 
 /* ---- Back Stringer (bosses_backstringer.c) ---- */
+void BackStringer(uint16_t obj);                                     /* $0446AE a5 */
+void StringerWaitMusic(uint16_t obj);                                /* $044740 a5 */
+void StringerBuild(uint16_t obj);                                    /* $04475A a5 */
+void StringerTest(uint16_t obj);                                     /* $0447FA a5 */
+void StringerDescend(uint16_t obj);                                  /* $044864 a5 */
+void StringerLanding(uint16_t obj);                                  /* $0448A2 a5 */
+void StringerSettle(uint16_t obj);                                   /* $0448E6 a5 */
+void StringerTurnRound(uint16_t obj);                                /* $044908 a5 */
+void StringerRise(uint16_t obj);                                     /* $044930 a5 */
+void StringerTurnBack(uint16_t obj);                                 /* $04493E a5 */
+void StringerWaitMessage(uint16_t obj);                              /* $044956 a5 */
+void StringerMessage(uint16_t obj);                                  /* $04496A a5 */
+void StringerIdle(uint16_t obj);                                     /* $0449D0 a5 */
+void StringerWalkStart(uint16_t obj);                                /* (loc_44A0C, in StringerIdle) */
+void StringerWalk(uint16_t obj);                                     /* $044A80 a5 */
+void StringerJumpStart(uint16_t obj);                                /* (loc_44B30, in StringerWalk) */
+void StringerJump(uint16_t obj);                                     /* $044B54 a5 */
+void StringerCrouchStart(uint16_t obj);                              /* (loc_44BC4, in StringerWalk) */
+void StringerCrouch(uint16_t obj);                                   /* $044BE6 a5 */
+void StringerLash(uint16_t obj);                                     /* $044C3C a5 */
+void StringerLashBack(uint16_t obj);                                 /* $044C84 a5 */
+void StringerLashWait(uint16_t obj);                                 /* $044CBA a5 */
+void StringerTurnSet(uint16_t obj);                                  /* $044CDA a5 */
+void StringerTurnLeftStart(uint16_t obj);                            /* (loc_44CC6, in StringerIdle) */
+void StringerTurnRightStart(uint16_t obj);                           /* (loc_44CD0, in StringerIdle) */
+void StringerTurnRight(uint16_t obj);                                /* $044CFE a5 */
+void StringerTurnLeft(uint16_t obj);                                 /* $044D0A a5 */
+void StringerFinalStart(uint16_t obj);                               /* (loc_44D3C, in StringerIdle) */
+void StringerFinalWait(uint16_t obj);                                /* $044D6A a5 */
+void StringerFinalSpin(uint16_t obj);                                /* $044D9A a5 */
+void StringerDefeatStart(uint16_t obj);                              /* (loc_44E6E, in BackStringer) */
+uint16_t StringerPieces(uint16_t slot, uint16_t spin, uint16_t n, uint16_t *turn);   /* $044ECC a0, d0.w, d7.w -> a0, d4.w */
+void StringerDefeatFlash(uint16_t obj);                              /* $044F12 a5 */
+void StringerColours(void);                                          /* $044F60 */
+void StringerHeads(uint16_t obj);                                    /* $044FBE a5 */
+void StringerHeadArt(uint16_t part, uint16_t index, uint16_t obj);   /* $044FDA a0, d1.w, a5 */
+void StringerColoursShift(uint16_t obj);                             /* $045032 a5 */
+void StringerStrandsInit(void);                                      /* $04506E */
+void StringerStrandsReset(uint16_t obj);                             /* $0450B2 a5 */
+void StringerStrandsPlace(uint16_t obj);                             /* $04510E a5 */
+void StringerStrandsFall(uint16_t obj);                              /* $0451AA a5 */
+void StringerStrandPiece(uint16_t obj);                              /* $0451E6 a5 */
+void StringerMove(uint16_t obj);                                     /* $04522C a5 */
+void StringerAnimate(uint32_t script, uint16_t obj);                 /* $04526C a1, a5 */
+void StringerPoseSet(uint16_t frames, uint32_t pose, uint16_t obj);  /* $045410 d3.w, a0, a5 */
 void StringerDrop(uint16_t obj);                                     /* $045696 a5 */
+void StringerWeightsSpawn(uint16_t obj);                             /* $0456EC a5 */
+void StringerWeight(uint16_t obj);                                   /* $04577C a5 */
+void StringerWeightDrift(uint16_t obj);                              /* $0458C0 a5 */
+void StringerShellsThrow(uint16_t obj);                              /* $0458D8 a5 */
+void StringerShellThrow(uint16_t spin, uint16_t angle, uint16_t x, uint16_t y, uint16_t turn);   /* $0458F6 d3.w, d4.w, d5.w, d6.w, d7.w */
 void StringerShell(uint16_t obj);                                    /* $045946 a5 */
 void StringerShellPiece(uint16_t obj);                               /* $045A5A a5 */
+void StringerPiece(uint16_t obj);                                    /* $045A90 a5 */
+
+/* ---- the five-limbed hovering boss of type $1C0 (bosses_pentapod.c) ---- */
+uint8_t AngleByteTo(uint16_t obj, uint16_t target);                 /* $0427EC a5, a4 -> d0.b */
+uint32_t WeightedPick(uint32_t table);                               /* $04286A a0 -> a0 */
+void CameraBClamp(void);                                             /* $035614 */
+uint16_t PentapodBuildParts(uint32_t list, uint16_t slot, uint16_t root);   /* $0417D8 a1, a4, a5 -> d7.w */
+void PentapodPlaceParts(uint16_t obj);                               /* $04185E a5 */
+void PentapodPose(uint16_t obj);                                     /* $04150C a5 */
+void PentapodPart(uint16_t obj);                                     /* $041456 a5 */
+int PentapodEdge(uint16_t obj);                                      /* $040F02 a5 -> C */
+void PentapodHarmless(uint16_t obj);                                 /* $040F1E a5 */
+void PentapodHostile(uint16_t obj);                                  /* $040F3E a5 */
+uint32_t PentapodVector(uint16_t obj, uint16_t shift, uint32_t *d1); /* $041226 a5, d2.w -> d0, d1 */
+void PentapodFacePlayer(uint16_t obj);                               /* $041260 a5 */
+void PentapodAim(uint16_t obj, uint16_t offset);                     /* $041272 a5, d3.w, d2=reg_d2 */
+void PentapodTurn(uint16_t obj);                                     /* $0412A4 a5 */
+void PentapodBobSpeed(uint16_t obj);                                 /* $0412BA a5 */
+void PentapodChunks(uint16_t index, uint32_t table);                 /* $041332 d0.w, a0 */
+void PentapodDebris(uint16_t obj, uint32_t range);                   /* $041492 a5, d1 */
+void PentapodCamera(uint16_t obj);                                   /* $0414EE a5 */
+void PentapodDefeatStart(uint16_t obj);                              /* (loc_4133E, in Pentapod's states) */
+void Pentapod(uint16_t obj);                                         /* $040CEE a5 */
+void PentapodInit(uint16_t obj);                                     /* $040D34 a5 */
+void PentapodBuild(uint16_t obj);                                    /* $040D56 a5 */
+void PentapodMessage(uint16_t obj);                                  /* $040E24 a5 */
+void PentapodMessageWait(uint16_t obj);                              /* $040E34 a5 */
+void PentapodIdle(uint16_t obj);                                     /* $040E9A a5 */
+void PentapodFace(uint16_t obj);                                     /* $040E8E a5 */
+void PentapodAttackEnd(uint16_t obj);                                /* $040E62 a5 */
+void PentapodDashStart(uint16_t obj);                                /* $040F5E a5 */
+void PentapodDashAim(uint16_t obj);                                  /* $040F76 a5 */
+void PentapodDashOut(uint16_t obj);                                  /* $040FAC a5 */
+void PentapodDashBack(uint16_t obj);                                 /* $040FD4 a5 */
+void PentapodSpinStart(uint16_t obj);                                /* $041016 a5 */
+void PentapodSpinAim(uint16_t obj);                                  /* $041030 a5 */
+void PentapodSpinWait(uint16_t obj);                                 /* $04105E a5 */
+void PentapodDiveStart(uint16_t obj);                                /* $04106A a5 */
+void PentapodDiveAim(uint16_t obj);                                  /* $041088 a5 */
+void PentapodWhirlStart(uint16_t obj);                               /* $041138 a5 */
+void PentapodDive(uint16_t obj);                                     /* $0410CE a5 */
+void PentapodDiveBack(uint16_t obj);                                 /* $0410F6 a5 */
+void PentapodWhirl(uint16_t obj);                                    /* $041158 a5 */
+void PentapodWobbleStart(uint16_t obj);                              /* $041178 a5 */
+void PentapodWobble(uint16_t obj);                                   /* $041192 a5 */
+void PentapodDefeat(uint16_t obj);                                   /* $041384 a5 */
+void PentapodDefeatFall(uint16_t obj);                               /* $0413F6 a5 */
+void PentapodDefeatShake(uint16_t obj);                              /* $04143E a5 */
+
+/* ---- the four-limbed walking boss of type $1C8 (bosses_tetrapod.c) ---- */
+uint16_t TetrapodTarget(uint16_t obj);                               /* $041CE6 a5 -> d0.w */
+uint16_t TetrapodLimbSelect(uint16_t pose, uint16_t obj, uint16_t *index, uint16_t *d1);   /* $041D36 d0.w, a5 -> a4, d0.w, d1.w */
+void TetrapodLimbJoints(uint32_t angles, uint16_t limb, uint16_t radius, uint16_t frames);   /* $041D82 a0, a4, d2.w, d3.w */
+uint16_t TetrapodLimbPose(uint16_t pose, uint16_t frames, uint32_t table, uint16_t radius, uint16_t *d6, uint16_t obj);   /* $041D58 d0.w, d3.w, a3, d2.w, a5 -> a4, d6.w */
+uint16_t TetrapodLimbStep(uint16_t pose, uint16_t frames, uint32_t table, uint16_t *d6, uint16_t obj);   /* $041D54 d0.w, d3.w, a3, a5 -> a4, d6.w */
+void TetrapodShot(uint16_t angle, uint16_t tip);                     /* $041DFE d0.w, a5 */
+void TetrapodShootNow(uint16_t obj);                                 /* $041DC6 a5 */
+void TetrapodShoot(uint16_t obj);                                    /* $041DBE a5 */
+void TetrapodStandOn(uint16_t obj, uint16_t limb);                   /* $041FA8 a5, a4 */
+void TetrapodLimbRadii(uint16_t limb, uint16_t radius);              /* $042020 a4, d2.w */
+void TetrapodRadii(uint16_t obj, uint16_t radius);                   /* $042044 a5, d2.w */
+void TetrapodReachAll(uint16_t obj, uint16_t add);                   /* $042106 a5, d0.w */
+void TetrapodChunks(uint16_t index, uint32_t table);                 /* $0423CE d0.w, a0 */
+void TetrapodCamera(uint16_t obj);                                   /* $042570 a5 */
+void TetrapodBeamInit(uint16_t obj);                                 /* $042740 a5 */
+void TetrapodBeam(uint16_t obj);                                     /* $042770 a5 */
+void TetrapodSecondPhase(uint16_t obj);                              /* (loc_423DA, in Tetrapod's states) */
+void Tetrapod(uint16_t obj);                                         /* $0418FC a5 */
+void TetrapodInit(uint16_t obj);                                     /* $041984 a5 */
+void TetrapodBuild(uint16_t obj);                                    /* $0419B8 a5 */
+void TetrapodMessage(uint16_t obj);                                  /* $041AAA a5 */
+void TetrapodMessageWait(uint16_t obj);                              /* $041AC2 a5 */
+void TetrapodWalkStart(uint16_t obj);                                /* $041AD4 a5 */
+void TetrapodWalk(uint16_t obj);                                     /* $041B02 a5 */
+void TetrapodLunge(uint16_t obj);                                    /* $041EC8 a5 */
+void TetrapodRetreat(uint16_t obj);                                  /* $041E8E a5 */
+void TetrapodLimbsSettle(uint16_t obj);                              /* $041ED6 a5 */
+void TetrapodLungeStart(uint16_t obj);                               /* $041E9C a5 */
+void TetrapodRetreatStart(uint16_t obj);                             /* $041E74 a5 */
+void TetrapodTurn(uint16_t obj);                                     /* $041E52 a5 */
+void TetrapodTurnStart(uint16_t obj);                                /* $041E46 a5 */
+void TetrapodRecover(uint16_t obj);                                  /* $041F6A a5 */
+void TetrapodRest(uint16_t obj);                                     /* $041F2E a5 */
+void TetrapodSwing(uint16_t obj);                                    /* $04205E a5 */
+void TetrapodDefeatFall(uint16_t obj);                               /* $042150 a5 */
+void TetrapodDefeatWait(uint16_t obj);                               /* $0421B0 a5 */
+void TetrapodDefeatSink(uint16_t obj);                               /* $0421F2 a5 */
+void TetrapodDefeatEnd(uint16_t obj);                                /* $042224 a5 */
+
+/* ---- Sunset Sting (bosses_sting.c) ---- */
+uint16_t StingSinCos(uint16_t angle, uint16_t *d1);                 /* $042882 d0.w -> d0.w, d1.w */
+uint32_t StingVector(uint16_t angle, uint16_t scale, uint32_t *d1);  /* $0428A0 d0.w, d2.w -> d0, d1 */
+uint32_t StingStop(uint16_t obj);                                    /* $0428A8 a5 -> d0 */
+int StingOut(uint16_t obj);                                          /* $0428B4 a5 -> Z */
+void StingScroll(uint16_t obj);                                      /* $0428E0 a5 */
+void SunsetSting(uint16_t obj);                                      /* $042A10 a5 */
+void StingState(uint16_t obj);                                       /* $042A8C a5 */
+void StingStart(uint16_t obj);                                       /* $042ADE a5 */
+void StingEnter(uint16_t obj);                                       /* $042BE4 a5 */
+void StingHover(uint16_t obj);                                       /* $042CC0 a5 */
+void StingSink(uint16_t obj);                                        /* $042D88 a5 */
+void StingLeap(uint16_t obj);                                        /* $042DDA a5 */
+void StingSpin(uint16_t obj);                                        /* $042EC8 a5 */
+void StingCoreX(uint16_t obj);                                       /* $042F6C a5 */
+void StingSwing(uint16_t obj, uint16_t limit);                       /* $042F82 a5, d7.w */
+void StingSpinBack(uint16_t obj);                                    /* $042FA6 a5 */
+void StingSettle(uint16_t obj);                                      /* $043048 a5 */
+void StingRecover(uint16_t obj);                                     /* $04309E a5 */
+void StingDefeat(uint16_t obj);                                      /* $04310C a5 */
+void StingDefeatShake(uint16_t obj);                                 /* $0431A4 a5 */
+void StingDefeatSpark(uint16_t obj);                                 /* $0431C2 a5 */
+void StingDefeatFade(uint16_t obj);                                  /* $043226 a5 */
+void StingDefeatEnd(uint16_t obj);                                   /* $043294 a5 */
+void StingTint(uint16_t obj);                                        /* $0432B0 a5 */
+void StingLimbArt(uint16_t angle, uint32_t table, uint16_t obj);     /* $0432D0 d0.w, a0, a5 */
+void StingArm(uint16_t obj);                                         /* $04333A a5 */
+void StingArmState(uint16_t obj);                                    /* $043368 a5 */
+void StingArmStart(uint16_t obj);                                    /* $043382 a5 */
+void StingArmGo(uint16_t obj);                                       /* $043392 a5 */
+void StingArmOrbit(uint16_t obj);                                    /* $043396 a5 */
+void StingArmFall(uint16_t obj);                                     /* $043430 a5 */
+void StingArmGone(uint16_t obj);                                     /* $0434D8 a5 */
+void StingArmBack(uint16_t obj);                                     /* $0434E2 a5 */
+void StingArmEnd(uint16_t obj);                                      /* $0434F6 a5 */
+void StingTail(uint16_t obj);                                        /* $043506 a5 */
+void StingTailState(uint16_t obj);                                   /* $043566 a5 */
+void StingTailStart(uint16_t obj);                                   /* $043582 a5 */
+void StingTailGo(uint16_t obj);                                      /* $043592 a5 */
+void StingTailOrbit(uint16_t obj);                                   /* $043596 a5 */
+void StingTailDrop(uint16_t obj);                                    /* $04361A a5 */
+void StingTailFall(uint16_t obj);                                    /* $043738 a5 */
+void StingTailRide(uint16_t obj);                                    /* $043764 a5 */
+void StingTailBack(uint16_t obj);                                    /* $043816 a5 */
+void StingTailEnd(uint16_t obj);                                     /* $043830 a5 */
+void StingCore(uint16_t obj);                                        /* $043858 a5 */
+void StingCoreState(uint16_t obj);                                   /* $04389E a5 */
+void StingCoreStart(uint16_t obj);                                   /* $0438AE a5 */
+void StingTrail(uint16_t obj);                                       /* $0438CE a5 */
+void StingTrailSpawn(uint16_t obj);                                  /* $0438E6 a5 */
 
 /* ---- objects of the range that belong to no boss (bosses_misc.c) ---- */
 void Bouncer(uint16_t obj);                                          /* $03F114 a5 */

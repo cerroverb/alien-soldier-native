@@ -2368,10 +2368,191 @@
 04779E PillarBlast
 0477CE PillarGone
 
-# ---- Back Stringer
+# ---- the five-limbed hovering boss of type $1C0 and its parts ($1C4), no recorded run reaches it
+035614 CameraBClamp          # plane B's camera x set to -$150 when out of bounds (jumped to from $414EE, $42570)
+040CEE Pentapod              # type $1C0, a tree of 25 parts, the root at $C620 ($C67C their count, $C67E its frames)
+040D34 PentapodInit          # state 0
+040D56 PentapodBuild         # state 2
+040E24 PentapodMessage       # state 4
+040E34 PentapodMessageWait   # state 6
+040E62 PentapodAttackEnd     # state $16, and every attack's end
+040E8E PentapodFace          # state $A
+040E9A PentapodIdle          # state 8, picks an attack at random (the tables at $40EE0, $40EFA)
+040F02 PentapodEdge          # C at the arena's edge
+040F1E PentapodHarmless      # the limbs' ends
+040F3E PentapodHostile
+040F5E PentapodDashStart     # reached through the random table at $40EE0
+040F76 PentapodDashAim       # state $C
+040FAC PentapodDashOut       # states $E, $12
+040FD4 PentapodDashBack      # states $10, $14
+041016 PentapodSpinStart     # reached through the random table at $40EFA
+041030 PentapodSpinAim       # state $18
+04105E PentapodSpinWait      # state $1A
+04106A PentapodDiveStart     # reached through the random table at $40EE0
+041088 PentapodDiveAim       # state $1C
+0410CE PentapodDive          # state $1E
+0410F6 PentapodDiveBack      # state $20
+041138 PentapodWhirlStart    # reached through both random tables, and from the dive
+041158 PentapodWhirl         # state $22
+041178 PentapodWobbleStart   # reached through the random table at $40EE0
+041192 PentapodWobble        # state $24
+041226 PentapodVector        # the body's angle's sines shifted by d2
+041260 PentapodFacePlayer    # reached by no code
+041272 PentapodAim           # faces the player, +6 the angle to it plus d3
+0412A4 PentapodTurn
+0412BA PentapodBobSpeed
+041332 PentapodChunks
+041384 PentapodDefeat        # state $26
+0413F6 PentapodDefeatFall    # state $28
+04143E PentapodDefeatShake   # state $2A
+041456 PentapodPart          # type $1C4, a part come loose
+041492 PentapodDebris
+0414EE PentapodCamera
+04150C PentapodPose          # the parts' angles from the tables at $4165C by +$4A
+0417D8 PentapodBuildParts    # the tree of parts from the list at $41568
+04185E PentapodPlaceParts
+0427EC AngleByteTo           # the angle (a turn of $100) from a5 to a4, bit 6 set by the tail at $42864
+04286A WeightedPick          # a random entry of a table of weights, a0 at its offset word
+
+# ---- the four-limbed walking boss of type $1C8, the Pentapod's sibling, no recorded run reaches it
+0418FC Tetrapod              # type $1C8, a tree of 31 parts (PentapodBuildParts) and a beam of 8 at +$BA0
+041984 TetrapodInit          # state 0
+0419B8 TetrapodBuild         # state 2
+041AAA TetrapodMessage       # state 4
+041AC2 TetrapodMessageWait   # state 6
+041AD4 TetrapodWalkStart     # state 8, reached through the random table at $41E36 too
+041B02 TetrapodWalk          # state $A, steps from limb to limb ($C678 the standing one)
+041CE6 TetrapodTarget        # the player's side ($C7FC) and distance, a random count ($C7FD)
+041D36 TetrapodLimbSelect    # the limb a pose byte names (the offsets at $41FA0)
+041D54 TetrapodLimbStep      # a limb's pose with the radius $20
+041D58 TetrapodLimbPose      # a limb's pose from a table over d3 frames
+041D82 TetrapodLimbJoints    # a limb's five segments toward the angles at a0
+041DBE TetrapodShoot         # on the harder settings
+041DC6 TetrapodShootNow      # a random tip shoots at the player
+041DFE TetrapodShot          # AimedShotDefault from a tip (no slot, the 68k returns with a word left pushed)
+041E46 TetrapodTurnStart     # reached through the random table at $41E36
+041E52 TetrapodTurn          # state $18
+041E74 TetrapodRetreatStart  # reached through the random table at $41E36
+041E8E TetrapodRetreat       # state $12
+041E9C TetrapodLungeStart    # reached through the random table at $41E36
+041EC8 TetrapodLunge         # state $C
+041ED6 TetrapodLimbsSettle   # states $E, $14
+041F2E TetrapodRest          # states $10, $16
+041F6A TetrapodRecover       # state $1C
+041FA8 TetrapodStandOn       # the body's place from the standing limb's tip
+04205E TetrapodSwing         # state $1A, the second phase
+042020 TetrapodLimbRadii
+042044 TetrapodRadii
+042106 TetrapodReachAll
+042118 TetrapodReach         # the limbs' reach (+$58) toward $C67A plus four words at a3
+042150 TetrapodDefeatFall    # state $1E
+0421B0 TetrapodDefeatWait    # state $20
+0421F2 TetrapodDefeatSink    # state $22
+042224 TetrapodDefeatEnd     # state $24
+0423CE TetrapodChunks
+042570 TetrapodCamera
+042740 TetrapodBeamInit
+042770 TetrapodBeam
+
+# ---- Sunset Sting, stage 14's boss (type $1EC), its core ($20C), arms ($1F0), tails ($1F4) and trail ($1F8)
+042882 StingSinCos           # the sines of d0 (a turn of $400), d1, and d0 a quarter on
+0428A0 StingVector           # the sines times d2
+0428A8 StingStop             # the speeds cleared, d0 0
+0428B4 StingOut              # Z when the object is out of the arena
+0428E0 StingScroll           # the scroll tables from the core's x ($9800, the shared words, $9810 the lines, $9C00 the columns)
+042A10 SunsetSting           # type $1EC, the state's high byte holds two flags
+042A8C StingState
+042ADE StingStart            # state 0
+042BE4 StingEnter            # state 2
+042CC0 StingHover            # state 4
+042D88 StingSink             # state 6
+042DDA StingLeap             # state 8, the core thrown
+042EC8 StingSpin             # state $A, the limbs spin
+042F6C StingCoreX
+042F82 StingSwing
+042FA6 StingSpinBack         # state $C, reached by no code that runs
+043048 StingSettle           # state $E
+04309E StingRecover          # state $10
+04310C StingDefeat           # state $12, the defeat, reached by no code that runs
+0431A4 StingDefeatShake      # state $14
+0431C2 StingDefeatSpark
+043226 StingDefeatFade       # state $16
+043294 StingDefeatEnd        # state $18
+0432B0 StingTint
+0432D0 StingLimbArt          # the art from 16 round the turn
+04333A StingArm              # type $1F0
+043368 StingArmState
+043382 StingArmStart         # state 0
+043392 StingArmGo            # state 2
+043396 StingArmOrbit         # state 4
+043430 StingArmFall          # state 6, dropped at the player
+0434D8 StingArmGone          # state 8
+0434E2 StingArmBack          # state $A
+0434F6 StingArmEnd           # state $C, reached by no code that runs
+043506 StingTail             # type $1F4
+043566 StingTailState
+043582 StingTailStart        # state 0
+043592 StingTailGo           # state 2
+043596 StingTailOrbit        # state 4
+04361A StingTailDrop         # state 6, dropped at the player, grabs on
+043738 StingTailFall         # state 8
+043764 StingTailRide         # state $A, on the player
+043816 StingTailBack         # state $C
+043830 StingTailEnd          # state $E, reached by no code that runs
+043858 StingCore             # type $20C
+04389E StingCoreState
+0438AE StingCoreStart        # state 0
+0438CE StingTrail            # type $1F8, a tail's trail piece
+0438E6 StingTrailSpawn
+
+# ---- Back Stringer (no recorded run reaches it, all but StringerDrop ported from the listing)
+0446AE BackStringer          # type $314, a metasprite of 21 parts, the root's fields spread over them
+044740 StringerWaitMusic     # state 0
+04475A StringerBuild         # state 2
+0447FA StringerTest          # state 4, a pad-driven test, reached from itself only
+044864 StringerDescend       # state 6
+0448A2 StringerLanding       # state 8
+0448E6 StringerSettle        # state $A
+044908 StringerTurnRound     # state $C
+044930 StringerRise          # state $E
+04493E StringerTurnBack      # state $10
+044956 StringerWaitMessage   # state $12
+04496A StringerMessage       # state $14
+0449D0 StringerIdle          # state $16
+044A80 StringerWalk          # state $18
+044B54 StringerJump          # state $1A, shells thrown
+044BE6 StringerCrouch        # state $1C
+044C3C StringerLash          # state $1E, the strands reach up
+044C84 StringerLashBack      # state $20, the player held
+044CBA StringerLashWait      # state $22
+044CDA StringerTurnSet
+044CFE StringerTurnRight     # state $24
+044D0A StringerTurnLeft      # state $26
+044D6A StringerFinalWait     # state $2A
+044D9A StringerFinalSpin     # state $2C, flies round
+044ECC StringerPieces        # d7 + 1 parts from a0 made pieces (type $358)
+044F12 StringerDefeatFlash   # state $28
+044F60 StringerColours       # three colours cycle
+044FBE StringerHeads         # the two heads' arts
+044FDA StringerHeadArt
+045032 StringerColoursShift  # the jump's colours
+04506E StringerStrandsInit   # the lash's seven type $10 objects at $D9A0
+0450B2 StringerStrandsReset
+04510E StringerStrandsPlace  # and the grab
+0451AA StringerStrandsFall
+0451E6 StringerStrandPiece   # type $324, a falling strand
+04522C StringerMove          # the flight along +$56
+04526C StringerAnimate       # the pose scripts
+045410 StringerPoseSet
 045696 StringerDrop          # type $320, plane B's y follows it, drops when asked (bit 0 of +$5E)
+0456EC StringerWeightsSpawn
+04577C StringerWeight        # type $318, dropped on the plate to lower it
+0458C0 StringerWeightDrift
+0458D8 StringerShellsThrow
+0458F6 StringerShellThrow
 045946 StringerShell         # type $328, reached by no code that runs
 045A5A StringerShellPiece    # type $360, its piece
+045A90 StringerPiece         # type $358, a piece of the boss (PartFrameD3's d3 from the routines before)
 
 # ---- objects of the bosses' range that belong to no boss
 03F114 Bouncer               # type $350, falls, bounces from y $14C, thrown off when hit
