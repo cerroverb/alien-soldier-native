@@ -25,10 +25,16 @@ void ResetPads(void)
 /* $0033BA. Both pads, with the Z80 off the bus (the I/O chip is behind it). */
 void ReadPads(void)
 {
-    while (z80_busreq_bset()) {}
+    /* charged by instruction (the 68000's times, bset and bclr on $A11100 24, their branches 8 or
+     * 10 a spin), the median was 150, one spin of the oracle's Z80 bus release */
+    uint32_t c = 0;
+    while (z80_busreq_bset()) c += 24 + 10;
+    c += 24 + 8 + 18;
     ReadPad1();
+    c += 18;
     ReadPad2();
-    while (!z80_busreq_bclr()) {}
+    while (!z80_busreq_bclr()) c += 24 + 10;
+    cpu_charge_insn(c + 24 + 8 + 16);
 }
 
 /* One pad, the ID its port answers, and with a 3-button pad its buttons (remapped), the ones
