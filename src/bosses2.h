@@ -736,7 +736,7 @@ void Force1SetSpeedX(uint32_t speed, uint16_t obj);                   /* $055FD8
 void Force1HitPartsGround(uint16_t first, uint16_t second, uint16_t obj);   /* $055FE6 d0.w, d1.w, a5 */
 void Force1HitParts(uint16_t first, uint16_t second, uint16_t obj);   /* $055FF2 d0.w, d1.w, a5 */
 int16_t Force1PlayerSide(uint16_t obj, uint16_t *dist, uint16_t *dx); /* $05601A a5 -> d3.w, d0.w, d1.w */
-void Force1FacePlayer(uint16_t obj);                                  /* $056036 a5 */
+uint16_t Force1FacePlayer(uint16_t obj);                              /* $056036 a5 -> d0.w */
 void Force1Draw(uint32_t script, uint16_t obj);                       /* $05604C a1, a5 */
 void Force1Angles(uint16_t values, uint16_t mask, uint16_t obj);      /* $05605C a0, d7.w, a5 */
 void Force1Script(uint32_t script, uint16_t obj);                     /* $056190 a1, a5 */
@@ -746,6 +746,88 @@ void Force1Blade(uint16_t obj);                                       /* $05671A
 void Force1BladeDraw(uint16_t obj, uint16_t flip);                    /* $056924 a5, d3.w */
 uint16_t Force1BladeAim(uint16_t obj);                                /* $05692C a5 -> d2.w */
 
+/* ---- Seven Force's second, third and fourth forms, form 2's floor and spawn list, form 3's target and shots, form 4's shots (bosses2_seven2.c) ---- */
+void Force2(uint16_t obj);                                            /* $05699C a5 */
+void Force2Init(uint16_t obj);                                        /* $056A06 a5 */
+void Force2State02(uint16_t obj);                                     /* $056ABA a5 */
+void Force2State04(uint16_t obj);                                     /* $056B16 a5 */
+void Force2State06(uint16_t obj);                                     /* $056B6C a5 */
+void Force2State08(uint16_t obj);                                     /* $056BB0 a5 */
+void Force2State0A(uint16_t obj);                                     /* $056C04 a5 */
+void Force2State0C(uint16_t obj);                                     /* $056C5C a5 */
+void Force2State0E(uint16_t obj);                                     /* $056CF4 a5 */
+void Force2State12(uint16_t obj);                                     /* $056D60 a5 */
+void Force2State10(uint16_t obj);                                     /* $056DD0 a5 */
+void Force2State14(uint16_t obj);                                     /* $056E32 a5 */
+void Force2Approach(uint16_t obj);                                    /* $056E6E a5 */
+void Force2ApproachX(uint16_t x, uint16_t obj);                       /* $056E72 d0.w, a5 */
+void Force2Draw(uint32_t script, uint16_t obj);                       /* $056EB4 a1, a5 */
+void Force2Angles(uint16_t values, uint16_t mask, uint16_t obj);      /* $056EC4 a0, d7.w, a5 */
+void Force2LegLift(uint16_t leg, uint16_t lift);                      /* $056FF6 a1, d1.w */
+void Force2Sound4(uint8_t sound);                                     /* $057020 d0.b */
+void Force2Sound8(uint8_t sound);                                     /* $057032 d0.b */
+void Force2Script(uint32_t script, uint16_t obj);                     /* $057044 a1, a5 */
+void Force2Tween(uint32_t frame, uint16_t steps, uint16_t obj);       /* $0570D8 a0, d3.w, a5 */
+void Force2AnglesSet(uint32_t values);                                /* $0570EC a0 */
+void Force2Floor(uint16_t obj);                                       /* $05717A a5 */
+void Force2FloorInit(uint16_t obj);                                   /* $05719A a5 */
+void Force2FloorStand(uint16_t obj);                                  /* $0571CE a5 */
+void Force2FloorFall(uint16_t obj);                                   /* $0571EA a5 */
+void Force2Spawner(uint16_t obj);                                     /* $05720C a5 */
+void Force3(uint16_t obj);                                            /* $057498 a5 */
+void Force3Init(uint16_t obj);                                        /* $05750E a5 */
+void Force3Build(uint16_t obj);                                       /* $057520 a5 */
+void Force3State02(uint16_t obj);                                     /* $0575B6 a5 */
+void Force3State04(uint16_t obj);                                     /* $05761C a5 */
+void Force3State06(uint16_t obj);                                     /* $057652 a5 */
+void Force3State08(uint16_t obj);                                     /* $0576AE a5 */
+void Force3State0A(uint16_t obj);                                     /* $0576B0 a5 */
+void Force3State0C(uint16_t obj);                                     /* $0576E4 a5 */
+void Force3State0E(uint16_t obj);                                     /* $05770A a5 */
+void Force3State10(uint16_t obj);                                     /* $05772A a5 */
+void Force3State12(uint16_t obj);                                     /* $0577A6 a5 */
+void Force3State14(uint16_t obj);                                     /* $057806 a5 */
+void Force3Orbit(uint16_t obj);                                       /* $05783C a5 */
+void Force3Target(void);                                              /* $0579B2 */
+void Force3ScrollTiles(void);                                         /* $0579F4 */
+void Force3Angles(uint16_t values, uint16_t mask, uint16_t obj);      /* $057A82 a0, d7.w, a5 */
+uint16_t Force3Chain(uint16_t history, uint16_t part, uint16_t angle, uint16_t mask, uint16_t *out);   /* $057BCA a1, a2, d0.w, d7.w -> a1, d0.w */
+void Force3Script(uint32_t script, uint16_t obj);                     /* $057BE6 a1, a5 */
+void Force3Tween(uint32_t frame, uint16_t steps, uint16_t obj);       /* $057C7A a0, d3.w, a5 */
+void Force3AnglesSet(uint32_t values);                                /* $057C8E a0 */
+void Force3TargetNone(uint16_t obj);                                  /* $057D86 a5 */
+void Force3Fire(uint16_t obj);                                        /* $057D88 a5 */
+void Force3Shot(uint16_t obj);                                        /* $057DF4 a5 */
+void Force4(uint16_t obj);                                            /* $057EBE a5 */
+void Force4Init(uint16_t obj);                                        /* $057F36 a5 */
+void Force4State02(uint16_t obj);                                     /* $057FDA a5 */
+void Force4State04(uint16_t obj);                                     /* $05803C a5 */
+void Force4State06(uint16_t obj);                                     /* $05807A a5 */
+void Force4State08(uint16_t obj);                                     /* $0580B6 a5 */
+void Force4State0A(uint16_t obj);                                     /* $058102 a5 */
+void Force4State0C(uint16_t obj);                                     /* $058136 a5 */
+void Force4Hover(uint16_t obj);                                       /* $058162 a5 */
+void Force4State0E(uint16_t obj);                                     /* $05818C a5 */
+void Force4HoverScript(uint16_t obj);                                 /* ($0581E0, inside Force4State0C and Force4State0E) */
+void Force4State10(uint16_t obj);                                     /* $05826E a5 */
+void Force4State12(uint16_t obj);                                     /* $0582F4 a5 */
+void Force4ClawFlags(uint16_t obj);                                   /* $05830A a5 */
+void Force4SetSpeedX(uint32_t speed, uint16_t obj);                   /* $058318 d0, a5 */
+void Force4BoxesClaw(void);                                           /* $058326 */
+void Force4State14(uint16_t obj);                                     /* $058384 a5 */
+void Force4State16Start(uint16_t obj);                                /* ($05841A, inside Force4State14) */
+void Force4State16(uint16_t obj);                                     /* $058430 a5 */
+int Force4AboveFloor(uint16_t y);                                     /* $05844E d0.w -> N */
+uint16_t Force4FloorY(void);                                          /* $058460 -> d6.w */
+void Force4HitPartsFloor(uint16_t first, uint16_t second, uint16_t obj);   /* $05846E d0.w, d1.w, a5 */
+void Force4Draw(uint32_t script, uint16_t obj);                       /* $058486 a1, a5 */
+void Force4LegToFloor(uint16_t leg, uint16_t floor_y);                /* $0584DC a0, d6.w */
+void Force4Angles(uint16_t values, uint16_t mask, uint16_t obj);      /* $0584EC a0, d7.w, a5 */
+void Force4Script(uint32_t script, uint16_t obj);                     /* $0586BA a1, a5 */
+void Force4Tween(uint32_t frame, uint16_t steps, uint16_t obj);       /* $058756 a0, d3.w, a5 */
+void Force4Fire(uint32_t pull, uint32_t drift, uint16_t life, uint16_t angle, uint16_t obj);   /* $0589E8 d4, d5, d6.w, d7.w, a5 */
+void Force4Shot(uint16_t obj);                                        /* $058A5E a5 */
+
 /* ---- called, not ported yet (test/stubs_bosses2.c has their recorded stand-ins) ---- */
 uint16_t sub_269E6(uint16_t obj);          /* a5 -> a0 */
 void sub_0F752(void);
@@ -753,3 +835,4 @@ int sub_2A0D6(uint16_t *a0);
 void sub_2A85E(uint16_t a0);
 void sub_2A0BE(uint16_t a0);
 void sub_0EF4C(void);
+void sub_1B78C(uint16_t src, uint16_t vram, uint16_t cmd, uint32_t regs);   /* a0, d0.w, d3.w, d4, a DMA queued */
