@@ -189,20 +189,42 @@ void DrawWeaponLine(uint32_t bcd)
     line_dma(0x8510, 0x510C, 0x9588, 0x94009314u);
 }
 
+/* the 68000's time of a dbf loop of move.w d0,(a0)+ run n + 1 times */
+static uint32_t fill_time(uint16_t n)
+{
+    return 18u * n + 22;
+}
+
+/* the 68000's time of the code of fill_to(to, end) */
+static uint32_t fill_to_time(uint16_t to, uint16_t end)
+{
+    uint16_t n = (uint16_t)((uint16_t)((uint16_t)(end - to) >> 1) - 1);
+    return (int16_t)n < 0 ? 34 : 40 + fill_time(n);
+}
+
+/* the 68000's time of a line's DMA record and the rts */
+#define LINE_DMA_TIME 116
+
 /* the timer's digits (BCD minutes and seconds) at $FF85A8, under $30 seconds blank for a
  * frame every $27 with the warning sound */
 static void timer_line(void)
 {
     uint16_t to = 0x85A8;
-    if (rd8(v_timer) == 0 && (int8_t)(rd8(v_timer + 1) - 0x30) < 0 && !bit8(v_timerStop, 0)) {
+    uint32_t c = 18 + 12;
+    if (rd8(v_timer) == 0 && (c += 8 + 16, (int8_t)(rd8(v_timer + 1) - 0x30) < 0)
+        && (c += 8 + 16, !bit8(v_timerStop, 0))) {
+        c += 8 + 16;
         wr16(v_timerWarn, (uint16_t)(rd16(v_timerWarn) - 1));
         if ((int16_t)rd16(v_timerWarn) < 0) {
             wr16(v_timerWarn, 0x26);
+            cpu_charge_insn(c + 8 + 16 + 8 + 20);           /* to the jsr */
             QueueSoundUnless2(0x40);
             fill(to, 4, BLANK);
+            cpu_charge_insn(10 + 8 + 5 * 8 + 10);
             return;
         }
     }
+    cpu_charge_insn(c + 10 + 138);
     wr16(to, BLANK);
     wr16((uint16_t)(to + 2), (uint16_t)((rd8(v_timer) & 0xF) + DIGIT0));
     wr16((uint16_t)(to + 4), 0xC7C1);
@@ -216,39 +238,59 @@ static void timer_line(void)
 static void boss_line(uint32_t bcd)
 {
     uint16_t to = 0x8570;
+    uint32_t c = 8 + 16;
     if (bit8(PADS_HUD, 3)) {
         to = fill(to, 4, 0xC7E2);
         fill(to, 22, BLANK);
+        c += 8 + 8 + 5 * 8 + 8 + 4 + 10 + fill_time(22);
     } else {
+        c += 10 + 12;
         if (!((int8_t)rd8(v_pauseFlags) < 0)) {
+            c += 8 + 12 + 12;
             uint16_t d = (uint16_t)(rd16(v_bossShown) - rd16(v_bossHealth));
             if ((int16_t)d < 0) {
                 if ((int16_t)(d - 0xFF00) >= 0) wr16(v_bossShown, rd16(v_bossHealth));
                 else wr16(v_bossShown, (uint16_t)(rd16(v_bossShown) + 0x100));
+                c += 8 + 8 + ((int16_t)(d - 0xFF00) >= 0 ? 10 + 20 + 10 : 8 + 20 + 10);
             } else {
                 if ((int16_t)(d - 0x100) >= 0) wr16(v_bossShown, (uint16_t)(rd16(v_bossShown) - 0x100));
                 else wr16(v_bossShown, rd16(v_bossHealth));
+                c += 10 + 8 + ((int16_t)(d - 0x100) >= 0 ? 10 + 20 : 8 + 20 + 10);
             }
+        } else {
+            c += 10;
         }
+        c += 12;
         if (rd16(v_targets)) {
             uint16_t n = 26;
+            c += 10 + 4 + 16;
             if (!bit8(v_hudFlags, 1)) {
                 wr16(to, BLANK);
                 to = (uint16_t)(to + 2);
+                cpu_charge_insn(c + 8 + 12 + 8 + 12 + 8 + 22 + 8 + 4 + 18);
+                c = 4;
                 to = number(to, bcd, (uint16_t)(rd16(v_targets) << 1));
                 n = 22;
+            } else {
+                c += 10;
             }
             fill(to, n, BLANK);
-        } else if (bit8(PADS_HUD, 2)) {
+            c += 8 + fill_time(n) + 10;
+        } else if (c += 12 + 16, bit8(PADS_HUD, 2)) {
+            cpu_charge_insn(c + 8 + 8 + 12 + 10 + 8 + 22 + 8 + 4 + 18);
             to = number(to, bcd, (uint16_t)((int16_t)rd16(v_bossShown) >> 2) & 0xFFFE);
             wr16(to, 0xC7E0);
             to = (uint16_t)(to + 2);
+            cpu_charge_insn(12 + 12 + 10 + 8 + 22 + 8 + 4 + 18);
             to = number(to, bcd, (uint16_t)((int16_t)rd16(v_bossHealthMax) >> 2) & 0xFFFE);
             fill(to, 18, BLANK);
+            c = 4 + 8 + fill_time(18) + 10;
         } else {
             uint16_t left = 28;
+            c += 10 + 4 + 12 + 4;
             uint16_t h = (uint16_t)(rd16(v_bossShown) - 1);
             if ((int16_t)h >= 0) {
+                c += 8 + 4 + 22 + 10 + 4 + 20 + 8 + 8 + 4;
                 uint16_t full = (uint16_t)((int16_t)h >> 8);
                 full = (uint16_t)((int16_t)full >> 2);
                 left = (uint16_t)(left - full);
@@ -257,15 +299,28 @@ static void boss_line(uint32_t bcd)
                 if ((int16_t)full >= 0) {
                     reg_d2 = (reg_d2 & 0xFFFF0000u) | 0xC7EB;
                     to = fill(to, full, 0xC7EB);
+                    c += 8 + 8 + fill_time(full);
+                } else {
+                    c += 10;
                 }
                 wr16(to, part);
                 to = (uint16_t)(to + 2);
                 left = (uint16_t)(left - 1);
+                c += 8 + 4;
+            } else {
+                c += 10;
             }
             left = (uint16_t)(left - 1);
-            if ((int16_t)left >= 0) fill(to, left, 0xC7C3);
+            c += 4;
+            if ((int16_t)left >= 0) {
+                fill(to, left, 0xC7C3);
+                c += 8 + 8 + fill_time(left);
+            } else {
+                c += 10;
+            }
         }
     }
+    cpu_charge_insn(c + LINE_DMA_TIME);
     line_dma(0x8570, 0x518C, 0x95B8, 0x94009321u);
 }
 
@@ -275,54 +330,76 @@ static void boss_line(uint32_t bcd)
 static void health_line(uint32_t bcd)
 {
     uint16_t to = 0x84B0;
-    if ((int8_t)rd8(v_pauseFlags) < 0 && bit8(v_pauseFlags, 0) && !bit8(v_padHeld, 4)) {
+    uint32_t c = 12;
+    if ((int8_t)rd8(v_pauseFlags) < 0 && (c += 8 + 16, bit8(v_pauseFlags, 0))
+        && (c += 8 + 16, !bit8(v_padHeld, 4))) {
         static const uint16_t text[] = { 0xC7F4, 0xC7F5, 0xC7F6, 0xC7F7, 0xC7BF };
         for (int k = 0; k < 5; k++, to = (uint16_t)(to + 2)) wr16(to, text[k]);
+        cpu_charge_insn(c + 8 + 10 + 8 + 5 * 12 + 8 + 8 + 4 + 18);
         to = HudDigits(to, v_score, DIGIT0, 3);
         wr16(to, 0xC7D2);
         wr16((uint16_t)(to + 2), 0xC7D3);
+        cpu_charge_insn(12 + 12 + 10 + fill_to_time((uint16_t)(to + 4), 0x84D8) + LINE_DMA_TIME);
         fill_to((uint16_t)(to + 4), 0x84D8);
         line_dma(0x84B0, 0x508C, 0x9558, 0x94009314u);
         return;
     }
+    c += 10 + 8 + 16;
     if (bit8(PADS_HUD, 4)) {
         to = fill(to, 4, 0xC7E2);
+        cpu_charge_insn(c + 8 + 8 + 5 * 8 + 10 + fill_to_time(to, 0x84D8) + LINE_DMA_TIME);
         fill_to(to, 0x84D8);
         line_dma(0x84B0, 0x508C, 0x9558, 0x94009314u);
         return;
     }
+    c += 10 + 16;
     wr16(v_healthDeltaTimer, (uint16_t)(rd16(v_healthDeltaTimer) - 1));
-    if ((int16_t)rd16(v_healthDeltaTimer) < 0) wr16(v_healthDeltaTimer, 0xFFFF);
+    if ((int16_t)rd16(v_healthDeltaTimer) < 0) { wr16(v_healthDeltaTimer, 0xFFFF); c += 8 + 16; }
+    else c += 10;
+    c += 12 + 4 + 12;
     uint16_t d = (uint16_t)(rd16(v_healthShown) - rd16(v_health));
     if ((int16_t)d < 0) {
         if ((int16_t)(d - 0xFFF0) >= 0) wr16(v_healthShown, rd16(v_health));
         else wr16(v_healthShown, (uint16_t)(rd16(v_healthShown) + 0x10));
+        c += 8 + 8 + ((int16_t)(d - 0xFFF0) >= 0 ? 10 + 20 + 10 : 8 + 20 + 10);
     } else {
         if ((int16_t)(d - 8) >= 0) wr16(v_healthShown, (uint16_t)(rd16(v_healthShown) - 8));
         else wr16(v_healthShown, rd16(v_health));
+        c += 10 + 8 + ((int16_t)(d - 8) >= 0 ? 10 + 20 : 8 + 20 + 10);
     }
+    c += 4 + 16;
     uint16_t vbl = rd16(v_vblankCount);
-    if ((int16_t)(rd16(v_health) - 2) < 0 && !(vbl & 0x10) && (vbl & 3) == 0) {
+    if ((int16_t)(rd16(v_health) - 2) < 0 && (c += 8 + 12 + 10, !(vbl & 0x10))
+        && (c += 8 + 8, (vbl & 3) == 0)) {
         fill(to, 19, 0xC7D1);
+        cpu_charge_insn(c + 8 + 8 + fill_time(19) + 10 + LINE_DMA_TIME);
         line_dma(0x84B0, 0x508C, 0x9558, 0x94009314u);
         return;
     }
-    if (rd16(0x8304) == 0 && !bit8(v_hudFlags, 1)) {
+    c += 10 + 12;
+    if (rd16(0x8304) == 0 && (c += 8 + 16, !bit8(v_hudFlags, 1))) {
         fill(to, 19, 0xC551);
+        cpu_charge_insn(c + 8 + 8 + fill_time(19) + 10 + LINE_DMA_TIME);
         line_dma(0x84B0, 0x508C, 0x9558, 0x94009314u);
         return;
     }
+    c += 10 + 16;
     if (bit8(PADS_HUD, 0)) {
+        cpu_charge_insn(c + 8 + 8 + 12 + 8 + 8 + 22 + 8 + 4 + 18);
         to = number(to, bcd, (uint16_t)(rd16(v_healthShown) << 1) & 0xFFFE);
         wr16(to, 0xC7E0);
         to = (uint16_t)(to + 2);
+        cpu_charge_insn(12 + 12 + 8 + 8 + 22 + 8 + 4 + 18);
         to = number(to, bcd, (uint16_t)(rd16(v_healthMax) << 1) & 0xFFFE);
         wr16(to, BLANK);
         to = (uint16_t)(to + 2);
+        c = 12 + 10;
     } else {
+        c += 10 + 12 + 18 + 12 + 4;
         uint16_t left = (uint16_t)((int16_t)rd16(v_healthMax) >> 6);
         uint16_t h = (uint16_t)(rd16(v_healthShown) - 1);
         if ((int16_t)h >= 0) {
+            c += 8 + 4 + 18 + 4 + 12 + 8 + 8 + 4;
             uint16_t full = (uint16_t)((int16_t)h >> 6);
             left = (uint16_t)(left - full);
             uint16_t part = (uint16_t)((((int16_t)h >> 3) & 7) + 0xC7C4);
@@ -330,19 +407,31 @@ static void health_line(uint32_t bcd)
             if ((int16_t)full >= 0) {
                 reg_d2 = (reg_d2 & 0xFFFF0000u) | 0xC7CB;
                 to = fill(to, full, 0xC7CB);
+                c += 8 + 8 + fill_time(full);
+            } else {
+                c += 10;
             }
             wr16(to, part);
             to = (uint16_t)(to + 2);
             left = (uint16_t)(left - 1);
+            c += 8 + 4;
+        } else {
+            c += 10;
         }
         left = (uint16_t)(left - 1);
-        if ((int16_t)left >= 0) to = fill(to, left, 0xC7C3);
+        c += 4;
+        if ((int16_t)left >= 0) { to = fill(to, left, 0xC7C3); c += 8 + 8 + fill_time(left); }
+        else c += 10;
     }
     uint16_t timer = rd16(v_healthDeltaTimer);
-    if ((int16_t)timer >= 0 && ((int16_t)(timer - 0x12) < 0 || !bit8(v_hudFlags, 2))) {
+    c += 12;
+    if ((int16_t)timer >= 0 && (c += 8 + 12 + 8, (int16_t)(timer - 0x12) < 0 ? (c += 10, 1)
+                                : (c += 8 + 16, !bit8(v_hudFlags, 2) ? (c += 8, 1) : 0))) {
         uint16_t sign = 0xC7BF;
         uint16_t delta = rd16(v_healthDelta);
-        if (!(delta & 0x8000)) sign = 0xC7E1;
+        c += 8 + 12 + 12;
+        if (!(delta & 0x8000)) { sign = 0xC7E1; c += 8 + 8; }
+        else c += 10;
         delta &= 0x7FFF;
         wr16(to, sign);
         to = (uint16_t)(to + 2);
@@ -350,19 +439,31 @@ static void health_line(uint32_t bcd)
         delta = (uint16_t)(delta << 1);
         uint32_t at = bcd + (uint32_t)(int16_t)delta;
         uint16_t hundreds = bus_rd8(at) & 0xF;
+        c += 8 + 8 + 8 + 14 + 8;
         if (hundreds) {
             hundreds = (uint16_t)(hundreds + DIGIT0);
             wr16(to, hundreds);
             to = (uint16_t)(to + 2);
+            c += 8 + 4 + 8;
+        } else {
+            c += 10;
         }
         uint16_t tens = (bus_rd16(at) >> 4) & 0xF;
+        c += 14 + 14 + 8 + 4;
         if (hundreds || tens) {
             wr16(to, (uint16_t)(tens + DIGIT0));
             to = (uint16_t)(to + 2);
+            c += hundreds ? 10 + 4 + 8 : 8 + 4 + 8 + 4 + 8;
+        } else {
+            c += 8 + 4 + 10;
         }
         wr16(to, (uint16_t)((bus_rd16(at) & 0xF) + DIGIT0));
         to = (uint16_t)(to + 2);
+        c += 14 + 8 + 4 + 8;
+    } else {
+        c += 10;                                         /* the bmi taken, or the bne */
     }
+    cpu_charge_insn(c + fill_to_time(to, 0x84D8) + LINE_DMA_TIME);
     fill_to(to, 0x84D8);
     line_dma(0x84B0, 0x508C, 0x9558, 0x94009314u);
 }
@@ -379,24 +480,30 @@ static uint8_t bcd_dec(uint8_t v)
 
 /* a frame of the stage timer, a second off every $3C frames (BCD minutes and seconds), the
  * minutes' underflow clearing it */
-static void timer_tick(void)
+static uint32_t timer_tick(void)
 {
     wr8(v_timerFrames, (uint8_t)(rd8(v_timerFrames) - 1));
-    if ((int8_t)rd8(v_timerFrames) >= 0) return;
+    if ((int8_t)rd8(v_timerFrames) >= 0) return 16 + 10;
     wr8(v_timerFrames, 0x3B);
     uint8_t s = bcd_dec(rd8(v_timer + 1));
+    uint32_t c = 16 + 8 + 16 + 4 + 12 + 4 + 6 + 8;
     if (s == 0x99) {
         uint8_t m = bcd_dec(rd8(v_timer));
+        c += 8 + 12 + 4 + 6 + 8;
         if (m == 0x99) {
             reg_d2 = (reg_d2 & ~0xFFu) | m;
             wr16(v_timer, 0);
-            return;
+            return c + 8 + 16 + 10;
         }
         wr8(v_timer, m);
         s = 0x59;
+        c += 10 + 12 + 8;
+    } else {
+        c += 10;
     }
     reg_d2 = (reg_d2 & ~0xFFu) | s;
     wr8(v_timer + 1, s);
+    return c + 12;
 }
 
 /* $0133D4. The weapon art asked for (v_weaponArtDma, 2 and up, an index into the table at
@@ -431,29 +538,42 @@ void HudNothing(void)
  * v_hudFlags bit 0, else the weapon's and the health's. */
 void UpdateHud(void)
 {
+    uint32_t t = 3 * 24 + 10 + 12;
     wr32(0x84A0, 0);
     wr32(0x8500, 0);
     wr32(0x8560, 0);
-    if (!((int8_t)rd8(v_pauseFlags) < 0) && !bit8(v_timerStop, 0) && rd16(v_timer) != 0
-        && (int16_t)rd16(v_freeze) < 0)
-        timer_tick();
+    if (!((int8_t)rd8(v_pauseFlags) < 0) && (t += 8 + 16, !bit8(v_timerStop, 0))
+        && (t += 8 + 12, rd16(v_timer) != 0) && (t += 8 + 12, (int16_t)rd16(v_freeze) < 0))
+        t += 8 + timer_tick();
+    else
+        t += 10;                                         /* the branch taken */
     clr8(v_bossCounterFull, 0);
     uint16_t c = rd16(v_bossCounter);
+    t += 20 + 12;
     if (c != 0) {
         if ((int16_t)c < 0) {
             wr16(v_bossCounter, 0);
+            t += 8 + 8 + 16 + 10;
         } else if ((int16_t)(c - rd16(v_bossCounterMax)) >= 0) {
             wr16(v_bossCounter, rd16(v_bossCounterMax));
             set8(v_bossCounterFull, 0);
+            t += 8 + 10 + 12 + 8 + 20 + 20;
+        } else {
+            t += 8 + 10 + 12 + 10;
         }
+    } else {
+        t += 10;
     }
+    cpu_charge_insn(t + 18);
     QueueWeaponArt();
-    if ((int8_t)rd8(v_messageOn) < 0) return;
+    if ((int8_t)rd8(v_messageOn) < 0) { cpu_charge_insn(12 + 8 + 16); return; }
     if (bit8(v_hudFlags, 0)) {
+        cpu_charge_insn(12 + 10 + 12 + 16 + 10);
         timer_line();
         boss_line(BCD_TABLE);
         return;
     }
+    cpu_charge_insn(12 + 10 + 12 + 16 + 12 + 18);
     DrawWeaponLine(BCD_TABLE);
     health_line(BCD_TABLE);
 }

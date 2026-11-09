@@ -121,6 +121,7 @@ class Model:
             syms['SoundPan2Step']: self.pan_step,
             syms['SoundPan3Step']: self.pan_step,
             syms['ShotsHitTerrain']: self.shots_terrain,
+            syms['UpdateHud']: self.update_hud,
             # (charged by instruction in the native, the evaluator keeps their medians)
             syms['SoundFmNextNote']: lambda ram, regs: 158,
             syms['SoundFmNote']: lambda ram, regs: 294,
@@ -465,6 +466,247 @@ class Model:
                     dst -= src
                     c -= 2
         return c
+
+    def update_hud(self, ram, regs):
+        """the 68000's instruction times of UpdateHud's own code (stages_hud.c, the timer, the
+        boss counter, the timer's and boss's lines or the health's, QueueWeaponArt, DrawWeaponLine,
+        HudDigits and QueueSoundUnless2 theirs), the RAM it changes followed"""
+        sy = self.syms
+        m = bytearray(ram)
+        sx = lambda v: v - 0x10000 if v & 0x8000 else v
+        put = lambda a, v: m.__setitem__(slice(a, a + 2), bytes(((v >> 8) & 0xFF, v & 0xFF)))
+        put(sy['v_vblankCount'], (w16(m, sy['v_vblankCount']) + 1) & 0xFFFF)   # GameFrame's count, its own code (not a finished call's diff)
+        fill = lambda n: 18 * n + 22
+        def fill_to(to, end):
+            n = ((((end - to) & 0xFFFF) >> 1) - 1) & 0xFFFF
+            return 34 if n & 0x8000 else 40 + fill(n)
+
+        def bcd_dec(v):
+            res = (v & 0xF) - 1
+            corf = 6 if res > 0xF or res < 0 else 0
+            res = (res & 0xFFFFFFFF) + (v & 0xF0)
+            res &= 0xFFFFFFFF
+            if res > 0xFF:
+                res += 0xA0
+            return (res - corf) & 0xFF
+        line_dma = 116
+        pause, timer = m[sy['v_pauseFlags']], sy['v_timer']
+        c = 3 * 24 + 10 + 12
+        if pause & 0x80:
+            c += 10
+        elif m[sy['v_timerStop']] & 1:
+            c += 8 + 16 + 10
+        elif not w16(m, timer):
+            c += 8 + 16 + 8 + 12 + 10
+        elif not w16(m, sy['v_freeze']) & 0x8000:
+            c += 8 + 16 + 8 + 12 + 8 + 12 + 10
+        else:
+            c += 8 + 16 + 8 + 12 + 8 + 12 + 8
+            f = (m[sy['v_timerFrames']] - 1) & 0xFF
+            m[sy['v_timerFrames']] = f
+            if not f & 0x80:
+                c += 26
+            else:
+                m[sy['v_timerFrames']] = 0x3B
+                c += 16 + 8 + 16 + 4 + 12 + 4 + 6 + 8
+                s = bcd_dec(m[timer + 1])
+                if s == 0x99:
+                    c += 8 + 12 + 4 + 6 + 8
+                    mm = bcd_dec(m[timer])
+                    if mm == 0x99:
+                        put(timer, 0)
+                        c += 8 + 16 + 10
+                    else:
+                        m[timer], m[timer + 1] = mm, 0x59
+                        c += 10 + 12 + 8 + 12
+                else:
+                    m[timer + 1] = s
+                    c += 10 + 12
+        n = w16(m, sy['v_bossCounter'])
+        c += 20 + 12
+        if not n:
+            c += 10
+        elif n & 0x8000:
+            c += 8 + 8 + 16 + 10
+        elif sx((n - w16(m, sy['v_bossCounterMax'])) & 0xFFFF) >= 0:
+            c += 8 + 10 + 12 + 8 + 20 + 20
+        else:
+            c += 8 + 10 + 12 + 10
+        c += 18 + 12
+        if m[sy['v_messageOn']] & 0x80:
+            c += 8 + 16
+            return c + c // 64
+        hud, pads = m[sy['v_hudFlags']], m[0xFF30]
+        if hud & 1:
+            c += 10 + 12 + 16 + 10
+            # the timer's line
+            c += 18 + 12
+            t0, t1 = m[timer], m[timer + 1]
+            if t0:
+                c += 10 + 138
+            elif not (t1 - 0x30) & 0x80:
+                c += 8 + 16 + 10 + 138
+            elif m[sy['v_timerStop']] & 1:
+                c += 8 + 16 + 8 + 16 + 10 + 138
+            else:
+                c += 8 + 16 + 8 + 16 + 8 + 16
+                wv = (w16(m, sy['v_timerWarn']) - 1) & 0xFFFF
+                if wv & 0x8000:
+                    c += 8 + 16 + 8 + 20 + 10 + 8 + 5 * 8 + 10
+                else:
+                    c += 10 + 138
+            # the boss's line
+            c += 8 + 16
+            if pads & 8:
+                return (lambda c: c + c // 64)(c + 8 + 8 + 5 * 8 + 8 + 4 + 10 + fill(22) + line_dma)
+            c += 10 + 12
+            shown, bh = sy['v_bossShown'], sy['v_bossHealth']
+            if not pause & 0x80:
+                c += 8 + 12 + 12
+                d = (w16(m, shown) - w16(m, bh)) & 0xFFFF
+                if d & 0x8000:
+                    if not (d - 0xFF00) & 0x8000:
+                        put(shown, w16(m, bh)); c += 8 + 8 + 10 + 20 + 10
+                    else:
+                        put(shown, (w16(m, shown) + 0x100) & 0xFFFF); c += 8 + 8 + 8 + 20 + 10
+                else:
+                    if not (d - 0x100) & 0x8000:
+                        put(shown, (w16(m, shown) - 0x100) & 0xFFFF); c += 10 + 8 + 10 + 20
+                    else:
+                        put(shown, w16(m, bh)); c += 10 + 8 + 8 + 20 + 10
+            else:
+                c += 10
+            c += 12
+            if w16(m, sy['v_targets']):
+                c += 10 + 4 + 16
+                if not hud & 2:
+                    c += 8 + 12 + 8 + 12 + 8 + 22 + 8 + 4 + 18 + 4
+                    k = 22
+                else:
+                    c += 10
+                    k = 26
+                c += 8 + fill(k) + 10
+            elif pads & 4:
+                c += 12 + 16 + 8 + 8 + 12 + 10 + 8 + 22 + 8 + 4 + 18
+                c += 12 + 12 + 10 + 8 + 22 + 8 + 4 + 18
+                c += 4 + 8 + fill(18) + 10
+            else:
+                c += 12 + 16 + 10 + 4 + 12 + 4
+                left, h = 28, (w16(m, shown) - 1) & 0xFFFF
+                if not h & 0x8000:
+                    c += 8 + 4 + 22 + 10 + 4 + 20 + 8 + 8 + 4
+                    full = sx(h) >> 10
+                    left -= full
+                    full -= 1
+                    c += 8 + 8 + fill(full) if full >= 0 else 10
+                    c += 8 + 4
+                    left -= 1
+                else:
+                    c += 10
+                left -= 1
+                c += 4 + (8 + 8 + fill(left) if left >= 0 else 10)
+            c += line_dma
+            return c + c // 64
+        # the health's line (DrawWeaponLine first, its own)
+        c += 10 + 12 + 16 + 12 + 18
+        to = 0x84B0
+        c += 12
+        if pause & 0x80 and pause & 1 and not m[sy['v_padHeld']] & 0x10:
+            c += 8 + 16 + 8 + 16 + 8 + 10 + 8 + 5 * 12 + 8 + 8 + 4 + 18
+            to += 10 + 16                    # HudDigits, 4 bytes, 8 digits
+            c += 12 + 12 + 10 + fill_to(to + 4, 0x84D8) + line_dma
+            return c + c // 64
+        c += 10 + 8 + 16
+        if pads & 0x10:
+            c += 8 + 8 + 5 * 8 + 10 + fill_to(to + 10, 0x84D8) + line_dma
+            return c + c // 64
+        c += 10 + 16
+        dt = sy['v_healthDeltaTimer']
+        tv = (w16(m, dt) - 1) & 0xFFFF
+        if tv & 0x8000:
+            tv = 0xFFFF; c += 8 + 16
+        else:
+            c += 10
+        c += 12 + 4 + 12
+        hs, hp = sy['v_healthShown'], sy['v_health']
+        d = (w16(m, hs) - w16(m, hp)) & 0xFFFF
+        if d & 0x8000:
+            if not (d - 0xFFF0) & 0x8000:
+                put(hs, w16(m, hp)); c += 8 + 8 + 10 + 20 + 10
+            else:
+                put(hs, (w16(m, hs) + 0x10) & 0xFFFF); c += 8 + 8 + 8 + 20 + 10
+        else:
+            if not (d - 8) & 0x8000:
+                put(hs, (w16(m, hs) - 8) & 0xFFFF); c += 10 + 8 + 10 + 20
+            else:
+                put(hs, w16(m, hp)); c += 10 + 8 + 8 + 20 + 10
+        c += 4 + 16
+        vbl = w16(m, sy['v_vblankCount'])
+        if (w16(m, hp) - 2) & 0x8000:
+            c += 8 + 12 + 10
+            if not vbl & 0x10:
+                c += 8 + 8
+                if not vbl & 3:
+                    c += 8 + 8 + fill(19) + 10 + line_dma
+                    return c + c // 64
+        c += 10 + 12
+        if not w16(m, 0x8304):
+            c += 8 + 16
+            if not hud & 2:
+                c += 8 + 8 + fill(19) + 10 + line_dma
+                return c + c // 64
+        c += 10 + 16
+        if pads & 1:
+            c += 8 + 8 + 12 + 8 + 8 + 22 + 8 + 4 + 18 + 12 + 12 + 8 + 8 + 22 + 8 + 4 + 18 + 12 + 10
+            to += 8 + 2 + 8 + 2       # HudDigits, 4 digits each
+        else:
+            c += 10 + 12 + 18 + 12 + 4
+            left, h = sx(w16(m, sy['v_healthMax'])) >> 6, (w16(m, hs) - 1) & 0xFFFF
+            if not h & 0x8000:
+                c += 8 + 4 + 18 + 4 + 12 + 8 + 8 + 4
+                full = sx(h) >> 6
+                left -= full
+                full -= 1
+                if full >= 0:
+                    c += 8 + 8 + fill(full); to += 2 * (full + 1)
+                else:
+                    c += 10
+                c += 8 + 4
+                to += 2
+                left -= 1
+            else:
+                c += 10
+            left -= 1
+            c += 4
+            if left >= 0:
+                c += 8 + 8 + fill(left); to += 2 * (left + 1)
+            else:
+                c += 10
+        to &= 0xFFFF
+        c += 12
+        on = False
+        if not tv & 0x8000:
+            c += 8 + 12 + 8
+            if sx((tv - 0x12) & 0xFFFF) < 0:
+                c += 10; on = True
+            else:
+                c += 8 + 16
+                if not hud & 4:
+                    c += 8; on = True
+        if on:
+            delta = w16(m, sy['v_healthDelta'])
+            c += 8 + 12 + 12 + (10 if delta & 0x8000 else 8 + 8)
+            at = 0x05A43E + sx(((delta & 0x7FFF) << 1) & 0xFFFF)
+            v = w16(self.rom, at)
+            hundreds, tens = (v >> 8) & 0xF, (v >> 4) & 0xF
+            c += 8 + 8 + 8 + 14 + 8 + (8 + 4 + 8 if hundreds else 10) + 14 + 14 + 8 + 4
+            c += 10 + 4 + 8 if hundreds else 8 + 4 + 8 + 4 + 8 if tens else 8 + 4 + 10
+            c += 14 + 8 + 4 + 8
+            to += 2 + (2 if hundreds else 0) + (2 if hundreds or tens else 0) + 2
+        else:
+            c += 10
+        c += fill_to(to, 0x84D8) + line_dma
+        return c + c // 64
 
     def shots_terrain(self, ram, regs):
         """the 68000's instruction times of ShotsHitTerrain (player_collide.c), the 4 slots from
