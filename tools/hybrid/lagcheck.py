@@ -95,6 +95,11 @@ class Model:
             syms['SoundPsgEnvelope']: lambda ram, regs: 143 if ram[(regs[13] + TR_VOICE) & 0xFFFF] else 0,
             syms['ShotShadow']: self.shadow,
             syms['DrawSpriteList']: self.sprite_list,
+            syms['ClearTilesVram']: lambda ram, regs: self.clear_vram(ram, 0x6000),
+            syms['ClearPlaneA']: lambda ram, regs: self.clear_vram(ram, 0x800),
+            syms['ClearPlaneB']: lambda ram, regs: self.clear_vram(ram, 0x800),
+            syms['ClearHScrollVram']: lambda ram, regs: self.clear_vram(ram, 0x200),
+            syms['ClearSpritesVram']: lambda ram, regs: self.clear_vram(ram, 0x140),
             syms['RleRun']: lambda ram, regs: self.rle_run(ram, regs[9])[1],
             syms['RleChunk']: self.rle_chunk,
             syms['HScrollPlane']: lambda ram, regs: (13 * (28 if regs[3] & 0xFF == 2 else 224) if regs[5] & 4
@@ -188,6 +193,12 @@ class Model:
             out += b
             runs += 1
         return 51 * runs
+
+    def clear_vram(self, ram, words):
+        """13 cycles a word, and the VDP's slots while the display runs (register 1's shadow in
+        v_vdpRegs, about 24 cycles a word over a whole frame, 4,132,366 master clocks on $6000)"""
+        on = ram[self.syms['v_vdpRegs'] + 3] & 0x40
+        return words * (13 + (24 if on else 0))
 
     def sprite_list(self, ram, regs):
         """75 a sprite of the list at a0 (8 bytes each, to a word $FFFF), up to the table's $50"""

@@ -174,6 +174,24 @@ uint16_t io_read16(uint32_t addr) { return io16(addr); }
 uint32_t io_read32(uint32_t addr) { return (uint32_t)io16(addr) << 16 | io16(addr + 2); }
 void tmss_write(uint32_t v) { (void)v; }                                 /* (no TMSS, the VDP is unlocked) */
 
+/* Words written to the VDP's data port while the display runs, the VDP takes one from its FIFO
+ * every VDP_SLOT master clocks of the active display (the external slots of a line, less the
+ * refresh's), and the 68k is held once the FIFO's four are full, in the vertical blank, from the
+ * frame's start to ACTIVE_FROM, it keeps up with the 68k. From the oracle's ClearTilesVram ($6000
+ * words), 3,147,144 master clocks with the display off, 7,279,510 on. */
+#define VDP_SLOT 200
+#define ACTIVE_FROM (38 * 3420)
+static uint32_t fifo_at;                /* when the FIFO's last word is taken (the frame's clock) */
+void cpu_vdp_wait(uint32_t words)
+{
+    if (!(mdrt_vdp_reg(vdp(), 1) & 0x40)) return;
+    uint32_t t = mdrt_now(native_m);
+    if (t < ACTIVE_FROM) return;
+    if (fifo_at < t) fifo_at = t;
+    fifo_at += VDP_SLOT * words;
+    if (fifo_at > t + 4 * VDP_SLOT) cpu_charge((fifo_at - t - 4 * VDP_SLOT) / 7);
+}
+
 static int vblank_pending;              /* the frame ended while level 6 was masked */
 static int vblank_depth;                /* vertical blanks being served (one inside another, a lag frame) */
 
@@ -218,6 +236,7 @@ static void vblank_interrupt(void)
     run_to(frame_base + len);                             /* (if the runtime's tick has not) */
     frame_base += len;
     t_bus = 0;                                            /* (the routines' cycles carry the clock, cpu_charge) */
+    fifo_at = 0;
     z80_player_frame();
     native_frame_done(native_frames());
     static int trace = -1;

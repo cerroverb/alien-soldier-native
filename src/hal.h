@@ -61,3 +61,4 @@ void hal_wait_vblank_main(void);
  * interrupts masked, the vertical blanks it spans are lost but one (stage 5's ~21 frames) */
 void cpu_spin(uint32_t loops);
 void cpu_charge(uint32_t cycles);          /* a routine's 68k cycles onto the clock (the native game, native/cycles.c) */
+void cpu_vdp_wait(uint32_t words);         /* the 68k held for words written to the data port while the display runs (the VDP's slots) */
