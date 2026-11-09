@@ -85,6 +85,7 @@ void CollideLists(void)
     uint16_t obj = 0xC620;
     for (int n = 59; n >= 0; n--, obj = (uint16_t)(obj + 0x60)) {
         if (!rd16(obj)) continue;
+        cpu_charge(355);                                  /* an object's lists and boxes (the oracle, 14,609 + 2,487 master clocks each) */
         uint16_t x = rd16((uint16_t)(obj + 0x10)), y = rd16((uint16_t)(obj + 0x14));
         uint8_t kind = rd8((uint16_t)(obj + 0x21));
         if ((kind & 0x42) && (rd8(v_gameFrames + 1) & 1) != (n & 1)) {

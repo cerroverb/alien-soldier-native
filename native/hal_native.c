@@ -103,8 +103,39 @@ int native_hal_load(const uint8_t *in, size_t size)
 
 uint16_t vdp_status(void) { return mdrt_vdp_status(vdp()); }
 uint16_t vdp_read(void) { return mdrt_vdp_read16(vdp()); }
-void vdp_ctrl(uint32_t v) { mdrt_vdp_ctrl32(vdp(), v); }
-void vdp_ctrl16(uint16_t v) { mdrt_vdp_ctrl16(vdp(), v); }
+/* A DMA from the 68k's bus holds the 68k, a command long with CD5 set, while register 1 enables
+ * DMA and register 23 names the bus, costs by the length in registers 19 and 20, charged when the
+ * command is written (one written as two words completes on the second). The oracle's VBlankDma
+ * records, from the command's write to the 68k's next, to VRAM 277 + 33.42 master clocks a word,
+ * to CRAM or VSRAM 23.4 a word (the vertical blank's rates, the game's DMAs run there). */
+static uint16_t ctrl_first;             /* the first word of a command written in two, else 0 */
+
+/* the length registers as they stand before the command (the transfer counts them down) */
+static uint32_t dma_words(void) { return mdrt_vdp_reg(vdp(), 19) | (uint32_t)mdrt_vdp_reg(vdp(), 20) << 8; }
+
+static void dma_command(uint32_t cmd, uint32_t words)
+{
+    if (!(cmd & 0x80) || !(mdrt_vdp_reg(vdp(), 1) & 0x10) || (mdrt_vdp_reg(vdp(), 23) & 0x80)) return;
+    if (!words) words = 0x10000;
+    unsigned cd = (cmd >> 30 & 3) | (cmd >> 2 & 0x3C);
+    uint32_t mclk = (cd & 7) == 1 ? 277 + words * 3342 / 100 : words * 234 / 10;
+    cpu_charge(mclk / 7);
+}
+
+void vdp_ctrl(uint32_t v)
+{
+    uint32_t words = dma_words();
+    ctrl_first = 0;
+    mdrt_vdp_ctrl32(vdp(), v);
+    if ((v >> 30) != 2) dma_command(v, words);
+}
+void vdp_ctrl16(uint16_t v)
+{
+    uint32_t words = dma_words();
+    mdrt_vdp_ctrl16(vdp(), v);
+    if (ctrl_first) { dma_command((uint32_t)ctrl_first << 16 | v, words); ctrl_first = 0; }
+    else if ((v >> 14) != 2) ctrl_first = v;
+}
 void vdp_data(uint16_t v) { mdrt_vdp_data16(vdp(), v); }
 void vdp_data32(uint32_t v) { mdrt_vdp_data32(vdp(), v); }
 
@@ -163,8 +194,10 @@ void cpu_spin(uint32_t loops) { cpu_charge(loops * 10); }
  * a background job, the frame is served from inside it), the cycles left over into the next
  * frame, while level 6 is masked it waits for the mask to drop. */
 static uint32_t overrun;                /* the cycles the logic ran past the frame (the trace) */
+static uint64_t charged;                /* the cycles charged since the last vertical blank (the trace) */
 void cpu_charge(uint32_t cycles)
 {
+    charged += cycles;
     while (cycles) {
         uint32_t left = (mdrt_frame_mclks(native_m) - mdrt_now(native_m)) / 7;
         if (!mdrt_charge(native_m, cycles)) return;
@@ -189,6 +222,8 @@ static void vblank_interrupt(void)
     native_frame_done(native_frames());
     static int trace = -1;
     if (trace < 0) trace = getenv("ALIENSOLDIER_TRACE") != NULL;
+    if (trace > 1 || (trace && getenv("ALIENSOLDIER_TRACE_CYCLES"))) { trace = 2; fprintf(stderr, "frame %ld: %llu cycles charged\n", native_frames(), (unsigned long long)charged); }
+    charged = 0;
     vblank_depth++;
     if (!(mdrt_vdp_reg(vdp(), 1) & 0x20)) {}
     else if ((sr & 0x700) >= 0x600) vblank_pending = 1;  /* (level 6 masked, served when the mask drops) */

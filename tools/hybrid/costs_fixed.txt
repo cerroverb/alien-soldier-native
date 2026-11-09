@@ -1,0 +1,9 @@
+# The routines whose time varies with their data, the fixed part of their 68k cycles a call, the
+# rest charged in their C by a count (cpu_charge in the loop). From fits of the oracle's timed
+# VBlank records (rush0, rush6, rush13, out/cycles/fit.py), master clocks = a + b * x, in cycles
+# (/ 7), a here, b at the charge.
+000D12 1214 VBlankDma        its DMAs charged as the VDP takes their commands (hal_native.c dma_command), 8,498 master clocks left
+002016 3663 BuildSprites     x = objects in the draw list (25,643 + 1,078 each), 154 cycles each
+0022C4 216  DrawMapping      x = the mapping's pieces (1,509 + 1,408 each), 201 cycles each
+013B2A 2087 CollideLists     x = objects in the slots (14,609 + 2,487 each), 355 cycles each
+01A29C 2916 RunObjects       x = objects in the slots (20,414 + 877 each), 125 cycles each
