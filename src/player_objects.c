@@ -135,8 +135,10 @@ void SpawnObject(uint32_t entry)
  * *slot that slot, or 0 and *slot at or past end. */
 int FindFreeSlot(uint32_t end, uint16_t *slot)
 {
+    /* (its loop branches back to its entry, its cost, 40, is a pass's, the rest charged here) */
     uint32_t a = (uint32_t)(int16_t)*slot;
-    for (;;) {
+    for (int pass = 0;; pass++) {
+        if (pass) cpu_charge(40);
         if (!rd16((uint16_t)a)) { *slot = (uint16_t)a; return 1; }
         a += 0x60;
         if (a >= end) break;
@@ -148,8 +150,10 @@ int FindFreeSlot(uint32_t end, uint16_t *slot)
 /* $01A39C. The first slot from *slot below end whose object may give way (bit 6 of +3). */
 int FindSpareSlot(uint32_t end, uint16_t *slot)
 {
+    /* (its loop branches back to its entry, its cost, 48, is a pass's, the rest charged here) */
     uint32_t a = (uint32_t)(int16_t)*slot;
-    for (;;) {
+    for (int pass = 0;; pass++) {
+        if (pass) cpu_charge(48);
         if (bit8((uint16_t)(a + 3), 6)) { *slot = (uint16_t)a; return 1; }
         a += 0x60;
         if (a >= end) break;
