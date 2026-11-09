@@ -101,7 +101,20 @@ int native_hal_load(const uint8_t *in, size_t size)
     return 0;
 }
 
-uint16_t vdp_status(void) { return mdrt_vdp_status(vdp()); }
+static int vblank_pending;              /* the frame ended while level 6 was masked */
+static int vblank_depth;                /* vertical blanks being served (one inside another, a lag frame) */
+/* The status' vertical blank bit follows the beam, the frame's first 38 lines here (the runtime
+ * sets its own flag at the frame's handshake and clears it after the handler, which is not the
+ * blank's span once a handler is served late or inside another). A poll outside the blank costs
+ * the polling instructions, so a handler waiting on it reaches the frame's end. */
+#define BLANK_MCLKS (38 * 3420)
+uint16_t vdp_status(void)
+{
+    uint16_t st = mdrt_vdp_status(vdp());
+    if (mdrt_now(native_m) < BLANK_MCLKS || !(mdrt_vdp_reg(vdp(), 1) & 0x40)) st |= 8;
+    else { st &= (uint16_t)~8; cpu_charge(30); }          /* move.w (xxx).l,d0 16, btst 10, bne.s taken 10 */
+    return st;
+}
 uint16_t vdp_read(void) { return mdrt_vdp_read16(vdp()); }
 /* A DMA from the 68k's bus holds the 68k, a command long with CD5 set, while register 1 enables
  * DMA and register 23 names the bus, costs by the length in registers 19 and 20, charged when the
@@ -210,9 +223,6 @@ void cpu_vdp_wait(uint32_t words)
     if (fifo_at > t + 4 * VDP_SLOT) cpu_charge((fifo_at - t - 4 * VDP_SLOT) / 7);
 }
 
-static int vblank_pending;              /* the frame ended while level 6 was masked */
-static int vblank_depth;                /* vertical blanks being served (one inside another, a lag frame) */
-
 static void vblank_interrupt(void);
 
 uint16_t cpu_get_sr(void) { return sr; }
@@ -306,9 +316,7 @@ static void vblank_serve(void)
     if (trace && !rd8(v_frameReady)) fprintf(stderr, "frame %ld: lag (the logic runs %u cycles into this frame)\n", native_frames(), (unsigned)overrun);
     if (trace && getenv("ALIENSOLDIER_TRACE_CYCLES")) fprintf(stderr, "frame %ld: vblank at %u sr %04X divider %04X ready %d\n", native_frames(), (unsigned)mdrt_now(native_m), sr, rd16(v_frameDivider), rd8(v_frameReady));
     native_ram_dump(native_frames());
-    mdrt_vdp_set_vblank(vdp(), 1);                        /* the blank's flag, which the handler waits on (it is clear when the interrupt was deferred past the blank's start) */
     VBlank();
-    mdrt_vdp_set_vblank(vdp(), 0);
 }
 
 /* MainLoop's wait for the frame's end */
