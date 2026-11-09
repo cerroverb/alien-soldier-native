@@ -40,3 +40,5 @@
 01127E 618  LoadGameTiles   its DMA ($2000 words at once) charged as the VDP takes the command, the instructions and the bus waits here
 011292 530  LoadGameTilesD400 as LoadGameTiles ($500 words)
 01B7DC 568  DmaRamNow       as LoadGameTiles (the length in d4)
+082552 182  SoundFmTrack    a note's frame (1,274 master clocks), the frames between notes charge 120 more in the C
+084A70 132  SoundPsgTrack   a note's frame (924), the frames between notes charge 154 more

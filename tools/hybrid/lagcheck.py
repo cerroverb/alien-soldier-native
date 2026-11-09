@@ -106,6 +106,8 @@ class Model:
                                                      else 31 * (24 if regs[3] & 0xFF == 2 else 0xC0 + 1 + (regs[1] & 0xFFFF if regs[1] & 0x8000 else 0)) if regs[5] & 0x10 else 0),
             syms['VScrollPlane']: lambda ram, regs: 9 * 20 if regs[5] & 8 else 30 * 20 if regs[5] & 0x20 else 0,
             syms['SoundPlayRequest']: self.sound_request,
+            syms['SoundFmTrack']: lambda ram, regs: 0 if ram[(regs[13] + TR_TIMER) & 0xFFFF] == 1 else 120,
+            syms['SoundPsgTrack']: lambda ram, regs: 0 if ram[(regs[13] + TR_TIMER) & 0xFFFF] == 1 else 154,
         }
 
     def draw_flags(self, ram):
