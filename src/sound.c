@@ -258,13 +258,13 @@ void SoundNoteOff(uint16_t t)
 }
 
 /* $08358A */
-void SoundKeyOff(uint16_t t) { SoundYm1(0x28, channel(t)); }
+void SoundKeyOff(uint16_t t) { SoundYm(0x28, channel(t)); }   /* (bra.w SoundYm) */
 
 /* key on (all four operators), unless resting or the channel is taken */
 static void key_on(uint16_t t)
 {
     if (flags(t) & (TF_REST | TF_TAKEN)) return;
-    SoundYm1(0x28, channel(t) | 0xF0);
+    SoundYm(0x28, channel(t) | 0xF0);                   /* (bra.w SoundYm) */
 }
 
 /* $08347C. Every FM channel keyed off, then every operator silent. */
@@ -452,8 +452,10 @@ void SoundDriver(void)
 {
     /* charged by instruction (the 68000's times, adda.w #$30,a5 12, the tracks' jsr 18, the
      * callees' time theirs), the median was 1,136. A song's start and a stop on the DAC track
-     * unwind the driver, the part run is charged */
+     * unwind the driver, the part run is charged. Its own time is paid before each call (PAY), so
+     * that the callees' YM2612 writes and Z80 bus requests fall when the oracle's do */
     uint32_t c = 10 + 16 + 12;
+#define PAY() (cpu_charge_insn(c), c = 0)
     wr8(v_sndGroup, 0);
     if (rd8(v_soundPause)) {
         cpu_charge_insn(c + 10 + 16 + 12 + 12 + 10);      /* (the pause's switch, its Z80 waits are the HAL's) */
@@ -461,31 +463,33 @@ void SoundDriver(void)
         return;
     }
     c += 12 + 18;
-    SoundDuck();
+    PAY(); SoundDuck();
     c += 18;
-    SoundTempo();
+    PAY(); SoundTempo();
     c += 18;
-    SoundFadeOut();
+    PAY(); SoundFadeOut();
     c += 16;
-    if (rd32(v_soundQueue)) { c += 8 + 18; SoundTakeRequests(); } else c += 10;
+    if (rd32(v_soundQueue)) { c += 8 + 18; PAY(); SoundTakeRequests(); } else c += 10;
     c += 18;
+    PAY();
     if (SoundPlayRequest()) { cpu_charge_insn(c); return; }   /* a song started, its tracks begin next frame */
     uint16_t t = T_DAC;
     c += 8 + 8;
     if (playing(t)) {
         c += 8 + 18;
+        PAY();
         if (SoundDacTrack(t)) { cpu_charge_insn(c); return; }   /* (a stop on the DAC track ends the frame) */
     } else c += 10;
     wr8(v_sndDacPlayed, 0);
     c += 16 + 4;
-    for (int i = 0; i < 6; i++) { t += TRACK_SIZE; c += 12 + 8 + (i < 5 ? 10 : 14); if (playing(t)) { c += 8 + 18; SoundFmTrack(t); } else c += 10; }
+    for (int i = 0; i < 6; i++) { t += TRACK_SIZE; c += 12 + 8 + (i < 5 ? 10 : 14); if (playing(t)) { c += 8 + 18; PAY(); SoundFmTrack(t); } else c += 10; }
     c += 4;
-    for (int i = 0; i < 3; i++) { t += TRACK_SIZE; c += 12 + 8 + (i < 2 ? 10 : 14); if (playing(t)) { c += 8 + 18; SoundPsgTrack(t); } else c += 10; }
+    for (int i = 0; i < 3; i++) { t += TRACK_SIZE; c += 12 + 8 + (i < 2 ? 10 : 14); if (playing(t)) { c += 8 + 18; PAY(); SoundPsgTrack(t); } else c += 10; }
     wr8(v_sndGroup, 0x80);
     c += 16 + 4;
-    for (int i = 0; i < 3; i++) { t += TRACK_SIZE; c += 12 + 8 + (i < 2 ? 10 : 14); if (playing(t)) { c += 8 + 18; SoundFmTrack(t); } else c += 10; }
+    for (int i = 0; i < 3; i++) { t += TRACK_SIZE; c += 12 + 8 + (i < 2 ? 10 : 14); if (playing(t)) { c += 8 + 18; PAY(); SoundFmTrack(t); } else c += 10; }
     c += 4;
-    for (int i = 0; i < 3; i++) { t += TRACK_SIZE; c += 12 + 8 + (i < 2 ? 10 : 14); if (playing(t)) { c += 8 + 18; SoundPsgTrack(t); } else c += 10; }
+    for (int i = 0; i < 3; i++) { t += TRACK_SIZE; c += 12 + 8 + (i < 2 ? 10 : 14); if (playing(t)) { c += 8 + 18; PAY(); SoundPsgTrack(t); } else c += 10; }
     wr8(v_sndGroup, 0x40);
     c += 16 + 4;
     for (int i = 0; i < 2; i++) {
@@ -493,10 +497,11 @@ void SoundDriver(void)
         c += 12 + 8 + (i < 1 ? 10 : 14);
         if (!playing(t)) { c += 10; continue; }
         c += 8 + 12;                                      /* (the two extra tracks, never ran, from the listing) */
-        if (is_psg(t)) { c += 10 + 18; SoundPsgTrack(t); }
-        else { c += 8 + 18 + 10; SoundFmTrack(t); }
+        if (is_psg(t)) { c += 10 + 18; PAY(); SoundPsgTrack(t); }
+        else { c += 8 + 18 + 10; PAY(); SoundFmTrack(t); }
     }
     cpu_charge_insn(c + 16);
+#undef PAY
 }
 
 /* The pause (v_soundPause 1, then $FF while it lasts), every operator silent, the total levels
@@ -1289,18 +1294,24 @@ void SoundFmTrack(uint16_t t)
     tr8w(t, TR_TIMER, (uint8_t)(tr8(t, TR_TIMER) - 1));
     if (!tr8(t, TR_TIMER)) {
         clr8(t, TB_TIE);
-        if (SoundFmNextNote(t)) { cpu_charge_insn(16 + 8 + 16 + 18); return; }
+        cpu_charge_insn(16 + 8 + 16 + 18);                /* (paid before each call, as the instructions run) */
+        if (SoundFmNextNote(t)) return;
+        cpu_charge_insn(18);
         SoundFmNoteFreq(t);
+        cpu_charge_insn(18);
         SoundPanStart(t);
         uint8_t f = flags(t);
-        cpu_charge_insn(16 + 8 + 16 + 18 * 3 + 10 + 12 + (f & TF_REST ? 10 + 16 : 8 + 12 + (f & TF_TAKEN ? 10 + 16 : 8 + 4 + 12 + 8 + 10)));
+        cpu_charge_insn(10 + 12 + (f & TF_REST ? 10 + 16 : 8 + 12 + (f & TF_TAKEN ? 10 + 16 : 8 + 4 + 12 + 8 + 10)));
         key_on(t);
         return;
     }
-    if (SoundNoteFill(t)) { cpu_charge_insn(16 + 10 + 18); return; }
+    cpu_charge_insn(16 + 10 + 18);
+    if (SoundNoteFill(t)) return;
+    cpu_charge_insn(18);
     SoundPanStep(t);
+    cpu_charge_insn(18);
     SoundModulate(t);
-    uint32_t c = 16 + 10 + 18 * 3 + 10 + 12;
+    uint32_t c = 10 + 12;
     if (!tr8(t, TR_ENVELOPE)) c += 10 + 16;
     else {
         uint8_t f = flags(t);
@@ -1607,9 +1618,11 @@ void SoundPsgTrack(uint16_t t)
     tr8w(t, TR_TIMER, (uint8_t)(tr8(t, TR_TIMER) - 1));
     if (!tr8(t, TR_TIMER)) {
         clr8(t, TB_TIE);
-        if (SoundPsgNextNote(t)) { cpu_charge_insn(16 + 8 + 16 + 18); return; }
+        cpu_charge_insn(16 + 8 + 16 + 18);                /* (paid before each call, as the instructions run) */
+        if (SoundPsgNextNote(t)) return;
+        cpu_charge_insn(18);
         SoundPsgNoteFreq(t);
-        uint32_t c = 16 + 8 + 16 + 18 + 18 + 10 + 12 + 4 + 12;
+        uint32_t c = 10 + 12 + 4 + 12;
         uint8_t volume = tr8(t, TR_VOLUME), env = tr8(t, TR_VOICE);
         if (!env) c += 10;
         else {
@@ -1637,10 +1650,13 @@ void SoundPsgTrack(uint16_t t)
         psg_volume(t);
         return;
     }
-    if (SoundNoteFill(t)) { cpu_charge_insn(16 + 10 + 18); return; }
+    cpu_charge_insn(16 + 10 + 18);
+    if (SoundNoteFill(t)) return;
+    cpu_charge_insn(18);
     SoundPsgEnvelope(t);
+    cpu_charge_insn(18);
     SoundModulate(t);
-    uint32_t c = 16 + 10 + 18 * 3 + 10 + 12;
+    uint32_t c = 10 + 12;
     if (!tr8(t, TR_ENVELOPE)) c += 10 + 16;
     else {
         uint8_t f = flags(t);
