@@ -76,8 +76,26 @@ void cpu_charge_hint(uint32_t cycles)
     else if (charging) hint_debt += mclk;
 }
 
+/* ALIENSOLDIER_Z80TRACE=PATH:FIRST:LAST logs the Z80 player's instructions of those frames as the
+ * oracle's z80trace does (frame, master clocks into the frame on the oracle's grid, 788 on from
+ * the vertical interrupt, pc) */
+static FILE *z80t;
+static long z80t_first, z80t_last;
+static void z80_trace(uint64_t t, uint16_t pc)
+{
+    long f = native_frames();
+    if (f < z80t_first || f > z80t_last || t < frame_base) return;
+    uint32_t rec[3] = { (uint32_t)f, (uint32_t)(t - frame_base + 788), pc };
+    fwrite(rec, 4, 3, z80t);
+}
+
 void native_hal_start(mdrt *m)
 {
+    const char *zt = getenv("ALIENSOLDIER_Z80TRACE");
+    if (zt) {
+        char path[512];
+        if (sscanf(zt, "%511[^:]:%ld:%ld", path, &z80t_first, &z80t_last) == 3 && (z80t = fopen(path, "wb"))) z80_player_trace = z80_trace;
+    }
     native_m = m;
     mdrt_set_hint(m, hint, NULL);
     mdrt_set_sound_tick(m, sound_tick, NULL);

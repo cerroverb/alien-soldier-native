@@ -207,8 +207,8 @@ void SoundYm1(uint8_t reg, uint8_t value)
     while (ym_read8(0) & 0x80) {}
     cpu_charge_insn(8 + 13);                              /* bmi.s, the data's write */
     ym_write8(1, value);
+    z80_give();                                           /* (the release at move.w #0's start) */
     cpu_charge_insn(20 + 16);
-    z80_give();
 }
 
 /* $083618. Of the second part (channels 4-6) */
@@ -227,8 +227,8 @@ void SoundYm2(uint8_t reg, uint8_t value)
     while (ym_read8(0) & 0x80) {}
     cpu_charge_insn(8 + 13);                              /* bmi.s, the data's write */
     ym_write8(3, value);
+    z80_give();                                           /* (the release at move.w #0's start) */
     cpu_charge_insn(20 + 16);
-    z80_give();
 }
 
 /* $0835A0 */
@@ -1256,27 +1256,31 @@ int SoundDacTrack(uint16_t t)
     wr32((uint16_t)(t + TR_DATA), data);
     uint8_t note = tr8(t, TR_FREQ);
     if (note < 0x81) { cpu_charge_insn(c + 10 + 16); return 0; }
-    c += 8 + 4 + 12 + 12 + 14 + 20 + 20 + 24 + 8 + 17;   /* (the bus granted at the first bset, the oracle's accesses) */
+    /* the Z80's bus, each access at its instruction's start, as the oracle's core makes them (the
+     * request at move.w #$100's, the bus granted at the first bset, the state's read at tst.b's,
+     * the release at move.w #0's) */
+    cpu_charge_insn(c + 8 + 4 + 12 + 12 + 14 + 20);
     uint32_t desc = DAC_SAMPLES + 8u * (uint8_t)(note - 0x81);
     uint16_t sr = mask_irq();
     z80_take();
+    cpu_charge_insn(20 + 24 + 8);
     if (!(z80_ram_read8(Z80_STATE) & 0x80)) {
+        cpu_charge_insn(17 + 8);
         uint8_t now = z80_ram_read8(Z80_PLAYING) & 0xC0;
-        c += 8 + 17 + 8 + 12 + 8 + 4;
+        cpu_charge_insn(17 + 8 + 12 + 8 + 4);
         if ((rom8(desc + 5) & 0xC0) >= now) {
-            c += 12 + 7 * 21 + 25;
+            static const uint16_t to[7] = { 0x1FE8, 0x1FE9, 0x1FE6, 0x1FE7, Z80_REQUEST, Z80_FLAGS, Z80_PAN_DRUM };
+            cpu_charge_insn(12);
             z80_ram_write8(Z80_STATE, 1);
-            z80_ram_write8(0x1FE8, rom8(desc));
-            z80_ram_write8(0x1FE9, rom8(desc + 1));
-            z80_ram_write8(0x1FE6, rom8(desc + 2));
-            z80_ram_write8(0x1FE7, rom8(desc + 3));
-            z80_ram_write8(Z80_REQUEST, rom8(desc + 4));
-            z80_ram_write8(Z80_FLAGS, rom8(desc + 5));
-            z80_ram_write8(Z80_PAN_DRUM, tr8(t, TR_PAN));
-        } else c += 10;
-    } else c += 10;
-    cpu_charge_insn(c + 20 + 16 + 16);
+            for (int i = 0; i < 7; i++) {
+                cpu_charge_insn(21);
+                z80_ram_write8(to[i], i < 6 ? rom8(desc + (uint32_t)i) : tr8(t, TR_PAN));
+            }
+            cpu_charge_insn(25);
+        } else cpu_charge_insn(10);
+    } else cpu_charge_insn(17 + 10);
     z80_give();
+    cpu_charge_insn(20 + 16 + 16);
     cpu_set_sr(sr);
     return 0;
 }

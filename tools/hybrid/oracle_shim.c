@@ -520,7 +520,20 @@ static void ev_read(int width, uint32_t a) {
   else if ((a & 0xFFFFE0) == 0xC00000 && (a & 0x1E) < 8) ev_pending = 0;   /* a data or status read ends a command */
 }
 
+/* the Z80's trace, each instruction's frame, Z80.cycles (master clocks in the frame) and pc, for
+ * frames from..to (oracle_z80trace) */
+static FILE *z80t;
+static uint32_t z80t_from, z80t_to;
+void oracle_z80trace(const char *path, uint32_t from, uint32_t to) {
+  if (z80t) { fclose(z80t); z80t = NULL; }
+  if (path && *path) { z80t = fopen(path, "wb"); z80t_from = from; z80t_to = to; }
+}
+
 static void hook(hook_type_t type, int width, unsigned int address, unsigned int value) {
+  if (z80t && type == HOOK_Z80_E && frame_no >= z80t_from && frame_no <= z80t_to) {
+    uint32_t rec[3] = { frame_no, (uint32_t)Z80.cycles, address & 0xFFFF };
+    fwrite(rec, 4, 3, z80t);
+  }
   if (ev_on) {
     if (type == HOOK_Z80_E) {
       ev_z80_cov[address & 0x1FFF]++;
