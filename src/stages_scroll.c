@@ -345,8 +345,8 @@ void DrawRowOnB(void)
 static void screen_row(uint16_t x, uint16_t y, uint32_t desc, uint16_t buffer)
 {
     for (int n = 0; n < 16; n++) {
-        cpu_charge_insn(copied(desc) ? 426 + 122 : 426);   /* a chunk's instructions (the 68000's times, $10B20-$10BC0, 426 cycles, 122 more with the RAM copy) */
         uint8_t b = bus_rd8(layout_of(desc) + (uint16_t)((x >> 8) + ((y >> 3) & 0x3E0)));
+        cpu_charge_insn((copied(desc) ? 422 + 2 + 122 : 422) + (b == 0xFF ? 2 : 0));   /* a chunk's instructions (the 68000's times, $10B20-$10BC0, 422 cycles, 124 more with the RAM copy, 2 more for an empty block) */
         uint16_t at = (uint16_t)(((x >> 5) & 7) + ((y >> 2) & 0x38) + (b << 6));
         uint16_t chunk = (uint16_t)(bus_rd8(blocks_of(desc) + at) << 5);
         uint16_t cell = (uint16_t)((x >> 2) & 0x78);
@@ -646,13 +646,22 @@ void OffsetTiles(uint16_t at, uint16_t base, uint16_t add, uint16_t n)
  * v_screenRow, with the interrupts masked and the Z80 off the bus. */
 void DrawScreen(uint16_t x, uint16_t y, uint32_t desc)
 {
+    /* charged by instruction (the 68000's times), each part where it runs, so that the Z80 is
+     * held from the bset's start to the bclr's as on the oracle, 30 to the request, 82 to the
+     * rows, a row 4, its chunks (screen_row), 188 with its DMA's command (the DMA the VDP's) and 4
+     * on the last, then 32 to the release and 64, the fit was 6,300 at the entry (the request
+     * came ~44,000 master clocks late, and the Z80 ran on) */
+    cpu_charge_insn(14 + 16);
     uint16_t sr = cpu_get_sr();
     cpu_set_sr(0x2700);
     while (z80_busreq_bset()) {}
+    cpu_charge_insn(24 + 8 + 12 + 12 + 10 + 8 + 4 + 4);
     vdp_ctrl16(rd16(REG(1)) | 0x10);
     y = (uint16_t)-y;
     for (int row = 0; row < 32; row++) {
+        cpu_charge_insn(4);
         screen_row(x, y, desc, v_screenRow);
+        cpu_charge_insn(4 + 4 + 14 + 8 + 12 + 20 + 12 + 12 + 12 + 12 + 12 + 16 + 16);   /* (the chunks' last dbf 4 more) */
         vdp_ctrl16(0x8F02);
         vdp_ctrl(0x93409400);
         vdp_ctrl16(0x95C0);
@@ -662,11 +671,14 @@ void DrawScreen(uint16_t x, uint16_t y, uint32_t desc)
         wr16(v_dmaCommand, 0x83);
         vdp_ctrl16(rd16(v_dmaCommand + 2));
         vdp_ctrl16(rd16(v_dmaCommand));
+        cpu_charge_insn(16 + 8 + 4 + (row < 31 ? 10 : 14));
         y = (uint16_t)(y + 8);
     }
     reg_d2 = (reg_d2 & 0xFFFF0000u) | rd16(v_dmaCommand + 2);
+    cpu_charge_insn(12 + 12 + 8);
     vdp_ctrl16(rd16(REG(1)) & (uint16_t)~0x10);
     while (!z80_busreq_bclr()) {}
+    cpu_charge_insn(24 + 8 + 16 + 16);
     cpu_set_sr(sr);
 }
 

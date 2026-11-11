@@ -47,10 +47,15 @@ static uint8_t ym_status(void)
     return zp.zc < zp.ym_free ? 0x80 : 0;
 }
 
+/* the grid from the oracle's frame start, its core's clock begins the frame 788 master clocks
+ * before the vertical interrupt (the native frame's start, 770 in H32, where the 18 do not
+ * matter to this game) */
+#define GRID_ORIGIN 788
+
 void z80_player_ym_busy(uint64_t t)
 {
-    uint64_t at = t - zp.frame;
-    zp.ym_free = zp.frame + ((at + YM_GRID - 1) / YM_GRID + YM_BUSY) * YM_GRID;
+    uint64_t at = t - zp.frame + GRID_ORIGIN;
+    zp.ym_free = zp.frame + ((at + YM_GRID - 1) / YM_GRID + YM_BUSY) * YM_GRID - GRID_ORIGIN;
 }
 
 /* an access to the 68k's bus, after the VDP's DMA from it, if one runs, then 3 cycles */

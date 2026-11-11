@@ -208,6 +208,10 @@ static void dma_command(uint32_t cmd, uint32_t words)
         if (can >= words) { t += words * 3420 / rate; words = 0; }
         else { words -= can; t = start + 3420; }
     }
+    /* the Z80, an access to the 68k's bus waits for the DMA's end (memz80.c, dma_endCycles, the
+     * player runs to the DMA's start first) */
+    z80_now();
+    z80_player_dma(frame_base + t, 0);
     cpu_charge((t - t0) / 7);
 }
 
@@ -249,8 +253,8 @@ void ym_write8(uint16_t off, uint8_t v)
     z80_now();
     mdrt_ym_write(native_m, now(), off & 3, v);
     if (off & 1) {
-        uint64_t t = frame_base + mdrt_now(native_m);
-        ym_busy_until = (t + YM_CYCLE - 1) / YM_CYCLE * YM_CYCLE + 32 * YM_CYCLE;
+        uint64_t at = (uint64_t)mdrt_now(native_m) + 788;   /* (the oracle's grid, from its frame's start, 788 before the vertical interrupt) */
+        ym_busy_until = frame_base + (at + YM_CYCLE - 1) / YM_CYCLE * YM_CYCLE + 32 * YM_CYCLE - 788;
         z80_player_ym_busy(frame_base + now());           /* (the player polls the busy flag) */
     }
 }

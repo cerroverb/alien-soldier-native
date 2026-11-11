@@ -1287,7 +1287,7 @@ int SoundDacTrack(uint16_t t)
 
 /* ---- FM tracks -------------------------------------------------------------------------------- */
 
-static void fm_write_freq(uint16_t t);
+static void fm3_write_freqs(uint16_t f);
 
 /* $082552. A frame of an FM track, at the note's end the next note (key off, the frequency, the
  * pan animation, key on), else the note fill, the pan animation, the modulation. */
@@ -1315,28 +1315,30 @@ void SoundFmTrack(uint16_t t)
     SoundPanStep(t);
     cpu_charge_insn(18);
     SoundModulate(t);
-    uint32_t c = 10 + 12;
-    if (!tr8(t, TR_ENVELOPE)) c += 10 + 16;
-    else {
-        uint8_t f = flags(t);
-        c += 12 + 12;
-        if (f & TF_REST) c += 10 + 16;
-        else {
-            c += 12 + 12;
-            if (f & TF_TAKEN) c += 10 + 16;
-            else {
-                c += 12 + 18 + 12;
-                if (rd8(v_sndFm3Special)) {
-                    c += 8 + 16;
-                    if (channel(t) == 2)                  /* (the special channel 3, never ran, from the listing) */
-                        c += 10 + 8 + 8 + 12 + (rd8(v_sndGroup) ? 8 + 8 : 10) + 4 + 4 * (4 + 8 + 4 + 4 + 22 + 8 + 18 + 4 + 8 + 18) + 3 * 10 + 14 + 16;
-                    else c += 12 + 4 + 22 + 8 + 18 + 4 + 8 + 18 + 16;
-                } else c += 10 + 4 + 22 + 8 + 18 + 4 + 8 + 18 + 16;
-            }
+    uint32_t c = 10 + 12;                                 /* (paid as it runs, the two YM2612 writes where the oracle's fall) */
+    if (!tr8(t, TR_ENVELOPE)) { cpu_charge_insn(c + 10 + 16); return; }
+    uint8_t f = flags(t);
+    c += 12 + 12;
+    if (f & TF_REST) { cpu_charge_insn(c + 10 + 16); return; }
+    c += 12 + 12;
+    if (f & TF_TAKEN) { cpu_charge_insn(c + 10 + 16); return; }
+    cpu_charge_insn(c + 12 + 18);
+    uint16_t fq = SoundFreq(t);
+    c = 12;
+    if (rd8(v_sndFm3Special)) {
+        c += 8 + 16;
+        if (channel(t) == 2) {                            /* (the special channel 3, never ran, from the listing) */
+            cpu_charge_insn(c + 10 + 8 + 8 + 12 + (rd8(v_sndGroup) ? 8 + 8 : 10) + 4 + 4 * (4 + 8 + 4 + 4 + 22 + 8 + 18 + 4 + 8 + 18) + 3 * 10 + 14 + 16);
+            fm3_write_freqs(fq);
+            return;
         }
-    }
-    cpu_charge_insn(c);
-    if (tr8(t, TR_ENVELOPE)) fm_write_freq(t);
+        c += 12;
+    } else c += 10;
+    cpu_charge_insn(c + 4 + 22 + 8 + 18);
+    SoundYmChannel(t, 0xA4, (uint8_t)(fq >> 8));
+    cpu_charge_insn(4 + 8 + 18);
+    SoundYmChannel(t, 0xA0, (uint8_t)fq);
+    cpu_charge_insn(16);
 }
 
 /* $08257C. The track's next note, its commands, key off, the note's frequency (or a rest), its
@@ -1407,41 +1409,33 @@ static void fm3_write_freqs(uint16_t f)
     }
 }
 
-/* The frequency into the channel's registers ($A4 then $A0), unless resting or taken. */
-static void fm_write_freq(uint16_t t)
-{
-    if (flags(t) & (TF_REST | TF_TAKEN)) return;
-    uint16_t f = SoundFreq(t);
-    if (rd8(v_sndFm3Special) && channel(t) == 2) {
-        fm3_write_freqs(f);
-        return;
-    }
-    SoundYmChannel(t, 0xA4, (uint8_t)(f >> 8));
-    SoundYmChannel(t, 0xA0, (uint8_t)f);
-}
 
 /* $0826C4. The new note's frequency, none is a rest. */
 void SoundFmNoteFreq(uint16_t t)
 {
     /* charged by instruction (the 68000's times, jsr d16(pc) 18, lsr.w #8 22, the callees' time
-     * theirs), the median was 210 */
+     * theirs), each part where it runs so that the two YM2612 writes fall as the oracle's, the
+     * median was 210 */
     if (!rd16((uint16_t)(t + TR_FREQ))) {
         cpu_charge_insn(12 + 8 + 16 + 16);
         set8(t, TB_REST);
         return;
     }
-    uint32_t c = 12 + 10 + 12;
     uint8_t f = flags(t);
-    if (f & TF_REST) c += 10 + 16;
-    else if (f & TF_TAKEN) c += 12 + 12 + 10 + 16;
-    else {
-        c += 12 + 12 + 12 + 18 + 12;
-        if (!rd8(v_sndFm3Special)) c += 10 + 98;
-        else if (channel(t) != 2) c += 8 + 16 + 12 + 98;
-        else c += 8 + 16 + 10 + 8 + 8 + 12 + (rd8(v_sndGroup) ? 8 + 8 : 10) + 4 + 3 * 108 + 112 + 16;
+    if (f & TF_REST) { cpu_charge_insn(12 + 10 + 12 + 10 + 16); return; }
+    if (f & TF_TAKEN) { cpu_charge_insn(12 + 10 + 12 + 12 + 12 + 10 + 16); return; }
+    cpu_charge_insn(12 + 10 + 12 + 12 + 12 + 12 + 18);
+    uint16_t fq = SoundFreq(t);
+    if (rd8(v_sndFm3Special) && channel(t) == 2) {
+        cpu_charge_insn(12 + 8 + 16 + 10 + 8 + 8 + 12 + (rd8(v_sndGroup) ? 8 + 8 : 10) + 4 + 3 * 108 + 112 + 16);
+        fm3_write_freqs(fq);
+        return;
     }
-    cpu_charge_insn(c);
-    fm_write_freq(t);
+    cpu_charge_insn(12 + (rd8(v_sndFm3Special) ? 8 + 16 + 12 : 10) + 4 + 22 + 8 + 18);
+    SoundYmChannel(t, 0xA4, (uint8_t)(fq >> 8));
+    cpu_charge_insn(4 + 8 + 18);
+    SoundYmChannel(t, 0xA0, (uint8_t)fq);
+    cpu_charge_insn(16);
 }
 
 /* The pan animation (command $E4), every `rate` frames the next pan from the table, up to
