@@ -34,3 +34,7 @@ void z80_player_frame(void);                /* a frame starts (now) */
 void z80_player_ym_busy(uint64_t t);        /* a data write to the YM2612 at t (the 68k's too) */
 void z80_player_dma(uint64_t end, int more);    /* the VDP's DMA from the 68k's bus, as it stands */
 void z80_player_power_on(void);
+
+/* a native tool's trace of the player, each instruction's start (master clocks) and pc */
+typedef void (*Z80TraceFn)(uint64_t t, uint16_t pc);
+extern Z80TraceFn z80_player_trace;

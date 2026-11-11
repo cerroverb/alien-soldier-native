@@ -27,13 +27,15 @@ void ReadPads(void)
 {
     /* charged by instruction (the 68000's times, bset and bclr on $A11100 24, their branches 8 or
      * 10 a spin), the median was 150, one spin of the oracle's Z80 bus release */
+    /* paid as the instructions run, so that the Z80 is held from the first bset's start to the
+     * first bclr's (the release), as on the oracle */
     uint32_t c = 24 + 10;                                 /* (the oracle's Z80 lets the bus go after its instruction, one spin the median, the HAL grants at once) */
     while (z80_busreq_bset()) c += 24 + 10;
-    c += 24 + 8 + 18;
+    cpu_charge_insn(c + 24 + 8 + 18);
     ReadPad1();
-    c += 18;
+    cpu_charge_insn(18);
     ReadPad2();
-    c += 24 + 10;                                         /* (the release spins once on the oracle too, 576 cycles from ReadPad2 to VBlankDma, out/cycles/f60time.py) */
+    c = 24 + 10;                                          /* (the release spins once on the oracle too, 576 cycles from ReadPad2 to VBlankDma, out/cycles/f60time.py) */
     while (!z80_busreq_bclr()) c += 24 + 10;
     cpu_charge_insn(c + 24 + 8 + 16);
 }

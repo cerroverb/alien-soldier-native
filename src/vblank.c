@@ -7,11 +7,23 @@
 #define Z80_DMA_FLAG 0x1FFF      /* Z80 RAM, 1 while the 68k's vertical blank runs its DMAs */
 
 /* the flag in Z80 RAM, written with the Z80 off its bus */
+/* the 68k's write to the Z80's RAM ($A01FFF, the DMA flag) as the oracle times it, 56 cycles
+ * for move.b #,abs.l (20 on the 68k's own bus), the bus requests before it spin once (bset 24,
+ * bne.s 10) in every frame timed (out/cycles/vbtime.py) */
+#define Z80_RAM_WRITE 56
+#define BUS_SPIN      (24 + 10)
+
 static void z80_dma_flag(uint8_t v)
 {
+    /* charged around the accesses, each at its instruction's start as the oracle's core makes
+     * them, the request at the first bset's, the write at move.b's, the release at bclr's (the
+     * Z80 is held between, the oracle's Z80 stops ~675 master clocks) */
     while (z80_busreq_bset()) {}
+    cpu_charge_insn(BUS_SPIN + 24 + 8);
     z80_ram_write8(Z80_DMA_FLAG, v);
+    cpu_charge_insn(21);
     while (!z80_busreq_bclr()) {}
+    cpu_charge_insn(Z80_RAM_WRITE - 21 + 24 + 8);
 }
 
 /* $000A7A. The vertical blank, where the game runs. With the last frame's logic finished
@@ -20,11 +32,6 @@ static void z80_dma_flag(uint8_t v)
  * can come during the game's logic. When that happens (the logic still running), or when the
  * frame divider skips this one, only the H-interrupt effect, register 0 and the sound, a frame
  * the game lags. On a PAL console (v_consoleVersion bit 6) the 68k waits a while first. */
-/* the 68k's write to the Z80's RAM ($A01FFF, the DMA flag) as the oracle times it, 56 cycles
- * for move.b #,abs.l (20 on the 68k's own bus), the bus requests before it spin once (bset 24,
- * bne.s 10) in every frame timed (out/cycles/vbtime.py) */
-#define Z80_RAM_WRITE 56
-#define BUS_SPIN      (24 + 10)
 
 void VBlank(void)
 {
@@ -32,7 +39,8 @@ void VBlank(void)
      * jsr 20 and bsr.w 18, the callees' time theirs), the median was 982 (the full path), the
      * short path about 790 */
     uint32_t d2 = reg_d2;                /* the interrupt keeps the registers (movem) */
-    uint32_t c = 16 + BUS_SPIN + 24 + 8 + Z80_RAM_WRITE + 24 + 8 + 120 + 16 + 8 + 8 + 16;
+    cpu_charge_insn(16);                                  /* move.w #$2700,sr, the flag's write its own (z80_dma_flag) */
+    uint32_t c = 120 + 16 + 8 + 8 + 16;
     cpu_set_sr(0x2700);
     z80_dma_flag(1);
     while (!(vdp_status() & 8)) {}
@@ -65,10 +73,10 @@ void VBlank(void)
         } else c += 10;
     } else c += 8;
     if (!run) {
-        c += BUS_SPIN + 24 + 8 + Z80_RAM_WRITE + 24 + 8 + 16 + 18;
+        cpu_charge_insn(c);
         z80_dma_flag(0);
         cpu_set_sr(0x2300);
-        cpu_charge_insn(c);
+        cpu_charge_insn(16 + 18);
         UpdateSound();
         cpu_charge_insn(124 + 20);
         reg_d2 = d2;
@@ -86,7 +94,7 @@ void VBlank(void)
     ScrollLayout();
     z80_dma_flag(0);
     cpu_set_sr(0x2300);
-    cpu_charge_insn(BUS_SPIN + 24 + 8 + Z80_RAM_WRITE + 24 + 8 + 16 + 18);
+    cpu_charge_insn(16 + 18);
     UpdateSound();
     cpu_charge_insn(18);
     CheckPause();

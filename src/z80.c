@@ -212,8 +212,11 @@ static uint16_t pop(void)
 #define GO(n) do { zp.pc = (uint16_t)(n); return; } while (0)
 
 /* the instruction at pc */
+Z80TraceFn z80_player_trace;          /* (a native tool's, each instruction's time and pc) */
+
 static void instruction(void)
 {
+    if (z80_player_trace) z80_player_trace(zp.zc, zp.pc);
     switch (zp.pc) {
     /* power on, FM 6 and the DAC silenced (part II's register $B6, FM 6's pan, = 0, FM 6
      * keyed off, the DAC off), the mailbox cleared */

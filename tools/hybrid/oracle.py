@@ -39,6 +39,7 @@ class Oracle(Core):
         lib.oracle_bp_times.argtypes = [C.c_uint32, C.POINTER(C.c_uint64)]; lib.oracle_bp_times.restype = C.c_uint32
         lib.oracle_bp_captured.argtypes = [C.c_uint32]; lib.oracle_bp_captured.restype = C.c_uint32
         lib.oracle_set_frame.argtypes = [C.c_uint32]
+        lib.oracle_z80trace.argtypes = [C.c_char_p, C.c_uint32, C.c_uint32]
         lib.oracle_fn_set.argtypes = [C.c_uint32, C.c_int]
         lib.oracle_fn_set_many.argtypes = [C.POINTER(C.c_uint32), C.c_int]
         lib.oracle_set_irq_pcs.argtypes = [C.POINTER(C.c_uint32), C.c_int]
@@ -117,6 +118,11 @@ class Oracle(Core):
 
     def capture_close(self):
         return self.lib.oracle_capture_close()
+
+    def z80trace(self, path, first, last):
+        """log the Z80's instructions (frame, Z80.cycles, pc, 3 little-endian u32 each) of frames
+        first..last to path, None stops"""
+        self.lib.oracle_z80trace(path.encode() if path else None, first, last)
 
     def run(self, frames=1):
         for _ in range(frames):
