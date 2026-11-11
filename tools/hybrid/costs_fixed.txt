@@ -70,7 +70,7 @@
 00BA00 0    LoadColours      all of it in the C by instruction (the 68000's times, 80 and 34 a colour, the median was 620, a short list's)
 01119E 0    RebaseTiles      all of it in the C by instruction (38 a word, the median, 636, was one row's)
 0111B4 0    OffsetTiles      all of it in the C by instruction (74 a word with a tile, 64 without, the median of 1,210 was a short call's)
-010AFA 6300 DrawScreen      x = chunks (512, 426 cycles each in screen_row, 122 more with the RAM copy, the 68000's times, the oracle, 1,649,135 and 2,099,535 master clocks), the rows' DMAs charged by the VDP
+010AFA 0    DrawScreen       all of it in the C by instruction, each part where it runs (a chunk 422, 124 more with the RAM copy, in screen_row, a row 196, 212 outside, the rows' DMAs charged by the VDP), the fit was 6,300 + the chunks
 010C18 366 DrawNextRow     x = chunks (16, as DrawScreen), the median 7182 less them
 002C08 0    WriteTileVram    all of it in the C by instruction, split at its interrupt mask (the 68000's times, the median was 1,596)
 002A68 228  DecodeTile      the paths in the C from the 68000's times (movem.l in and out, the state words, rts here)
