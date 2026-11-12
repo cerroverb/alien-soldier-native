@@ -116,14 +116,21 @@ test: build/captest
 	./build/captest $(CAPS)
 
 # the Z80's sample player (src/z80.c) against the oracle's sound traces (tools/oracle/sndtrace.py
-# --dma, from power on, into out/snd)
+# --dma, from power on, into out/snd), then the native player (src/z80_native.c, --slowdown off)
+# its DAC levels, and how far their times are from the oracle's, then the two players side by side
+# on generated 68k activity (test/z80diff.c), which reaches paths the traces do not
 SNDS    := $(wildcard out/snd/*.sndtrace)
-build/z80test: test/z80test.c src/z80.c src/z80.h src/mem.c src/mem.h
+build/z80test: test/z80test.c src/z80.c src/z80_native.c src/z80.h src/mem.c src/mem.h
 	@mkdir -p build
-	$(CC) $(CFLAGS) -O2 -Isrc -o $@ test/z80test.c src/z80.c src/mem.c
-z80test: build/z80test
+	$(CC) $(CFLAGS) -O2 -Isrc -o $@ test/z80test.c src/z80.c src/z80_native.c src/mem.c
+build/z80diff: test/z80diff.c src/z80.c src/z80_native.c src/z80.h src/mem.c src/mem.h
+	@mkdir -p build
+	$(CC) $(CFLAGS) -O2 -Isrc -o $@ test/z80diff.c src/z80.c src/z80_native.c src/mem.c
+z80test: build/z80test build/z80diff
 	@test -n "$(SNDS)" || { echo "no sound traces in out/snd (tools/oracle/sndtrace.py records them)"; exit 1; }
 	./build/z80test $(SNDS)
+	./build/z80test --native $(SNDS)
+	./build/z80diff 3000 1
 
 oracle: build/oracle.so
 build/oracle.so: tools/hybrid/oracle_shim.c

@@ -20,6 +20,14 @@ struct Z80Player {
     uint8_t dma_more;       /* it goes on past dma_end (in the active display, a line at a time) */
     uint8_t dma_wait;       /* the Z80 waited for it with more to come, it waits for the end of
                                each part z80_player_dma tells, until the last */
+    /* the native player's (z80_native.c), its resume point, the cycles from the last access to the
+     * next one's start, and their instructions' lengths (a DJNZ wait 0 and its turns), where a hold
+     * stopped it, what it keeps between accesses */
+    uint16_t n_at;
+    uint32_t n_gap;
+    uint8_t n_len[96], n_nlen;
+    uint64_t n_hold;
+    uint8_t n_i, n_v, n_req, n_pos, n_page, n_byte, n_half;
 };
 extern uint8_t z80_mem[0x2000];
 extern struct Z80Player zp;
@@ -34,6 +42,14 @@ void z80_player_frame(void);                /* a frame starts (now) */
 void z80_player_ym_busy(uint64_t t);        /* a data write to the YM2612 at t (the 68k's too) */
 void z80_player_dma(uint64_t end, int more);    /* the VDP's DMA from the 68k's bus, as it stands */
 void z80_player_power_on(void);
+
+/* --slowdown off, z80_native.c runs the program without its instructions (set before power on,
+ * the trace callback is not called) */
+extern int z80_player_native;
+void z80_native_run(uint32_t mclk);
+void z80_native_reset(uint16_t v);
+void z80_native_busreq(uint16_t v);
+void z80_native_dma(uint64_t end, int more);
 
 /* a native tool's trace of the player, each instruction's start (master clocks) and pc */
 typedef void (*Z80TraceFn)(uint64_t t, uint16_t pc);
