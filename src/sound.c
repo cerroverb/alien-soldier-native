@@ -333,18 +333,6 @@ void SoundPsgSetVolume(uint16_t t, uint8_t volume)
 }
 
 /* the Z80's sample state (1FFD), with it, FM 6's pan (TR_PAN) handed to the Z80 */
-/* the same without charges (SoundLoadVoice's, its median has the time) */
-static uint8_t z80_pan_untimed(uint16_t t)
-{
-    uint16_t sr = mask_irq();
-    z80_take();
-    uint8_t busy = z80_ram_read8(Z80_STATE);
-    if (busy) z80_ram_write8(Z80_PAN_NEW, tr8(t, TR_PAN));
-    z80_give();
-    cpu_set_sr(sr);
-    return busy;
-}
-
 static uint8_t z80_pan(uint16_t t)
 {
     /* charged by instruction, each Z80 access at its instruction's start (the request at move.w
@@ -1210,34 +1198,55 @@ void SoundModulate(uint16_t t)
  * is what is returned). */
 uint16_t SoundFreq(uint16_t t)
 {
+    /* charged by instruction (the 68000's times, mulu.w 38 and 2 a source bit set, as the
+     * oracle's core counts it), the median was 116 */
     uint16_t f = 0;
     uint8_t env = tr8(t, TR_ENVELOPE) & 0x7F;
     if (env) {
+        uint32_t c = 4 + 12 + 8 + 8 + 8 + 4 + 10 + 18;
         uint32_t table = rom32(FREQ_ENVELOPES + 4u * (env - 1u));
         for (;;) {
+            c += 4 + 12 + 16 + 14;
             uint8_t pos = tr8(t, TR_ENV_POS);
             tr8w(t, TR_ENV_POS, (uint8_t)(pos + 1));
             uint8_t v = bus_rd8(table + pos);
-            if (v == 0x80) { tr8w(t, TR_ENV_POS, 0); continue; }
-            if (v == 0x81) { tr8w(t, TR_ENV_POS, (uint8_t)(tr8(t, TR_ENV_POS) - 2)); continue; }
+            if (!(v & 0x80)) c += 10;
+            else {
+                c += 8;
+                int k = v == 0x80 ? 0 : v == 0x81 ? 1 : v == 0x83 ? 2 : v == 0x82 ? 3 : v == 0x84 ? 4 : 5;
+                c += 16 * k + (k < 5 ? 18 : 0);          /* the cmpi/beq chain, 8+8 a test passed, 8+10 the one taken */
+            }
+            if (v == 0x80) { c += 16 + 10; tr8w(t, TR_ENV_POS, 0); continue; }
+            if (v == 0x81) { c += 16 + 10; tr8w(t, TR_ENV_POS, (uint8_t)(tr8(t, TR_ENV_POS) - 2)); continue; }
             if (v == 0x83) {
                 set8(t, TB_REST);
+                c += 16 + 12 + (is_psg(t) ? 10 : 8) + 10;   /* bset, tst.b, bmi, bra.w to the note off */
+                cpu_charge_insn(c);
                 if (is_psg(t)) SoundPsgNoteOff(t);
                 else SoundNoteOff(t);
                 return v;
             }
-            if (v == 0x82) { tr8w(t, TR_ENV_POS, bus_rd8(table + pos + 1)); continue; }
+            if (v == 0x82) { c += 22 + 10; tr8w(t, TR_ENV_POS, bus_rd8(table + pos + 1)); continue; }
             if (v == 0x84) {
+                c += 14 + 16 + 16 + 10;
                 tr8w(t, TR_ENV_SCALE, (uint8_t)(tr8(t, TR_ENV_SCALE) + bus_rd8(table + pos + 1)));
                 tr8w(t, TR_ENV_POS, (uint8_t)(tr8(t, TR_ENV_POS) + 1));
                 continue;
             }
-            f = (uint16_t)((uint32_t)(uint16_t)(int8_t)v * (uint16_t)(int8_t)tr8(t, TR_ENV_SCALE));   /* mulu */
+            uint16_t scale = (uint16_t)(int8_t)tr8(t, TR_ENV_SCALE);
+            c += 4 + 12 + 4 + 38;
+            for (uint16_t b = scale; b; b >>= 1) if (b & 1) c += 2;
+            f = (uint16_t)((uint32_t)(uint16_t)(int8_t)v * scale);   /* mulu */
             break;
         }
+        cpu_charge_insn(c);
     }
     f = (uint16_t)(f + (int8_t)tr8(t, TR_DETUNE) + rd16((uint16_t)(t + TR_FREQ)));
-    if (tr8(t, TR_ENVELOPE) & 0x80) f = (uint16_t)(f + rd16((uint16_t)(t + TR_MOD_SUM)));
+    uint32_t c = env ? 0 : 4 + 12 + 8 + 10;
+    c += 12 + 4 + 4 + 12 + 12;
+    if (tr8(t, TR_ENVELOPE) & 0x80) { c += 8 + 12; f = (uint16_t)(f + rd16((uint16_t)(t + TR_MOD_SUM))); }
+    else c += 10;
+    cpu_charge_insn(c + 16);
     return f;
 }
 
@@ -1578,24 +1587,41 @@ static uint32_t voice_at(uint32_t table, uint16_t voice)
  * the Z80 while it plays a sample). */
 void SoundLoadVoice(uint16_t t, uint16_t voice, uint32_t table)
 {
+    /* charged by instruction, in place (the 68000's times, the callees' time theirs, the Z80's
+     * accesses at their instructions' starts, z80_pan), the median, 1,358, went before the first
+     * YM2612 write and brought the 25 writes closer than the oracle's, each meeting the busy flag */
+    if ((int16_t)(voice - 1) >= 0) cpu_charge_insn(4 + 8 + 8 + voice * 8u + (voice - 1u) * 10 + 14);
+    else cpu_charge_insn(4 + 10);
     uint32_t v = voice_at(table, voice);
     uint8_t algo = bus_rd8(v++);
     tr8w(t, TR_ALGORITHM, algo);
+    cpu_charge_insn(8 + 12 + 4 + 8 + 18);
     SoundYmChannel(t, 0xB0, algo);
+    cpu_charge_insn(8 + 4);
     uint32_t regs = VOICE_REGS;
     for (int i = 0; i < 20; i++) {
         uint8_t reg = rom8(regs++);
+        cpu_charge_insn(8 + 8 + 18);
         SoundYmChannel(t, reg, bus_rd8(v++));
+        cpu_charge_insn(i < 19 ? 10 : 14);
     }
+    cpu_charge_insn(4 + 8 + 14 + 12);
     uint8_t carriers = rom8(CARRIERS + (algo & 7)), volume = tr8(t, TR_VOLUME);
     for (int i = 0; i < 4; i++) {
         uint8_t reg = rom8(regs++), tl = bus_rd8(v++);
+        cpu_charge_insn(8 + 8 + 8 + (carriers & 1 ? 8 + 4 : 10) + 18);
         if (carriers & 1) tl = (uint8_t)(tl + volume);
         carriers >>= 1;
         SoundYmChannel(t, reg, tl);
+        cpu_charge_insn(i < 3 ? 10 : 14);
     }
-    if (channel(t) == 6 && z80_pan_untimed(t)) return;
+    if (channel(t) == 6) {
+        cpu_charge_insn(16 + 12 + 14 + 12);              /* cmpi, bne.w, cmpa.l #$40,a5 (never a track), beq.w */
+        if (z80_pan(t)) { cpu_charge_insn(10 + 16); return; }
+        cpu_charge_insn(8 + 12 + 8 + 18);
+    } else cpu_charge_insn(16 + 10 + 12 + 8 + 18);
     SoundYmChannel(t, 0xB4, tr8(t, TR_PAN));
+    cpu_charge_insn(16);
 }
 
 /* $083A8E. The carriers' total levels again with the track's volume (a sum past 255 is left as

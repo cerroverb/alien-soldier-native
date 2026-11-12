@@ -152,6 +152,7 @@ static int run(const char *path)
     uint32_t last = 0;
     frame_start = 0;
     next_sync = VINT;
+    zp.frame = VINT;                /* the player's frame starts at the interrupt, as the native's (its grids count from 788 before) */
     while (o < (size_t)len) {
         uint8_t t = d[o++];
         if (t == 7) break;
@@ -181,6 +182,7 @@ static int run(const char *path)
             frame_start = time;
             next_sync = time + VINT;
             z80_player_frame();
+            zp.frame += VINT;
             break;
         case 8:
             z80_player_dma(u32(d + o) ? near(u32(d + o), time) : 0, d[o + 4]);

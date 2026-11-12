@@ -111,3 +111,5 @@
 003B32 0    TintColours      all of it in the C by instruction, each part where it runs (34, 44 a colour, 20 out, the median was 768)
 003B9A 0    TintColour       all of it in the C by instruction (the 68000's times by its components and clamps, the median was 228)
 08289A 0    SoundWritePan    all of it in the C by instruction (FM 6's pan through the Z80, each access at its instruction's start, the median was 90)
+082714 0    SoundFreq        all of it in the C by instruction (the 68000's times, mulu.w's by its source, the median was 116)
+0839DC 0    SoundLoadVoice   all of it in the C by instruction, in place (the 68000's times, the median was 1,358, charged before the first YM2612 write)

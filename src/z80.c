@@ -58,6 +58,15 @@ void z80_player_ym_busy(uint64_t t)
     zp.ym_free = zp.frame + ((at + YM_GRID - 1) / YM_GRID + YM_BUSY) * YM_GRID - GRID_ORIGIN;
 }
 
+/* the Z80 starts again on the next master clock that is a Z80 cycle's, on the oracle's grid
+ * (genesis.c gen_zbusreq_w and gen_zreset_w, Z80.cycles = ((cycles + 14) / 15) * 15, its
+ * frame's clock, the native's grid is 788 later, 8 off a cycle) */
+static void restart(void)
+{
+    uint64_t at = zp.now - zp.frame + GRID_ORIGIN;
+    zp.zc = zp.frame + (at + CYCLE - 1) / CYCLE * CYCLE - GRID_ORIGIN;
+}
+
 /* an access to the 68k's bus, after the VDP's DMA from it, if one runs, then 3 cycles */
 static void bus_access(void)
 {
@@ -1172,8 +1181,6 @@ void z80_player_run(uint32_t mclk)
     catch_up();
 }
 
-/* the Z80 starts again on the next master clock that is a Z80 cycle's */
-static void restart(void) { zp.zc = (zp.now + CYCLE - 1) / CYCLE * CYCLE; }
 
 void z80_player_reset(uint16_t v)
 {
