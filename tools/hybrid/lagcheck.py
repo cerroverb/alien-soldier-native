@@ -111,8 +111,10 @@ class Model:
             syms['PlayerSprites']: self.player_sprites,
             syms['HealthPickup']: self.health_pickup,
             syms['TintList']: self.tint_list,
-            syms['SoundWritePan']: lambda ram, regs: (lambda t: (lambda c: c + c // 64)(38 if ram[t] & 4 else 88 if ram[t + 1] != 6 else 68 + 52 + 17 + 12 + 25 + 40 + 10 + 16))(regs[13] & 0xFFFF),
+            syms['SoundWritePan']: lambda ram, regs: (lambda t: (lambda c: c + c // 64)(38 if ram[t] & 4 else 88 if ram[t + 1] != 6 else 74 + 34 + 52 + 17 + 12 + 25 + 40 + 10 + 16))(regs[13] & 0xFFFF),
             syms['TintColour']: self.tint_colour,
+            syms['SoundFreq']: self.sound_freq,
+            syms['SoundLoadVoice']: self.load_voice,
             syms['TintColours']: lambda ram, regs: (lambda c: c + c // 64)(34 + 44 * ((regs[5] & 0xFFFF) + 1) + 4 + 16),
             syms['SoundPanStep']: lambda ram, regs: 22 if ram[regs[13] & 0xFFFF] & 2 else 58,
             syms['SoundModulate']: self.modulate,
@@ -837,6 +839,58 @@ class Model:
         place -= (place - (place // 65)) // 64 if False else 0
         c = 4 + 12 + 92 + 6 * 74 + 4 + 16 + 68 + 4
         return place - (76 + (76 // 64)) + c + c // 64
+
+    def sound_freq(self, ram, regs):
+        """the 68000's instruction times of SoundFreq (sound.c), the track at a5 (to the note off's
+        bra.w on $83)"""
+        t = regs[13] & 0xFFFF
+        env = ram[t + 10] & 0x7F
+        c = 4 + 12 + 8 + 10
+        if env:
+            table = w16(self.rom, 0x084CC8 + 4 * (env - 1)) << 16 | w16(self.rom, 0x084CC8 + 4 * (env - 1) + 2)
+            rd8 = lambda x: ram[x & 0xFFFF] if x >= 0xFF0000 else self.rom[x]
+            c, pos, scale = 72, ram[t + 38], ram[t + 3]
+            for _ in range(64):
+                c += 4 + 12 + 16 + 14
+                v = rd8(table + pos); p0 = pos; pos = (pos + 1) & 0xFF
+                if not v & 0x80:
+                    c += 10
+                else:
+                    k = {0x80: 0, 0x81: 1, 0x83: 2, 0x82: 3, 0x84: 4}.get(v, 5)
+                    c += 8 + 16 * k + (18 if k < 5 else 0)
+                if v == 0x80: c += 26; pos = 0; continue
+                if v == 0x81: c += 26; pos = (pos - 2) & 0xFF; continue
+                if v == 0x83:
+                    c += 16 + 12 + (10 if ram[t + 1] & 0x80 else 8) + 10
+                    return c + c // 64
+                if v == 0x82: c += 32; pos = rd8(table + p0 + 1); continue
+                if v == 0x84: c += 56; scale = (scale + rd8(table + p0 + 1)) & 0xFF; pos = (pos + 1) & 0xFF; continue
+                src = (scale - 256 if scale & 0x80 else scale) & 0xFFFF
+                c += 4 + 12 + 4 + 38 + 2 * bin(src).count('1')
+                break
+            c -= 0
+        c += 12 + 4 + 4 + 12 + 12 + (8 + 12 if ram[t + 10] & 0x80 else 10) + 16
+        return c + c // 64
+
+    def load_voice(self, ram, regs):
+        """the 68000's instruction times of SoundLoadVoice (sound.c), the track at a5, the voice d0
+        of the table at a1, FM 6 as if the Z80 plays a sample (the pan handed over)"""
+        t, voice, table = regs[13] & 0xFFFF, regs[0] & 0xFFFF, regs[9] & 0xFFFFFF
+        rd8 = lambda x: ram[x & 0xFFFF] if x >= 0xFF0000 else self.rom[x]
+        if voice - 1 >= 0 and voice < 0x8000:
+            c = 4 + 8 + 8 + voice * 8 + (voice - 1) * 10 + 14; table += voice * 25
+        else:
+            c = 4 + 10
+        algo = rd8(table)
+        carriers = self.rom[0x083A86 + (algo & 7)]
+        c += 50 + 12 + 20 * 34 + 19 * 10 + 14 + 38
+        for i in range(4):
+            c += 24 + (12 if carriers >> i & 1 else 10) + 18 + (10 if i < 3 else 14)
+        if ram[t + 1] == 6:
+            c += 16 + 12 + 14 + 12 + 34 + 52 + 17 + 12 + 25 + 40 + 10 + 16
+        else:
+            c += 16 + 10 + 12 + 8 + 18 + 16
+        return c + c // 64
 
     @staticmethod
     def tint_colour(ram, regs):
