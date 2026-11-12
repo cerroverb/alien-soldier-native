@@ -23,7 +23,8 @@ __attribute__((no_instrument_function))
 static int by_fn(const void *a, const void *b)
 {
     const Cost *x = a, *y = b;
-    return x->fn < y->fn ? -1 : x->fn > y->fn;
+    uintptr_t f = (uintptr_t)x->fn, g = (uintptr_t)y->fn;      /* (as integers, Clang refuses ordering function pointers) */
+    return f < g ? -1 : f > g;
 }
 
 __attribute__((no_instrument_function))

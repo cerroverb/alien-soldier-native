@@ -20,7 +20,8 @@ retail cartridge. This is a pre-release, for testing before 0.1.0.
   all matching).
 - The music, effects and the Z80's drum and voice samples, through pulseman's YM2612 and PSG.
 - Played through headless, the attract mode, a game from the title, every stage and every boss
-  rush (52 runs) to their ends with slowdown on, the same with it off is being checked.
+  rush (52 runs) to their ends, with slowdown off and with it on, save states go on as the runs
+  did.
 - No slowdown by default. `--slowdown on` gives the cartridge's lag frames as the clock model has
   them, close to the original's but not exact yet (see the README).
 
