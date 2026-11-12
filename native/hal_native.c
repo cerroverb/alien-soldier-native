@@ -143,7 +143,8 @@ static uint16_t ctrl_first;             /* the first word of a VDP command writt
  * MainLoop's place in its idle pass and its time) */
 static int main_idx = -1;               /* MainLoop's idle pass, where it goes on after the handler's rte (main_entry) */
 static uint64_t main_back;              /* and when */
-#define HAL_STATE (2 + 8 + 8 + 4 + 8 + 8 + 4 + 16 + 2 + 1 + 1 + 1 + 8)
+static int main_idle;                   /* MainLoop waits, no vertical blank served since (one masked or off) */
+#define HAL_STATE (2 + 8 + 8 + 4 + 8 + 8 + 4 + 16 + 2 + 1 + 1 + 1 + 8 + 1)
 size_t native_hal_save(uint8_t *out)
 {
     if (out) {
@@ -163,6 +164,8 @@ size_t native_hal_save(uint8_t *out)
         int8_t idx = (int8_t)main_idx;
         memcpy(out + 62, &idx, 1);
         memcpy(out + 63, &main_back, 8);
+        uint8_t idle = (uint8_t)main_idle;
+        memcpy(out + 71, &idle, 1);
     }
     return HAL_STATE;
 }
@@ -183,6 +186,9 @@ int native_hal_load(const uint8_t *in, size_t size)
     memcpy(&idx, in + 62, 1);
     main_idx = idx;
     memcpy(&main_back, in + 63, 8);
+    uint8_t idle;
+    memcpy(&idle, in + 71, 1);
+    main_idle = idle;
     fifo_idx &= 3;
     vblank_pending = pending;
     vblank_depth = 0;
@@ -466,7 +472,7 @@ static void vblank_interrupt(void)
  * (m68kcpu.h m68ki_cycle_interrupts[(cycles / 7) % 10]). After the handler's rte the pass goes
  * on from the instruction after it, main_idx, from main_back. */
 static const uint8_t main_pass[6] = { 16, 20, 12, 10, 16, 10 };
-static int main_next, main_idle;
+static int main_next;
 static uint32_t main_entry(void)
 {
     static const uint8_t exc[10] = { 50, 59, 58, 57, 56, 55, 54, 53, 52, 51 };
