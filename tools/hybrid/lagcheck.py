@@ -111,6 +111,9 @@ class Model:
             syms['PlayerSprites']: self.player_sprites,
             syms['HealthPickup']: self.health_pickup,
             syms['TintList']: self.tint_list,
+            syms['SoundWritePan']: lambda ram, regs: (lambda t: (lambda c: c + c // 64)(38 if ram[t] & 4 else 88 if ram[t + 1] != 6 else 68 + 52 + 17 + 12 + 25 + 40 + 10 + 16))(regs[13] & 0xFFFF),
+            syms['TintColour']: self.tint_colour,
+            syms['TintColours']: lambda ram, regs: (lambda c: c + c // 64)(34 + 44 * ((regs[5] & 0xFFFF) + 1) + 4 + 16),
             syms['SoundPanStep']: lambda ram, regs: 22 if ram[regs[13] & 0xFFFF] & 2 else 58,
             syms['SoundModulate']: self.modulate,
             syms['Force1BladeDraw']: self.force1_blade_draw,
@@ -834,6 +837,20 @@ class Model:
         place -= (place - (place // 65)) // 64 if False else 0
         c = 4 + 12 + 92 + 6 * 74 + 4 + 16 + 68 + 4
         return place - (76 + (76 // 64)) + c + c // 64
+
+    @staticmethod
+    def tint_colour(ram, regs):
+        """the 68000's instruction times of TintColour (ui_math.c), the colour d6, the components
+        d0's bits 15-13, the changes d1-d3"""
+        col, which = regs[6] & 0xFFFF, regs[0] & 0xFFFF
+        c = 20
+        for bit, mask, add, over in ((0x8000, 0xE, regs[1], 30), (0x4000, 0xE0, regs[2], 34), (0x2000, 0xE00, regs[3], 34)):
+            if not which & bit:
+                c += 20
+                continue
+            v = ((col & mask) + add) & 0xFFFF
+            c += 46 + (22 if v & 0x8000 else over if v > mask else 28)
+        return c + c // 64
 
     def tint_list(self, ram, regs):
         """the 68000's instruction times of TintList's own code (ui_palette.c), the list at a2,

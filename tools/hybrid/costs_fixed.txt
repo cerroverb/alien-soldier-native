@@ -108,3 +108,6 @@
 012B6A 0    UpdateHud        all of it in the C by instruction (the 68000's times, the median was 1,366)
 056924 0    Force1BladeDraw  all of it in the C by instruction (moveq, jmp MetaUpdateD3, whose helpers charge its loops, the median was 2,950)
 08280A 0    SoundPanStep     all of it in the C by instruction (the 68000's times, 22 resting, 58 to the jmp, the median was 58)
+003B32 0    TintColours      all of it in the C by instruction, each part where it runs (34, 44 a colour, 20 out, the median was 768)
+003B9A 0    TintColour       all of it in the C by instruction (the 68000's times by its components and clamps, the median was 228)
+08289A 0    SoundWritePan    all of it in the C by instruction (FM 6's pan through the Z80, each access at its instruction's start, the median was 90)

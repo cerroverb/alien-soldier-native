@@ -333,7 +333,8 @@ void SoundPsgSetVolume(uint16_t t, uint8_t volume)
 }
 
 /* the Z80's sample state (1FFD), with it, FM 6's pan (TR_PAN) handed to the Z80 */
-static uint8_t z80_pan(uint16_t t)
+/* the same without charges (SoundLoadVoice's, its median has the time) */
+static uint8_t z80_pan_untimed(uint16_t t)
 {
     uint16_t sr = mask_irq();
     z80_take();
@@ -344,13 +345,39 @@ static uint8_t z80_pan(uint16_t t)
     return busy;
 }
 
+static uint8_t z80_pan(uint16_t t)
+{
+    /* charged by instruction, each Z80 access at its instruction's start (the request at move.w
+     * #$100's, the state's read at move.b's, the pan's write at its move.b's, the release at
+     * move.w #0's) */
+    cpu_charge_insn(14 + 20);
+    uint16_t sr = mask_irq();
+    z80_take();
+    cpu_charge_insn(20 + 24 + 8);
+    uint8_t busy = z80_ram_read8(Z80_STATE);
+    cpu_charge_insn(17);
+    if (busy) { cpu_charge_insn(12); z80_ram_write8(Z80_PAN_NEW, tr8(t, TR_PAN)); cpu_charge_insn(25); }
+    else cpu_charge_insn(10);
+    z80_give();
+    cpu_charge_insn(20 + 16 + 4);
+    cpu_set_sr(sr);
+    return busy;
+}
+
 /* $08289A. The pan (register $B4), unless taken. FM 6 is the DAC's channel, while the Z80 plays
  * a sample the pan goes to the Z80 instead (the track's own, from TR_PAN). */
 void SoundWritePan(uint16_t t, uint8_t pan)
 {
-    if (flags(t) & TF_TAKEN) return;
-    if (channel(t) == 6 && z80_pan(t)) return;       /* (the 68k compares a5 with $40 too, never) */
+    /* charged by instruction (the 68000's times, SoundYmChannel's its own), 38 taken, 88 to the
+     * channel's write, FM 6 through the Z80 (z80_pan), the median was 90 */
+    if (flags(t) & TF_TAKEN) { cpu_charge_insn(12 + 10 + 16); return; }
+    if (channel(t) == 6) {
+        cpu_charge_insn(12 + 8 + 16 + 12 + 14 + 12);
+        if (z80_pan(t)) { cpu_charge_insn(10 + 16); return; }   /* (the 68k compares a5 with $40 too, never) */
+        cpu_charge_insn(8 + 8 + 18);
+    } else cpu_charge_insn(12 + 8 + 16 + 10 + 8 + 18);
     SoundYmChannel(t, 0xB4, pan);
+    cpu_charge_insn(16);
 }
 
 /* ---- the driver's state ----------------------------------------------------------------------- */
@@ -1567,7 +1594,7 @@ void SoundLoadVoice(uint16_t t, uint16_t voice, uint32_t table)
         carriers >>= 1;
         SoundYmChannel(t, reg, tl);
     }
-    if (channel(t) == 6 && z80_pan(t)) return;
+    if (channel(t) == 6 && z80_pan_untimed(t)) return;
     SoundYmChannel(t, 0xB4, tr8(t, TR_PAN));
 }
 

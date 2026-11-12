@@ -105,25 +105,35 @@ void AddScore(uint32_t points)
  * bit 14 green, bit 13 blue), each kept within 0 and 14, r as is, g times 16, b times 256. */
 uint16_t TintColour(uint16_t colour, uint16_t which, uint16_t red, uint16_t green, uint16_t blue)
 {
+    /* charged by instruction (the 68000's times), 20, a component left alone 20, one changed 34
+     * and its clamp (22 under 0, 28 within, 30 or 34 past) and 12, the median was 228 */
+    uint32_t cy = 4 + 16;
     int16_t c;
     if (which & 0x8000) {
         c = (int16_t)((colour & 0x00E) + red);
-        if (c < 0) c = 0;
-        else if (c >= 0x00F) c = 0x00E;
+        cy += 34 + 12;
+        if (c < 0) { c = 0; cy += 22; }
+        else if (c >= 0x00F) { c = 0x00E; cy += 30; }
+        else cy += 28;
         colour = (uint16_t)((colour & 0xFFF0) | (uint16_t)c);
-    }
+    } else cy += 20;
     if (which & 0x4000) {
         c = (int16_t)((colour & 0x0E0) + green);
-        if (c < 0) c = 0;
-        else if (c >= 0x0E1) c = 0x0E0;
+        cy += 34 + 12;
+        if (c < 0) { c = 0; cy += 22; }
+        else if (c >= 0x0E1) { c = 0x0E0; cy += 34; }
+        else cy += 28;
         colour = (uint16_t)((colour & 0xFF0F) | (uint16_t)c);
-    }
+    } else cy += 20;
     if (which & 0x2000) {
         c = (int16_t)((colour & 0xE00) + blue);
-        if (c < 0) c = 0;
-        else if (c >= 0xE01) c = 0xE00;
+        cy += 34 + 12;
+        if (c < 0) { c = 0; cy += 22; }
+        else if (c >= 0xE01) { c = 0xE00; cy += 34; }
+        else cy += 28;
         colour = (uint16_t)((colour & 0xF0FF) | (uint16_t)c);
-    }
+    } else cy += 20;
+    cpu_charge_insn(cy);
     return colour;
 }
 
@@ -248,14 +258,21 @@ uint16_t FlashLevel(uint16_t *which)
 /* $003B32. count + 1 colours from pal + $80 to pal, tinted. */
 void TintColours(uint16_t level, uint16_t count, uint16_t which, uint16_t pal)
 {
+    /* charged by instruction (the 68000's times, TintLevels' and TintColour's their own), each
+     * part where it runs, 34, a colour 44, 20 out, the median, 768, was a short call's */
     uint16_t r, g, b;
+    cpu_charge_insn(4 + 8 + 18);
     TintLevels(level, &r, &g, &b);
     uint16_t from = (uint16_t)(pal + 0x80);
+    cpu_charge_insn(4);
     do {
+        cpu_charge_insn(8 + 18);
         wr16(pal, TintColour(rd16(from), which, r, g, b));
+        cpu_charge_insn(8 + (count ? 10 : 14));
         pal += 2;
         from += 2;
     } while (count-- != 0);
+    cpu_charge_insn(16);
 }
 
 /* $003B28. The whole palette from its copy, tinted. */
