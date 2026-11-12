@@ -122,6 +122,8 @@ class Model:
             syms['SoundPanStep']: lambda ram, regs: 22 if ram[regs[13] & 0xFFFF] & 2 else 58,
             syms['SoundModulate']: self.modulate,
             syms['Force1BladeDraw']: self.force1_blade_draw,
+            syms['Force1Blade']: self.force1_blade,
+            syms['ShotKnock']: self.shot_knock,
             syms['DrawChunks']: self.draw_chunks,
             syms['SpawnObjects']: self.spawn_objects,
             syms['AnimateEffect']: self.animate_effect,
@@ -826,6 +828,77 @@ class Model:
             c = 86
         else:
             c = 214 if ram[t + 0x1B] else 180
+        return c + c // 64
+
+    def atan2(self, dx, dy):
+        """ui_math.c's atan2_angle, the angle of (dx, dy), $10000 a turn"""
+        sg = lambda v: v - 0x10000 if v & 0x8000 else v
+        sl = lambda small, big: w16(self.rom, 0x0036A4 + ((((small << 16) // big) & 0xFFFF) >> 8) * 2)
+        if sg(dx) >= 0:
+            if dx == 0: return 0xC000 if sg(dy) < 0 else 0x4000 if dy else 0
+            if dy == 0: return 0
+            if sg(dy) >= 0:
+                return sl(dy, dx) if dy < dx else 0x2000 if dy == dx else (0x4000 - sl(dx, dy)) & 0xFFFF
+            dy = -dy & 0xFFFF
+            return -sl(dy, dx) & 0xFFFF if dy < dx else 0xE000 if dy == dx else (0xC000 + sl(dx, dy)) & 0xFFFF
+        dx = -dx & 0xFFFF
+        if dy == 0: return 0x8000
+        if sg(dy) >= 0:
+            return (0x8000 - sl(dy, dx)) & 0xFFFF if dy < dx else 0x6000 if dy == dx else (0x4000 + sl(dx, dy)) & 0xFFFF
+        dy = -dy & 0xFFFF
+        return (0x8000 + sl(dy, dx)) & 0xFFFF if dy < dx else 0xA000 if dy == dx else (0xC000 - sl(dx, dy)) & 0xFFFF
+
+    def force1_blade(self, ram, regs):
+        """Force1Blade's own (bosses2_seven.c), the blade at a5, its orders at $C9DE, the aim's
+        angle from part 4's place as it is at entry"""
+        o, f = regs[13] & 0xFFFF, ram[0xC9DE]
+        s32 = lambda v: v - (1 << 32) if v & 0x80000000 else v
+        l32 = lambda a: w16(ram, a) << 16 | w16(ram, a + 2)
+        def held():
+            c = 138 + (38 if f & 1 else 36) + 16
+            b6 = w16(ram, o + 0xB6)
+            if f & 1:
+                if b6 == 0x140: return c + 10 + 16
+                return c + 12 + 104 + 16 + (12 if ((b6 + 8) & 0x1F8) == 0x140 else 10) + 16
+            return c + 10 + 16 if b6 == 0x100 else c + 12 + 104 + 16
+        if f & 2:
+            if not f & 0x10: c = 58 + held()
+            else: c = 196 + (10 if w16(ram, o + 0x54) else 30) + 26
+            return c + c // 64
+        if f & 0x20:
+            c = 132 + held()
+            return c + c // 64
+        c = 56 + 40 + (10 if (w16(ram, o + 0x56) + 0x20) & 0x1E0 else 36)
+        t = (w16(ram, o + 0x5C) - 1) & 0xFFFF
+        c += 36 + (8 + 20 + 10 if t == 0 else 10 + 8 + 16 if t & 0x8000 else 20) + 18
+        if f & 0x80:
+            c += 78
+            dx = (w16(ram, 0xCB10) - w16(ram, o + 0x1F0)) & 0xFFFF
+            dy = (w16(ram, 0xCB14) - w16(ram, o + 0x1F4)) & 0xFFFF
+            a = (self.atan2(dx, dy) >> 7) & 0x1FE
+        else:
+            c += 62
+            a = w16(ram, o + 0x23C)
+        sg = lambda v: v - 0x10000 if v & 0x8000 else v
+        cs, sn = sg(w16(self.rom, 0x1B514 - 0x80 + a)), sg(w16(self.rom, 0x1B514 + a))
+        c += 88 + 4 + 16
+        for v, at, tail in ((cs, o + 0x1FC, 10), (sn, o + 0x1F8, 0)):
+            b = v << 3
+            m = s32((l32(at) + v) & 0xFFFFFFFF)
+            if b >= 0:
+                c += 8 + 24 + (10 if m < 0 else 8 + 18 + (8 + 16 + tail if b < m else 10))
+            else:
+                c += 10 + 24 + (10 if m >= 0 else 8 + 18 + (8 + 16 if b >= m else 10))
+        return c + c // 64
+
+    def shot_knock(self, ram, regs):
+        """ShotKnock's own (player_shots.c), the shot at a5"""
+        o = regs[13] & 0xFFFF
+        if ram[o + 0x22] & 0x80: c = 30 + 164 + 32
+        elif not ram[o + 0x23] & 0x40:
+            c = 58 + 16 + (26 if not (w16(ram, o + 0x5E) - 1) & 0x8000 else 8 + 16 + 84 + 24)
+        elif ram[o + 0x23] & 0x10: c = 86 + 88 + 172 + 12
+        else: c = 84 + 164 + 32
         return c + c // 64
 
     def force1_blade_draw(self, ram, regs):

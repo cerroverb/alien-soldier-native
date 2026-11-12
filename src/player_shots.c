@@ -103,17 +103,28 @@ static void become_spark(uint16_t obj)
  * (+$5E) runs, then it slows to half as another ($2AD16). */
 void ShotKnock(uint16_t obj)
 {
+    /* charged by instruction (the 68000's times, SpawnEffectA4Self and the sound charge their
+     * own), the median was 102 */
+    uint32_t c = 20 + 10;    /* bclr, bne.s taken */
     if (!take_bit((uint16_t)(obj + 0x22), 7)) {
+        c = 20 + 8 + 20;
         if (!take_bit((uint16_t)(obj + 0x23), 6)) {
+            c += 10 + 16;    /* beq.s taken, subq.w */
             wr16((uint16_t)(obj + 0x5E), (uint16_t)(rd16((uint16_t)(obj + 0x5E)) - 1));
-            if ((int16_t)rd16((uint16_t)(obj + 0x5E)) >= 0) return;
+            if ((int16_t)rd16((uint16_t)(obj + 0x5E)) >= 0) { cpu_charge_insn(c + 10 + 16); return; }
+            /* clr.b, the two halvings (move.l, asr.l #1, move.l), lea, jmp */
+            cpu_charge_insn(c + 8 + 16 + 2 * (16 + 10 + 16) + 12 + 12);
             wr8((uint16_t)(obj + 0x21), 0);
             wr32((uint16_t)(obj + 0x18), (uint32_t)((int32_t)rd32((uint16_t)(obj + 0x18)) >> 1));
             wr32((uint16_t)(obj + 0x1C), (uint32_t)((int32_t)rd32((uint16_t)(obj + 0x1C)) >> 1));
             SpawnEffectA4Self(obj, 0x02AD16);
             return;
         }
+        c += 8 + 20;
         if (take_bit((uint16_t)(obj + 0x23), 4)) {
+            /* bne.s taken, the look 24 + 8 + 12 + 12 + 16 + 16, the spark 12 + 16 + 16 + 8 + 4 +
+             * 12 + 8 + 18 + 18 + 10 + 10 + 16 + 16 + 8, the jmp */
+            cpu_charge_insn(c + 10 + 88 + 172 + 12);
             wr32((uint16_t)(obj + 0x4A), 0x01805C);
             wr16((uint16_t)(obj + 0xE), (uint16_t)(0x456C + rd16(v_shotPriority)));
             wr16((uint16_t)(obj + 8), 0xF00);
@@ -121,13 +132,17 @@ void ShotKnock(uint16_t obj)
             become_spark(obj);
             return;
         }
+        c += 8;
     }
+    /* movea.l, move.w, andi.w, the two reads, ext.l, asl.l #4, the two move.l, lea, jsr */
+    cpu_charge_insn(c + 12 + 12 + 8 + 14 + 14 + 4 + 4 + 16 + 16 + 16 + 16 + 12 + 20);
     uint16_t a = rd16(v_random) & 0x1FE;
     int32_t vy = (int16_t)rom16(SINE_TABLE - 0x80 + a), vx = (int16_t)rom16(SINE_TABLE + a);
     wr32((uint16_t)(obj + 0x1C), (uint32_t)vy << 4);
     wr32((uint16_t)(obj + 0x18), (uint32_t)vx << 4);
     reg_d2 = (uint32_t)vx << 4;
     SpawnEffectA4Self(obj, 0x02AE8A);
+    cpu_charge_insn(16 + 16);
     wr16((uint16_t)(obj + 2), 0x8C80);
 }
 
