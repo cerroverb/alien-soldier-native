@@ -395,7 +395,11 @@ void FireSword(uint16_t obj, uint16_t x, uint16_t y, uint16_t aim, uint16_t slot
 /* loc_17ED8. The shot, its place from the aim (+$9E) through `offsets` (8 x's, then 8 y's,
  * x mirrored facing right), the action's bit 2 while the gauge holds, then the weapon state's
  * firing routine (the table at $17F24 from $17F3A, states 0 and $E-$14, nothing). */
-void PlayerFire(uint16_t obj, uint32_t offsets)
+void PlayerFire(uint16_t obj, uint32_t offsets) { PlayerFireTimed(obj, offsets, 0); }
+
+/* PlayerFire with its own instructions charged when `timed` (from the jmp to it on, the caller's
+ * cost not having them) */
+void PlayerFireTimed(uint16_t obj, uint32_t offsets, int timed)
 {
     uint16_t aim = rd8(P(0x9E));
     int16_t dx = (int8_t)rom8(offsets + aim), dy = (int8_t)rom8(offsets + 8 + aim);
@@ -404,8 +408,15 @@ void PlayerFire(uint16_t obj, uint32_t offsets)
     reg_d2 = (reg_d2 & 0xFFFF0000u) | y;
     aim = rom8(0x017F3Au + aim);
     uint16_t slot = (uint16_t)(v_weaponSlots + rd16(v_weaponSlot));
+    /* jmp, moveq, move.b, the two reads, ext.w twice, btst, beq.s (neg.w), the adds, the aim's
+     * byte, movea.w, adda.w, tst.w, beq.s (bset), move.w, movea.w, adda.l, jmp (a0) */
+    uint32_t c = 12 + 4 + 12 + 14 + 14 + 4 + 4 + 16 + (bit8(P(0xE), 3) ? 8 + 4 : 10)
+        + 12 + 12 + 14 + 12 + 12 + 12 + (rd16((uint16_t)(slot + 0x10)) ? 8 + 20 : 10) + 12 + 14 + 16 + 8;
     if (rd16((uint16_t)(slot + 0x10))) set8(v_playerAction, 2);
-    switch (0x017F3Au + rom16(0x017F24u + rd16(v_weaponState))) {
+    uint32_t to = 0x017F3Au + rom16(0x017F24u + rd16(v_weaponState));
+    if (timed) cpu_charge_insn(to == SYM_FireBuster || to == SYM_FireLancer || to == SYM_FireFlame
+        || to == SYM_FireRanger || to == SYM_FireSword || to == SYM_FireForce ? c : c + 16);
+    switch (to) {
     case SYM_FireBuster: FireBuster(obj, x, y, aim, slot); return;
     case SYM_FireLancer: FireLancer(obj, x, y, aim, slot); return;
     case SYM_FireFlame: FireFlame(obj, x, y, aim, slot); return;

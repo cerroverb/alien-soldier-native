@@ -124,6 +124,7 @@ class Model:
             syms['Force1BladeDraw']: self.force1_blade_draw,
             syms['Force1Blade']: self.force1_blade,
             syms['ShotKnock']: self.shot_knock,
+            syms['PlayerStanding']: self.player_standing,
             syms['DrawChunks']: self.draw_chunks,
             syms['SpawnObjects']: self.spawn_objects,
             syms['AnimateEffect']: self.animate_effect,
@@ -889,6 +890,55 @@ class Model:
                 c += 8 + 24 + (10 if m < 0 else 8 + 18 + (8 + 16 + tail if b < m else 10))
             else:
                 c += 10 + 24 + (10 if m >= 0 else 8 + 18 + (8 + 16 if b >= m else 10))
+        return c + c // 64
+
+    def player_standing(self, ram, regs):
+        """PlayerStanding's own (player_states.c), with the looks, the dash's start and the walks
+        it runs inline (PlayerFire's to its jmp (a0)), the pad as at entry, on the floor (PlayerFloor's
+        bit 0 of +6 is not in the RAM at entry, the fall off, rare, is taken as standing)"""
+        o, sy = regs[13] & 0xFFFF, self.syms
+        b = lambda a, n: ram[a & 0xFFFF] >> n & 1
+        p69, e = ram[o + 0x69], ram[o + 0xE]
+        c = 18 + 4 + 18 + 16 + 12 + 18 + 18
+        if ram[o + 0x6A] & 0x40 and not p69 & 2 and w16(ram, sy['v_weaponCooldown']) & 0x8000:
+            return (lambda c: c + c // 64)(c + 10 + 16)
+        c += 8 + 18
+        if ram[o + 0x6A] & 0x20: return (lambda c: c + c // 64)(c + 10 + 16)
+        c += 8 + 16
+        if b(sy['v_fireFlags'] + 1, 0):
+            c += 10 + 18 + 16 + 20 + 80 + 24 + 16 + (10 if e & 8 else 32) + 16
+            return c + c // 64
+        c += 12 + 16
+        mode = w16(ram, sy['v_shotMode'])
+        def walk():
+            if not p69 & 0x10: return 116
+            if mode: return 60
+            k = 62
+            if p69 & 8: return k + 24 + (90 if e & 8 else 112)
+            k += 26
+            if not p69 & 4: return k + 100
+            return k + 28 + (102 if e & 8 else 90)
+        if not p69 & 0x10 or not mode:
+            c += (28 if p69 & 0x10 else 10) + 16
+            if p69 & 2: return (lambda c: c + c // 64)(c + 10)
+            c += 28
+            if p69 & 4: c += 10 + walk(); return c + c // 64
+            c += 28
+            if p69 & 8: c += 10 + walk(); return c + c // 64
+            c += 12
+        else:
+            c += 30
+        c += 16
+        if not p69 & 0x10:
+            c += 10 + 92
+            return c + c // 64
+        c += 22 + (74 if mode else 76)
+        c += 28 + (20 if e & 0x10 else 10) + 134
+        slot = sy['v_weaponSlots'] + w16(ram, sy['v_weaponSlot'])
+        c += 80 + (12 if e & 8 else 10) + 74 + (28 if w16(ram, slot + 0x10) else 10) + 50
+        to = 0x017F3A + w16(self.rom, 0x017F24 + w16(ram, sy['v_weaponState']))
+        if to not in [sy[n] for n in ('FireBuster', 'FireLancer', 'FireFlame', 'FireRanger', 'FireSword', 'FireForce')]:
+            c += 16
         return c + c // 64
 
     def shot_knock(self, ram, regs):

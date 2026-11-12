@@ -264,6 +264,7 @@ void DashTrailSpawn(uint16_t obj);                                   /* (loc_177
 
 /* ---- the shots fired (player_fire.c) ---- */
 void PlayerFire(uint16_t obj, uint32_t offsets);                     /* (loc_17ED8, a4) */
+void PlayerFireTimed(uint16_t obj, uint32_t offsets, int timed);     /* the same, its instructions charged when timed */
 void FireBuster(uint16_t obj, uint16_t x, uint16_t y, uint16_t aim, uint16_t slot);   /* $017F42 a5, d1.w, d2.w, d6.w, a4 */
 void BusterShotHit(uint16_t obj);                                    /* $018026 a5 */
 void FireLancer(uint16_t obj, uint16_t x, uint16_t y, uint16_t aim, uint16_t slot);   /* $0181BE a5, d1.w, d2.w, d6.w, a4 */
