@@ -10,7 +10,7 @@
 #   tools/native_sweep.sh [NAME...]     (default, attract game stage0-24 rush0-24, JOBS=3 at once)
 set -uo pipefail
 cd "$(dirname "$0")/.."
-BIN=build/aliensoldier
+BIN=${BIN:-build/aliensoldier}
 HOLD="FFA216=0200"
 JOBS=${JOBS:-3}
 mkdir -p out/sweep
