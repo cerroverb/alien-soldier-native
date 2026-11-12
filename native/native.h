@@ -54,6 +54,7 @@ void native_restart(void);
 typedef uint16_t (*native_input_fn)(int pad, int k);
 int native_net_open(const mdrt_net_options *o, const char *version, const char *setup, native_input_fn input, char *err, size_t errsize);
 int native_net_on(void);
+mdrt_net *native_net_session(void);           /* (the session the game plays in now, or NULL, the Game page) */
 int native_net_connect(void);
 void native_net_start(mdrt *m);
 void native_net_stop_at(long frame);
