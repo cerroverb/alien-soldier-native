@@ -140,11 +140,12 @@ static uint16_t ctrl_first;             /* the first word of a VDP command writt
 /* a state's, the status register, the frame count (the console's own state has it too, the one
  * a load goes by), the clock, the clock model's (the chip's busy time, the next refresh, the
  * master clocks below a cycle, the FIFO, a half-written command, a vertical blank deferred,
- * MainLoop's place in its idle pass and its time) */
+ * MainLoop's place in its idle pass, its time and its idle flag, an H-interrupt's time owed or
+ * held by the mask) */
 static int main_idx = -1;               /* MainLoop's idle pass, where it goes on after the handler's rte (main_entry) */
 static uint64_t main_back;              /* and when */
 static int main_idle;                   /* MainLoop waits, no vertical blank served since (one masked or off) */
-#define HAL_STATE (2 + 8 + 8 + 4 + 8 + 8 + 4 + 16 + 2 + 1 + 1 + 1 + 8 + 1)
+#define HAL_STATE (2 + 8 + 8 + 4 + 8 + 8 + 4 + 16 + 2 + 1 + 1 + 1 + 8 + 1 + 4 + 4)
 size_t native_hal_save(uint8_t *out)
 {
     if (out) {
@@ -166,6 +167,8 @@ size_t native_hal_save(uint8_t *out)
         memcpy(out + 63, &main_back, 8);
         uint8_t idle = (uint8_t)main_idle;
         memcpy(out + 71, &idle, 1);
+        memcpy(out + 72, &hint_debt, 4);
+        memcpy(out + 76, &hint_masked, 4);
     }
     return HAL_STATE;
 }
@@ -189,6 +192,8 @@ int native_hal_load(const uint8_t *in, size_t size)
     uint8_t idle;
     memcpy(&idle, in + 71, 1);
     main_idle = idle;
+    memcpy(&hint_debt, in + 72, 4);
+    memcpy(&hint_masked, in + 76, 4);
     fifo_idx &= 3;
     vblank_pending = pending;
     vblank_depth = 0;
