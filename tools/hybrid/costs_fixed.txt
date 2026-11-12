@@ -113,3 +113,6 @@
 08289A 0    SoundWritePan    all of it in the C by instruction (FM 6's pan through the Z80, each access at its instruction's start, the median was 90)
 082714 0    SoundFreq        all of it in the C by instruction (the 68000's times, mulu.w's by its source, the median was 116)
 0839DC 0    SoundLoadVoice   all of it in the C by instruction, in place (the 68000's times, the median was 1,358, charged before the first YM2612 write)
+035EDC 0    HoneyviperHeadArt  all of it in the C by instruction (the 68000's times, the median was 226 a pass)
+035F2C 0    HoneyviperSegmentArts all of it in the C by instruction (the 68000's times, the median was 166 a pass)
+035656 0    Honeyviper       all of it in the C by instruction (the 68000's times, the median was 124)
