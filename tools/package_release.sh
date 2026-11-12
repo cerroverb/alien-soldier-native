@@ -33,10 +33,10 @@ mkdir -p "$P"
 cp "$B/aliensoldier" "$P/"
 cp LICENSE "$P/LICENSE.txt"
 cat > "$P/README.txt" <<EOF
-aliensoldier $VERSION: Alien Soldier, rebuilt in C (https://github.com/1nputs/aliensoldier).
+aliensoldier $VERSION: Alien Soldier, rebuilt in C (https://github.com/cerroverb/alien-soldier-native).
 
 Run ./aliensoldier. The first time it asks for your ROM: Alien Soldier (J), the 2 MB retail
-cartridge; pick it in the file browser, or run ./aliensoldier --rom "/path/to/the.gen".
+cartridge; pick it in the file browser, or run ./aliensoldier --rom "/path/to/the.bin".
 It needs SDL2 (most desktops have it):
   sudo apt install libsdl2-2.0-0     (Debian, Ubuntu)
   sudo dnf install SDL2              (Fedora)
@@ -49,23 +49,24 @@ F4 held rewinds, F5 pauses, F6 held fast-forwards, F10 saves the last 20 seconds
 
 Closing the game keeps the moment as the Autosave: Esc, Load state, its first line.
 
-Online: Esc, Online play. Type your name, then host (the other joins your address; your
-router must let UDP port 7000 in, unless you share a LAN or a VPN), join, or both connect
-(each types the other's address). Both need this same version. Playing together, either of
-you can save a state; the host's Load state and Reset do it for both games at once.
+Slowdown: the game runs without the cartridge's slowdown (no lag frames). To have it, run
+./aliensoldier --slowdown on: the lag frames as the clock model has them, close to the
+cartridge's but not exact yet.
+
+Online play (Esc, Online play) is in the menu but not yet tested with this game.
 
 Settings, saves and screenshots go in the folder you run it from.
 The game's code is MIT (LICENSE.txt); Alien Soldier itself belongs to Sega and Treasure.
 EOF
 tar -C "$B/pkg" --owner=0 --group=0 -czf "$OUT/aliensoldier-$VERSION-linux-x64.tar.gz" aliensoldier
 
-# ---- Windows -------------------------------------------------------------------------------
-tools/build_windows.sh > /dev/null
-cp build/aliensoldier-windows-x64.zip "$OUT/aliensoldier-$VERSION-windows-x64.zip"
-
-# ---- macOS ---------------------------------------------------------------------------------
-tools/build_macos.sh > /dev/null
-cp build/aliensoldier-macos-universal.zip "$OUT/aliensoldier-$VERSION-macos-universal.zip"
+# ---- Windows and macOS, only with ALL_PLATFORMS=1 (Linux is the platform this project ships) --
+if [ "${ALL_PLATFORMS:-0}" = 1 ]; then
+  tools/build_windows.sh > /dev/null
+  cp build/aliensoldier-windows-x64.zip "$OUT/aliensoldier-$VERSION-windows-x64.zip"
+  tools/build_macos.sh > /dev/null
+  cp build/aliensoldier-macos-universal.zip "$OUT/aliensoldier-$VERSION-macos-universal.zip"
+fi
 
 (cd "$OUT" && sha256sum aliensoldier-* > SHA256SUMS)
 

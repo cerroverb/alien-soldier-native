@@ -358,7 +358,12 @@ void cpu_set_sr(uint16_t v)
 }
 
 /* a busy loop, the time it takes (dbf, ~10 cycles a turn) */
-void cpu_spin(uint32_t loops) { cpu_charge(loops * 10); }
+/* --slowdown off (the default), the logic's time stops at the frame's end, so the vertical blank
+ * always finds the frame's logic done and no frame lags, the game's own waits (cpu_spin) keep
+ * their time. --slowdown on, the cartridge's lag frames, as the clock model has them. */
+int native_slowdown;
+static int spinning;
+void cpu_spin(uint32_t loops) { spinning++; cpu_charge(loops * 10); spinning--; }
 
 /* a routine's 68k cycles (native/cycles.c). When they reach the frame's end the vertical blank
  * interrupt comes now, inside whatever runs (the frame's logic, it goes on after, a lag frame,
@@ -398,6 +403,10 @@ void cpu_charge(uint32_t cycles)
         charged += cycles;
         while (cycles) {
             uint32_t left = (mdrt_frame_mclks(native_m) - mdrt_now(native_m)) / 7;
+            if (!native_slowdown && !spinning && cycles >= left) {   /* (no lag, the frame's last clocks) */
+                cycles = left ? left - 1 : 0;
+                if (!cycles) break;
+            }
             charging++;
             int end = mdrt_charge(native_m, cycles);
             charging--;
