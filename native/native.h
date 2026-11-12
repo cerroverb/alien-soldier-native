@@ -26,6 +26,7 @@ void native_load_now(void);
 /* the HAL from power on (hal_native.c), the frames are the console's (mdrt_frame_count) */
 void native_hal_start(mdrt *m);
 long native_frames(void);
+extern int native_slowdown;                /* --slowdown on, the cartridge's lag frames (hal_native.c) */
 long native_handshakes(void);           /* (the session's, a state does not set it back) */
 /* the HAL's part of a state (its clock and frame count), written to out (NULL, only the size) */
 size_t native_hal_save(uint8_t *out);

@@ -26,7 +26,7 @@ one() {
     *) echo "$name: no such run"; return 1 ;;
   esac
   [ -z "$script" ] || [ -f "$script" ] || { echo "$name: no $script (tools/hybrid/evidence_all.sh)"; return 1; }
-  ALIENSOLDIER_TRACE=1 timeout --signal=KILL $((frames / 60 + 600)) "$BIN" --headless --frames "$frames" \
+  ALIENSOLDIER_TRACE=1 timeout --signal=KILL $((frames / 60 + 600)) "$BIN" --headless --slowdown "${SLOWDOWN:-on}" --frames "$frames" \
       ${script:+--input "$script"} ${script:+--hold "$HOLD"} ${pick:+--hold-if "$pick"} > "out/sweep/$name.out" 2> "out/sweep/$name.log"
   echo "$?" > "out/sweep/$name.status"
 }

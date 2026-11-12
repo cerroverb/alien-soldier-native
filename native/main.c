@@ -1,6 +1,6 @@
 /* The native game's entry, a window (pulseman's SDL2 platform), or headless with pictures.
  *
- *   aliensoldier [--rom FILE] [--headless] [--frames N] [--shot FILE.ppm] [--shots DIR --every N]
+ *   aliensoldier [--rom FILE] [--headless] [--slowdown on|off] [--frames N] [--shot FILE.ppm] [--shots DIR --every N]
  *           [--input FILE] (both pads from a script, as tools/oracle/script.py's, pad 1's RESET the
  *           host's reset)
  *           [--sound FILE.sndtrace] (headless, the runtime's sound trace, as the oracle's)
@@ -29,7 +29,7 @@
 #include "z80.h"
 
 #ifndef ALIENSOLDIER_VERSION
-#define ALIENSOLDIER_VERSION "0.1.0"
+#define ALIENSOLDIER_VERSION "0.1.0-pre1"
 #endif
 /* netplay's options (mdrt_net_parse) as aliensoldier takes them, two players, one at each machine (not
  * pulseman's --here and --players) */
@@ -413,6 +413,12 @@ int main(int argc, char **argv)
         if (!strcmp(argv[i], "--version")) { printf("aliensoldier %s (aliensoldier: Alien Soldier, rebuilt in C)\n", ALIENSOLDIER_VERSION); return 0; }
         else if (!strcmp(argv[i], "--rom") && i + 1 < argc) rom = rom_given = argv[++i];
         else if (!strcmp(argv[i], "--headless")) headless = 1;
+        else if (!strcmp(argv[i], "--slowdown") && i + 1 < argc) {
+            const char *v = argv[++i];
+            if (!strcmp(v, "on")) native_slowdown = 1;
+            else if (!strcmp(v, "off")) native_slowdown = 0;
+            else { fprintf(stderr, "--slowdown on or off\n"); return 1; }
+        }
         else if (!strcmp(argv[i], "--frames") && i + 1 < argc) stop_after = atol(argv[++i]);
         else if (!strcmp(argv[i], "--shot") && i + 1 < argc) shot_path = argv[++i];
         else if (!strcmp(argv[i], "--shots") && i + 1 < argc) shots_dir = argv[++i];
@@ -443,7 +449,7 @@ int main(int argc, char **argv)
         else if (!strcmp(argv[i], "--poke") && i + 1 < argc) { add_setup(setup, sizeof setup, argv[i], argv[i + 1]); if (!read_pokes(argv[++i])) { fprintf(stderr, "bad --poke\n"); return 2; } }
         else if ((net = mdrt_net_parse(&netopt, argc, argv, &i, err, sizeof err)) < 0) { fprintf(stderr, "%s\n", err); return 2; }
         else if (!net) {
-            fprintf(stderr, "usage: %s [--version] [--rom FILE] [--headless] [--frames N] [--shot FILE.ppm] [--shots DIR --every N] [--scale N] [--input FILE] [--sound FILE.sndtrace] [--golden FILE] [--fm-core nuked|ymfm] [--save-state FRAME:FILE] [--load-state FILE] [--load-at FRAME:FILE] [--net-load FRAME:FILE] [--net-save FRAME:FILE] [--requests FILE --state FILE] [--hold ADDR=VAL,...] [--hold-if WADDR=WVAL:ADDR=VAL,...] [--poke FRAME:ADDR=VAL,...;...] %s\n", argv[0], ALIENSOLDIER_NET_USAGE);
+            fprintf(stderr, "usage: %s [--version] [--rom FILE] [--headless] [--slowdown on|off] [--frames N] [--shot FILE.ppm] [--shots DIR --every N] [--scale N] [--input FILE] [--sound FILE.sndtrace] [--golden FILE] [--fm-core nuked|ymfm] [--save-state FRAME:FILE] [--load-state FILE] [--load-at FRAME:FILE] [--net-load FRAME:FILE] [--net-save FRAME:FILE] [--requests FILE --state FILE] [--hold ADDR=VAL,...] [--hold-if WADDR=WVAL:ADDR=VAL,...] [--poke FRAME:ADDR=VAL,...;...] %s\n", argv[0], ALIENSOLDIER_NET_USAGE);
             return 2;
         }
     }

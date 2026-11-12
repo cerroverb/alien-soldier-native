@@ -79,7 +79,7 @@ def inputs(golden_dir):
 
 def run(name, frames, opts, out, input_dir, extra=()):
     """aliensoldier headless into out, returns (name, error or None, the frame a state was saved at)"""
-    args = [GAME, '--frames', str(frames), '--golden', out, *extra]
+    args = [GAME, '--slowdown', 'on', '--frames', str(frames), '--golden', out, *extra]   # (the runs were recorded with the lag frames)
     for k, o in enumerate(opts):
         args.append(os.path.join(input_dir, o) if k and opts[k - 1] == '--input' else o)
     try:
