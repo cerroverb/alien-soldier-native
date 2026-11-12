@@ -1530,6 +1530,7 @@ void Force1BladeSpawn(void)
  * turns 8 a frame to $140 (to $100 the other way without the flags' bit 0, never run). */
 static void blade_held(uint16_t obj)
 {
+    cpu_charge_insn(8 + 20 + 16 + 16 + 20 + 20 + 20 + 18);    /* to the bsr.w */
     setw(obj, 0x54, rd16(FORM + 0x54));
     setw(obj, 0x48, 0xD160);
     setw(obj, 0x4A, 0xD160);
@@ -1538,19 +1539,23 @@ static void blade_held(uint16_t obj)
     setw(obj, 0x56, rd16(FORM + 0x536));
     Force1BladeDraw(obj, (uint16_t)seven_d3);
     uint16_t d5 = 8, d6 = 0x1F8;
+    /* moveq, move.w, btst, the cmpi and its beq.w, the six turns 104, rts */
     if (!bit8(BLADE_FLAGS, 0)) {    /* never ran */
-        if (w(obj, 0xB6) == 0x100) return;
+        if (w(obj, 0xB6) == 0x100) { cpu_charge_insn(36 + 16 + 10 + 16); return; }
+        cpu_charge_insn(36 + 16 + 12 + 104 + 16);
         setw(obj, 0xB6, (uint16_t)((w(obj, 0xB6) - d5) & d6));
         setw(obj, 0x116, w(obj, 0xB6));
         setw(obj, 0x176, (uint16_t)((w(obj, 0x176) + d5) & d6));
         setw(obj, 0x1D6, w(obj, 0x176));
         return;
     }
-    if (w(obj, 0xB6) == 0x140) return;
+    if (w(obj, 0xB6) == 0x140) { cpu_charge_insn(38 + 16 + 10 + 16); return; }
     setw(obj, 0xB6, (uint16_t)((w(obj, 0xB6) + d5) & d6));
     setw(obj, 0x116, w(obj, 0xB6));
     setw(obj, 0x176, (uint16_t)((w(obj, 0x176) - d5) & d6));
     setw(obj, 0x1D6, w(obj, 0x176));
+    /* the second cmpi #$140 and its bne.w (to the rts at $0568E2 when taken) */
+    cpu_charge_insn(38 + 16 + 12 + 104 + 16 + (w(obj, 0xB6) == 0x140 ? 12 : 10) + 16);
 }
 
 /* $05671A. Type $47C, the blade (d3 the body's facing as its frame left it), with the flags'
@@ -1563,10 +1568,13 @@ static void blade_held(uint16_t obj)
  * component. */
 void Force1Blade(uint16_t obj)
 {
+    /* charged by instruction (the 68000's times, Force1BladeDraw, Force1BladeAim and the sound
+     * charge their own), the median was 282 */
     if (bit8(BLADE_FLAGS, 1)) {
         int thrown = bit8(BLADE_FLAGS, 4);
         clr8(BLADE_FLAGS, 4);
         if (!thrown) {
+            cpu_charge_insn(16 + 12 + 20 + 10);
             blade_held(obj);
             return;
         }
@@ -1583,12 +1591,15 @@ void Force1Blade(uint16_t obj)
             setw(obj, 0x23C, 0x100);
         }
         wr32(O(obj, 0x1F8), d0);
+        /* to the tst.w 196, bne.s (or neg.l and the move.w), move.l, bra.w Force1BladeDraw */
+        cpu_charge_insn(196 + (w(obj, 0x54) ? 10 : 8 + 6 + 16) + 16 + 10);
         Force1BladeDraw(obj, (uint16_t)seven_d3);
         return;
     }
     int back = bit8(BLADE_FLAGS, 5);
     clr8(BLADE_FLAGS, 5);
     if (back) {
+        cpu_charge_insn(16 + 10 + 20 + 8 + 20 + 16 + 16 + 16 + 10);
         set8(BLADE_FLAGS, 1);
         setw(obj, 0x1E2, 0);
         wr8(O(obj, 0x201), 0x80);
@@ -1598,38 +1609,67 @@ void Force1Blade(uint16_t obj)
     }
     uint16_t d1 = (uint16_t)((w(obj, 0x56) + 0x20) & 0x1E0);
     setw(obj, 0x56, d1);
-    if (!d1) QueueSoundUnless2(0xC6);
+    cpu_charge_insn(16 + 10 + 20 + 10 + 12 + 8 + 8 + 12);
+    if (!d1) {
+        cpu_charge_insn(8 + 8 + 20);
+        QueueSoundUnless2(0xC6);
+    } else {
+        cpu_charge_insn(10);
+    }
     d1 = 0x100;
     setw(obj, 0x236, d1);
     addw(O(obj, 0x5C), -1);
+    /* move.w, move.w, subq.w, bne.s, bset and bra.s, or bpl.s (and the move.w), bsr.w */
     if (!w(obj, 0x5C)) {    /* never ran */
+        cpu_charge_insn(36 + 8 + 20 + 10 + 18);
         set8(O(obj, 0x21), 6);
     } else if ((int16_t)w(obj, 0x5C) < 0) {
+        cpu_charge_insn(36 + 10 + 8 + 16 + 18);
         setw(obj, 0x5C, 0xFFFF);
+    } else {
+        cpu_charge_insn(36 + 10 + 10 + 18);
     }
     Force1BladeDraw(obj, (uint16_t)seven_d3);
     d1 = (uint16_t)(rd16(v_camX) + w(obj, 0x10));
     uint16_t d2 = w(obj, 0x23C);
     d2_w(d2);
-    if (bit8(BLADE_FLAGS, 7)) d2 = Force1BladeAim(obj);
+    if (bit8(BLADE_FLAGS, 7)) {
+        cpu_charge_insn(52 + 8 + 18);
+        d2 = Force1BladeAim(obj);
+    } else {
+        cpu_charge_insn(52 + 10);
+    }
     int32_t d0 = cosine(d2), dy = sine(d2);
     int32_t d2l = d0 << 3, d3 = dy << 3;
     reg_d2 = (uint32_t)d2l;
     seven_d3 = (uint32_t)d3;
+    /* lea, the two reads, four ext.l and move.l, the two asl.l #3, tst.l, 88, then each speed's
+     * bmi.s, add.l, its sign's branch, cmp.l and the bound's branch (and the move.l) */
+    uint32_t c = 88;
     if (d2l >= 0) {
         addl(O(obj, 0x1FC), (uint32_t)d0);
-        if ((int32_t)rd32(O(obj, 0x1FC)) >= 0 && d2l < (int32_t)rd32(O(obj, 0x1FC))) wr32(O(obj, 0x1FC), (uint32_t)d2l);
+        if ((int32_t)rd32(O(obj, 0x1FC)) < 0) c += 8 + 24 + 10;
+        else if (d2l < (int32_t)rd32(O(obj, 0x1FC))) { c += 8 + 24 + 8 + 18 + 8 + 16 + 10; wr32(O(obj, 0x1FC), (uint32_t)d2l); }
+        else c += 8 + 24 + 8 + 18 + 10;
     } else {
         addl(O(obj, 0x1FC), (uint32_t)d0);
-        if ((int32_t)rd32(O(obj, 0x1FC)) < 0 && d2l >= (int32_t)rd32(O(obj, 0x1FC))) wr32(O(obj, 0x1FC), (uint32_t)d2l);
+        if ((int32_t)rd32(O(obj, 0x1FC)) >= 0) c += 10 + 24 + 10;
+        else if (d2l >= (int32_t)rd32(O(obj, 0x1FC))) { c += 10 + 24 + 8 + 18 + 8 + 16; wr32(O(obj, 0x1FC), (uint32_t)d2l); }
+        else c += 10 + 24 + 8 + 18 + 10;
     }
+    c += 4 + 16;    /* tst.l d3, the rts */
     if (d3 >= 0) {
         addl(O(obj, 0x1F8), (uint32_t)dy);
-        if ((int32_t)rd32(O(obj, 0x1F8)) >= 0 && d3 < (int32_t)rd32(O(obj, 0x1F8))) wr32(O(obj, 0x1F8), (uint32_t)d3);
+        if ((int32_t)rd32(O(obj, 0x1F8)) < 0) c += 8 + 24 + 10;
+        else if (d3 < (int32_t)rd32(O(obj, 0x1F8))) { c += 8 + 24 + 8 + 18 + 8 + 16; wr32(O(obj, 0x1F8), (uint32_t)d3); }
+        else c += 8 + 24 + 8 + 18 + 10;
     } else {
         addl(O(obj, 0x1F8), (uint32_t)dy);
-        if ((int32_t)rd32(O(obj, 0x1F8)) < 0 && d3 >= (int32_t)rd32(O(obj, 0x1F8))) wr32(O(obj, 0x1F8), (uint32_t)d3);
+        if ((int32_t)rd32(O(obj, 0x1F8)) >= 0) c += 10 + 24 + 10;
+        else if (d3 >= (int32_t)rd32(O(obj, 0x1F8))) { c += 10 + 24 + 8 + 18 + 8 + 16; wr32(O(obj, 0x1F8), (uint32_t)d3); }
+        else c += 10 + 24 + 8 + 18 + 10;
     }
+    cpu_charge_insn(c);
 }
 
 /* $056924. The blade's six parts on screen, mirrored by d3. */

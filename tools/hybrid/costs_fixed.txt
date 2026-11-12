@@ -116,3 +116,5 @@
 035EDC 0    HoneyviperHeadArt  all of it in the C by instruction (the 68000's times, the median was 226 a pass)
 035F2C 0    HoneyviperSegmentArts all of it in the C by instruction (the 68000's times, the median was 166 a pass)
 035656 0    Honeyviper       all of it in the C by instruction (the 68000's times, the median was 124)
+05671A 0    Force1Blade      all of it in the C by instruction (the 68000's times, the median was 282)
+01898E 0    ShotKnock        all of it in the C by instruction (the 68000's times, the median was 102)
