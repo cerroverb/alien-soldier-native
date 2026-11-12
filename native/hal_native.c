@@ -89,8 +89,27 @@ static void z80_trace(uint64_t t, uint16_t pc)
     fwrite(rec, 4, 3, z80t);
 }
 
+/* ALIENSOLDIER_BUSTRACE=PATH:FIRST:LAST, the 68k's accesses to the Z80's bus and the YM2612,
+ * three uint32 each (frame, master clocks on the oracle's grid, the oracle's capture code, $80
+ * a read, $40 a write, with the address), for a comparison with the oracle's VBlank records */
+static FILE *bust;
+static long bust_first, bust_last;
+static void bus_log(uint32_t code)
+{
+    if (!bust) return;
+    long f = native_frames();
+    if (f < bust_first || f > bust_last) return;
+    uint32_t rec[3] = { (uint32_t)f, (uint32_t)(now() + 788), code };
+    fwrite(rec, 4, 3, bust);
+}
+
 void native_hal_start(mdrt *m)
 {
+    const char *bt = getenv("ALIENSOLDIER_BUSTRACE");
+    if (bt) {
+        char path[512];
+        if (sscanf(bt, "%511[^:]:%ld:%ld", path, &bust_first, &bust_last) == 3) bust = fopen(path, "wb");
+    }
     const char *zt = getenv("ALIENSOLDIER_Z80TRACE");
     if (zt) {
         char path[512];
@@ -241,6 +260,7 @@ uint8_t ym_read8(uint16_t off)
 {
     (void)off;
     z80_now();                                            /* (the Z80's DAC writes keep the chip busy too, one flag for both) */
+    bus_log(0x80A04000u | off);
     uint64_t t = frame_base + mdrt_now(native_m);
     if (zp.ym_free > ym_busy_until) ym_busy_until = zp.ym_free;
     /* the poll loop's passes while busy, tst.b (a0) 8 with the Z80 bus's 1, bmi.s taken 10 (19
@@ -251,6 +271,7 @@ uint8_t ym_read8(uint16_t off)
 void ym_write8(uint16_t off, uint8_t v)
 {
     z80_now();
+    bus_log(0x40A04000u | off);
     mdrt_ym_write(native_m, now(), off & 3, v);
     if (off & 1) {
         uint64_t at = (uint64_t)mdrt_now(native_m) + 788;   /* (the oracle's grid, from its frame's start, 788 before the vertical interrupt) */
@@ -259,17 +280,17 @@ void ym_write8(uint16_t off, uint8_t v)
     }
 }
 
-uint8_t z80_ram_read8(uint16_t off) { z80_now(); return z80_mem[off & 0x1FFF]; }
-void z80_ram_write8(uint16_t off, uint8_t v) { z80_now(); z80_mem[off & 0x1FFF] = v; }
+uint8_t z80_ram_read8(uint16_t off) { z80_now(); bus_log(0x80A00000u | (off & 0x1FFF)); return z80_mem[off & 0x1FFF]; }
+void z80_ram_write8(uint16_t off, uint8_t v) { z80_now(); bus_log(0x40A00000u | (off & 0x1FFF)); z80_mem[off & 0x1FFF] = v; }
 void z80_ram_write32(uint16_t off, uint32_t v)
 {
     z80_now();
     for (int i = 0; i < 4; i++) z80_mem[(off + i) & 0x1FFF] = (uint8_t)(v >> (24 - 8 * i));
 }
-void z80_busreq(uint16_t v) { z80_now(); z80_player_busreq(v); }
-uint8_t z80_busack(void) { z80_now(); return zp.bus_taken ? 0 : 1; }    /* granted at once */
-uint8_t z80_busreq_bset(void) { z80_now(); z80_player_busreq(0x100); return 0; }   /* granted at once */
-uint8_t z80_busreq_bclr(void) { z80_now(); z80_player_busreq(0); return 1; }
+void z80_busreq(uint16_t v) { z80_now(); bus_log(0x40A11100u); z80_player_busreq(v); }
+uint8_t z80_busack(void) { z80_now(); bus_log(0x80A11100u); return zp.bus_taken ? 0 : 1; }    /* granted at once */
+uint8_t z80_busreq_bset(void) { z80_now(); bus_log(0x80A11100u); bus_log(0x40A11100u); z80_player_busreq(0x100); return 0; }   /* granted at once */
+uint8_t z80_busreq_bclr(void) { z80_now(); bus_log(0x80A11100u); bus_log(0x40A11100u); z80_player_busreq(0); return 1; }
 void z80_reset(uint16_t v)
 {
     z80_now();
@@ -418,6 +439,27 @@ static void vblank_interrupt(void)
     mdrt_vblank_end(native_m);
 }
 
+/* MainLoop's pass with no job, move.w #$2300,sr 16, jsr RunJobs 20, move.w (v_jobKind).w,d0 12,
+ * beq.w 10 (taken), rts 16, bra.s 10. The oracle's core runs instructions while its clock is under
+ * the interrupt's (788 into its frame, the native frame's start), so the one that crosses it ends,
+ * and the interrupt is taken there (system.c, m68k_run(vint_cycle), then m68k_set_irq(6), served
+ * by the next run's m68ki_check_interrupts), the exception 50-59 cycles by the clock
+ * (m68kcpu.h m68ki_cycle_interrupts[(cycles / 7) % 10]). After the handler's rte the pass goes
+ * on from the instruction after it, main_idx, from main_back. */
+static const uint8_t main_pass[6] = { 16, 20, 12, 10, 16, 10 };
+static int main_idx = -1, main_next, main_idle;
+static uint64_t main_back;
+static uint32_t main_entry(void)
+{
+    static const uint8_t exc[10] = { 50, 59, 58, 57, 56, 55, 54, 53, 52, 51 };
+    uint64_t t = main_back;
+    int i = main_idx;
+    while (t < frame_base) { t += 7u * main_pass[i]; i = (i + 1) % 6; }
+    main_next = i;
+    uint32_t e = (uint32_t)(t - frame_base);              /* the crossing instruction's end, after the interrupt */
+    return e + 7u * exc[((e + 788) / 7) % 10];
+}
+
 /* the vertical blank interrupt itself */
 static void vblank_serve(void)
 {
@@ -426,11 +468,21 @@ static void vblank_serve(void)
     if (trace && !rd8(v_frameReady)) fprintf(stderr, "frame %ld: lag (the logic runs %u cycles into this frame)\n", native_frames(), (unsigned)overrun);
     if (trace && getenv("ALIENSOLDIER_TRACE_CYCLES")) fprintf(stderr, "frame %ld: vblank at %u sr %04X divider %04X ready %d\n", native_frames(), (unsigned)mdrt_now(native_m), sr, rd16(v_frameDivider), rd8(v_frameReady));
     native_ram_dump(native_frames());
-    /* the interrupt's entry, the oracle enters the handler 1,190-1,265 master clocks into the
-     * frame (its wait loop's two phases), the interrupt at 788, the exception (50-59 cycles) and
-     * the interrupted instruction's rest, 440 the mean */
-    cpu_charge_mclk(440);
+    int idle = main_idle;
+    main_idle = 0;
+    if (vblank_depth == 1 && idle && main_idx >= 0 && main_back < frame_base) cpu_charge_mclk(main_entry());
+    else {
+        /* the interrupt's entry otherwise (a job or the logic interrupted), the oracle enters the
+         * handler 1,190-1,265 master clocks into the frame, the interrupt at 788, the exception
+         * (50-59 cycles) and the interrupted instruction's rest, 440 the mean */
+        cpu_charge_mclk(440);
+        main_idx = -1;
+    }
     VBlank();
+    if (vblank_depth == 1 && idle) {                      /* back into MainLoop's pass, with no job, it idles to the next */
+        main_back = frame_base + now();
+        if (!rd16(v_jobKind)) main_idx = main_next; else main_idx = -1;
+    }
 }
 
 /* MainLoop's wait for the frame's end */
@@ -448,5 +500,7 @@ void hal_wait_vblank(void)
 void hal_wait_vblank_main(void)
 {
     at_main = 1;
+    main_idle = 1;
+    if (main_idx < 0) { main_back = frame_base + now(); main_idx = 5; }   /* (RunJobs's rts just made, the bra.s next) */
     hal_wait_vblank();
 }
