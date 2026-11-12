@@ -65,13 +65,16 @@ void HoneyviperRun(uint16_t obj)
  * (plane B half). */
 void Honeyviper(uint16_t obj)
 {
+    /* charged by instruction (the 68000's times, the callee's time its own), the median was 124 */
     wr16(O(obj, 0x52), 0);
+    cpu_charge_insn(16 + 18);
     HoneyviperRun(obj);
-    if (!rd16(obj)) return;
+    if (!rd16(obj)) { cpu_charge_insn(8 + 10 + 16); return; }
     set8(O(rd16(O(obj, 0x48)), 2), 0);
     uint16_t shake = rd16(O(obj, 0x52));
-    if (!shake) return;
-    if ((int16_t)(shake - rd16(v_shakeLevelA)) < 0) return;
+    if (!shake) { cpu_charge_insn(8 + 8 + 12 + 20 + 12 + 10 + 16); return; }
+    if ((int16_t)(shake - rd16(v_shakeLevelA)) < 0) { cpu_charge_insn(8 + 8 + 12 + 20 + 12 + 8 + 12 + 10 + 16); return; }
+    cpu_charge_insn(8 + 8 + 12 + 20 + 12 + 8 + 12 + 8 + 12 + 8 + 12 + 16);
     wr16(v_shakeLevelA, shake);
     wr16(v_shakeLevelB, (uint16_t)((int16_t)shake >> 1));
 }
@@ -215,17 +218,23 @@ void HoneyviperLowest(uint16_t obj)
  * the lower half, bit 3 for the left half. -> a0 (the object after) */
 uint16_t HoneyviperHeadArt(uint16_t obj, uint16_t o, uint32_t arts, uint16_t n)
 {
-    /* (its loop branches back to its entry, its cost, 226, is a pass's, the rest charged here) */
+    /* charged by instruction (the 68000's times, asr.w #4 14), the median was 226 a pass */
+    uint32_t c = 0;
     for (uint16_t k = 0; k <= n; k++) {
-        if (k) cpu_charge(226);
         uint16_t a = (uint16_t)(rd16(O(o, 0x56)) + rd16(O(obj, 0x5A))) & 0x1FE;
+        c += 12 + 12 + 8 + 20 + 8;
         set8(O(o, 0xE), 4);
-        if ((int16_t)(a - 0x100) >= 0) clr8(O(o, 0xE), 4);
+        if ((int16_t)(a - 0x100) >= 0) { c += 8 + 20; clr8(O(o, 0xE), 4); } else c += 10;
+        c += 20 + 8;
         set8(O(o, 0xE), 3);
-        if ((int16_t)(a - 0x180) < 0 && (int16_t)(a - 0x80) >= 0) clr8(O(o, 0xE), 3);
+        if ((int16_t)(a - 0x180) >= 0) c += 10;
+        else if ((int16_t)(a - 0x80) < 0) c += 8 + 8 + 10;
+        else { c += 8 + 8 + 8 + 20; clr8(O(o, 0xE), 3); }
+        c += 8 + 8 + 14 + 30 + 8 + (k < n ? 10 : 14 + 16);
         wr32(O(o, 8), rom32(arts + (uint16_t)(((a + 0x20) & 0xC0) >> 4)));
         o = O(o, 0x60);
     }
+    cpu_charge_insn(c);
     return o;
 }
 
@@ -233,15 +242,20 @@ uint16_t HoneyviperHeadArt(uint16_t obj, uint16_t o, uint32_t arts, uint16_t n)
  * -> a0 */
 uint16_t HoneyviperSegmentArts(uint16_t obj, uint16_t o, uint32_t arts, uint16_t n)
 {
-    /* (its loop branches back to its entry, its cost, 166, is a pass's, the rest charged here) */
+    /* charged by instruction (the 68000's times, asr.w #3 12), the median was 166 a pass */
+    uint32_t c = 0;
     for (uint16_t k = 0; k <= n; k++) {
-        if (k) cpu_charge(166);
         uint16_t a = (uint16_t)(rd16(O(o, 0x56)) + rd16(O(obj, 0x5A))) & 0x1FE;
+        c += 12 + 12 + 8 + 20 + 8;
         set8(O(o, 0xE), 3);
-        if ((int16_t)(a - 0x180) < 0 && (int16_t)(a - 0x80) >= 0) clr8(O(o, 0xE), 3);
+        if ((int16_t)(a - 0x180) >= 0) c += 10;
+        else if ((int16_t)(a - 0x80) < 0) c += 8 + 8 + 10;
+        else { c += 8 + 8 + 8 + 20; clr8(O(o, 0xE), 3); }
+        c += 8 + 8 + 12 + 30 + 8 + (k < n ? 10 : 14 + 16);
         wr32(O(o, 8), rom32(arts + (uint16_t)(((a + 0x10) & 0x1E0) >> 3)));
         o = O(o, 0x60);
     }
+    cpu_charge_insn(c);
     return o;
 }
 

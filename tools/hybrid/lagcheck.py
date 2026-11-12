@@ -114,6 +114,9 @@ class Model:
             syms['SoundWritePan']: lambda ram, regs: (lambda t: (lambda c: c + c // 64)(38 if ram[t] & 4 else 88 if ram[t + 1] != 6 else 74 + 34 + 52 + 17 + 12 + 25 + 40 + 10 + 16))(regs[13] & 0xFFFF),
             syms['TintColour']: self.tint_colour,
             syms['SoundFreq']: self.sound_freq,
+            syms['HoneyviperHeadArt']: lambda ram, regs: self.viper_art(ram, regs, True),
+            syms['HoneyviperSegmentArts']: lambda ram, regs: self.viper_art(ram, regs, False),
+            syms['Honeyviper']: lambda ram, regs: 170 + 170 // 64,    # (the path with a shake taken, HoneyviperRun's outcome is not in the RAM at entry)
             syms['SoundLoadVoice']: self.load_voice,
             syms['TintColours']: lambda ram, regs: (lambda c: c + c // 64)(34 + 44 * ((regs[5] & 0xFFFF) + 1) + 4 + 16),
             syms['SoundPanStep']: lambda ram, regs: 22 if ram[regs[13] & 0xFFFF] & 2 else 58,
@@ -839,6 +842,21 @@ class Model:
         place -= (place - (place // 65)) // 64 if False else 0
         c = 4 + 12 + 92 + 6 * 74 + 4 + 16 + 68 + 4
         return place - (76 + (76 // 64)) + c + c // 64
+
+    @staticmethod
+    def viper_art(ram, regs, head):
+        """a pass of HoneyviperHeadArt or HoneyviperSegmentArts (enemies_honeyviper.c), the part at
+        a0, the head at a5, d7 the passes left"""
+        o, obj = regs[8] & 0xFFFF, regs[13] & 0xFFFF
+        a = (w16(ram, o + 0x56) + w16(ram, obj + 0x5A)) & 0x1FE
+        sa = a - 0x10000 if a & 0x8000 else a
+        c = 60
+        if head:
+            c += 28 if sa >= 0x100 else 10
+            c += 28
+        c += 10 if sa >= 0x180 else 26 if sa < 0x80 else 44
+        c += 8 + 8 + (14 if head else 12) + 30 + 8 + (10 if regs[7] & 0xFFFF else 14 + 16)
+        return c + c // 64
 
     def sound_freq(self, ram, regs):
         """the 68000's instruction times of SoundFreq (sound.c), the track at a5 (to the note off's
