@@ -86,7 +86,7 @@ uint32_t WalkFireStepFast(uint16_t obj, uint16_t *dy)
 /* loc_17274 (table $172BC), loc_1727A (table $172F8). The aimed look, the arms by the aim
  * (+$9E, the table's 5 lists, picked through $176E2, or $176F2 upside down) moved by the
  * frame's offsets (from the table's +$14, 4 a list), with the parts given, then the shot. */
-void LookFireAimed(uint16_t obj, uint32_t table, uint32_t offsets, uint8_t dx, uint8_t dy, uint32_t parts)
+static void look_fire_aimed(uint16_t obj, uint32_t table, uint32_t offsets, uint8_t dx, uint8_t dy, uint32_t parts, int timed)
 {
     uint32_t pick = bit8(P(0xE), 4) ? 0x0176F2u : 0x0176E2u;
     uint16_t i = rom16(pick + 2 * rd8(P(0x9E)));
@@ -94,8 +94,16 @@ void LookFireAimed(uint16_t obj, uint32_t table, uint32_t offsets, uint8_t dx, u
     i = (uint16_t)(i * 2 + (rd16(v_gameFrames) & 6));
     dy = (uint8_t)(dy + rom8(table + 0x14 + i));
     dx = (uint8_t)(dx + rom8(table + 0x15 + i));
+    /* from loc_1727A, lea, nop, btst, beq.s (lea, nop), moveq, move.b, asl.w #1, the list's
+     * word and long, asl.w #1, move.w, andi.w, add.w, the two offsets, bsr.w */
+    if (timed) cpu_charge_insn(8 + 4 + 16 + (bit8(P(0xE), 4) ? 8 + 8 + 4 : 10) + 134);
     sprites(obj, dx, dy, arms, parts);
-    PlayerFire(obj, offsets);
+    PlayerFireTimed(obj, offsets, timed);
+}
+
+void LookFireAimed(uint16_t obj, uint32_t table, uint32_t offsets, uint8_t dx, uint8_t dy, uint32_t parts)
+{
+    look_fire_aimed(obj, table, offsets, dx, dy, parts, 0);
 }
 
 /* $016FCC. Walking backwards and firing on a ceiling, the step, the aim from $198F2. */
@@ -125,8 +133,15 @@ void LookFireStandingCeiling(uint16_t obj)
 /* loc_17086. Standing and firing. */
 void LookFireStanding(uint16_t obj)
 {
-    if (rd16(v_shotMode)) LookFireAimed(obj, 0x0172F8, 0x0198B2, 0, 0, 0x0E8942);
-    else LookFireAimed(obj, 0x0172BC, 0x0198D2, 0xFF, 4, 0x0E8992);
+    /* charged by instruction (PlayerStanding's own time on the oracle, its only caller)
+     * tst.w, beq.s, the lea, moveq's, movea.l and bra.w (and loc_17274's lea, nop) */
+    if (rd16(v_shotMode)) {
+        cpu_charge_insn(12 + 8 + 12 + 4 + 4 + 8 + 4 + 12 + 10);
+        look_fire_aimed(obj, 0x0172F8, 0x0198B2, 0, 0, 0x0E8942, 1);
+    } else {
+        cpu_charge_insn(12 + 10 + 12 + 4 + 4 + 12 + 10 + 8 + 4);
+        look_fire_aimed(obj, 0x0172BC, 0x0198D2, 0xFF, 4, 0x0E8992, 1);
+    }
 }
 
 /* loc_17132. Still, fire held, on a ceiling. */

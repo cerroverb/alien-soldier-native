@@ -113,6 +113,19 @@ static void walk_dir(uint16_t obj)
     else walk_start(obj);
 }
 
+/* walk_from_stand's instructions (to its rts, or the bra.w to PlayerFaceAim), walk_start 90,
+ * walk_fire_start 80, stand_still 90 */
+static uint32_t walk_from_stand_cycles(uint16_t obj)
+{
+    if (!bit8(P(0x69), 4)) return 16 + 10 + 90;
+    if (rd16(v_shotMode)) return 16 + 8 + 12 + 8 + 16;
+    uint32_t c = 16 + 8 + 12 + 10 + 16;
+    if (bit8(P(0x69), 3)) return c + 8 + 16 + (bit8(P(0xE), 3) ? 10 + 80 : 12 + 10 + 90);
+    c += 10 + 16;
+    if (!bit8(P(0x69), 2)) return c + 10 + 90;
+    return c + 12 + 16 + (bit8(P(0xE), 3) ? 12 + 90 : 10 + 80);
+}
+
 /* loc_1564C, from standing, with fire held in the held mode nothing changes */
 static void walk_from_stand(uint16_t obj)
 {
@@ -347,10 +360,12 @@ void PlayerDashShield(uint16_t obj)
 
 /* loc_15286, the dash's start on the floor (state $3A), the shield, the shots cleared, +$48 -4,
  * +$4A 10 frames, speed x 2 backwards */
-static void dash_start(uint16_t obj)
+static void dash_start_timed(uint16_t obj, int timed)
 {
+    if (timed) cpu_charge_insn(18);
     PlayerDashShield(obj);
     wr8(v_padMask, 0x7F);
+    if (timed) cpu_charge_insn(16 + 20);
     ClearShots16();
     wr16(P(4), 0x3A);
     wr16(P(0x48), 0xFFFC);
@@ -358,8 +373,12 @@ static void dash_start(uint16_t obj)
     wr16(P(0xC), 0xFFFF);
     wr16(P(0x5C), 4);
     wr32(P(0x18), 0xFFFE0000u);
+    /* the five move.w, move.l, btst, bne.s (neg.l), rts */
+    if (timed) cpu_charge_insn(80 + 24 + 16 + (bit8(P(0xE), 3) ? 10 : 8 + 24) + 16);
     if (!bit8(P(0xE), 3)) wr32(P(0x18), 0 - rd32(P(0x18)));
 }
+
+static void dash_start(uint16_t obj) { dash_start_timed(obj, 0); }
 
 /* loc_1646C, the same on a ceiling (state $3E) */
 static void dash_start_ceiling(uint16_t obj)
@@ -746,19 +765,40 @@ int PlayerJumpCheckCeiling(uint16_t obj)
  * (crouching), left or right (walking), the idle or the firing look. */
 void PlayerStanding(uint16_t obj)
 {
+    /* charged by instruction (the 68000's times, the routines it reaches charge their own, the
+     * looks, the dash's start and the walks run inline on the oracle are charged here), the
+     * fixed cost was 748 */
+    cpu_charge_insn(18);
     PlayerSides(obj);
+    cpu_charge_insn(4 + 18);
     PlayerFloor(obj);
-    if (!bit8(P(6), 0)) { PlayerFallOff(obj); return; }
+    if (!bit8(P(6), 0)) { cpu_charge_insn(16 + 10); PlayerFallOff(obj); return; }
+    cpu_charge_insn(16 + 12 + 18);
     PlayerDust(obj);
-    if (PlayerWeaponChoice(obj)) return;
-    if (PlayerJumpCheck(obj)) return;
-    if (bit8(v_fireFlags, 0)) { dash_start(obj); return; }
+    cpu_charge_insn(18);
+    if (PlayerWeaponChoice(obj)) { cpu_charge_insn(10 + 16); return; }
+    cpu_charge_insn(8 + 18);
+    if (PlayerJumpCheck(obj)) { cpu_charge_insn(10 + 16); return; }
+    uint32_t c = 8 + 16;
+    if (bit8(v_fireFlags, 0)) { cpu_charge_insn(c + 10); dash_start_timed(obj, 1); return; }
+    c += 12 + 16;
     if (!bit8(P(0x69), 4) || !rd16(v_shotMode)) {
-        if (bit8(P(0x69), 1)) { PlayerCrouch(obj); return; }
-        if (bit8(P(0x69), 2) || bit8(P(0x69), 3)) { walk_from_stand(obj); return; }
+        c += bit8(P(0x69), 4) ? 8 + 12 + 8 : 10;
+        c += 16;
+        if (bit8(P(0x69), 1)) { cpu_charge_insn(c + 10); PlayerCrouch(obj); return; }
+        c += 12 + 16;
+        if (bit8(P(0x69), 2)) { cpu_charge_insn(c + 10 + walk_from_stand_cycles(obj)); walk_from_stand(obj); return; }
+        c += 12 + 16;
+        if (bit8(P(0x69), 3)) { cpu_charge_insn(c + 10 + walk_from_stand_cycles(obj)); walk_from_stand(obj); return; }
+        c += 12;
+    } else {
+        c += 8 + 12 + 10;
     }
-    if (!bit8(P(0x69), 4)) LookIdle(obj);
-    else LookFireStanding(obj);
+    c += 16;
+    /* LookIdle (loc_16EC8, inline), move.w, asr.w #2, andi.w, the two offsets, the two movea.l,
+     * bra.w PlayerSprites */
+    if (!bit8(P(0x69), 4)) { cpu_charge_insn(c + 10 + 12 + 10 + 8 + 14 + 14 + 12 + 12 + 10); LookIdle(obj); }
+    else { cpu_charge_insn(c + 12 + 10); LookFireStanding(obj); }
 }
 
 /* $015408. Crouching (state $E), the action's bit 1, the walls and floor, the choice, the jump,

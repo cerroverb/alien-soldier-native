@@ -118,3 +118,4 @@
 035656 0    Honeyviper       all of it in the C by instruction (the 68000's times, the median was 124)
 05671A 0    Force1Blade      all of it in the C by instruction (the 68000's times, the median was 282)
 01898E 0    ShotKnock        all of it in the C by instruction (the 68000's times, the median was 102)
+01521E 0    PlayerStanding   all of it in the C by instruction (the 68000's times, its inline looks, dash start and walks with it, the fixed cost was 748)
