@@ -28,8 +28,13 @@ SDLC="-I$PWD/$B/sdlinc/b -I$PWD/$B/sdlinc/a -I$INC/SDL2 -D_REENTRANT"
 CFLAGS="-std=c11 -O2 -Wall -Wextra -Wshadow -Wstrict-prototypes -Wmissing-prototypes -Werror"
 make -s -C ext/pulseman MODE=release B=build/linux-x64 CC="$ZIG cc $T" CXX="$ZIG c++ $T" AR="$ZIG ar" \
   SDLCFLAGS="$SDLC" build/linux-x64/libmdrt.a build/linux-x64/libmdrt_sdl2.a
-make -s build/ports_gen.inc build/build_id.h
-ls src/*.c native/*.c | xargs -P "$(nproc)" -I{} sh -c \
+make -s build/ports_gen.inc build/build_id.h build/cycles_gen.inc
+# the game's code instrumented for the clock model (native/cycles.c charges each routine's cost at
+# its entry and return), as the Makefile's CYCLEFLAGS, src/ only (Clang has no
+# -finstrument-functions-exclude-file-list, native/ and pulseman are left out by not passing it)
+ls src/*.c | xargs -P "$(nproc)" -I{} sh -c \
+  "$ZIG cc $T $CFLAGS -finstrument-functions -Isrc -Ibuild -Inative -Iext/pulseman/include $SDLC -c {} -o $B/obj/\$(basename {} .c).o"
+ls native/*.c | xargs -P "$(nproc)" -I{} sh -c \
   "$ZIG cc $T $CFLAGS -Isrc -Ibuild -Inative -Iext/pulseman/include $SDLC -c {} -o $B/obj/\$(basename {} .c).o"
 $ZIG c++ $T -s -o "$B/aliensoldier" "$B"/obj/*.o ext/pulseman/build/linux-x64/libmdrt_sdl2.a \
   ext/pulseman/build/linux-x64/libmdrt.a "$SDLLIB" -lm
