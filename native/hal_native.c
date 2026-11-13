@@ -1,5 +1,6 @@
 /* hal.h on pulseman, the VDP, PSG, YM2612 and pads are the runtime's, the Z80 is src/z80.c, the
- * sample player ported to C, whose YM2612 writes go to the runtime's chip at their time.
+ * sample player ported to C, whose YM2612 writes go to the runtime's chip at their time (with
+ * --slowdown off src/z80_native.c, the same player run from access to access).
  *
  * The 68k's own sound driver writes the YM2612 directly (holding the Z80's bus). Time, the
  * runtime's position in the frame (mdrt_now), plus a little for each of the game's accesses to the
@@ -121,6 +122,7 @@ void native_hal_start(mdrt *m)
     sr = 0x2700;
     at_main = 0;
     frame_base = 0;
+    z80_player_native = !native_slowdown;                 /* (--slowdown off, the sample player without its instructions, z80_native.c) */
     z80_player_power_on();
     z80_player_ym = player_ym;
 }

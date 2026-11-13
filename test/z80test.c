@@ -14,7 +14,12 @@
  * they only set the chip's busy flag. Which they are goes by their times, the oracle logs the bus
  * request before the Z80 catches up to it, so the Z80's last writes come after it in the trace,
  * and the Z80 finishes the instruction under way, so its write can come a little after the request.
- * usage, z80test FILE.sndtrace...   (Z80_DEBUG=1, the writes around a difference) */
+ *
+ * --native, the player without its instructions (src/z80_native.c, --slowdown off) on the same
+ * inputs. Its DAC levels (the data written to register $2A) must be the oracle's, every one in
+ * order, how far each level's time is from the oracle's is printed (mean and max, master clocks),
+ * and how many of all its YM2612 writes are the oracle's, in order and at their times.
+ * usage, z80test [--native] FILE.sndtrace...   (Z80_DEBUG=1, the writes around a difference) */
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -107,6 +112,68 @@ static void sync_to(uint64_t t)
     }
 }
 
+static int native;
+
+/* the DAC levels of a list of writes, part I's data while its address is $2A */
+static size_t levels(const struct w *v, size_t n, struct w *out)
+{
+    size_t k = 0;
+    int addr = -1;
+    for (size_t i = 0; i < n; i++) {
+        if (v[i].port == 0) addr = v[i].val;
+        else if (v[i].port == 1 && addr == 0x2A) out[k++] = v[i];
+    }
+    return k;
+}
+
+static int compare_native(const char *name, const struct w *want, size_t nwant)
+{
+    struct w *lg = malloc(sizeof *lg * (ngot + 1)), *lw = malloc(sizeof *lw * (nwant + 1));
+    size_t ng = levels(got, ngot, lg), nw = levels(want, nwant, lw), i = 0;
+    while (i < ng && i < nw && lg[i].val == lw[i].val) i++;
+    int ok = i == ng && i == nw;
+    double sum = 0, ssum = 0;
+    uint64_t max = 0;
+    for (size_t k = 0; k < i; k++) {
+        int64_t d = (int64_t)(lg[k].t - lw[k].t);
+        uint64_t a = (uint64_t)(d < 0 ? -d : d);
+        sum += (double)a;
+        ssum += (double)d;
+        if (a > max) max = a;
+    }
+    size_t same = 0, at = 0;
+    while (same < ngot && same < nwant && got[same].port == want[same].port && got[same].val == want[same].val) {
+        if (got[same].t == want[same].t) at++;
+        same++;
+    }
+    printf("%s: native player: %zu / %zu DAC levels match in order (%zu made); their times off by %.1f master clocks mean"
+           " (%.1f signed), %llu max; %zu / %zu of all its YM2612 writes the oracle's in order, %zu at their times",
+           name, i, nw, ng, i ? sum / (double)i : 0.0, i ? ssum / (double)i : 0.0, (unsigned long long)max, same, nwant, at);
+    if (!ok) {
+        printf("; first difference at level %zu:", i);
+        if (i < ng) printf(" got %02x at frame %u + %u,", lg[i].val, (unsigned)(lg[i].t / FRAME), (unsigned)(lg[i].t % FRAME));
+        else printf(" got none,");
+        if (i < nw) printf(" expected %02x at frame %u + %u", lw[i].val, (unsigned)(lw[i].t / FRAME), (unsigned)(lw[i].t % FRAME));
+        else printf(" expected none");
+        if (getenv("Z80_DEBUG"))
+            for (size_t k = i > 8 ? i - 8 : 0; k < i + 8 && (k < ng || k < nw); k++)
+                printf("\n  %8zu  got %02x @%-12llu  want %02x @%llu", k, k < ng ? lg[k].val : 0,
+                       (unsigned long long)(k < ng ? lg[k].t : 0), k < nw ? lw[k].val : 0, (unsigned long long)(k < nw ? lw[k].t : 0));
+    }
+    if (getenv("Z80_DEBUG")) {                           /* the first write at another time */
+        size_t k = 0;
+        while (k < same && got[k].t == want[k].t) k++;
+        if (k < same)
+            for (size_t j = k > 4 ? k - 4 : 0; j < k + 6 && j < same; j++)
+                printf("\n  write %zu: port %d = %02x  got @%llu  want @%llu (%+lld)", j, got[j].port, got[j].val,
+                       (unsigned long long)got[j].t, (unsigned long long)want[j].t, (long long)(got[j].t - want[j].t));
+    }
+    printf("\n");
+    free(lg);
+    free(lw);
+    return !ok;
+}
+
 static int run(const char *path)
 {
     const char *name = strrchr(path, '/') ? strrchr(path, '/') + 1 : path;
@@ -124,6 +191,7 @@ static int run(const char *path)
     if (!(u32(d + 16) & 1)) { printf("%s: not from power on (the player's registers unknown), skipped\n", name); free(d); return 0; }
     if (u32(d + 4) != 4) { printf("%s: without the DMAs (sndtrace.py --dma), skipped\n", name); free(d); return 0; }
     size_t o = 20;
+    z80_player_native = native;
     z80_player_power_on();
     memcpy(z80_mem, d + o, 0x2000);
     o += 0x2000 + 12;
@@ -191,6 +259,12 @@ static int run(const char *path)
         default: printf("%s: bad tag %d\n", name, t); free(d); free(want); return 1;
         }
     }
+    if (native) {
+        int bad = compare_native(name, want, nwant);
+        free(d);
+        free(want);
+        return bad;
+    }
     size_t i = 0, ndata = 0;
 #define SAME(a, b) ((a).t == (b).t && (a).port == (b).port && (a).val == (b).val)
     while (i < ngot && i < nwant && SAME(got[i], want[i])) ndata += want[i++].port & 1;
@@ -220,6 +294,9 @@ int main(int argc, char **argv)
     const char *rom = getenv("ALIENSOLDIER_ROM");
     if (!rom_load(rom ? rom : "Alien Soldier (J) [!].bin")) { fprintf(stderr, "no ROM\n"); return 2; }
     int bad = 0;
-    for (int i = 1; i < argc; i++) bad |= run(argv[i]);
+    for (int i = 1; i < argc; i++) {
+        if (!strcmp(argv[i], "--native")) { native = 1; continue; }
+        bad |= run(argv[i]);
+    }
     return bad;
 }

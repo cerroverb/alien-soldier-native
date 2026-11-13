@@ -37,11 +37,13 @@ static const char *load_at_path;
 
 /* the player's registers field by field, little-endian, at the offsets its struct has on the usual
  * hosts, a state's bytes are the same on every host and compiler, the padding zeros */
-#define Z80_REGS 80
+#define Z80_REGS (96 + 96)                  /* (the native player's gap list at 96) */
 #define Z80_FIELDS(X) X(0, 8, now) X(8, 8, zc) X(16, 8, frame) X(24, 8, ym_free) X(32, 1, running) X(33, 1, bus_taken) \
     X(34, 2, pc) X(36, 2, sp) X(38, 2, ix) X(40, 2, iy) X(42, 1, a) X(43, 1, f) X(44, 1, b) X(45, 1, c) X(46, 1, d) \
     X(47, 1, e) X(48, 1, h) X(49, 1, l) X(50, 1, a2) X(51, 1, f2) X(52, 1, b2) X(53, 1, c2) X(54, 1, d2) X(55, 1, e2) \
-    X(56, 1, h2) X(57, 1, l2) X(60, 4, bank) X(64, 8, dma_end) X(72, 1, dma_more) X(73, 1, dma_wait)
+    X(56, 1, h2) X(57, 1, l2) X(60, 4, bank) X(64, 8, dma_end) X(72, 1, dma_more) X(73, 1, dma_wait) \
+    X(74, 2, n_at) X(76, 4, n_gap) X(80, 8, n_hold) X(88, 1, n_i) X(89, 1, n_v) X(90, 1, n_req) X(91, 1, n_pos) \
+    X(92, 1, n_page) X(93, 1, n_byte) X(94, 1, n_half) X(95, 1, n_nlen)
 static void put_le(uint8_t *o, uint64_t v, int n) { for (int k = 0; k < n; k++) o[k] = (uint8_t)(v >> (8 * k)); }
 static uint64_t get_le(const uint8_t *in, int n) { uint64_t v = 0; for (int k = 0; k < n; k++) v |= (uint64_t)in[k] << (8 * k); return v; }
 
@@ -55,6 +57,7 @@ static size_t z80_save(void *user, uint8_t *out)
 #define PUT(at, n, field) put_le(o + (at), zp.field, n);
         Z80_FIELDS(PUT)
 #undef PUT
+        memcpy(o + 96, zp.n_len, sizeof zp.n_len);
     }
     return sizeof z80_mem + Z80_REGS;
 }
@@ -68,6 +71,7 @@ static int z80_load(void *user, const uint8_t *in, size_t size)
 #define GET(at, n, field) zp.field = get_le(r + (at), n);
     Z80_FIELDS(GET)
 #undef GET
+    memcpy(zp.n_len, r + 96, sizeof zp.n_len);
     return 0;
 }
 

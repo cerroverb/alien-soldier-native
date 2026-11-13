@@ -357,6 +357,9 @@ void native_frame_done(long frame)
  * new process has them (the window's Reset starts the game in the same process) */
 static void power_on(mdrt *m)
 {
+    size_t n;
+    const uint8_t *host = mdrt_get_net(m) ? mdrt_net_settings(mdrt_get_net(m), &n) : NULL;
+    if (host && n >= 1) native_slowdown = host[0];         /* (a session, the host's game options for everyone) */
     native_hal_start(m);
     memset(ram, 0, RAM_SIZE);
     reg_a6 = 0;
@@ -378,6 +381,42 @@ void native_game(mdrt *m, void *user)
     if (setjmp(again)) MainLoop();                        /* (a state loaded, on from MainLoop's wait) */
     Start();
     MainLoop();
+}
+
+/* the window's Game page (pulseman's menu, Esc), the options --slowdown gives on the command line,
+ * kept in settings.ini, the command line's win for that run. In a session the host's hold for
+ * everyone (net_settings, power_on). */
+static int slowdown_given;
+static const char *const off_on_names[] = { "off", "on" };
+static const char *const slowdown_labels[] = { "off (no lag frames)", "on (lag frames)" };
+static const mdrt_sdl_option game_options[] = {
+    { .key = "game.slowdown", .label = "Slowdown", .count = 2, .names = off_on_names, .labels = slowdown_labels, .def = 0 },
+};
+
+static void options_use(const int *values, void *user)
+{
+    (void)user;
+    if (!slowdown_given) native_slowdown = values[0];
+}
+
+static uint8_t net_bytes[1];
+static const void *net_settings(size_t *size, void *user)
+{
+    (void)user;
+    net_bytes[0] = (uint8_t)native_slowdown;
+    *size = sizeof net_bytes;
+    return net_bytes;
+}
+
+static int options_session(int *values, void *user)
+{
+    (void)user;
+    mdrt_net *nt = native_net_session();
+    size_t n;
+    const uint8_t *host = nt ? mdrt_net_settings(nt, &n) : NULL;
+    if (!host || n < 1) return 0;
+    values[0] = host[0];
+    return 1;
 }
 
 /* an option that changes the simulation, into netplay's identity */
@@ -415,6 +454,7 @@ int main(int argc, char **argv)
         else if (!strcmp(argv[i], "--headless")) headless = 1;
         else if (!strcmp(argv[i], "--slowdown") && i + 1 < argc) {
             const char *v = argv[++i];
+            slowdown_given = 1;
             if (!strcmp(v, "on")) native_slowdown = 1;
             else if (!strcmp(v, "off")) native_slowdown = 0;
             else { fprintf(stderr, "--slowdown on or off\n"); return 1; }
@@ -470,6 +510,12 @@ int main(int argc, char **argv)
         o.net_reset = 1;                                  /* (the host's Reset in a session, the console for everyone) */
         o.net_states = 1;                                 /* (save slots in a session, anyone saves, the host loads for everyone) */
         o.state_check = native_state_check;
+        o.options_title = "Game";
+        o.options = game_options;
+        o.noptions = (int)(sizeof game_options / sizeof *game_options);
+        o.options_use = options_use;
+        o.net_settings = net_settings;
+        o.options_session = options_session;
         if (netopt.on) {                                  /* (the window connects, then powers on) */
             native_input_fn local = script_n ? script_pad : window_pad;   /* (--input, the script's column, for tests) */
             if (!native_net_open(&netopt, ALIENSOLDIER_VERSION, setup, local, err, sizeof err)) { fprintf(stderr, "netplay: %s\n", err); return 1; }
