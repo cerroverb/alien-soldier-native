@@ -71,6 +71,8 @@ static mdrt_net *playing(void)
     return n && mdrt_net_state(n) == MDRT_NET_GO ? n : NULL;
 }
 
+mdrt_net *native_net_session(void) { return playing(); }
+
 int native_net_on(void) { return playing() != NULL || (headless && !started); }
 
 /* headless, connect, then the game powers on (native_net_start) */

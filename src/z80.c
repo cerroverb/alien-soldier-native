@@ -20,7 +20,8 @@
  * busy for 32 of its cycles (42 clocks each, on a grid from the frame's start) after a data
  * write (this program never reads it). The Z80 runs whole instructions while it is behind the
  * client's time, and not while the 68k holds its bus or its reset. The program never enables
- * interrupts. */
+ * interrupts. With --slowdown off src/z80_native.c runs the same program from access to access
+ * (z80_player_native, set by the HAL, each entry point below hands over to it). */
 #include <string.h>
 #include "mem.h"
 #include "z80.h"
@@ -79,6 +80,7 @@ static void bus_access(void)
 
 void z80_player_dma(uint64_t end, int more)
 {
+    if (z80_player_native) { z80_native_dma(end, more); return; }
     zp.dma_end = end;
     zp.dma_more = (uint8_t)(more != 0);
     if (zp.dma_wait && end) zp.zc = end;           /* it waits on to this part's end */
@@ -1177,6 +1179,7 @@ static void catch_up(void)
 
 void z80_player_run(uint32_t mclk)
 {
+    if (z80_player_native) { z80_native_run(mclk); return; }
     zp.now += mclk;
     catch_up();
 }
@@ -1184,6 +1187,7 @@ void z80_player_run(uint32_t mclk)
 
 void z80_player_reset(uint16_t v)
 {
+    if (z80_player_native) { z80_native_reset(v); return; }
     if (v & 0x100) {
         if (zp.running) return;
         zp.running = 1;
@@ -1197,6 +1201,7 @@ void z80_player_reset(uint16_t v)
 
 void z80_player_busreq(uint16_t v)
 {
+    if (z80_player_native) { z80_native_busreq(v); return; }
     if (v & 0x100) {
         zp.bus_taken = 1;
         return;
