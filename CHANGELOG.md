@@ -1,5 +1,27 @@
 # Changelog
 
+## 0.1.0-pre3 (15 November 2026), slowdown closer to BlastEm's
+
+A third pre-release, for testing before 0.1.0. Bring your own ROM of Alien Soldier (J), the 2 MB
+retail cartridge.
+
+**Downloads**
+
+| | |
+|---|---|
+| `aliensoldier-0.1.0-pre3-linux-x64.tar.gz` | x86-64 Linux from about 2018 on (glibc 2.28), needs SDL2 (`libsdl2-2.0-0`, `SDL2`, `sdl2`) |
+| `SHA256SUMS` | the files' checksums |
+
+**Changed**
+
+- Slowdown (`--slowdown on`), the time the Z80's sample reads take from the 68k is charged while
+  the game's logic runs, as on BlastEm, not after it, stage 19's lag frames from pass 1700, 71
+  against BlastEm's 74 (47 in pre2). Stages 3 and 7 lag on the same frames as BlastEm throughout
+  the runs checked.
+- Stage 21's load no longer pays one DMA twice (both settings, with slowdown on it now lasts as
+  long as on BlastEm, within 0.006%).
+- `--wav FILE` records the sound as made.
+
 ## 0.1.0-pre2 (14 November 2026), native drum samples, a Slowdown setting
 
 A second pre-release, for testing before 0.1.0. Bring your own ROM of Alien Soldier (J), the 2 MB
