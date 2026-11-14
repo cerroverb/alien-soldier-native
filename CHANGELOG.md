@@ -1,5 +1,26 @@
 # Changelog
 
+## 0.1.0-pre2 (14 November 2026), native drum samples, a Slowdown setting
+
+A second pre-release, for testing before 0.1.0. Bring your own ROM of Alien Soldier (J), the 2 MB
+retail cartridge.
+
+**Downloads**
+
+| | |
+|---|---|
+| `aliensoldier-0.1.0-pre2-linux-x64.tar.gz` | x86-64 Linux from about 2018 on (glibc 2.28), needs SDL2 (`libsdl2-2.0-0`, `SDL2`, `sdl2`) |
+| `SHA256SUMS` | the files' checksums |
+
+**New**
+
+- The Z80's drum and voice samples are played natively with slowdown off (the default), every
+  DAC level and every YM2612 write the same, at the same master clock, as the instruction port
+  and the original's recorded traces.
+- The menu (Esc) has a Game page with Slowdown, kept in settings.ini, `--slowdown` overrides it.
+- The release build charges the game's time as the test build does (0.1.0-pre1's first build
+  did not), the 28 golden runs identical on both, and states go on as the runs did.
+
 ## 0.1.0-pre1 (13 November 2026), a pre-release for testing
 
 Alien Soldier, Treasure's 1995 Mega Drive run-and-gun, rebuilt in C on
