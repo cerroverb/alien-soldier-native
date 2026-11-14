@@ -69,8 +69,13 @@ static void restart(void)
 }
 
 /* an access to the 68k's bus, after the VDP's DMA from it, if one runs, then 3 cycles */
+/* the Z80's accesses to the 68k's bus since the HAL last took the count, BlastEm holds the 68k
+ * 8 of its cycles for each (genesis.c z80_read_bank, z80_write_bank, the bus's arbitration) */
+uint32_t z80_player_bank_accesses;
+
 static void bus_access(void)
 {
+    z80_player_bank_accesses++;
     if (zp.zc < zp.dma_end) {
         zp.zc = zp.dma_end;
         if (zp.dma_more) zp.dma_wait = 1;
