@@ -40,10 +40,16 @@ void BlinkTimed(uint16_t obj)
     wr16((uint16_t)(obj + 0x48), t);
     if ((int16_t)t < 0) {
         set8((uint16_t)(obj + 2), 4);
+        cpu_charge_insn(16 + 8 + 20 + 16);
         return;
     }
     set8((uint16_t)(obj + 2), 7);
-    if (!((rd16(v_gameFrames) & 1) ^ rd16((uint16_t)(obj + 0x4A)))) clr8((uint16_t)(obj + 2), 7);
+    if (!((rd16(v_gameFrames) & 1) ^ rd16((uint16_t)(obj + 0x4A)))) {
+        clr8((uint16_t)(obj + 2), 7);
+        cpu_charge_insn(16 + 10 + 20 + 12 + 8 + 12 + 4 + 8 + 20 + 16);
+    } else {
+        cpu_charge_insn(16 + 10 + 20 + 12 + 8 + 12 + 4 + 10 + 16);
+    }
 }
 
 /* $02A128. A frame and attributes from the table at $2A140 by the frame count (4 frames). */

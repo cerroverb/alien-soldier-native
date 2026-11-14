@@ -1120,9 +1120,13 @@ void Force1Ghost(uint16_t obj)
 {
     (void)obj;
     uint16_t a0, type;
-    if (bit8(v_gameFrames + 1, 0)) return;
-    if (!FreeSlot28Down(&a0, &type)) return;
+    if (bit8(v_gameFrames + 1, 0)) { cpu_charge_insn(8 + 4 + 16 + 10 + 16); return; }
+    cpu_charge_insn(8 + 4 + 16 + 8 + 20);              /* to the jsr */
+    if (!FreeSlot28Down(&a0, &type)) { cpu_charge_insn(8 + 16); return; }
     SpawnGhost(a0, 0xCCE0, 24, 0);
+    /* the jmp into SpawnGhost, its time this routine's (its frame by bit 6 of the flags) */
+    cpu_charge_insn(10 + 4 + 12 + 12 + 8 + 12 + 12 + 8 + 4 + 12 + 20 + 20 + 20 + 12 + 12 + 12 + 16
+                    + (bit8((uint16_t)(a0 + 2), 6) ? 10 + 28 + 16 : 8 + 20 + 20 + 16));
 }
 
 /* $055CD6. State $14, the roar, the script over means state $24 (the blade's flag 7). The
@@ -1465,40 +1469,56 @@ void Force1Angles(uint16_t values, uint16_t mask, uint16_t obj)
  * (19 of them). */
 void Force1Script(uint32_t script, uint16_t obj)
 {
+    uint32_t c = 16 + 12;
     wr8(O(obj, 0x23E), 0);
     if ((int16_t)w(obj, 0xC) < 0) {
+        c += 8;
         for (;;) {
             int16_t d0 = (int16_t)w(obj, 0x58);
-            if (d0 < 0) return;
+            c += 12;
+            if (d0 < 0) { cpu_charge_insn(c + 10 + 8 + 8 + 16); return; }
+            c += 12 + 18;
             uint32_t at = script + (uint32_t)(int32_t)d0;
             if (rom8(at) == 0x80) {
                 wr8(O(obj, 0x23E), rom8(at + 1));
                 addw(O(obj, 0x58), 2);
+                c += 8 + 22 + 16 + 10;
                 continue;
             }
             uint16_t d3 = rom16(at);
+            c += 10 + 14 + 8;
             if (d3 == 0xFFFE) {
                 setw(obj, 0x58, d3);
+                cpu_charge_insn(c + 8 + 12 + 10 + 8 + 8 + 16);
                 return;
             }
+            c += 10 + 8;
             if (d3 == 0xFFFF) {
                 setw(obj, 0x58, 0);
                 setw(obj, 0x29C, 0);
+                c += 8 + 16 + 16 + 10;
                 continue;
             }
             wr16(v_scratch, d3);
             d3 &= 0xFF;
             uint32_t frame = rd32(O(obj, 0x35C)) + (uint32_t)(int32_t)(int16_t)rom16(at + 2);
+            cpu_charge_insn(c + 10 + 12 + 8 + 14 + 4 + 18 + 4 + 18);   /* to the bsr */
             Force1Tween(frame, d3, obj);
             setw(obj, 0xC, rd8(v_scratch));
             addw(O(obj, 0x58), 4);
             addw(O(obj, 0x29C), 1);
-            if ((int16_t)w(obj, 0xC) < 0) return;
+            c = 4 + 12 + 12 + 16 + 16 + 12;
+            if ((int16_t)w(obj, 0xC) < 0) { cpu_charge_insn(c + 10 + 8 + 8 + 16); return; }
+            c += 8;
             break;
         }
+    } else {
+        c += 10;
     }
     addw(O(obj, 0xC), -1);
+    cpu_charge_insn(c + 16 + 8 + 4 + 20);              /* to the jsr */
     AnglesStep(ANIM, 18);
+    cpu_charge_insn(8 + 8 + 16);
 }
 
 /* $056224. The tween of the 19 values at $9400 to the frame at a0 (with the offsets at +$2FC)
