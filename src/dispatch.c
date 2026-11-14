@@ -14,12 +14,20 @@ static int trivial(uint32_t addr)
     return 0;
 }
 
+/* a trivial routine that is a bare rts, its 16 cycles (the caller's jsr is the caller's), the
+ * oracle runs it, the port skips the call */
+static void rts_only(uint32_t addr)
+{
+    if (rom16(addr & 0xFFFFFF) == 0x4E75) cpu_charge_insn(16);
+}
+
 void call68k(uint32_t addr)
 {
     switch (addr & 0xFFFFFF) {
 #include "dispatch_gen.inc"
     default:
         if (!trivial(addr & 0xFFFFFF)) call68k_missing(addr);
+        else rts_only(addr);
         return;
     }
 }
@@ -32,6 +40,7 @@ void call_object(uint32_t addr, uint16_t obj)
 #include "dispatch_obj_gen.inc"
     default:
         if (!trivial(addr & 0xFFFFFF)) call_object_missing(addr, obj);
+        else rts_only(addr);
         return;
     }
 }

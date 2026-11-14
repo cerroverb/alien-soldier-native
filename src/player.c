@@ -269,14 +269,21 @@ void PlayerCentre(uint16_t obj)
  * every 4 frames in 32, else the normal ones (other ones in the held fire mode, v_shotMode). */
 void PlayerPalette(void)
 {
-    uint32_t src;
+    /* charged by instruction (the 68000's times), the median was 210 */
+    uint32_t src, c = 12;
     uint16_t f = rd16(v_gameFrames);
     if (!rd16(v_healthLost) && !(f & 0x10) && !(f & 3)) {
+        c += 8 + 12 + 10 + 8 + 8 + 8 + 8 + 4 + 10;
         src = 0x016CC0;
     } else {
+        if (rd16(v_healthLost)) c += 10;
+        else if (f & 0x10) c += 8 + 12 + 10 + 10;
+        else c += 8 + 12 + 10 + 8 + 8 + 10;
+        c += 8 + 4 + 12;
         src = 0x016CB0;
-        if (rd16(v_shotMode)) src = 0x016CB8;
+        if (rd16(v_shotMode)) { c += 8 + 8 + 4; src = 0x016CB8; } else c += 10;
     }
+    cpu_charge_insn(c + 8 + 8 + 4 * 20 + 16);
     wr32(0xE352, rom32(src));
     wr32(0xE3D2, rom32(src));
     wr32(0xE356, rom32(src + 4));

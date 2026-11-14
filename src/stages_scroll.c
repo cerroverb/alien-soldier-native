@@ -698,17 +698,22 @@ void DrawScreenB(uint16_t x, uint16_t y) { DrawScreen(x, y, PLANE_B); }
  * down (at `lines`, the per-line table), or the one value at `at` unless bit 0. */
 void HScrollPlane(uint16_t v, uint16_t shake, uint8_t mode, uint8_t flags, uint16_t at, uint16_t lines)
 {
+    /* charged by instruction (the 68000's times, the fit was 87 and 13 a line filled or 31 a line
+       copied, 451 for mode 2's 28 lines, which take 386) */
     if (flags & 4) {
         if (mode == 2) {
-            for (int k = 0; k < 28; k++) { cpu_charge(13); wr16((uint16_t)(at + 0x20 * k), v); }
+            cpu_charge_insn(10 + 10 + 8 + 10 + 8 + 27 * 12 + 16);
+            for (int k = 0; k < 28; k++) wr16((uint16_t)(at + 0x20 * k), v);
         } else {
-            for (int k = 0; k < 224; k++) { cpu_charge(13); wr16((uint16_t)(at + 4 * k), v); }   /* a line (the oracle, 612 + 19,668 master clocks the 224) */
+            cpu_charge_insn(10 + 10 + 8 + 12 + 8 + 7 * (8 + 31 * 12 + 8) + 6 * 10 + 14 + 16);
+            for (int k = 0; k < 224; k++) wr16((uint16_t)(at + 4 * k), v);
         }
     } else if (flags & 0x10) {
         uint32_t from = 0xFFFF8800u;
+        uint32_t c = 10 + 12 + 10 + 10 + 8 + 4 + 8;
         if (mode == 2) {
+            cpu_charge_insn(c + 10 + 4 + 24 * (12 + 8) + 16);
             for (int k = 0; k < 24; k++) {
-                cpu_charge(31);
                 wr16(lines, bus_rd16(from));
                 from += 2;
                 lines = (uint16_t)(lines + 0x20);
@@ -718,9 +723,11 @@ void HScrollPlane(uint16_t v, uint16_t shake, uint8_t mode, uint8_t flags, uint1
         /* the table from line `shake`, its last value again for the lines a negative shake
            leaves (a word count) */
         uint16_t extra = (int16_t)shake < 0 ? shake : 0;
+        c += 8 + 4 + 8 + 4 + ((int16_t)shake < 0 ? 10 : 8 + 4) + 8 + 8 + 0xC0 * (12 + 8 + 10) + 4 + 12
+           + ((uint32_t)extra + 1) * (8 + 8 + 10) + 4 + 16;
+        cpu_charge_insn(c);
         from += (uint16_t)(shake << 1);
         for (int k = 0; k < 0xC0; k++) {
-            cpu_charge(31);                               /* a line copied (the oracle, 612 + 41,857 master clocks the table) */
             wr16(lines, bus_rd16(from));
             from += 2;
             lines = (uint16_t)(lines + 4);
@@ -728,13 +735,13 @@ void HScrollPlane(uint16_t v, uint16_t shake, uint8_t mode, uint8_t flags, uint1
         uint16_t last = bus_rd16(from - 2);
         uint16_t n = extra;
         do {
-            cpu_charge(31);
             wr16(lines, last);
             lines = (uint16_t)(lines + 4);
         } while (n-- != 0);
     } else if (!(flags & 1)) {
+        cpu_charge_insn(10 + 12 + 10 + 12 + 10 + 8 + 8 + 16);
         wr16(at, v);
-    }
+    } else cpu_charge_insn(10 + 12 + 10 + 12 + 10 + 10 + 16);
 }
 
 /* $0104B0. A plane's vertical scroll, every 2 cells at v (bit 3), the 20 columns of

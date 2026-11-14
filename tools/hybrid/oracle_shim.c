@@ -96,8 +96,9 @@ typedef struct {
 
 static uint8_t bp_map[ROM_SIZE / 8];     /* capture breakpoints */
 static uint8_t fn_map[ROM_SIZE / 8];     /* routine entries logged as nested calls */
-#define BP_TIMES 32
-static struct { uint32_t pc, hits, captured, t_last, frame_last; uint64_t times[BP_TIMES]; } bptab[BPTAB];   /* t_last, frame_last, the clock at the last hit (oracle_bp_time), times, the last BP_TIMES hits' (oracle_bp_times) */
+#define BP_TIMES 1024                 /* (a breakpoint's hits in a frame, a sound routine is called a few hundred times) */
+extern unsigned long long gpgx_refresh_total;   /* (tools/patches/gpgx-refresh-count.sh) */
+static struct { uint32_t pc, hits, captured, t_last, frame_last; uint64_t times[BP_TIMES], refresh[BP_TIMES]; } bptab[BPTAB];   /* t_last, frame_last, the clock at the last hit (oracle_bp_time), times, the last BP_TIMES hits' (oracle_bp_times) */
 static uint32_t *coverage;
 static int coverage_on;
 static uint32_t frame_no;
@@ -332,6 +333,7 @@ static void enter_frame(uint32_t pc) {
   bptab[k].hits++;
   bptab[k].t_last = now_cycles(); bptab[k].frame_last = frame_no;
   bptab[k].times[(bptab[k].hits - 1) % BP_TIMES] = (uint64_t)frame_no * 896040u + now_cycles();
+  bptab[k].refresh[(bptab[k].hits - 1) % BP_TIMES] = gpgx_refresh_total;
   if (!cap || depth >= MAXDEPTH || bptab[k].captured >= cap_max_per_bp) return;
   if (!cap_novel && cap_stride > 1 && (bptab[k].hits % cap_stride) != 0) return;
   if (!cap_novel && cap_spread && !geometric(bptab[k].hits)) return;
@@ -686,6 +688,14 @@ uint32_t oracle_bp_times(uint32_t pc, uint64_t *out) {
   if (k < 0) return 0;
   uint32_t n = bptab[k].hits < BP_TIMES ? bptab[k].hits : BP_TIMES;
   for (uint32_t i = 0; i < n; i++) out[i] = bptab[k].times[(bptab[k].hits - n + i) % BP_TIMES];
+  return n;
+}
+/* the refresh delays' running total (master clocks) at the same hits */
+uint32_t oracle_bp_refresh(uint32_t pc, uint64_t *out) {
+  int k = bp_slot(pc);
+  if (k < 0) return 0;
+  uint32_t n = bptab[k].hits < BP_TIMES ? bptab[k].hits : BP_TIMES;
+  for (uint32_t i = 0; i < n; i++) out[i] = bptab[k].refresh[(bptab[k].hits - n + i) % BP_TIMES];
   return n;
 }
 uint32_t oracle_bp_captured(uint32_t pc) { int k = bp_slot(pc); return k < 0 ? 0 : bptab[k].captured; }
@@ -1229,3 +1239,6 @@ static void lockstep_vblank(void) {
 }
 
 void oracle_lockstep_close(void) { if (ls) { ls_u8(2); fclose(ls); ls = NULL; } }
+
+/* the 68k's bus refresh delays, master clocks since power on (tools/patches/gpgx-refresh-count.sh) */
+unsigned long long oracle_refresh_total(void) { return gpgx_refresh_total; }

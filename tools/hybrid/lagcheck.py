@@ -178,8 +178,12 @@ class Model:
             syms['ClearSpritesVram']: lambda ram, regs: self.clear_vram(ram, 0x140),
             syms['RleRun']: lambda ram, regs: self.rle_run(ram, regs[9])[1],
             syms['RleChunk']: self.rle_chunk,
-            syms['HScrollPlane']: lambda ram, regs: (13 * (28 if regs[3] & 0xFF == 2 else 224) if regs[5] & 4
-                                                     else 31 * (24 if regs[3] & 0xFF == 2 else 0xC0 + 1 + (regs[1] & 0xFFFF if regs[1] & 0x8000 else 0)) if regs[5] & 0x10 else 0),
+            syms['HScrollPlane']: self.hscroll_plane,
+            syms['TerrainAt']: self.terrain_at,
+            syms['PlayerPalette']: lambda ram, regs: (lambda lost, f, shot: (lambda c: c + c // 64)(
+                12 + (8 + 12 + 10 + 8 + 8 + 8 + 8 + 4 + 10 if not lost and not f & 0x10 and not f & 3 else
+                      (10 if lost else 8 + 12 + 10 + 10 if f & 0x10 else 8 + 12 + 10 + 8 + 8 + 10) + 8 + 4 + 12 + (20 if shot else 10))
+                + 8 + 8 + 80 + 16))(w16(ram, 0x8304), w16(ram, 0xA000), w16(ram, 0xA22A)),
             syms['VScrollPlane']: lambda ram, regs: 9 * 20 if regs[5] & 8 else 30 * 20 if regs[5] & 0x20 else 0,
             syms['SoundPlayRequest']: self.sound_request,
             # the YM2612's busy waits, which the native charges as the flag is polled (hal_native.c), their mean here, the records' mean less the instructions
@@ -979,6 +983,48 @@ class Model:
             c += 28
         c += 10 if sa >= 0x180 else 26 if sa < 0x80 else 44
         c += 8 + 8 + (14 if head else 12) + 30 + 8 + (10 if regs[7] & 0xFFFF else 14 + 16)
+        return c + c // 64
+
+    @staticmethod
+    def terrain_at(ram, regs):
+        """the 68000's instruction times of TerrainAt (player_terrain.c), the object at a5, the
+        offsets d0/d1, the map's origin from the camera d7"""
+        obj, less = regs[13] & 0xFFFF, regs[7] & 0xFFFF
+        x = (regs[0] + w16(ram, obj + 0x10)) & 0xFFFF
+        y = (regs[1] + w16(ram, obj + 0x14)) & 0xFFFF
+        if (y - 0xA0) & 0x8000:
+            c = 12 + 12 + 8 + 8 + 4 + 4 + 16
+        else:
+            sx = (x - less + w16(ram, 0xA900)) & 0xFFFF
+            sx = sx - 0x10000 if sx & 0x8000 else sx
+            cell = (sx >> 2) & 0x7E
+            cell = (cell + ((((y - less - w16(ram, 0xA904)) & 0xFFFF) << 4) & 0x1F80)) & 0xFFFF
+            word = w16(ram, cell)
+            kind = ram[0x7800 + (word & 0x7FF)] & 0xFE
+            c = 174
+            if kind:
+                c += 8 + 10 + (12 if word & 0x800 else 10) + 10 + (16 if word & 0x1000 else 10)
+            else:
+                c += 10
+            c += 16
+        return c + c // 64
+
+    @staticmethod
+    def hscroll_plane(ram, regs):
+        """the 68000's instruction times of HScrollPlane (stages_scroll.c), d5 the flags, d3 the
+        mode, d1 the shake"""
+        flags, mode, shake = regs[5] & 0xFF, regs[3] & 0xFF, regs[1] & 0xFFFF
+        if flags & 4:
+            c = 10 + 10 + 8 + 10 + 8 + 27 * 12 + 16 if mode == 2 else 10 + 10 + 8 + 12 + 8 + 7 * 388 + 6 * 10 + 14 + 16
+        elif flags & 0x10:
+            c = 10 + 12 + 10 + 10 + 8 + 4 + 8
+            if mode == 2:
+                c += 10 + 4 + 24 * 20 + 16
+            else:
+                neg = shake & 0x8000
+                c += 8 + 4 + 8 + 4 + (10 if neg else 12) + 8 + 8 + 0xC0 * 30 + 4 + 12 + ((shake if neg else 0) + 1) * 26 + 4 + 16
+        else:
+            c = 10 + 12 + 10 + 12 + 10 + (10 + 16 if flags & 1 else 8 + 8 + 16)
         return c + c // 64
 
     def sound_freq(self, ram, regs):

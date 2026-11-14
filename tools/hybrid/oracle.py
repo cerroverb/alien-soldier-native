@@ -101,13 +101,24 @@ class Oracle(Core):
         return self.lib.oracle_bp_time(self.addr(name_or_addr))
 
     def bp_times(self, name_or_addr):
-        """the master clocks of the breakpoint's last hits (up to 32), oldest first"""
-        buf = (C.c_uint64 * 32)()
+        """the master clocks of the breakpoint's last hits (up to 1,024, BP_TIMES), oldest first"""
+        buf = (C.c_uint64 * 1024)()
         n = self.lib.oracle_bp_times(self.addr(name_or_addr), buf)
         return list(buf)[:n]
 
     def captured(self, name_or_addr):
         return self.lib.oracle_bp_captured(self.addr(name_or_addr))
+
+    def bp_refresh(self, name_or_addr):
+        """the refresh delays' running total at the same hits as bp_times"""
+        buf = (C.c_uint64 * 1024)()
+        n = self.lib.oracle_bp_refresh(self.addr(name_or_addr), buf)
+        return list(buf)[:n]
+
+    def refresh_total(self):
+        """the 68k's bus refresh delays since power on, master clocks (tools/patches/gpgx-refresh-count.sh)"""
+        self.lib.oracle_refresh_total.restype = C.c_ulonglong
+        return self.lib.oracle_refresh_total()
 
     def capture_spread(self, on=True):
         self.lib.oracle_capture_spread(1 if on else 0)
