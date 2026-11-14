@@ -34,7 +34,7 @@
 003C26 96   FlashColours     x = the list's colours when a flash runs (675 + 1,320 each), 189 cycles each
 013B2A 0    CollideLists     all of it in the C by instruction (the 68000's times, the fit was 16,431 and 913 an object, 1,326 more a hostile, 1,471 a target)
 013CCA 0    ShotsHitTargets  all of it in the C by instruction (the 68000's times, was 261 and 63 a target checked)
-010496 87   HScrollPlane     x = lines filled (612 + 19,668 the 224, 13 cycles each) or copied from the table (41,857 the 192 and the shake's, 31 each)
+010496 0    HScrollPlane     all of it in the C by instruction (the 68000's times, the fit was 87 and 13 a line filled or 31 a line copied)
 0104B0 87   VScrollPlane     x = the 20 columns filled (612 + 1,320, 9 cycles each) or copied (4,225, 30 each)
 013E9A 0    PlayerHitHostiles all of it in the C by instruction (the 68000's times, the median was 358)
 01400C 0    SpecialHitsTargets all of it in the C by instruction (the 68000's times, the fit, 38 and 164 a target, missed the hostiles' loop)
@@ -119,3 +119,5 @@
 05671A 0    Force1Blade      all of it in the C by instruction (the 68000's times, the median was 282)
 01898E 0    ShotKnock        all of it in the C by instruction (the 68000's times, the median was 102)
 01521E 0    PlayerStanding   all of it in the C by instruction (the 68000's times, its inline looks, dash start and walks with it, the fixed cost was 748)
+01459A 0    TerrainAt        all of it in the C by instruction (the 68000's times, the median was 204)
+016C6E 0    PlayerPalette    all of it in the C by instruction (the 68000's times, the median was 210)

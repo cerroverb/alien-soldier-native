@@ -20,6 +20,7 @@ def main():
     ap.add_argument('--state', default='')
     ap.add_argument('--frames', type=int, default=300)
     ap.add_argument('--script', default='')
+    ap.add_argument('--input-by-pass', action='store_true', help="the script's frame numbers are logic passes (v_vblankCount + 1): the native game's --input-by-pass, tools/oracle/passlags.py's")
     ap.add_argument('--max', type=int, default=32, help='captures per routine')
     ap.add_argument('--stride', type=int, default=1, help='capture every Nth call')
     ap.add_argument('--coverage', default='', help='write per-PC execution counts (raw uint32[1M]) here')
@@ -68,7 +69,7 @@ def main():
         if a.from_frame and f == a.from_frame:
             for fn in fns:
                 o.bp(fn)
-        script.at(o, f)
+        script.at(o, (o.peek_w(0xFFA280) + 1 if f else 0) if a.input_by_pass else f)
         for ad, v in list(pokes.get(f, ())) + list(hold) + [(ad, v) for wa, wv, ad, v in hold_if if o.peek_w(wa) == wv]:
             if o.peek_w(ad) != v:
                 o.lib.oracle_capture_taint()           # an open record would not replay

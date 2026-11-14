@@ -235,15 +235,20 @@ static void head(uint16_t obj, uint16_t x, uint16_t y, uint16_t kind, int right)
  * (bit 11) and $40 (bit 12) to a kind not 0. *word is the map's word. */
 uint16_t TerrainAt(uint16_t obj, uint16_t less, uint16_t *x, uint16_t *y, uint16_t *word)
 {
+    /* charged by instruction (the 68000's times, asr.w #2 10, asl.w #4 14), the median was 204 */
     *x = (uint16_t)(*x + rd16((uint16_t)(obj + 0x10)));
     *y = (uint16_t)(*y + rd16((uint16_t)(obj + 0x14)));
-    if ((int16_t)(*y - 0xA0) < 0) { *word = 0; reg_d2 = 0; return 0; }
+    if ((int16_t)(*y - 0xA0) < 0) { cpu_charge_insn(12 + 12 + 8 + 8 + 4 + 4 + 16); *word = 0; reg_d2 = 0; return 0; }
+    uint32_t c = 12 + 12 + 8 + 10 + 4 + 4 + 12 + 10 + 8 + 4 + 4 + 12 + 14 + 8 + 4 + 14 + 4 + 8 + 14 + 8;
     *word = map_word(*x, *y, less);
     uint16_t kind = kind_of(*word);
     if (kind) {
-        if (*word & 0x0800) kind = (uint16_t)(kind + 8);
-        if (*word & 0x1000) kind = (uint16_t)(kind + 0x40);
-    }
+        c += 8 + 10;
+        if (*word & 0x0800) { c += 8 + 4; kind = (uint16_t)(kind + 8); } else c += 10;
+        c += 10;
+        if (*word & 0x1000) { c += 8 + 8; kind = (uint16_t)(kind + 0x40); } else c += 10;
+    } else c += 10;
+    cpu_charge_insn(c + 16);
     d2_word(kind);
     return kind;
 }

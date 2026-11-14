@@ -8,7 +8,8 @@ scroll, the sound, the pause, the random number, the game's logic).
     tools/oracle/segtime.py compare GPGX.txt BLASTEM.txt [--from PASS]
 
 A line a frame with one handler in it (a nested one, a lag frame, is left out), the pass, the
-frame, then each part's master clocks."""
+frame, then each part's master clocks. --points times other parts (the same with both runs and
+compare)."""
 import argparse, os, struct, sys, tempfile
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
@@ -44,7 +45,7 @@ def drive(c, a, each):
 def parts(hits):
     """a frame's hits [(time, pc)] -> each part's master clocks, or None"""
     hits.sort()
-    if sum(1 for _, pc in hits if pc == 0xA7A) != 1:
+    if sum(1 for _, pc in hits if pc == POINTS[0][0]) != 1:
         return None
     at, k = {}, 0
     for t, pc in hits:
@@ -117,7 +118,13 @@ ap.add_argument('what'); ap.add_argument('a'); ap.add_argument('b', nargs='?')
 ap.add_argument('--frames', type=int); ap.add_argument('--script'); ap.add_argument('--hold', default='')
 ap.add_argument('--hold-if', default=''); ap.add_argument('--out')
 ap.add_argument('--from', dest='start', type=int, default=0); ap.add_argument('--tol', type=int, default=60)
+ap.add_argument('--points', default='', help='other parts: ADDR:NAME,...,ADDR (hex; the first the start, each part to the next point; the last only ends one)')
 a = ap.parse_args()
+if a.points:
+    pts = [x.split(':') for x in a.points.split(',')]
+    POINTS[:] = [(int(p[0], 16), p[1] if len(p) > 1 else None) for p in pts]
+    POINTS[0] = (POINTS[0][0], POINTS[0][1] or 'start')
+    NAMES[:] = [n for _, n in POINTS if n]
 if a.what == 'compare': compare(a)
 else:
     a.rom = a.a

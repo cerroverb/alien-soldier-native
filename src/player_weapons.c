@@ -51,7 +51,7 @@ void WeaponState(uint16_t obj)
     case SYM_WeaponForce: WeaponForce(slot); return;
     case SYM_WeaponChoiceOpen: WeaponChoiceOpen(obj); return;
     case SYM_WeaponChoice: WeaponChoice(obj); return;
-    default: return;                       /* loc_17950, rts */
+    default: cpu_charge_insn(16); return;  /* loc_17950, rts (its 16 cycles, the oracle runs it) */
     }
 }
 
