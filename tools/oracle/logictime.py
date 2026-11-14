@@ -3,13 +3,15 @@
 finding where the two cores' frames part, GameFrame's entry ($000C16) to its return into the
 vertical blank's handler ($000B76), and the handler's entry ($000A7A), in master clocks.
 
-    tools/oracle/logictime.py gpgx|blastem ROM --frames N --script @FILE [--hold ...] [--hold-if ...] --out FILE
+    tools/oracle/logictime.py gpgx|blastem|native ROM --frames N --script @FILE [--hold ...] [--hold-if ...] --out FILE
     tools/oracle/logictime.py compare GPGX.txt BLASTEM.txt [--from PASS]
 
 GPGX, the oracle (build/oracle.so, make oracle) and its breakpoint times. BlastEm, its libretro
 core patched by tools/patches/blastem-hooks.sh (BLASTEM, default /home/user/refs/blastem/libblastem.so),
 its hooks' log. The output, a line a pass, the pass, the frame it ran in, GameFrame's master
-clocks, the handler's entry to GameFrame's return."""
+clocks, the handler's entry to GameFrame's return, and (BlastEm) the Z80's accesses to the 68k's
+bus inside GameFrame. native, the native game (BIN) with --slowdown on, timed by its marks
+(ALIENSOLDIER_MARKS), compare takes any two outputs."""
 import argparse, ctypes as C, os, struct, sys, tempfile
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
@@ -79,13 +81,45 @@ def run_blastem(a):
     d = open(log, 'rb').read()
     hits = [struct.unpack_from('<3I', d, i) for i in range(0, len(d) - 11, 12)]
     out = open(a.out, 'w')
-    last_v, g = None, None
+    last_v, g, bank, at = None, None, 0, None
     for frame, pc, cyc in hits:                     # (BlastEm's count is rebased each frame, hits within one)
+        if pc & 0x20000000:                         # (the Z80's bank accesses so far, after each hit)
+            bank = cyc
+            if at == GAMEFRAME and g: g = g[:2] + (bank,)
+            elif at == BACK and g:
+                n = frames[frame - 1] if 0 < frame <= len(frames) else -1
+                out.write('%d %d %d %d %d\n' % (n, frame - 1, g[3] - g[1], (g[3] - last_v[1]) if last_v and last_v[0] == frame else -1, bank - g[2]))
+                g = None
+            at = None
+            continue
+        if pc & 0x40000000: continue
+        at = pc
         if pc == VBLANK: last_v = (frame, cyc)
-        elif pc == GAMEFRAME: g = (frame, cyc)
-        elif pc == BACK and g and g[0] == frame:
-            n = frames[frame - 1] if 0 < frame <= len(frames) else -1
-            out.write('%d %d %d %d\n' % (n, frame - 1, cyc - g[1], (cyc - last_v[1]) if last_v and last_v[0] == frame else -1))
+        elif pc == GAMEFRAME: g = (frame, cyc, 0)
+        elif pc == BACK and g and g[0] == frame: g = g[:3] + (cyc,)
+        else: at = None
+    os.unlink(log)
+
+
+def run_native(a):
+    """the native game (BIN, default build/aliensoldier) with --slowdown on, its marks
+    (ALIENSOLDIER_MARKS, src/vblank.c's cpu_mark) in the same format, the last column the bank
+    accesses the native charged inside GameFrame"""
+    import subprocess
+    log = tempfile.NamedTemporaryFile(suffix='.marks', delete=False).name
+    cmd = [os.environ.get('BIN', 'build/aliensoldier'), '--headless', '--slowdown', 'on', '--frames', str(a.frames),
+           '--rom', a.rom, '--input', a.script.lstrip('@'), '--input-by-pass']
+    if a.hold: cmd += ['--hold', a.hold]
+    if a.hold_if: cmd += ['--hold-if', a.hold_if]
+    subprocess.run(cmd, env=dict(os.environ, ALIENSOLDIER_MARKS=log), stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    out = open(a.out, 'w')
+    v, g = None, None
+    for l in open(log):
+        n, f, pc, t, k = l.split(); n, f, t, k = int(n), int(f), int(t), int(k); pc = int(pc, 16)
+        if pc == VBLANK: v, g = (f, t), None
+        elif pc == GAMEFRAME: g = (n, f, t, k)
+        elif pc == BACK and g and g[1] == f:
+            out.write('%d %d %d %d %d\n' % (g[0], f, t - g[2], t - v[1] if v and v[0] == f else -1, k - g[3]))
             g = None
     os.unlink(log)
 
@@ -94,7 +128,7 @@ def compare(a):
     def load(p):
         d = {}
         for l in open(p):
-            n, f, gf, tot = map(int, l.split())
+            n, f, gf, tot = map(int, l.split()[:4])
             d.setdefault(n, (f, gf, tot))
         return d
     g, b = load(a.a), load(a.b)
@@ -118,4 +152,4 @@ a = ap.parse_args()
 if a.what == 'compare': compare(a)
 else:
     a.rom = a.a
-    (run_gpgx if a.what == 'gpgx' else run_blastem)(a)
+    {'gpgx': run_gpgx, 'blastem': run_blastem, 'native': run_native}[a.what](a)

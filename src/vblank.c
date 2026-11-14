@@ -35,6 +35,7 @@ static void z80_dma_flag(uint8_t v)
 
 void VBlank(void)
 {
+    cpu_mark(0xA7A);
     /* charged by instruction (the 68000's times, movem.l of 14 registers 120 and 124, the calls'
      * jsr 20 and bsr.w 18, the callees' time theirs), the median was 982 (the full path), the
      * short path about 790 */
@@ -85,23 +86,34 @@ void VBlank(void)
     c += 16 + 18;
     wr8(v_frameReady, 0);
     cpu_charge_insn(c);
+    cpu_mark(0xB32);
     ReadPads();
     cpu_charge_insn(18);
+    cpu_mark(0xB36);
     VBlankDma();
     cpu_charge_insn(18);
+    cpu_mark(0xB3A);
     VdpWriteRegs();
     cpu_charge_insn(20);
+    cpu_mark(0xB3E);
     ScrollLayout();
+    cpu_mark(0xB44);
     z80_dma_flag(0);
     cpu_set_sr(0x2300);
     cpu_charge_insn(16 + 18);
+    cpu_mark(0xB64);
     UpdateSound();
     cpu_charge_insn(18);
+    cpu_mark(0xB68);
     CheckPause();
     cpu_charge_insn(20);
+    cpu_mark(0xB6C);
     Random();
     cpu_charge_insn(18);
+    cpu_mark(0xB72);
+    cpu_mark(0xC16);
     GameFrame();
+    cpu_mark(0xB76);
     wr8(v_frameReady, 1);
     cpu_charge_insn(16 + 124 + 20);
     reg_d2 = d2;

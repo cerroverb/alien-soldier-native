@@ -64,6 +64,7 @@ void cpu_charge(uint32_t cycles);          /* a routine's 68k cycles onto the cl
 void cpu_charge_mclk(uint32_t mclk);       /* the same in master clocks (7 a cycle), the remainder kept */
 void cpu_charge_insn(uint32_t cycles);     /* cycles counted from the instructions' times, the bus refresh's 2 every 128 added (a measured time has them) */
 extern uint32_t cpu_charge_owner;          /* the routine (its 68k address) the charges belong to, for the trace */
+void cpu_mark(uint32_t pc);                /* a timing mark, the 68k reaching pc now (the native game logs it with ALIENSOLDIER_MARKS) */
 
 /* the 68000's time of divu.w as the oracle's core counts it (m68kops.h UseDivuCycles, the
  * quotient within 16 bits), 76 and, a quotient bit at a time, 0, 2 or 4 more, the ea's time
