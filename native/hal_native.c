@@ -370,6 +370,7 @@ void cpu_vdp_wait(uint32_t words)
 }
 
 static void vblank_interrupt(void);
+static int idle_wait;                    /* the 68k waits for the frame's end (hal_wait_vblank) */
 
 uint16_t cpu_get_sr(void) { return sr; }
 static void vblank_serve(void);
@@ -439,6 +440,10 @@ void cpu_charge(uint32_t cycles)
             overrun = cycles;
             vblank_interrupt();                           /* (masked, the frame passes, the interrupt waits) */
         }
+        if (z80_player_bank_accesses) {                   /* (--slowdown on, BlastEm holds the 68k 8 cycles for each of the Z80's accesses to its bus) */
+            if (native_slowdown) hint_debt += z80_player_bank_accesses * 8 * 7;
+            z80_player_bank_accesses = 0;
+        }
         cycles = hint_debt / 7;                           /* the H-interrupts' time on top (any they meet in turn after) */
         if (!cycles) return;
         hint_debt %= 7;
@@ -453,6 +458,8 @@ static void vblank_interrupt(void)
     if (mdrt_wait_vblank(native_m)) native_quit();
     handshakes++;
     run_to(frame_base + len);                             /* (if the runtime's tick has not) */
+    if (idle_wait) z80_player_bank_accesses = 0;          /* (the Z80's accesses while the 68k idles only slow its wait) */
+    idle_wait = 0;
     frame_base += len;
     memset(fifo, 0, sizeof fifo);
     z80_player_frame();
@@ -521,6 +528,9 @@ void hal_wait_vblank(void)
 {
     int main_wait = at_main;
     at_main = 0;
+    z80_now();
+    if (native_slowdown && z80_player_bank_accesses) cpu_charge(0);   /* (the work's own accesses charged first) */
+    idle_wait = 1;
     vblank_interrupt();
     native_script_reset();                                /* (alone, a script's RESET, as a session's host's) */
     native_net_wait(main_wait);                           /* (netplay, a rollback goes on from MainLoop, a reset from power on) */

@@ -99,3 +99,30 @@ s = s.replace(old, 'FILE *blastem_slot_log;\n' + old + add, 1)
 open(p, 'w').write(s)
 print('patched', p)
 PYEOF
+# genesis.c, with BLASTEM_BANKLOG=FILE, the 68k address of each read the Z80 makes through its
+# bank window, as hex text, and "F n" at each frame's start (libblastem.c)
+python3 - "$D/genesis.c" <<'PYEOF'
+import sys
+p = sys.argv[1]; s = open(p).read()
+anchor = 'static uint8_t z80_read_bank(uint32_t location, void * vcontext)'
+assert anchor in s
+s = s.replace(anchor, 'FILE *blastem_bank_log;\n' + anchor, 1)
+i = s.index(anchor)
+old = '\tlocation &= 0x7FFF;\n'
+j = s.index(old, i)
+s = s[:j + len(old)] + '\tif (blastem_bank_log) fprintf(blastem_bank_log, "%X\\n", gen->z80_bank_reg << 15 | location);\n' + s[j + len(old):]
+open(p, 'w').write(s)
+print('patched', p, '(bank log)')
+PYEOF
+python3 - "$D/libblastem.c" <<'PYEOF'
+import sys
+p = sys.argv[1]; s = open(p).read()
+old = '\textern FILE *blastem_slot_log;'
+assert old in s
+s = s.replace(old, old + '\n\textern FILE *blastem_bank_log;\n\tif (getenv("BLASTEM_BANKLOG")) blastem_bank_log = fopen(getenv("BLASTEM_BANKLOG"), "w");', 1)
+old = '\thook_frame++;'
+assert old in s
+s = s.replace(old, '\t{ extern FILE *blastem_bank_log; if (blastem_bank_log) fprintf(blastem_bank_log, "F %u\\n", hook_frame); }\n' + old, 1)
+open(p, 'w').write(s)
+print('patched', p, '(bank log)')
+PYEOF

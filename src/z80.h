@@ -38,6 +38,7 @@ extern void (*z80_player_ym)(int port, uint8_t value);
 void z80_player_run(uint32_t mclk);         /* time went by (master clocks) */
 void z80_player_reset(uint16_t v);          /* the 68k wrote $A11200, $100 runs the program from 0 */
 void z80_player_busreq(uint16_t v);         /* the 68k wrote $A11100, $100 takes the bus */
+extern uint32_t z80_player_bank_accesses;   /* the Z80's accesses to the 68k's bus, counted (the HAL takes and clears them) */
 void z80_player_frame(void);                /* a frame starts (now) */
 void z80_player_ym_busy(uint64_t t);        /* a data write to the YM2612 at t (the 68k's too) */
 void z80_player_dma(uint64_t end, int more);    /* the VDP's DMA from the 68k's bus, as it stands */
