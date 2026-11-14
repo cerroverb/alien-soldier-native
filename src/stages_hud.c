@@ -128,67 +128,6 @@ uint16_t HudDigits(uint16_t to, uint16_t from, uint16_t base, uint16_t n)
     return to;
 }
 
-/* $012E50. The weapon line at $FF8510, the slot's ammunition (v_ammo, +8 its most) as a gauge
- * ($FA a tile) or as numbers, then for a while (v_hitTimer) the last hit's percentage. */
-void DrawWeaponLine(uint32_t bcd)
-{
-    uint16_t to = 0x8510, over = 0x8510;
-    uint16_t ammo = (uint16_t)(v_ammo + rd16(v_weaponSlot));
-    if (bit8(PADS_HUD, 5)) {
-        to = fill(to, 4, 0xC7E2);
-    } else {
-        if (bit8(PADS_HUD, 1)) {
-            to = number(to, bcd, (uint16_t)(rd16(ammo) << 1));
-            wr16(to, 0xC7E0);
-            to = (uint16_t)(to + 2);
-            to = number(to, bcd, (uint16_t)(rd16((uint16_t)(ammo + 8)) << 1));
-        } else {
-            uint16_t n = rd16((uint16_t)(ammo + 8));
-            uint32_t tiles = 0x12F86;
-            for (;;) {
-                n = (uint16_t)(n - 0xFA);
-                if ((int16_t)n < 0) break;
-                wr16(to, rom16(tiles));
-                tiles += 2;
-                to = (uint16_t)(to + 2);
-            }
-            n = rd16(ammo);
-            if (n) {
-                n = (uint16_t)(n + 0x7C);
-                tiles = 0x12F66;
-                for (;;) {
-                    n = (uint16_t)(n - 0xFA);
-                    if ((int16_t)n < 0) break;
-                    wr16(over, rom16(tiles));
-                    tiles += 2;
-                    over = (uint16_t)(over + 2);
-                }
-                if ((int16_t)(n - 0xFF83) >= 0) {
-                    wr16(over, (uint16_t)(rom16(tiles) + 1));
-                }
-            }
-        }
-        wr16(v_hitTimer, (uint16_t)(rd16(v_hitTimer) - 1));
-        if ((int16_t)rd16(v_hitTimer) < 0) {
-            wr16(v_hitTimer, 0xFFFF);
-        } else {
-            uint16_t i = (uint16_t)((int16_t)rd16(v_hitPercent) >> 1);
-            wr16(to, 0xC7BF);
-            to = (uint16_t)(to + 2);
-            uint8_t pct = rom8(0x12FA6 + (uint32_t)(int16_t)i);
-            wr16(to, (uint16_t)(((pct >> 4) & 0xF) + DIGIT0));
-            to = (uint16_t)(to + 2);
-            reg_d2 = (reg_d2 & 0xFFFF0000u) | (uint16_t)((pct & 0xF) + DIGIT0);
-            wr16(to, (uint16_t)reg_d2);
-            to = (uint16_t)(to + 2);
-            wr16(to, 0xC7C0);
-            to = (uint16_t)(to + 2);
-        }
-    }
-    fill_to(to, 0x8538);
-    line_dma(0x8510, 0x510C, 0x9588, 0x94009314u);
-}
-
 /* the 68000's time of a dbf loop of move.w d0,(a0)+ run n + 1 times */
 static uint32_t fill_time(uint16_t n)
 {
@@ -204,6 +143,90 @@ static uint32_t fill_to_time(uint16_t to, uint16_t end)
 
 /* the 68000's time of a line's DMA record and the rts */
 #define LINE_DMA_TIME 116
+
+/* $012E50. The weapon line at $FF8510, the slot's ammunition (v_ammo, +8 its most) as a gauge
+ * ($FA a tile) or as numbers, then for a while (v_hitTimer) the last hit's percentage. */
+void DrawWeaponLine(uint32_t bcd)
+{
+    uint16_t to = 0x8510, over = 0x8510;
+    uint16_t ammo = (uint16_t)(v_ammo + rd16(v_weaponSlot));
+    uint32_t c = 8 + 4 + 12 + 8 + 4 + 16;
+    if (bit8(PADS_HUD, 5)) {
+        to = fill(to, 4, 0xC7E2);
+        c += 8 + 8 + 5 * 8 + 10;
+    } else {
+        c += 10 + 16;
+        if (bit8(PADS_HUD, 1)) {
+            cpu_charge_insn(c + 8 + 8 + 8 + 22 + 8 + 4 + 18);   /* to the bsr */
+            to = number(to, bcd, (uint16_t)(rd16(ammo) << 1));
+            wr16(to, 0xC7E0);
+            to = (uint16_t)(to + 2);
+            cpu_charge_insn(12 + 12 + 8 + 22 + 8 + 4 + 18);
+            to = number(to, bcd, (uint16_t)(rd16((uint16_t)(ammo + 8)) << 1));
+            c = 10;
+        } else {
+            uint16_t n = rd16((uint16_t)(ammo + 8));
+            uint32_t tiles = 0x12F86;
+            c += 10 + 8 + 12 + 8 + 4;
+            for (;;) {
+                n = (uint16_t)(n - 0xFA);
+                c += 4;
+                if ((int16_t)n < 0) break;
+                wr16(to, rom16(tiles));
+                tiles += 2;
+                to = (uint16_t)(to + 2);
+                c += 8 + 12 + 10;
+            }
+            c += 10 + 8;
+            n = rd16(ammo);
+            if (n) {
+                n = (uint16_t)(n + 0x7C);
+                tiles = 0x12F66;
+                c += 8 + 8 + 8 + 4;
+                for (;;) {
+                    n = (uint16_t)(n - 0xFA);
+                    c += 4;
+                    if ((int16_t)n < 0) break;
+                    wr16(over, rom16(tiles));
+                    tiles += 2;
+                    over = (uint16_t)(over + 2);
+                    c += 8 + 12 + 10;
+                }
+                c += 10 + 8;
+                if ((int16_t)(n - 0xFF83) >= 0) {
+                    wr16(over, (uint16_t)(rom16(tiles) + 1));
+                    c += 8 + 8 + 4 + 8;
+                } else {
+                    c += 10;
+                }
+            } else {
+                c += 10;
+            }
+        }
+        wr16(v_hitTimer, (uint16_t)(rd16(v_hitTimer) - 1));
+        c += 16;
+        if ((int16_t)rd16(v_hitTimer) < 0) {
+            wr16(v_hitTimer, 0xFFFF);
+            c += 8 + 16 + 10;
+        } else {
+            uint16_t i = (uint16_t)((int16_t)rd16(v_hitPercent) >> 1);
+            wr16(to, 0xC7BF);
+            to = (uint16_t)(to + 2);
+            uint8_t pct = rom8(0x12FA6 + (uint32_t)(int16_t)i);
+            wr16(to, (uint16_t)(((pct >> 4) & 0xF) + DIGIT0));
+            to = (uint16_t)(to + 2);
+            reg_d2 = (reg_d2 & 0xFFFF0000u) | (uint16_t)((pct & 0xF) + DIGIT0);
+            wr16(to, (uint16_t)reg_d2);
+            to = (uint16_t)(to + 2);
+            wr16(to, 0xC7C0);
+            to = (uint16_t)(to + 2);
+            c += 10 + 12 + 12 + 8 + 8 + 4 + 14 + 4 + 14 + 8 + 8 + 8 + 8 + 8 + 8 + 12;
+        }
+    }
+    cpu_charge_insn(c + fill_to_time(to, 0x8538) + LINE_DMA_TIME);
+    fill_to(to, 0x8538);
+    line_dma(0x8510, 0x510C, 0x9588, 0x94009314u);
+}
 
 /* the timer's digits (BCD minutes and seconds) at $FF85A8, under $30 seconds blank for a
  * frame every $27 with the warning sound */

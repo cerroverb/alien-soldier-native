@@ -180,6 +180,10 @@ class Model:
             syms['RleChunk']: self.rle_chunk,
             syms['HScrollPlane']: self.hscroll_plane,
             syms['TerrainAt']: self.terrain_at,
+            syms['BlinkTimed']: self.blink_timed,
+            syms['Force1Script']: self.force1_script,
+            syms['Force1Ghost']: self.force1_ghost,
+            syms['DrawWeaponLine']: self.draw_weapon_line,
             syms['PlayerPalette']: lambda ram, regs: (lambda lost, f, shot: (lambda c: c + c // 64)(
                 12 + (8 + 12 + 10 + 8 + 8 + 8 + 8 + 4 + 10 if not lost and not f & 0x10 and not f & 3 else
                       (10 if lost else 8 + 12 + 10 + 10 if f & 0x10 else 8 + 12 + 10 + 8 + 8 + 10) + 8 + 4 + 12 + (20 if shot else 10))
@@ -1007,6 +1011,123 @@ class Model:
             else:
                 c += 10
             c += 16
+        return c + c // 64
+
+    def blink_timed(self, ram, regs):
+        """the 68000's instruction times of BlinkTimed (frontend_combat.c), the object at a5"""
+        obj = regs[13] & 0xFFFF
+        if (w16(ram, (obj + 0x48) & 0xFFFF) - 1) & 0x8000:
+            c = 16 + 8 + 20 + 16
+        else:
+            c = 16 + 10 + 20 + 12 + 8 + 12 + 4
+            c += 10 + 16 if (w16(ram, self.syms['v_gameFrames']) & 1) ^ w16(ram, (obj + 0x4A) & 0xFFFF) else 8 + 20 + 16
+        return c + c // 64
+
+    def force1_script(self, ram, regs):
+        """the 68000's instruction times of Force1Script (bosses2_seven.c), the script at a1, the
+        object at a5 (Force1Tween and AnglesStep theirs)"""
+        script, obj = regs[9], regs[13] & 0xFFFF
+        rd = lambda o: w16(ram, (obj + o) & 0xFFFF)
+        c = 16 + 12
+        if rd(0xC) & 0x8000:
+            c += 8
+            at = rd(0x58)
+            while True:
+                c += 12
+                if at & 0x8000:
+                    c += 10 + 8 + 8 + 16
+                    return c + c // 64
+                c += 12 + 18
+                a = (script + (at - 0x10000 if at & 0x8000 else at)) & 0xFFFFFF
+                if self.rom[a] == 0x80:
+                    c += 8 + 22 + 16 + 10
+                    at = (at + 2) & 0xFFFF
+                    continue
+                d3 = w16(self.rom, a)
+                c += 10 + 14 + 8
+                if d3 == 0xFFFE:
+                    c += 8 + 12 + 10 + 8 + 8 + 16
+                    return c + c // 64
+                c += 10 + 8
+                if d3 == 0xFFFF:
+                    c += 8 + 16 + 16 + 10
+                    at = 0
+                    continue
+                c += 10 + 12 + 8 + 14 + 4 + 18 + 4 + 18 + 4 + 12 + 12 + 16 + 16 + 12
+                if d3 & 0x8000:
+                    c += 10 + 8 + 8 + 16
+                    return c + c // 64
+                c += 8
+                break
+        else:
+            c += 10
+        c += 16 + 8 + 4 + 20 + 8 + 8 + 16
+        return c + c // 64
+
+    def force1_ghost(self, ram, regs):
+        """the 68000's instruction times of Force1Ghost (bosses2_seven.c) and of SpawnGhost, which
+        it jumps to (FreeSlot28Down its own)"""
+        if ram[(self.syms['v_gameFrames'] + 1) & 0xFFFF] & 1:
+            c = 8 + 4 + 16 + 10 + 16
+            return c + c // 64
+        c = 8 + 4 + 16 + 8 + 20
+        if not any(not w16(ram, (0xD9A0 - 0x60 * k) & 0xFFFF) for k in range(28)):
+            c += 8 + 16
+            return c + c // 64
+        c += 10 + 4 + 12 + 12 + 8 + 12 + 12 + 8 + 4 + 12 + 20 + 20 + 20 + 12 + 12 + 12 + 16
+        c += 10 + 28 + 16 if ram[0xCCE2] & 0x40 else 8 + 20 + 20 + 16
+        return c + c // 64
+
+    def draw_weapon_line(self, ram, regs):
+        """the 68000's instruction times of DrawWeaponLine (stages_hud.c, the weapon's line, its
+        hit percentage, the rest blank, the DMA record, HudDigits its own)"""
+        sy = self.syms
+        ammo = (sy['v_ammo'] + w16(ram, sy['v_weaponSlot'])) & 0xFFFF
+        pads = ram[0xFF30]
+        to = 0x8510
+        c = 8 + 4 + 12 + 8 + 4 + 16
+        if pads & 0x20:
+            c += 8 + 8 + 5 * 8 + 10
+            to += 10
+        else:
+            c += 10 + 16
+            if pads & 2:
+                c += 8 + 8 + 8 + 22 + 8 + 4 + 18 + 12 + 12 + 8 + 22 + 8 + 4 + 18 + 10
+                to += 8 + 2 + 8                  # HudDigits, 2 bytes, 4 digits each
+            else:
+                n = w16(ram, ammo + 8)
+                c += 10 + 8 + 12 + 8 + 4
+                while True:
+                    n = (n - 0xFA) & 0xFFFF
+                    c += 4
+                    if n & 0x8000:
+                        break
+                    c += 8 + 12 + 10
+                    to += 2
+                c += 10 + 8
+                n = w16(ram, ammo)
+                if n:
+                    n = (n + 0x7C) & 0xFFFF
+                    c += 8 + 8 + 8 + 4
+                    while True:
+                        n = (n - 0xFA) & 0xFFFF
+                        c += 4
+                        if n & 0x8000:
+                            break
+                        c += 8 + 12 + 10
+                    c += 10 + 8
+                    c += 10 if (n - 0xFF83) & 0x8000 else 8 + 8 + 4 + 8
+                else:
+                    c += 10
+            c += 16
+            if (w16(ram, sy['v_hitTimer']) - 1) & 0x8000:
+                c += 8 + 16 + 10
+            else:
+                c += 10 + 136
+                to += 8
+        k = ((((0x8538 - to) & 0xFFFF) >> 1) - 1) & 0xFFFF
+        c += 34 if k & 0x8000 else 40 + 18 * k + 22
+        c += 116
         return c + c // 64
 
     @staticmethod
