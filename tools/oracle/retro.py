@@ -164,6 +164,7 @@ class Core:
                 s = self._value_strs.setdefault(key, C.c_char_p(self.options[key].encode()))
                 C.cast(data, C.POINTER(Variable))[0].value = s.value
                 return True
+            C.cast(data, C.POINTER(Variable))[0].value = None   # (no value, GPGX reuses the struct, and read the last option's, "stereo", as its FM and PSG levels, silence)
             return False
         if cmd == ENV_GET_VARIABLE_UPDATE:
             C.cast(data, C.POINTER(C.c_bool))[0] = False

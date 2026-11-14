@@ -8,7 +8,7 @@
  *           [--host [PORT] | --join ADDR[:PORT] | --peer ADDR[:PORT]] [--port PORT] [--delay N]
  *           [--net-sim MS,MS,%,%] (netplay, net.c, from power on, in the window each player's
  *           controls, headless their column of the --input script)
- *           [--fm-core nuked|ymfm] (the FM core, pulseman's default, Nuked-OPN2)
+ *           [--fm-core nuked|ymfm] (the FM core, pulseman's default, Nuked-OPN2) [--wav FILE] (the sound, as made)
  *           [--version]
  *           [--save-state FRAME:FILE] [--load-state FILE] [--load-at FRAME:FILE]
  *           [--requests FILE --state FILE] (headless, native/state.c)
@@ -29,7 +29,7 @@
 #include "z80.h"
 
 #ifndef ALIENSOLDIER_VERSION
-#define ALIENSOLDIER_VERSION "0.1.0-pre2"
+#define ALIENSOLDIER_VERSION "0.1.0-pre3"
 #endif
 /* netplay's options (mdrt_net_parse) as aliensoldier takes them, two players, one at each machine (not
  * pulseman's --here and --players) */
@@ -253,6 +253,32 @@ static void golden_audio(void *user, const int16_t *s, int n)
     golden_samples = n;
 }
 
+/* --wav FILE, the sound as made, 16-bit stereo at the output rate (the header's lengths written at
+ * the end) */
+static FILE *wav;
+static uint32_t wav_frames, wav_rate;
+static void wav_audio(void *user, const int16_t *s, int n)
+{
+    if (golden) golden_audio(user, s, n);
+    fwrite(s, 4, (size_t)n, wav);
+    wav_frames += (uint32_t)n;
+}
+static void wav_header(void)
+{
+    uint32_t data = wav_frames * 4, rate = wav_rate, bps = rate * 4;
+    uint8_t h[44] = { 'R', 'I', 'F', 'F', 0, 0, 0, 0, 'W', 'A', 'V', 'E', 'f', 'm', 't', ' ', 16, 0, 0, 0, 1, 0, 2, 0 };
+    uint32_t riff = 36 + data;
+    memcpy(h + 4, &riff, 4);
+    memcpy(h + 24, &rate, 4);
+    memcpy(h + 28, &bps, 4);
+    h[32] = 4; h[34] = 16;
+    memcpy(h + 36, "data", 4);
+    memcpy(h + 40, &data, 4);
+    fseek(wav, 0, SEEK_SET);
+    fwrite(h, 1, 44, wav);
+    fclose(wav);
+}
+
 static void golden_line(long frame)
 {
     mdrt_vdp_state s;
@@ -446,7 +472,7 @@ int main(int argc, char **argv)
 {
     mdrt_sdl_home("aliensoldier");                            /* (a macOS app from the Finder, its files in Application Support) */
     const char *rom = "Alien Soldier (J) [!].bin", *rom_given = NULL;
-    const char *sound_path = NULL, *save_path = NULL, *load_path = NULL, *fm_core = NULL, *golden_path = NULL;
+    const char *sound_path = NULL, *save_path = NULL, *load_path = NULL, *fm_core = NULL, *golden_path = NULL, *wav_path = NULL;
     const char *load_at_path = NULL, *net_load_path = NULL, *net_save_path = NULL;
     long save_frame = -1, load_at = -1, net_load_at = -1, net_save_at = -1;
     int headless = 0, scale = 0;
@@ -474,6 +500,7 @@ int main(int argc, char **argv)
         else if (!strcmp(argv[i], "--input-by-pass")) input_by_pass = 1;
         else if (!strcmp(argv[i], "--sound") && i + 1 < argc) sound_path = argv[++i];
         else if (!strcmp(argv[i], "--fm-core") && i + 1 < argc) fm_core = argv[++i];
+        else if (!strcmp(argv[i], "--wav") && i + 1 < argc) wav_path = argv[++i];
         else if (!strcmp(argv[i], "--golden") && i + 1 < argc) { golden_path = argv[++i]; headless = 1; }
         else if (!strcmp(argv[i], "--save-state") && i + 1 < argc && strchr(argv[i + 1], ':')) {
             save_frame = atol(argv[++i]);
@@ -496,7 +523,7 @@ int main(int argc, char **argv)
         else if (!strcmp(argv[i], "--poke") && i + 1 < argc) { add_setup(setup, sizeof setup, argv[i], argv[i + 1]); if (!read_pokes(argv[++i])) { fprintf(stderr, "bad --poke\n"); return 2; } }
         else if ((net = mdrt_net_parse(&netopt, argc, argv, &i, err, sizeof err)) < 0) { fprintf(stderr, "%s\n", err); return 2; }
         else if (!net) {
-            fprintf(stderr, "usage: %s [--version] [--rom FILE] [--headless] [--slowdown on|off] [--frames N] [--shot FILE.ppm] [--shots DIR --every N] [--scale N] [--input FILE] [--sound FILE.sndtrace] [--golden FILE] [--fm-core nuked|ymfm] [--save-state FRAME:FILE] [--load-state FILE] [--load-at FRAME:FILE] [--net-load FRAME:FILE] [--net-save FRAME:FILE] [--requests FILE --state FILE] [--hold ADDR=VAL,...] [--hold-if WADDR=WVAL:ADDR=VAL,...] [--poke FRAME:ADDR=VAL,...;...] %s\n", argv[0], ALIENSOLDIER_NET_USAGE);
+            fprintf(stderr, "usage: %s [--version] [--rom FILE] [--headless] [--slowdown on|off] [--frames N] [--shot FILE.ppm] [--shots DIR --every N] [--scale N] [--input FILE] [--sound FILE.sndtrace] [--golden FILE] [--fm-core nuked|ymfm] [--wav FILE] [--save-state FRAME:FILE] [--load-state FILE] [--load-at FRAME:FILE] [--net-load FRAME:FILE] [--net-save FRAME:FILE] [--requests FILE --state FILE] [--hold ADDR=VAL,...] [--hold-if WADDR=WVAL:ADDR=VAL,...] [--poke FRAME:ADDR=VAL,...;...] %s\n", argv[0], ALIENSOLDIER_NET_USAGE);
             return 2;
         }
     }
@@ -541,6 +568,13 @@ int main(int argc, char **argv)
         if (!(golden = fopen(golden_path, "w"))) { fprintf(stderr, "cannot write %s\n", golden_path); return 1; }
         c.platform.audio = golden_audio;
     }
+    if (wav_path) {
+        if (!(wav = fopen(wav_path, "wb"))) { fprintf(stderr, "cannot write %s\n", wav_path); return 1; }
+        static const uint8_t blank[44];
+        fwrite(blank, 1, 44, wav);
+        wav_rate = (uint32_t)c.audio_rate;
+        c.platform.audio = wav_audio;
+    }
     if (reqs_n) {
         c.platform.requests = script_requests;
         c.platform.request_path = script_request_path;
@@ -565,6 +599,7 @@ int main(int argc, char **argv)
         mdrt_record(m, MDRT_TRACE_SOUND, NULL, NULL);
         fclose(sound);
     }
+    if (wav) wav_header();
     if (golden && fclose(golden)) { fprintf(stderr, "cannot write %s\n", golden_path); return 1; }
     if (shot_path) write_ppm(shot_path);
     if (getenv("ALIENSOLDIER_TRACE")) {
