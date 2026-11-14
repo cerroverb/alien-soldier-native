@@ -50,6 +50,7 @@ void cpu_charge(uint32_t cycles) { (void)cycles; }
 void cpu_charge_mclk(uint32_t mclk) { (void)mclk; }
 void cpu_charge_insn(uint32_t cycles) { (void)cycles; }
 void cpu_charge_hint(uint32_t cycles) { (void)cycles; }
+void cpu_mark(uint32_t pc) { (void)pc; }
 void cpu_vdp_wait(uint32_t words) { (void)words; }
 
 /* a wait for the vertical blank, the one the 68k took in its wait loop, replayed. With none

@@ -393,6 +393,17 @@ void cpu_spin(uint32_t loops) { spinning++; cpu_charge(loops * 10); spinning--; 
  * interrupt comes now, inside whatever runs (the frame's logic, it goes on after, a lag frame,
  * a background job, the frame is served from inside it), the cycles left over into the next
  * frame, while level 6 is masked it waits for the mask to drop. */
+/* ALIENSOLDIER_MARKS=FILE, each mark as text, the logic pass ($A280 + 1), the frame and the
+ * master clock in it (tools/oracle/logictime.py's points on the cartridge) */
+static uint32_t bank_charged;           /* the Z80's bank accesses charged to the 68k so far (the marks) */
+void cpu_mark(uint32_t pc)
+{
+    static FILE *f;
+    static int checked;
+    if (!checked) { const char *p = getenv("ALIENSOLDIER_MARKS"); if (p) f = fopen(p, "w"); checked = 1; }
+    if (f) fprintf(f, "%u %ld %X %u %u\n", rd16(v_vblankCount) + 1u, native_frames(), (unsigned)pc, (unsigned)mdrt_now(native_m), bank_charged);
+}
+
 /* The Mega Drive's 68k loses 2 cycles to the bus refresh every 128, the oracle adds them to the
  * first instruction starting at or past the refresh's time, and sets the next 128 cycles on. A
  * cost measured on the oracle has them, one counted from the instructions' times gets them here,
@@ -440,8 +451,9 @@ void cpu_charge(uint32_t cycles)
             overrun = cycles;
             vblank_interrupt();                           /* (masked, the frame passes, the interrupt waits) */
         }
+        if (native_slowdown && !idle_wait) z80_now();     /* (the Z80 kept up with the work, so its accesses hold the work they overlap) */
         if (z80_player_bank_accesses) {                   /* (--slowdown on, BlastEm holds the 68k 8 cycles for each of the Z80's accesses to its bus) */
-            if (native_slowdown) hint_debt += z80_player_bank_accesses * 8 * 7;
+            if (native_slowdown) hint_debt += z80_player_bank_accesses * 8 * 7, bank_charged += z80_player_bank_accesses;
             z80_player_bank_accesses = 0;
         }
         cycles = hint_debt / 7;                           /* the H-interrupts' time on top (any they meet in turn after) */
@@ -458,7 +470,8 @@ static void vblank_interrupt(void)
     if (mdrt_wait_vblank(native_m)) native_quit();
     handshakes++;
     run_to(frame_base + len);                             /* (if the runtime's tick has not) */
-    if (idle_wait) z80_player_bank_accesses = 0;          /* (the Z80's accesses while the 68k idles only slow its wait) */
+    uint32_t carry = idle_wait ? 0 : z80_player_bank_accesses;   /* (those in work the frame's end interrupts hold that work, after the handler) */
+    z80_player_bank_accesses = 0;                         /* (those while the 68k idles only slow its wait) */
     idle_wait = 0;
     frame_base += len;
     memset(fifo, 0, sizeof fifo);
@@ -473,6 +486,7 @@ static void vblank_interrupt(void)
     if (!(mdrt_vdp_reg(vdp(), 1) & 0x20)) {}
     else if ((sr & 0x700) >= 0x600) vblank_pending = 1;  /* (level 6 masked, served when the mask drops, cpu_set_sr) */
     else vblank_serve();
+    z80_player_bank_accesses += carry;
     overrun = 0;
     vblank_depth--;
     mdrt_vblank_end(native_m);
@@ -530,6 +544,7 @@ void hal_wait_vblank(void)
     at_main = 0;
     z80_now();
     if (native_slowdown && z80_player_bank_accesses) cpu_charge(0);   /* (the work's own accesses charged first) */
+    if (main_wait) cpu_mark(0x462);                       /* (MainLoop's pass, the work done) */
     idle_wait = 1;
     vblank_interrupt();
     native_script_reset();                                /* (alone, a script's RESET, as a session's host's) */

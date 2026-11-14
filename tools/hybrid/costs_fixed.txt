@@ -125,3 +125,4 @@
 01521E 0    PlayerStanding   all of it in the C by instruction (the 68000's times, its inline looks, dash start and walks with it, the fixed cost was 748)
 01459A 0    TerrainAt        all of it in the C by instruction (the 68000's times, the median was 204)
 016C6E 0    PlayerPalette    all of it in the C by instruction (the 68000's times, the median was 210)
+0125EE 18092 ResampleStage20Tiles the median's part before ResampleTiles (18,048) and the four instructions after it (44), its last, jmp DmaRamNow, put the DMA in the oracle's median (22,652 after the call), which DmaRamNow charges itself
