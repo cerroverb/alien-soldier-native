@@ -1,7 +1,7 @@
 /* The native game's entry, a window (pulseman's SDL2 platform), or headless with pictures.
  *
  *   aliensoldier [--rom FILE] [--headless] [--slowdown on|off] [--frames N] [--shot FILE.ppm] [--shots DIR --every N]
- *           [--input FILE] (both pads from a script, as tools/oracle/script.py's, pad 1's RESET the
+ *           [--input FILE [--input-by-pass]] (both pads from a script, as tools/oracle/script.py's, pad 1's RESET the
  *           host's reset)
  *           [--sound FILE.sndtrace] (headless, the runtime's sound trace, as the oracle's)
  *           [--golden FILE] (headless, a line of hashes a frame, tools/golden.py)
@@ -139,9 +139,15 @@ static unsigned script_requests(void *user)
 
 static const char *script_request_path(void *user) { (void)user; return state_file; }
 
+/* --input-by-pass, the script's frame numbers are logic passes (v_vblankCount, which GameFrame
+ * counts, the next pass is the count plus one), as tools/oracle/passlags.py gives them to BlastEm
+ * and the oracle, so the native game plays the same game whatever its lag frames */
+static int input_by_pass;
+
 /* a pad's buttons at a frame, RESET only at its own entry's frame, not held as buttons are */
 static uint16_t script_buttons(int pad, long frame)
 {
+    if (input_by_pass) frame = frame ? (long)rd16(v_vblankCount) + 1 : 0;
     size_t now = script_n;
     for (size_t i = 0; i < script_n && script[i].frame <= frame; i++) now = i;
     if (now == script_n || pad >= 2) return 0;
@@ -465,6 +471,7 @@ int main(int argc, char **argv)
         else if (!strcmp(argv[i], "--every") && i + 1 < argc) shots_every = atol(argv[++i]);
         else if (!strcmp(argv[i], "--scale") && i + 1 < argc) scale = atoi(argv[++i]);
         else if (!strcmp(argv[i], "--input") && i + 1 < argc) { if (!read_script(argv[++i])) return 1; }
+        else if (!strcmp(argv[i], "--input-by-pass")) input_by_pass = 1;
         else if (!strcmp(argv[i], "--sound") && i + 1 < argc) sound_path = argv[++i];
         else if (!strcmp(argv[i], "--fm-core") && i + 1 < argc) fm_core = argv[++i];
         else if (!strcmp(argv[i], "--golden") && i + 1 < argc) { golden_path = argv[++i]; headless = 1; }
