@@ -67,8 +67,9 @@ static void stand_still(uint16_t obj)
     PlayerFaceAim(obj);
 }
 
-/* loc_15502, landed (state $16), sound $B1 */
-static void land(uint16_t obj)
+/* loc_15502, landed (state $16), sound $B1, timed, its instructions charged (move.b, clr.w,
+ * the four move.w, move.b, jsr, bra.w) */
+static void land_timed(uint16_t obj, int timed)
 {
     wr8(v_padMask, 0x7F);
     wr16(v_fallFlags, 0);
@@ -76,9 +77,13 @@ static void land(uint16_t obj)
     wr16(P(0x48), 2);
     wr16(P(0x4A), 6);
     wr16(P(0x5C), 8);
+    if (timed) cpu_charge_insn(16 + 16 + 64 + 8 + 20);
     QueueSoundUnless2(0xB1);
+    if (timed) cpu_charge_insn(10);
     PlayerFaceAim(obj);
 }
+
+static void land(uint16_t obj) { land_timed(obj, 0); }
 
 /* loc_15694, walking (state 2) */
 static void walk_start(uint16_t obj)
@@ -241,8 +246,9 @@ static void stand_still_ceiling(uint16_t obj)
     PlayerFaceAim(obj);
 }
 
-/* loc_1663A, landed on a ceiling (state $26), upside down, sound $B1 */
-static void land_ceiling(uint16_t obj)
+/* loc_1663A, landed on a ceiling (state $26), upside down, sound $B1, timed, its instructions
+ * charged (move.b, clr.w, move.w, bset, the three move.w, move.b, jsr, bra.w) */
+static void land_ceiling_timed(uint16_t obj, int timed)
 {
     wr8(v_padMask, 0x7F);
     wr16(v_fallFlags, 0);
@@ -251,9 +257,13 @@ static void land_ceiling(uint16_t obj)
     wr16(P(0x48), 2);
     wr16(P(0x4A), 6);
     wr16(P(0x5C), 0x14);
+    if (timed) cpu_charge_insn(16 + 16 + 16 + 20 + 48 + 8 + 20);
     QueueSoundUnless2(0xB1);
+    if (timed) cpu_charge_insn(10);
     PlayerFaceAim(obj);
 }
+
+static void land_ceiling(uint16_t obj) { land_ceiling_timed(obj, 0); }
 
 /* loc_167CA, walking on a ceiling (state $1A) */
 static void walk_start_ceiling(uint16_t obj)
@@ -399,19 +409,25 @@ static void dash_start_ceiling(uint16_t obj)
 static void dash_start_air_state(uint16_t obj) { wr16(P(4), 0x3C); }
 
 /* loc_152FC, the dash's start in the air (state $3C), speed y -2, x 4 backwards */
-static void dash_start_air(uint16_t obj)
+static void dash_start_air_timed(uint16_t obj, int timed)
 {
+    if (timed) cpu_charge_insn(18);
     PlayerDashShield(obj);
     wr8(v_padMask, 0x7F);
+    if (timed) cpu_charge_insn(16 + 20);
     ClearShots16();
     wr16(P(0x48), 0xFFFC);
     wr16(P(0x4A), 0xA);
     wr16(P(0xC), 0xFFFF);
     wr32(P(0x1C), 0xFFFE0000u);
     wr32(P(0x18), 0xFFFC0000u);
+    /* the three move.w, two move.l, btst, bne.s (neg.l), move.w, rts */
+    if (timed) cpu_charge_insn(48 + 48 + 16 + (bit8(P(0xE), 3) ? 10 : 8 + 24) + 16 + 16);
     if (!bit8(P(0xE), 3)) wr32(P(0x18), 0 - rd32(P(0x18)));
     dash_start_air_state(obj);
 }
+
+static void dash_start_air(uint16_t obj) { dash_start_air_timed(obj, 0); }
 
 /* $0173FA. The player hurt by its own dash (the counter was not full), the object at $C5C0
  * (type $230, hidden $4000, the mapping $E8F22, the player's attribute with bit 12 flipped, its
@@ -450,10 +466,11 @@ void PlayerDashHurt(uint16_t obj)
  * cleared, both fall flags, $C frames, the speed (+$48, a long) $78000 toward the way held (or
  * faced), and the look, the full-health dash (v_healthLost 0 and the action's bit 7 clear)
  * invulnerable, else the hurting one (sound $A6, the mapping $E86AA). Returns 1 (d0). */
-static int dash_begin_as(uint16_t obj, uint16_t state)
+static int dash_begin_as(uint16_t obj, uint16_t state, int timed)
 {
     wr16(P(4), state);
     wr8(v_padMask, 0x73);
+    if (timed) cpu_charge_insn(16 + 16 + 20);
     ClearShots16();
     wr8(v_fallFlags, 1);
     wr8(v_fallFlags + 1, 1);
@@ -462,6 +479,13 @@ static int dash_begin_as(uint16_t obj, uint16_t state)
     wr16(P(0x12), 0);
     wr32(P(0x18), 0);
     wr32(P(0x1C), 0);
+    /* the two move.b, clr.w, move.w, clr.w, the two clr.l, the way's tests, move.l, bclr or bset
+     * (bra.s), tst.w, bne.s */
+    uint32_t c = 16 + 16 + 16 + 16 + 16 + 24 + 24 + 16;
+    if (bit8(P(0x69), 2)) c += 10 + 24 + 20 + 10;
+    else if (bit8(P(0x69), 3)) c += 8 + 16 + 10 + 24 + 20;
+    else c += 8 + 16 + 8 + 16 + (bit8(P(0xE), 3) ? 10 + 24 + 20 : 8 + 24 + 20 + 10);
+    c += 12;
     if (bit8(P(0x69), 2) || (!bit8(P(0x69), 3) && !bit8(P(0xE), 3))) {
         wr32(P(0x48), 0xFFF88000u);
         clr8(P(0xE), 3);
@@ -470,22 +494,28 @@ static int dash_begin_as(uint16_t obj, uint16_t state)
         set8(P(0xE), 3);
     }
     if (!rd16(v_healthLost) && !bit8(v_playerAction + 1, 7)) {
+        /* bne.s, btst, bne.s, bsr.w, move.l, move.w, moveq, rts */
+        if (timed) cpu_charge_insn(c + 8 + 16 + 8 + 18);
         PlayerDashHurt(obj);
+        if (timed) cpu_charge_insn(24 + 16 + 4 + 16);
         wr32(P(8), 0x0E8E6A);
         wr16(v_healthLost, 0x78);
         return 1;
     }
+    /* move.b, jsr, move.l, move.w, moveq, rts */
+    if (timed) cpu_charge_insn(c + (rd16(v_healthLost) ? 10 : 8 + 16 + 10) + 8 + 20);
     QueueSoundUnless2(0xA6);
+    if (timed) cpu_charge_insn(24 + 16 + 4 + 16);
     wr32(P(8), 0x0E86AA);
     wr16(v_healthLost, 0x78);
     return 1;
 }
 
 /* loc_15936 */
-static int dash_begin(uint16_t obj) { return dash_begin_as(obj, 0x10); }
+static int dash_begin(uint16_t obj) { return dash_begin_as(obj, 0x10, 0); }
 
 /* loc_1592E */
-static int dash_begin_ceiling(uint16_t obj) { return dash_begin_as(obj, 0x24); }
+static int dash_begin_ceiling(uint16_t obj) { return dash_begin_as(obj, 0x24, 0); }
 
 /* loc_159F4, the dash's end, the shield's slot freed, the fire flag, the shield bits (+$21 bit
  * 6, +$23 bit 4), off the ground (bit 0 of +6, or bit 1 upside down) it keeps a speed (the
@@ -945,7 +975,9 @@ void PlayerWalkingFire(uint16_t obj)
  * probe's y, 32 above the player's, the same offset in its cell), speed y -$7A000, x 0 */
 static void ledge_grab(uint16_t obj)
 {
+    cpu_charge_insn(20);
     AlignUp(obj, rd16(P(0x14)));
+    cpu_charge_insn(16 + 24 + 24 + 16 + 16 + 16);   /* move.w, move.l, clr.l, move.w, move.b, rts */
     wr16(P(4), 0x12);
     wr32(P(0x1C), 0xFFF86000u);
     wr32(P(0x18), 0);
@@ -967,8 +999,13 @@ static void spin_start(uint16_t obj)
     wr16(P(0x4A), 0);
     wr16(P(0x4C), 5);
     wr8(v_fallFlags + 1, 1);
+    /* bclr, move.b, move.w, move.l, asr.l #2, move.l, move.l, the two move.w, clr.w, move.w,
+     * move.b, movea.w, moveq, jsr */
+    cpu_charge_insn(20 + 16 + 16 + 16 + 12 + 16 + 24 + 32 + 16 + 16 + 16 + 8 + 4 + 20);
     ClearSlots(0xC2C0, 7);
+    cpu_charge_insn(8 + 20);
     QueueSoundUnless2(0xB0);
+    cpu_charge_insn(10);
     SpinSparks(obj);
 }
 
@@ -1020,94 +1057,153 @@ void PlayerAirSteer(uint16_t obj)
 }
 
 /* loc_15DBE, the air's steering while fire is held, the limits by the facing (3.5 forwards,
- * 2.75 backwards), without turning, then the aimed look (LookFireAir) */
-static void air_steer_firing(uint16_t obj)
+ * 2.75 backwards), without turning, then the aimed look (LookFireAir), c the cycles not yet
+ * charged */
+static void air_steer_firing(uint16_t obj, uint32_t c)
 {
     uint32_t v = rd32(P(0x18));
     int left = bit8(P(0x69), 2), right = !left && bit8(P(0x69), 3);
+    c += 16 + (left ? 8 : 10 + 16 + (right ? 8 : 10));
     if (!left && !right) {
-        if ((int32_t)v < 0) right = 1;
-        else if (v) left = 1;
+        c += 16;
+        if ((int32_t)v < 0) { right = 1; c += 10; }
+        else if (v) { left = 1; c += 8 + 10; }
+        else c += 8 + 8;
     }
-    if (left) v = air_toward(v, bit8(P(0xE), 3) ? 0xFFFD4000u : 0xFFFC8000u, 0);
-    else if (right) v = air_toward(v, bit8(P(0xE), 3) ? 0x38000 : 0x2C000, 1);
+    if (left) {
+        uint32_t limit = bit8(P(0xE), 3) ? 0xFFFD4000u : 0xFFFC8000u;
+        c += 12 + 16 + (bit8(P(0xE), 3) ? 8 + 12 : 10) + 16;
+        if ((int32_t)v >= 0) c += 10 + 16 + 10;
+        else c += 8 + 6 + ((int32_t)(v - limit) >= 0 ? 10 + 16 + 10 : 8 + 4 + 10);
+        v = air_toward(v, limit, 0);
+    } else if (right) {
+        uint32_t limit = bit8(P(0xE), 3) ? 0x38000 : 0x2C000;
+        c += 12 + 16 + (bit8(P(0xE), 3) ? 10 : 8 + 12) + 16;
+        if ((int32_t)v < 0) c += 10 + 16 + 10;
+        else c += 8 + 6 + ((int32_t)(v - limit) < 0 ? 10 + 16 + 10 : 8 + 4 + 10);
+        v = air_toward(v, limit, 1);
+    }
     wr32(P(0x18), v);
+    cpu_charge_insn(c + 16 + 18);                         /* move.l, bsr.w */
     uint32_t legs = PlayerJumpLegs(obj);
-    LookFireAimed(obj, 0x0172BC, 0x0198D2, 0xFF, 3, legs);
+    cpu_charge_insn(12 + 4 + 4 + 10 + 8 + 4);             /* lea, the two moveq, bra.w, loc_17274's lea, nop */
+    LookFireAimedTimed(obj, 0x0172BC, 0x0198D2, 0xFF, 3, legs);
 }
 
 /* loc_15D60, the air's controls, fire twice, the dash, jump pressed, without down the spin
  * (unless the second fall flag), with down and no fall flag the dash, fire held after the
  * animation, aiming (steering by the facing), else steering, the animation, the sprites */
-static void air_control(uint16_t obj)
+static void air_control(uint16_t obj, uint32_t c)
 {
-    if (bit8(v_fireFlags, 0)) { dash_start_air(obj); return; }
+    c += 16;
+    if (bit8(v_fireFlags, 0)) { cpu_charge_insn(c + 10); dash_start_air_timed(obj, 1); return; }
+    c += 12 + 16;
     if (bit8(P(0x6A), 5)) {
+        c += 8 + 16;
         if (!bit8(P(0x69), 1)) {
-            if (!rd8(v_fallFlags + 1)) { spin_start(obj); return; }
-        } else if (!rd8(v_fallFlags)) {
-            dash_begin(obj);
-            return;
+            c += 8 + 12;
+            if (!rd8(v_fallFlags + 1)) { cpu_charge_insn(c + 8 + 10); spin_start(obj); return; }
+        } else {
+            c += 10 + 12;
+            if (!rd8(v_fallFlags)) {
+                cpu_charge_insn(c + 8 + 10);
+                dash_begin_as(obj, 0x10, 1);
+                return;
+            }
         }
     }
-    if (!rd16(P(0x52)) && bit8(P(0x69), 4)) { air_steer_firing(obj); return; }
+    c += 10 + 12;
+    if (!rd16(P(0x52))) {
+        c += 8 + 16;
+        if (bit8(P(0x69), 4)) { air_steer_firing(obj, c + 10); return; }
+        c += 12;
+    } else {
+        c += 10;
+    }
+    cpu_charge_insn(c + 18);
     PlayerAirSteer(obj);
-    if (rd16(P(0x52))) { PlayerAnimFace(obj, 2); return; }
-    uint32_t list = PlayerJumpBody(obj), parts = PlayerJumpLegs(obj);
+    if (rd16(P(0x52))) {
+        /* move.w, tst.w, bne.w, loc_171CA, bsr.s, tst.w, beq.w (or rts) */
+        cpu_charge_insn(8 + 12 + 10 + 18);
+        PlayerAnimStep(obj, 2);
+        if (!rd16(P(0x52))) { cpu_charge_insn(12 + 10); PlayerFaceAim(obj); }
+        else cpu_charge_insn(12 + 12 + 16);
+        return;
+    }
+    cpu_charge_insn(8 + 12 + 12 + 18);
+    uint32_t list = PlayerJumpBody(obj);
+    cpu_charge_insn(18);
+    uint32_t parts = PlayerJumpLegs(obj);
+    cpu_charge_insn(4 + 4 + 10);                          /* the two moveq, bra.w */
     uint16_t out;
     PlayerSprites(obj, 0, 0, &list, &parts, &out);
 }
 
-/* loc_15D12, the walls, then falling (the floor after +$4A frames, landing) or rising (the
- * ceiling, landing on it, or up held at a ledge, grabbing it), and the controls */
-static void air_from_walls(uint16_t obj)
+/* loc_15D3A, rising, the ceiling, landing on it, or up held at a ledge, grabbing it, then the
+ * controls */
+static void air_rising(uint16_t obj, uint32_t c)
 {
-    PlayerSidesTall(obj);
-    if ((int16_t)rd16(P(0x1C)) >= 0) {
-        if ((int16_t)rd16(P(0x4A)) >= 0) {
-            wr16(P(0x4A), (uint16_t)(rd16(P(0x4A)) - 1));
-        } else {
-            PlayerFloorFalling(obj);
-            if (bit8(P(6), 0)) { land(obj); return; }
-        }
+    wr8(P(6), 0);
+    cpu_charge_insn(c + 16 + 18);                         /* clr.b, jsr */
+    PlayerCeilingRising(obj);
+    c = 4 + 16;
+    if (bit8(P(6), 1)) { cpu_charge_insn(c + 10); land_ceiling_timed(obj, 1); return; }
+    c += 12 + 16;
+    if (bit8(P(6), 2)) {
+        c += 8 + 16;
+        if (bit8(P(0x69), 0)) { cpu_charge_insn(c + 10); ledge_grab(obj); return; }
+        c += 12;
     } else {
-        wr8(P(6), 0);
-        PlayerCeilingRising(obj);
-        if (bit8(P(6), 1)) { land_ceiling(obj); return; }
-        if (bit8(P(6), 2) && bit8(P(0x69), 0)) { ledge_grab(obj); return; }
+        c += 10;
     }
-    air_control(obj);
+    air_control(obj, c);
+}
+
+/* loc_15D1E, falling, the floor after +$4A frames (landing), then the controls */
+static void air_falling(uint16_t obj, uint32_t c)
+{
+    c += 12;
+    if ((int16_t)rd16(P(0x4A)) >= 0) {
+        wr16(P(0x4A), (uint16_t)(rd16(P(0x4A)) - 1));
+        air_control(obj, c + 8 + 16 + 10);
+        return;
+    }
+    cpu_charge_insn(c + 10 + 18);
+    PlayerFloorFalling(obj);
+    if (bit8(P(6), 0)) { cpu_charge_insn(16 + 10); land_timed(obj, 1); return; }
+    air_control(obj, 16 + 12 + 10);
+}
+
+/* loc_15D12, the walls, then rising or falling, c the cycles not yet charged */
+static void air_walls(uint16_t obj, uint32_t c)
+{
+    cpu_charge_insn(c + 18);                              /* jsr */
+    PlayerSidesTall(obj);
+    if ((int16_t)rd16(P(0x1C)) >= 0) air_falling(obj, 4 + 12 + 8);
+    else air_rising(obj, 4 + 12 + 10);
 }
 
 /* $015CE4. The jump and the fall (states 6, 8, $14, $28), the action's bit 0, jump held for
- * +$48 frames keeps the rise, else gravity $8800. */
+ * +$48 frames keeps the rise, else gravity $8800, the walls, then rising or falling. */
 void PlayerAirborne(uint16_t obj)
 {
+    /* charged by instruction (the 68000's times, the routines it reaches charge their own, the
+     * ends it runs inline on the oracle are charged here), the median was 966 */
     set8(v_playerAction, 0);
+    uint32_t c = 20 + 16 + (bit8(P(0x69), 5) ? 10 : 8 + 16) + 12;
     if (!bit8(P(0x69), 5)) wr16(P(0x48), 0xFFFF);
     if ((int16_t)rd16(P(0x48)) >= 0) {
         wr16(P(0x48), (uint16_t)(rd16(P(0x48)) - 1));
-        if ((int32_t)rd32(P(0x1C)) < 0) {
-            wr8(P(6), 0);
-            PlayerCeilingRising(obj);
-            if (bit8(P(6), 1)) { land_ceiling(obj); return; }
-            if (bit8(P(6), 2) && bit8(P(0x69), 0)) { ledge_grab(obj); return; }
-            air_control(obj);
-            return;
-        }
-        if (rd32(P(0x1C))) {
-            if ((int16_t)rd16(P(0x4A)) >= 0) {
-                wr16(P(0x4A), (uint16_t)(rd16(P(0x4A)) - 1));
-            } else {
-                PlayerFloorFalling(obj);
-                if (bit8(P(6), 0)) { land(obj); return; }
-            }
-            air_control(obj);
-            return;
-        }
+        c += 8 + 16 + 16;
+        if ((int32_t)rd32(P(0x1C)) < 0) { air_rising(obj, c + 10); return; }
+        c += 8 + 10;
+        air_falling(obj, c);                              /* (bpl.s, after bmi.s, a speed of 0 too) */
+        return;
+    } else {
+        c += 10;
     }
     wr32(P(0x1C), rd32(P(0x1C)) + 0x8800);
-    air_from_walls(obj);
+    air_walls(obj, c + 32);                               /* addi.l */
 }
 
 /* $015EB6. Hanging from a ledge (state $12), the action's bit 0, gravity, the walls, the floor
@@ -1621,13 +1717,19 @@ void PlayerFellOffScreen(uint16_t obj)
  * the jump's course from the walls on. */
 void PlayerFallingBack(uint16_t obj)
 {
+    /* charged by instruction (bclr, addi.l, bmi.w (the two clr.b, bra.w), then PlayerAirborne's
+     * code from loc_15D12), the median was 386 */
+    uint32_t c = 20 + 32;
     clr8(v_fireFlags, 0);
     wr32(P(0x1C), rd32(P(0x1C)) + 0x3000);
     if ((int32_t)rd32(P(0x1C)) >= 0) {
         wr8(v_fallFlags, 0);
         wr8(v_fallFlags + 1, 0);
+        c += 12 + 16 + 16 + 10;
+    } else {
+        c += 10;
     }
-    air_from_walls(obj);
+    air_walls(obj, c);
 }
 
 /* $016942. State $50 (never ran), the fly-in from the left, shown, the action's low bit 0, the

@@ -256,6 +256,7 @@ void LookFireWalkingCeiling(uint16_t obj);                           /* (loc_171
 void LookFireWalking(uint16_t obj);                                  /* (loc_1716A) */
 void PlayerAnimFace(uint16_t obj, uint16_t step);                    /* (loc_171CA, d1.w) */
 void LookFireAimed(uint16_t obj, uint32_t table, uint32_t offsets, uint8_t dx, uint8_t dy, uint32_t parts);   /* (loc_17274, loc_1727A, a0, a4, d5.b, d6.b, a2) */
+void LookFireAimedTimed(uint16_t obj, uint32_t table, uint32_t offsets, uint8_t dx, uint8_t dy, uint32_t parts);   /* the same, its instructions charged */
 void LookDashStart(uint16_t obj);                                    /* (loc_17334) */
 void PlayerDust(uint16_t obj);                                       /* $017514 a5 */
 uint16_t SpinSpark(uint16_t obj, uint16_t slot, uint16_t x, uint16_t shift, uint16_t angle);   /* $0176A0 a5, a0, d4.w, d5.w, d6.w -> a0 */

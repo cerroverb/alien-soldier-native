@@ -83,6 +83,8 @@ class Model:
         self.syms = syms
         self.ported = set(ported)
         self.costs = {}                                   # (set by main, the routines' own costs, for a callee reached by bra)
+        self.diff = b''                                   # (set by frame_cost, the call's changes, (u16 offset, old, new) a byte,
+        self.parent = None                                #  and the routine it runs under)
         self.terms = {
             syms['CollideLists']: self.collide,
             syms['RunObjects']: self.run_objects,
@@ -90,6 +92,8 @@ class Model:
             syms['ShotHoming']: self.shot_homing,
             syms['MoveObjects']: self.move_objects,
             syms['StageMode']: self.stage_mode,
+            syms['MessageDispatch']: self.message_dispatch,
+            syms['StageFlowB']: self.stage_flow_b,
             syms['DrawMapping']: self.draw_mapping,
             syms['DrawMappingDma']: self.draw_mapping_dma,
             syms['DrawPlayerSprites']: self.draw_player_sprites,
@@ -126,6 +130,8 @@ class Model:
             syms['Force1Blade']: self.force1_blade,
             syms['ShotKnock']: self.shot_knock,
             syms['PlayerStanding']: self.player_standing,
+            syms['PlayerAirborne']: self.player_airborne,
+            syms['PlayerFallingBack']: self.player_falling_back,
             syms['DrawChunks']: self.draw_chunks,
             syms['SpawnObjects']: self.spawn_objects,
             syms['AnimateEffect']: self.animate_effect,
@@ -950,6 +956,155 @@ class Model:
             c += 16
         return c + c // 64
 
+    def air_course(self, ram, o, c, rising, fall):
+        """PlayerAirborne's code from loc_15D3A (rising) or loc_15D1E (falling) on, its ends run
+        inline (player_states.c air_rising, air_falling, air_control and the ends they reach), the
+        terrain's outcome (+6) from the call's changes, the speed x as at entry (a wall met inside
+        may change it)"""
+        sy = self.syms
+        fin = {}
+        d = self.diff
+        for k in range(0, len(d), 4):
+            fin[d[k] | d[k + 1] << 8] = d[k + 3]
+        p69, e, f6 = ram[o + 0x69], ram[o + 0xE], fin.get((o + 6) & 0xFFFF, 0)   # (PlayerFrame clears +6 before the state runs, its own write, not in the RAM)
+        if rising:
+            c += 16 + 18 + 4 + 16
+            if f6 & 2:
+                return c + 10 + 16 + 16 + 16 + 20 + 48 + 8 + 20 + 10
+            c += 12 + 16
+            if f6 & 4:
+                c += 8 + 16
+                if p69 & 1:
+                    return c + 10 + 20 + 16 + 24 + 24 + 16 + 16 + 16
+                c += 12
+            else:
+                c += 10
+        else:
+            c += 12
+            if not w16(ram, o + 0x4A) & 0x8000:
+                c += 8 + 16 + 10
+            else:
+                c += 10 + 18 + 16
+                if f6 & 1:
+                    return c + 10 + 16 + 16 + 64 + 8 + 20 + 10
+                c += 12 + 10
+        c += 16
+        if ram[sy['v_fireFlags']] & 1:
+            return c + 10 + 18 + 16 + 20 + 48 + 48 + 16 + (10 if e & 8 else 32) + 16 + 16
+        c += 12 + 16
+        if ram[o + 0x6A] & 0x20:
+            c += 8 + 16
+            if not p69 & 2:
+                c += 8 + 12
+                if not fall[1]:
+                    c += 8 + 10 + 20 + 16 + 16 + 16 + 12 + 16 + 24 + 32 + 16 + 16 + 16 + 8 + 4 + 20 + 8 + 20 + 10
+                    c += 8 + 12 + 4 + 4 + 16 + (30 if e & 8 else 22) + 3 * (24 + 18 + 8) + 10 + 10 + 14 + 16
+                    return c
+            else:
+                c += 10 + 12
+                if not fall[0]:
+                    c += 8 + 10 + 16 + 16 + 20 + 16 + 16 + 16 + 16 + 16 + 24 + 24 + 16
+                    if p69 & 4: c += 10 + 24 + 20 + 10
+                    elif p69 & 8: c += 8 + 16 + 10 + 24 + 20
+                    else: c += 8 + 16 + 8 + 16 + (10 + 24 + 20 if e & 8 else 8 + 24 + 20 + 10)
+                    c += 12
+                    if not w16(ram, sy['v_healthLost']) and not ram[sy['v_playerAction'] + 1] & 0x80:
+                        return c + 8 + 16 + 8 + 18 + 24 + 16 + 4 + 16
+                    return c + (10 if w16(ram, sy['v_healthLost']) else 8 + 16 + 10) + 8 + 20 + 24 + 16 + 4 + 16
+        c += 10 + 12
+        a52 = w16(ram, o + 0x52)
+        if not a52:
+            c += 8 + 16
+            if p69 & 0x10:
+                c += 10
+                v = w16(ram, o + 0x18) << 16 | w16(ram, o + 0x1A)
+                sv = v - (1 << 32) if v & 0x80000000 else v
+                left = p69 & 4
+                right = not left and p69 & 8
+                c += 16 + (8 if left else 10 + 16 + (8 if right else 10))
+                if not left and not right:
+                    c += 16
+                    if sv < 0: right = True; c += 10
+                    elif v: left = True; c += 8 + 10
+                    else: c += 8 + 8
+                if left:
+                    lim = 0xFFFD4000 if e & 8 else 0xFFFC8000
+                    c += 12 + 16 + (8 + 12 if e & 8 else 10) + 16
+                    c += 10 + 16 + 10 if sv >= 0 else 8 + 6 + (10 + 16 + 10 if not (v - lim) & 0x80000000 else 8 + 4 + 10)
+                elif right:
+                    lim = 0x38000 if e & 8 else 0x2C000
+                    c += 12 + 16 + (10 if e & 8 else 8 + 12) + 16
+                    c += 10 + 16 + 10 if sv < 0 else 8 + 6 + (10 + 16 + 10 if (v - lim) & 0x80000000 else 8 + 4 + 10)
+                c += 16 + 18 + 12 + 4 + 4 + 10 + 8 + 4
+                c += 8 + 4 + 16 + (20 if e & 0x10 else 10) + 134
+                slot = sy['v_weaponSlots'] + w16(ram, sy['v_weaponSlot'])
+                c += 80 + (12 if e & 8 else 10) + 74 + (28 if w16(ram, slot + 0x10) else 10) + 50
+                to = 0x017F3A + w16(self.rom, 0x017F24 + w16(ram, sy['v_weaponState']))
+                if to not in [sy[n] for n in ('FireBuster', 'FireLancer', 'FireFlame', 'FireRanger', 'FireSword', 'FireForce')]:
+                    c += 16
+                return c
+            c += 12
+        else:
+            c += 10
+        c += 18
+        if a52:
+            c += 8 + 12 + 10 + 18 + 12
+            return c + (10 if not (a52 + 2) & 0xFFFF else 12 + 16)
+        return c + 8 + 12 + 12 + 18 + 18 + 4 + 4 + 10
+
+    def player_airborne(self, ram, regs):
+        """the 68000's instruction times of PlayerAirborne (player_states.c), the object at a5,
+        reached from PlayerKnockedBack (bra.w) its own writes (+$48 negative, both fall flags) are
+        not yet in the RAM, they are applied here"""
+        o = regs[13] & 0xFFFF
+        sy = self.syms
+        if self.parent == sy['PlayerKnockedBack']:
+            ram = bytearray(ram)
+            for a, v in ((o + 0x48, 0xFF), (o + 0x49, 0xFF), (sy['v_fallFlags'], 1), (sy['v_fallFlags'] + 1, 1)):
+                ram[a] = v
+        fall = (ram[sy['v_fallFlags']], ram[sy['v_fallFlags'] + 1])
+        held = ram[o + 0x69] & 0x20
+        c = 20 + 16 + (10 if held else 8 + 16) + 12
+        h48 = w16(ram, o + 0x48) if held else 0xFFFF
+        s1c = w16(ram, o + 0x1C) << 16 | w16(ram, o + 0x1E)
+        if not h48 & 0x8000:
+            c += 8 + 16 + 16
+            if s1c & 0x80000000:
+                c = self.air_course(ram, o, c + 10, True, fall)
+                return c + c // 64
+            c += 8 + 10
+            if s1c:
+                c = self.air_course(ram, o, c, False, fall)
+                return c + c // 64
+        else:
+            c += 10
+        c += 32 + 18 + 4 + 12
+        c = self.air_course(ram, o, c + 10, True, fall) if (s1c + 0x8800) & 0x80000000 else self.air_course(ram, o, c + 8, False, fall)
+        return c + c // 64
+
+    def player_falling_back(self, ram, regs):
+        """the 68000's instruction times of PlayerFallingBack (player_states.c), its own, then
+        PlayerAirborne's code from loc_15D12, reached from PlayerFellOffScreen (the way back)
+        that routine's set-up is not yet in the RAM, it is applied here"""
+        o = regs[13] & 0xFFFF
+        sy = self.syms
+        if self.parent == sy['PlayerFellOffScreen']:
+            ram = bytearray(ram)
+            for a, v in ((o + 0x1C, 0xFF), (o + 0x1D, 0xF7), (o + 0x1E, 0), (o + 0x1F, 0), (o + 0x48, 0), (o + 0x49, 0),
+                         (o + 0x4A, 0), (o + 0x4B, 0), (o + 0x52, 0xFF), (o + 0x53, 0x80), (o + 0xE, ram[o + 0x4C])):
+                ram[a] = v
+        fall = (ram[sy['v_fallFlags']], ram[sy['v_fallFlags'] + 1])
+        s1c = ((w16(ram, o + 0x1C) << 16 | w16(ram, o + 0x1E)) + 0x3000) & 0xFFFFFFFF
+        c = 20 + 32
+        if s1c & 0x80000000:
+            c += 10
+        else:
+            c += 12 + 16 + 16 + 10
+            fall = (0, 0)
+        c += 18 + 4 + 12
+        c = self.air_course(ram, o, c + 10, True, fall) if s1c & 0x80000000 else self.air_course(ram, o, c + 8, False, fall)
+        return c + c // 64
+
     def shot_knock(self, ram, regs):
         """ShotKnock's own (player_shots.c), the shot at a5"""
         o = regs[13] & 0xFFFF
@@ -1012,6 +1167,28 @@ class Model:
             else:
                 c += 10
             c += 16
+        return c + c // 64
+
+    def message_dispatch(self, ram, regs):
+        """the 68000's instruction times of MessageDispatch (frontend_message.c), to its state's jmp"""
+        if ram[self.syms['v_paletteOff']] & 0x80:
+            c = 12 + 8 + 16
+        elif not w16(ram, self.syms['v_stageTimer']):
+            c = 12 + 10 + 12 + 10 + 16
+        else:
+            c = 12 + 10 + 12 + 8 + 16 + (10 if ram[0x80A8] & 1 else 8 + 12 + 8 + 12) + 12 + 14 + 16 + 8
+        return c + c // 64
+
+    def stage_flow_b(self, ram, regs):
+        """the 68000's instruction times of StageFlowB (stages_flow.c), to its step's jmp"""
+        c = 16
+        if not (w16(ram, self.syms['v_stageStep']) - 0x40) & 0x8000:
+            c += 10
+        elif ram[0xA001] & 1:
+            c += 8 + 16 + 10
+        else:
+            c += 8 + 16 + 8 + 8 + 4 + 7 * 12 + 12 + 12 + 20
+        c += 12 + 14 + 16 + 8
         return c + c // 64
 
     def stage_mode(self, ram, regs):
@@ -2285,7 +2462,9 @@ def frame_cost(rec, costs, model, detail=None):
                 predicted += HINT_EXCEPTION
             if detail is not None:
                 while stack and not stack[-1][1] < depth:
-                    stack.pop()
+                    j, _, d = stack.pop()
+                    for k in range(0, len(d), 4):         # (the finished calls' changes, as below)
+                        ram[d[k] | d[k + 1] << 8] = d[k + 3]
                 took = span(t) + (HINT_EXCEPTION if cpc & 0xFFFFFF == HINT_CODE else 0)
                 if stack:
                     kids[stack[-1][0]] = kids.get(stack[-1][0], 0) + took   # (not the interrupted routine's own)
@@ -2306,6 +2485,7 @@ def frame_cost(rec, costs, model, detail=None):
         c = costs.get(cpc, 0) * 7
         term = model.terms.get(cpc)
         if term:
+            model.diff, model.parent = diff, (calls[stack[-1][0]][0] & 0xFFFFFF if stack else None)
             c += term(ram, regs) * 7
         predicted += c
         if detail is not None:

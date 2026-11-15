@@ -106,6 +106,12 @@ void LookFireAimed(uint16_t obj, uint32_t table, uint32_t offsets, uint8_t dx, u
     look_fire_aimed(obj, table, offsets, dx, dy, parts, 0);
 }
 
+/* the same, its instructions from loc_1727A charged (the caller's own time on the oracle) */
+void LookFireAimedTimed(uint16_t obj, uint32_t table, uint32_t offsets, uint8_t dx, uint8_t dy, uint32_t parts)
+{
+    look_fire_aimed(obj, table, offsets, dx, dy, parts, 1);
+}
+
 /* $016FCC. Walking backwards and firing on a ceiling, the step, the aim from $198F2. */
 void LookFireBackwardsCeiling(uint16_t obj)
 {
@@ -253,14 +259,21 @@ uint16_t SpinSpark(uint16_t obj, uint16_t slot, uint16_t x, uint16_t shift, uint
  * angles $40 apart from $C0 (facing right) or $1E0, speeds times 8. */
 void SpinSparks(uint16_t obj)
 {
+    /* charged by instruction (the spin's start's own time on the oracle, its only caller)
+     * movea.w, move.w, the two moveq, btst, beq.s and the two ways, a spark's move.l and bsr.s,
+     * addi.w and dbf, rts */
     uint16_t slot = 0xC2C0, x = rd16(P(0x10)), angle;
+    uint32_t c = 8 + 12 + 4 + 4 + 16 + (bit8(P(0xE), 3) ? 8 + 8 + 4 + 10 : 10 + 4 + 8);
     if (bit8(P(0xE), 3)) { angle = 0xC0; x = (uint16_t)(x - 8); }
     else { x = (uint16_t)(x + 8); angle = 0x1E0; }
     for (int n = 2; n >= 0; n--) {
         wr32((uint16_t)(slot + 8), 0x0E9560);
+        cpu_charge_insn(c + 24 + 18);
         slot = SpinSpark(obj, slot, x, 3, angle);
         angle = (uint16_t)(angle + 0x40);
+        c = 8 + (n ? 10 : 14);
     }
+    cpu_charge_insn(c + 16);
 }
 
 /* loc_177B6. The dash's trail, while $C5C0 holds the shield the mapping $E8EBA ($E8E6A on
