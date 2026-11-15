@@ -9,6 +9,8 @@
  *           [--net-sim MS,MS,%,%] (netplay, net.c, from power on, in the window each player's
  *           controls, headless their column of the --input script)
  *           [--fm-core nuked|ymfm] (the FM core, pulseman's default, Nuked-OPN2) [--wav FILE] (the sound, as made)
+ *           [--lowpass on|off] (a Model 1 console's low-pass on the sound, BlastEm's 3390 Hz, off by default,
+ *           in the window on gives it for the run, else the Sound page's setting holds)
  *           [--version]
  *           [--save-state FRAME:FILE] [--load-state FILE] [--load-at FRAME:FILE]
  *           [--requests FILE --state FILE] (headless, native/state.c)
@@ -27,6 +29,7 @@
 #include "game.h"
 #include "native.h"
 #include "z80.h"
+#include "mdrt/mix.h"
 
 #ifndef ALIENSOLDIER_VERSION
 #define ALIENSOLDIER_VERSION "0.1.0-pre3"
@@ -473,6 +476,7 @@ int main(int argc, char **argv)
     mdrt_sdl_home("aliensoldier");                            /* (a macOS app from the Finder, its files in Application Support) */
     const char *rom = "Alien Soldier (J) [!].bin", *rom_given = NULL;
     const char *sound_path = NULL, *save_path = NULL, *load_path = NULL, *fm_core = NULL, *golden_path = NULL, *wav_path = NULL;
+    uint32_t lowpass = 0;                                 /* (--lowpass, the console's low-pass, its cutoff, 0 off) */
     const char *load_at_path = NULL, *net_load_path = NULL, *net_save_path = NULL;
     long save_frame = -1, load_at = -1, net_load_at = -1, net_save_at = -1;
     int headless = 0, scale = 0;
@@ -490,6 +494,12 @@ int main(int argc, char **argv)
             if (!strcmp(v, "on")) native_slowdown = 1;
             else if (!strcmp(v, "off")) native_slowdown = 0;
             else { fprintf(stderr, "--slowdown on or off\n"); return 1; }
+        }
+        else if (!strcmp(argv[i], "--lowpass") && i + 1 < argc) {
+            const char *v = argv[++i];
+            if (!strcmp(v, "on")) lowpass = MDRT_MIX_LOWPASS_MODEL1;
+            else if (!strcmp(v, "off")) lowpass = 0;
+            else { fprintf(stderr, "--lowpass on or off\n"); return 1; }
         }
         else if (!strcmp(argv[i], "--frames") && i + 1 < argc) stop_after = atol(argv[++i]);
         else if (!strcmp(argv[i], "--shot") && i + 1 < argc) shot_path = argv[++i];
@@ -523,7 +533,7 @@ int main(int argc, char **argv)
         else if (!strcmp(argv[i], "--poke") && i + 1 < argc) { add_setup(setup, sizeof setup, argv[i], argv[i + 1]); if (!read_pokes(argv[++i])) { fprintf(stderr, "bad --poke\n"); return 2; } }
         else if ((net = mdrt_net_parse(&netopt, argc, argv, &i, err, sizeof err)) < 0) { fprintf(stderr, "%s\n", err); return 2; }
         else if (!net) {
-            fprintf(stderr, "usage: %s [--version] [--rom FILE] [--headless] [--slowdown on|off] [--frames N] [--shot FILE.ppm] [--shots DIR --every N] [--scale N] [--input FILE] [--sound FILE.sndtrace] [--golden FILE] [--fm-core nuked|ymfm] [--wav FILE] [--save-state FRAME:FILE] [--load-state FILE] [--load-at FRAME:FILE] [--net-load FRAME:FILE] [--net-save FRAME:FILE] [--requests FILE --state FILE] [--hold ADDR=VAL,...] [--hold-if WADDR=WVAL:ADDR=VAL,...] [--poke FRAME:ADDR=VAL,...;...] %s\n", argv[0], ALIENSOLDIER_NET_USAGE);
+            fprintf(stderr, "usage: %s [--version] [--rom FILE] [--headless] [--slowdown on|off] [--frames N] [--shot FILE.ppm] [--shots DIR --every N] [--scale N] [--input FILE] [--sound FILE.sndtrace] [--golden FILE] [--fm-core nuked|ymfm] [--wav FILE] [--lowpass on|off] [--save-state FRAME:FILE] [--load-state FILE] [--load-at FRAME:FILE] [--net-load FRAME:FILE] [--net-save FRAME:FILE] [--requests FILE --state FILE] [--hold ADDR=VAL,...] [--hold-if WADDR=WVAL:ADDR=VAL,...] [--poke FRAME:ADDR=VAL,...;...] %s\n", argv[0], ALIENSOLDIER_NET_USAGE);
             return 2;
         }
     }
@@ -535,6 +545,7 @@ int main(int argc, char **argv)
     c.read68k = read68k;
     c.domestic = 1;                                       /* (a Japanese console, the cartridge stops on an overseas one) */
     c.fm_core = fm_core;
+    c.lowpass_hz = lowpass;
     if (!headless) {
         mdrt_sdl_options o = { .title = "Alien Soldier", .scale = scale, .app = "aliensoldier",
                                .rom_path = rom_given, .rom_default = rom,
