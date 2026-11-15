@@ -438,7 +438,7 @@ void cpu_charge(uint32_t cycles)
         charged += cycles;
         while (cycles) {
             uint32_t left = (mdrt_frame_mclks(native_m) - mdrt_now(native_m)) / 7;
-            if (!native_slowdown && !spinning && cycles >= left) {   /* (no lag, the frame's last clocks) */
+            if (!native_slowdown && !spinning && rd16(v_mode) == 0x10 && cycles >= left) {   /* (no lag in play, StageMode, the frame's last clocks, the intro, the screens and the loads keep the cartridge's) */
                 cycles = left ? left - 1 : 0;
                 if (!cycles) break;
             }
