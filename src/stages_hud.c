@@ -608,57 +608,85 @@ void UpdateHud(void)
  * six of v_hudStrip, DrawSpriteList. */
 void HudSprites(uint16_t tile)
 {
+    /* charged by instruction (the 68000's times, the median was 256), BlastEm's 212 and 252 on
+     * the usual paths, and the pause's, the slowdown marks', the strip's */
+    uint32_t c = 8 + 8 + 12;
     uint16_t to = 0xA100;
-    if ((int8_t)rd8(v_pauseFlags) < 0 && bit8(v_pauseFlags, 0) && !bit8(v_padHeld, 4)) {
+    if ((int8_t)rd8(v_pauseFlags) >= 0) c += 10;
+    else if (c += 12 + 16, !bit8(v_pauseFlags, 0)) c += 10;
+    else if (c += 12 + 16, bit8(v_padHeld, 4)) c += 10;
+    else {
+        c += 12 + 12;
         if (rd16(0xFF0E) == 0) {
+            c += 8 + 16;
             int more = 1;
             if (bit8(v_padPressed, 2)) {
+                c += 8 + 16;
                 wr16(v_slowdown, (uint16_t)(rd16(v_slowdown) - 1));
-                if ((int16_t)rd16(v_slowdown) >= 0) more = 0;
-                else wr16(v_slowdown, 0);
+                if ((int16_t)rd16(v_slowdown) >= 0) { more = 0; c += 10; }
+                else { wr16(v_slowdown, 0); c += 8 + 16; }
+            } else c += 10;
+            if (more) {
+                c += 16;
+                if (bit8(v_padPressed, 3)) {
+                    c += 8 + 16 + 16;
+                    wr16(v_slowdown, (uint16_t)(rd16(v_slowdown) + 1));
+                    if ((int16_t)(rd16(v_slowdown) - 4) >= 0) { wr16(v_slowdown, 3); c += 8 + 16; }
+                    else c += 10;
+                } else c += 10;
             }
-            if (more && bit8(v_padPressed, 3)) {
-                wr16(v_slowdown, (uint16_t)(rd16(v_slowdown) + 1));
-                if ((int16_t)(rd16(v_slowdown) - 4) >= 0) wr16(v_slowdown, 3);
-            }
-        }
+        } else c += 10;
+        c += 16;
         if (!bit8(v_hudFlags, 1)) {
+            c += 12 + 8 * 12 + 10;
             static const uint16_t marks[] = { 0xA2, 0xC00, 0xC7F9, 0x194, 0xA2, 0, 0xC7FD, 0x1B4 };
             for (int k = 0; k < 8; k++, to = (uint16_t)(to + 2)) wr16(to, marks[k]);
-        } else if (rd16(0xFF0E) == 0) {
+        } else if (c += 10 + 12, rd16(0xFF0E) == 0) {
+            c += 8 + 8 + 8 + 3 * 12 + 12 + 8 + 4;
             tile = 0x150;
             static const uint16_t first[] = { 0x150, 0xC00, 0xC7D8, 0x10C };
             for (int k = 0; k < 4; k++, to = (uint16_t)(to + 2)) wr16(to, first[k]);
             uint16_t n = (uint16_t)((rd16(v_slowdown) & 3) - 1);
+            if ((int16_t)n < 0) c += 10;
+            else c += 8;
             for (uint16_t x = 0x12C; (int16_t)n >= 0; n--, x = (uint16_t)(x + 8)) {
                 wr16(to, tile);
                 wr16((uint16_t)(to + 2), 0);
                 wr16((uint16_t)(to + 4), 0xC7DB);
                 wr16((uint16_t)(to + 6), x);
                 to = (uint16_t)(to + 8);
+                c += 8 + 3 * 12;
                 if (x == 0x13C) break;
+                c += 4 + ((int16_t)(n - 1) < 0 ? 10 : 8);
             }
-        }
+        } else c += 10;
     }
     wr16(to, 0x80);
     wr16((uint16_t)(to + 2), 0xB00);
     wr16((uint16_t)(to + 4), 0xC6F0);
     to = (uint16_t)(to + 6);
-    if (bit8(v_hudFlags, 0) || rd8(v_messageOn) != 0) wr16(to, 1);
-    else wr16(to, rom16(0x133CC + rd16(v_weaponSlot)));
+    c += 3 * 12 + 16;
+    if (bit8(v_hudFlags, 0)) { wr16(to, 1); c += 10 + 12 + 10; }
+    else if (c += 8 + 12, rd8(v_messageOn) != 0) { wr16(to, 1); c += 8 + 12 + 10; }
+    else { wr16(to, rom16(0x133CC + rd16(v_weaponSlot))); c += 10 + 8 + 4 + 12 + 18; }
     to = (uint16_t)(to + 2);
     wr16(to, 0x80);
     wr16((uint16_t)(to + 2), 0x300);
     wr16((uint16_t)(to + 4), tile);
     wr16((uint16_t)(to + 6), 0);
     to = (uint16_t)(to + 8);
+    c += 12 + 12 + 8 + 12 + 12;
     uint16_t strip = rd16(v_hudStrip);
     reg_d2 = (reg_d2 & 0xFFFF0000u) | strip;
-    if (strip) {
+    if (!strip) c += 10;
+    else {
+        c += 8 + 12;
         if ((int16_t)rd16(v_hudStripX) < 0) {
             wr16(v_hudStrip, 0);
             wr16(v_hudStripX, 0);
+            c += 8 + 16 + 16 + 10;
         } else {
+            c += 10 + 8 + 8 + 8 + 12 + 4 + 6 * (4 * 8 + 8 + 10) + 4;
             uint16_t y = 0xA0, x = (uint16_t)(0x60 + rd16(v_hudStripX));
             for (int k = 0; k < 6; k++) {
                 wr16(to, y);
@@ -671,5 +699,6 @@ void HudSprites(uint16_t tile)
         }
     }
     wr16(to, 0xFFFF);
+    cpu_charge_insn(c + 12 + 12);                         /* move.w #-1,(a1), jmp DrawSpriteList */
     DrawSpriteList(0xFFFFA100u);
 }
