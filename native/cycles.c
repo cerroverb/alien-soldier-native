@@ -37,6 +37,26 @@ void __cyg_profile_func_exit(void *fn, void *site);
 static int32_t stack[1024];
 static unsigned depth;
 
+/* ALIENSOLDIER_MARK_FNS=ADDR,... (hex), a timing mark (cpu_mark, ALIENSOLDIER_MARKS) as each of
+ * these routines is entered, before its cost, where a breakpoint on the cartridge's routine fires */
+static uint32_t mark_fns[64];
+static int mark_n = -1;
+__attribute__((no_instrument_function))
+static int marked(uint32_t addr)
+{
+    if (mark_n < 0) {
+        mark_n = 0;
+        const char *e = getenv("ALIENSOLDIER_MARK_FNS");
+        for (char *end; e && *e && mark_n < 64; e = *end ? end + 1 : end) {
+            mark_fns[mark_n] = (uint32_t)strtoul(e, &end, 16);
+            if (end == e) break;
+            mark_n++;
+        }
+    }
+    for (int i = 0; i < mark_n; i++) if (mark_fns[i] == addr) return 1;
+    return 0;
+}
+
 void __cyg_profile_func_enter(void *fn, void *site)
 {
     (void)site;
@@ -55,6 +75,7 @@ void __cyg_profile_func_enter(void *fn, void *site)
     if (depth < sizeof stack / sizeof *stack) stack[depth] = found;
     depth++;
     if (found >= 0) {
+        if (mark_n && marked(costs[found].addr)) cpu_mark(costs[found].addr);
         cpu_charge_owner = costs[found].addr;
         cpu_charge(costs[found].enter);
     }
