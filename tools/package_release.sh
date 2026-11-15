@@ -59,6 +59,11 @@ frame, the game's own delay taken away. Off gives the cartridge's delay; more th
 pictures. It costs little (the frames ahead are run without their sound): set it lower only on
 a very slow machine.
 
+Video (Esc, Video): vsync is off by default (each frame shown as soon as it is made: the least
+delay; it may tear). Frame pacing "display" (with vsync, on a ~60 Hz screen) runs each frame from
+the screen's refresh and shows it at the next one; Late input reads the controls up to 12 ms after
+the refresh for less delay (too much and frames are late: lower it if the game stutters).
+
 Low-pass (Esc, Sound, Low-pass; off by default): the muffled sound of a Model 1 Mega Drive, as
 BlastEm has it (3390 Hz). ./aliensoldier --lowpass on gives it for one run.
 
