@@ -59,20 +59,23 @@ static int hint_running;                /* inside the handler */
 static int charging;                    /* inside cpu_charge, the 68k at work */
 static uint32_t hint_debt;              /* master clocks the H-interrupts took from the work under way */
 static uint32_t hint_masked;            /* one that came while level 4 was masked, taken as the mask drops */
+static uint32_t hint_count;             /* the H-interrupts so far (the marks) */
 static void hint(void *user)
 {
     (void)user;
+    hint_count++;
     hint_running = 1;
     HintHandler();
     hint_running = 0;
 }
 
-/* the handler's instruction times, the exception's 50-59 cycles by the clock's phase as the
- * oracle's core counts them (m68kcpu.h m68ki_cycle_interrupts), 54.5 the mean, 381 master
- * clocks. Taken while the 68k works, while it waits for the vertical blank it costs nothing. */
+/* the handler's instruction times and the exception's as BlastEm counts them (m68k_core_x86.c
+ * 44 cycles, genesis.c int_ack adds 5 + (the 68k's cycle count mod 10) master clocks, 9.5 the
+ * mean), all with the bus refresh, 2 cycles a 128, 323 master clocks for the exception. Taken
+ * while the 68k works, while it waits for the vertical blank it costs nothing. */
 void cpu_charge_hint(uint32_t cycles)
 {
-    uint32_t mclk = (cycles + cycles / 64) * 7 + 381;
+    uint32_t mclk = (cycles * 7 + 318) * 65 / 64;
     if ((sr & 0x700) >= 0x400) hint_masked = mclk;
     else if (charging) hint_debt += mclk;
 }
@@ -394,14 +397,15 @@ void cpu_spin(uint32_t loops) { spinning++; cpu_charge(loops * 10); spinning--; 
  * a background job, the frame is served from inside it), the cycles left over into the next
  * frame, while level 6 is masked it waits for the mask to drop. */
 /* ALIENSOLDIER_MARKS=FILE, each mark as text, the logic pass ($A280 + 1), the frame and the
- * master clock in it (tools/oracle/logictime.py's points on the cartridge) */
+ * master clock in it (tools/oracle/logictime.py's points on the cartridge), the Z80's bank
+ * accesses charged so far and the H-interrupts so far */
 static uint32_t bank_charged;           /* the Z80's bank accesses charged to the 68k so far (the marks) */
 void cpu_mark(uint32_t pc)
 {
     static FILE *f;
     static int checked;
     if (!checked) { const char *p = getenv("ALIENSOLDIER_MARKS"); if (p) f = fopen(p, "w"); checked = 1; }
-    if (f) fprintf(f, "%u %ld %X %u %u\n", rd16(v_vblankCount) + 1u, native_frames(), (unsigned)pc, (unsigned)mdrt_now(native_m), bank_charged);
+    if (f) fprintf(f, "%u %ld %X %u %u %u\n", rd16(v_vblankCount) + 1u, native_frames(), (unsigned)pc, (unsigned)mdrt_now(native_m), bank_charged, hint_count);
 }
 
 /* The Mega Drive's 68k loses 2 cycles to the bus refresh every 128, the oracle adds them to the

@@ -6,7 +6,8 @@
 # a frame). The hooks are BlastEm's own breakpoints (m68k_core.c insert_breakpoint), which cost
 # the emulated 68k no time. Each hit is followed by a record with the address's bit 30 set and
 # the refresh delays' running total (master clocks), then one with bit 29 set and the Z80's
-# accesses to the 68k's bus so far, and each frame starts with one at $FFFFFFFF
+# accesses to the 68k's bus so far, then one with bit 28 set and the level 4 interrupts taken so
+# far, and each frame starts with one at $FFFFFFFF
 # (that total) and one at $FFFFFFFE (the Z80's accesses to the 68k's bus so far, each holding
 # the 68k 8 cycles) and one at $FFFFFFFD (level 4 interrupts taken so far).
 #   tools/patches/blastem-hooks.sh BLASTEM_DIR     (then, make -C BLASTEM_DIR -f Makefile.libretro)
@@ -22,8 +23,8 @@ hook = r'''
 static void hook_hit(void *context, uint32_t pc)
 {
 	m68k_context *m = context;
-	uint32_t rec[9] = { hook_frame, pc, m->cycles, hook_frame, pc | 0x40000000u, (uint32_t)blastem_refresh_total, hook_frame, pc | 0x20000000u, (uint32_t)blastem_bank_accesses };
-	fwrite(rec, 4, 9, hook_file);                      /* (and the refresh's delays so far: the address with bit 30; the Z80's bank accesses so far: bit 29) */
+	uint32_t rec[12] = { hook_frame, pc, m->cycles, hook_frame, pc | 0x40000000u, (uint32_t)blastem_refresh_total, hook_frame, pc | 0x20000000u, (uint32_t)blastem_bank_accesses, hook_frame, pc | 0x10000000u, (uint32_t)blastem_hint_count };
+	fwrite(rec, 4, 12, hook_file);                     /* (and the refresh's delays so far: the address with bit 30; the Z80's bank accesses so far: bit 29; level 4 interrupts so far: bit 28) */
 }
 static void hooks_install(void)
 {

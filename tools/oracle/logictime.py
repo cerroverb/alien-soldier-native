@@ -115,7 +115,7 @@ def run_native(a):
     out = open(a.out, 'w')
     v, g = None, None
     for l in open(log):
-        n, f, pc, t, k = l.split(); n, f, t, k = int(n), int(f), int(t), int(k); pc = int(pc, 16)
+        n, f, pc, t, k = l.split()[:5]; n, f, t, k = int(n), int(f), int(t), int(k); pc = int(pc, 16)
         if pc == VBLANK: v, g = (f, t), None
         elif pc == GAMEFRAME: g = (n, f, t, k)
         elif pc == BACK and g and g[1] == f:
