@@ -56,7 +56,8 @@ them, close to the cartridge's but not exact yet.
 
 Run-ahead (Esc, Options, Run-ahead; 2 frames by default): what you press shows on the next
 frame, the game's own delay taken away. Off gives the cartridge's delay; more than 2 skips
-pictures. It runs the game three times a frame: set it lower on a slow machine.
+pictures. It costs little (the frames ahead are run without their sound): set it lower only on
+a very slow machine.
 
 Low-pass (Esc, Sound, Low-pass; off by default): the muffled sound of a Model 1 Mega Drive, as
 BlastEm has it (3390 Hz). ./aliensoldier --lowpass on gives it for one run.

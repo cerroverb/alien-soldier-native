@@ -215,7 +215,7 @@ int native_hal_load(const uint8_t *in, size_t size)
     fifo_idx &= 3;
     vblank_pending = pending;
     vblank_depth = 0;
-    native_cycles_reset();                                /* (the load goes on from MainLoop's wait, the routines' stack is empty there) */
+    native_cycles_reset();                                /* (the load goes on from MainLoop, the routines' stack is empty there, a job waiting is entered again, jobs.c) */
     return 0;
 }
 /* The Z80's accesses to the 68k's bus hold the 68k 8 cycles each (BlastEm, genesis.c z80_read_bank),
@@ -615,8 +615,9 @@ void hal_wait_vblank(void)
     if (native_ahead_wait()) return;                      /* (run-ahead, inside the frames run ahead, state.c) */
     native_script_reset();                                /* (alone, a script's RESET, as a session's host's) */
     native_net_wait(main_wait);                           /* (netplay, a rollback goes on from MainLoop, a reset from power on) */
-    native_states_wait(main_wait);                        /* (a state saved or loaded, state.c) */
-    native_ahead_begin(main_wait);                        /* (run-ahead, the frames ahead run from here, state.c) */
+    int resumable = main_wait || job_wait.job;            /* (MainLoop's wait, or a job's, jobs.c keeps its place) */
+    native_states_wait(resumable);                        /* (a state saved or loaded, state.c) */
+    native_ahead_begin(resumable);                        /* (run-ahead, the frames ahead run from here, state.c) */
 }
 
 /* MainLoop's wait, where states are taken and the game goes on from after a load */

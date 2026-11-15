@@ -116,6 +116,11 @@ uint32_t CmdRleToRam(uint32_t list);                                 /* $00272C 
 uint32_t CmdRleToVram(uint32_t list);                                /* $002746 a0 -> a0 */
 uint16_t NextJob(uint32_t *list);                                    /* $0027D8 -> d0.w, a0 */
 void RunJobs(void);                                                  /* $002866 */
+/* a job's place while it waits for the vertical blank to take its buffer (jobs.c), what the
+ * 68k kept in its registers and on its stack there, so that a state taken at that wait goes on
+ * from it (native/state.c, run-ahead, save states). job 0, none waiting */
+typedef struct { uint32_t job, src, vram, n, last, list, cost; } JobWait;
+extern JobWait job_wait;
 void JobCopyToRam(void);                                             /* $0028AC */
 void JobCopyToVram(void);                                            /* $0028C2 */
 void JobDecodeToRam(void);                                           /* $0028EA */
