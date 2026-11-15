@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.1.0-pre3 (15 November 2026), slowdown closer to BlastEm's
+## 0.1.0-pre3 (15 November 2026), slowdown closer to BlastEm's, loads at the console's pace
 
 A third pre-release, for testing before 0.1.0. Bring your own ROM of Alien Soldier (J), the 2 MB
 retail cartridge.
@@ -20,6 +20,9 @@ retail cartridge.
   the runs checked.
 - Stage 21's load no longer pays one DMA twice (both settings, with slowdown on it now lasts as
   long as on BlastEm, within 0.006%).
+- Slowdown off keeps the cartridge's lag frames everywhere but in play (StageMode), the intro,
+  the title, the menus and the loads take as long as on a console, so their sound falls where it
+  does on BlastEm.
 - `--wav FILE` records the sound as made.
 
 ## 0.1.0-pre2 (14 November 2026), native drum samples, a Slowdown setting

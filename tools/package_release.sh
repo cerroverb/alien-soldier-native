@@ -49,9 +49,10 @@ F4 held rewinds, F5 pauses, F6 held fast-forwards, F10 saves the last 20 seconds
 
 Closing the game keeps the moment as the Autosave: Esc, Load state, its first line.
 
-Slowdown: the game runs without the cartridge's slowdown (no lag frames). To have it, run
-./aliensoldier --slowdown on: the lag frames as the clock model has them, close to the
-cartridge's but not exact yet.
+Slowdown: in play the game runs without the cartridge's slowdown (no lag frames); the intro,
+the menus and the loads keep the cartridge's pace. To have the slowdown in play too, run
+./aliensoldier --slowdown on (or Esc, Game, Slowdown): the lag frames as the clock model has
+them, close to the cartridge's but not exact yet.
 
 Online play (Esc, Online play) is in the menu but not yet tested with this game.
 
