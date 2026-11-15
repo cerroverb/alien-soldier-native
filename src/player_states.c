@@ -1226,32 +1226,53 @@ void PlayerLedge(uint16_t obj)
 }
 
 /* the flying look, the arms $E8F3A (or $E8F6A on odd frames), fire held, the aimed look
- * (LookFireAir with the offsets $198B2, dx 0, dy -1), else facing the pad with the body $E8972 */
-static void look_flying(uint16_t obj)
+ * (LookFireAir with the offsets $198B2, dx 0, dy -1), else facing the pad with the body $E8972,
+ * timed, its instructions charged, c the cycles not yet charged */
+static void look_flying_timed(uint16_t obj, uint32_t c, int timed)
 {
     uint32_t parts = bit8(v_gameFrames + 1, 0) ? 0x0E8F3A : 0x0E8F6A;
+    c += 12 + 16 + (bit8(v_gameFrames + 1, 0) ? 10 : 8 + 12) + 16;   /* movea.l, btst, bne.s (movea.l), btst */
     if (bit8(P(0x69), 4)) {
-        LookFireAimed(obj, 0x0172F8, 0x0198B2, 0, 0xFF, parts);
+        if (timed) cpu_charge_insn(c + 10 + 12 + 4 + 4 + 8 + 4 + 10);   /* bne.w, lea, the two moveq, lea, nop, bra.w */
+        if (timed) LookFireAimedTimed(obj, 0x0172F8, 0x0198B2, 0, 0xFF, parts);
+        else LookFireAimed(obj, 0x0172F8, 0x0198B2, 0, 0xFF, parts);
         return;
     }
+    if (timed) cpu_charge_insn(c + 12 + 18);              /* bne.w, bsr.w */
     PlayerFaceByPad(obj);
+    if (timed) cpu_charge_insn(12 + 4 + 4 + 10);          /* movea.l, the two moveq, bra.w */
     uint32_t list = 0x0E8972;
     uint16_t out;
     PlayerSprites(obj, 0xFF, 0xFE, &list, &parts, &out);
 }
 
-/* loc_16116 (sub_1609A's end) */
-static void flying_control(uint16_t obj)
+static void look_flying(uint16_t obj) { look_flying_timed(obj, 0, 0); }
+
+/* loc_160D8 (sub_1609A's end), fire twice, the dash, jump pressed, with down and no fall flag
+ * the dash, else falling at -8, else the flying look, c the cycles not yet charged */
+static void flying_control(uint16_t obj, uint32_t c)
 {
-    if (bit8(v_fireFlags, 0)) { dash_start_air(obj); return; }
+    c += 16;
+    if (bit8(v_fireFlags, 0)) { cpu_charge_insn(c + 10); dash_start_air_timed(obj, 1); return; }
+    c += 12 + 16;
     if (bit8(P(0x6A), 5)) {
-        if (!rd8(v_fallFlags) && bit8(P(0x69), 1)) { dash_begin(obj); return; }
+        c += 8 + 12;
+        if (!rd8(v_fallFlags)) {
+            c += 8 + 16;
+            if (bit8(P(0x69), 1)) { cpu_charge_insn(c + 10); dash_begin_as(obj, 0x10, 1); return; }
+            c += 12;
+        } else {
+            c += 10;
+        }
+        /* move.l, bra.s, move.w, bra.w, loc_15C3C, bclr, move.w, bclr, the two move.w, clr.w,
+         * move.b, rts */
+        cpu_charge_insn(c + 24 + 10 + 16 + 10 + 20 + 16 + 20 + 32 + 16 + 16 + 16);
         wr32(P(0x1C), 0xFFF80000u);
         wr16(P(0x52), 0xFFE0);
         fall(obj);
         return;
     }
-    look_flying(obj);
+    look_flying_timed(obj, c + 10, 1);
 }
 
 /* $01615C. A pressed while flying, with down the fire mode toggles, else, the cooldown out, the
@@ -1277,17 +1298,23 @@ int PlayerWeaponChoiceFlying(uint16_t obj)
  * walls, the floor (landing), the ceiling (landing on it), the weapon choice, the controls. */
 void PlayerFlying(uint16_t obj)
 {
+    /* charged by instruction (the 68000's times, the routines it reaches charge their own, the
+     * ends it runs inline on the oracle are charged here), the median was 806 */
     set8(v_playerAction, 0);
     set8(v_playerAction, 6);
+    cpu_charge_insn(20 + 20 + 18);                        /* the two bset, jsr */
     PlayerSidesTall(obj);
     wr8(P(6), 0);
+    cpu_charge_insn(4 + 16 + 18);                         /* nop, clr.b, bsr.w */
     PlayerFloorFalling(obj);
-    if (bit8(P(6), 0)) { land(obj); return; }
+    if (bit8(P(6), 0)) { cpu_charge_insn(16 + 10); land_timed(obj, 1); return; }
     wr8(P(6), 0);
+    cpu_charge_insn(16 + 12 + 16 + 18);                   /* btst, bne.w, clr.b, bsr.w */
     PlayerCeilingRising(obj);
-    if (bit8(P(6), 1)) { land_ceiling(obj); return; }
-    if (PlayerWeaponChoiceFlying(obj)) return;
-    flying_control(obj);
+    if (bit8(P(6), 1)) { cpu_charge_insn(16 + 10); land_ceiling_timed(obj, 1); return; }
+    cpu_charge_insn(16 + 12 + 18);                        /* btst, bne.w, bsr.w */
+    if (PlayerWeaponChoiceFlying(obj)) { cpu_charge_insn(10 + 16); return; }   /* bne.w, rts */
+    flying_control(obj, 12);
 }
 
 /* $015FC4. The spin (state $4E), +$4C turns, then flying (state $46), stopped, gravity $C000,

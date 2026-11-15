@@ -10,6 +10,7 @@
 002016 0    BuildSprites     all of it in the C by instruction (the 68000's times, the fit was 22,529 master clocks and 1,752 an object, 975 one drawn by its mapping)
 0022C4 0    DrawMapping      all of it in the C by instruction (the 68000's times, the fit was 1,751 + 1,311 master clocks a piece, 241 more across, 236 down)
 002384 0    DrawMappingDma   all of it in the C by instruction (the 68000's times, the median was 2,292, four pieces)
+013278 0    HudSprites       all of it in the C by instruction (the 68000's times, 212 or 252 on the usual paths, as BlastEm takes them, the median was 256)
 00258C 0    DrawSpriteList   all of it in the C by instruction (the 68000's times, 148 a sprite, the fit of 1,638 + 525 a sprite was half the truth)
 002700 0    CmdDecodeToVram  all of it in the C by instruction (the 68000's times, 98 and ClearTilePixels' bsr.w, 46 a tile, the median was 3,670, a command's)
 0026D4 0    CmdDecodeToRam   as CmdDecodeToVram
@@ -134,3 +135,4 @@
 00D90E 0    StageFlowB       all of it in the C by instruction (the 68000's times), the median was 100, the frames without its two sprites (238 with them)
 015CE4 0    PlayerAirborne   all of it in the C by instruction (the 68000's times), the median was 966
 0151D0 0    PlayerFallingBack all of it in the C by instruction (the 68000's times, its own and PlayerAirborne's code from loc_15D12), the median was 386
+01609A 0    PlayerFlying     all of it in the C by instruction (the 68000's times, its inline looks, the dash's starts, the landings and the fall with it), the median was 806

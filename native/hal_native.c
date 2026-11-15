@@ -60,10 +60,19 @@ static int charging;                    /* inside cpu_charge, the 68k at work */
 static uint32_t hint_debt;              /* master clocks the H-interrupts took from the work under way */
 static uint32_t hint_masked;            /* one that came while level 4 was masked, taken as the mask drops */
 static uint32_t hint_count;             /* the H-interrupts so far (the marks) */
+static void run_to(uint64_t t);
+static uint32_t bank_charged;           /* the Z80's bank accesses charged to the 68k so far (the marks) */
+static uint64_t next_sync;              /* the next periodic sync of the Z80 (BlastEm's, a line after the last) */
 static void hint(void *user)
 {
     (void)user;
     hint_count++;
+    if (native_slowdown) {                                /* (BlastEm syncs the Z80 at the interrupt, its bank accesses so far hold the 68k there) */
+        run_to(frame_base + mdrt_now(native_m));
+        hint_debt += z80_player_bank_accesses * 8 * 7, bank_charged += z80_player_bank_accesses;
+        z80_player_bank_accesses = 0;
+        next_sync = frame_base + mdrt_now(native_m) + 3420;
+    }
     hint_running = 1;
     HintHandler();
     hint_running = 0;
@@ -146,7 +155,7 @@ static uint16_t ctrl_first;             /* the first word of a VDP command writt
  * a load goes by), the clock, the clock model's (the chip's busy time, the next refresh, the
  * master clocks below a cycle, the FIFO, a half-written command, a vertical blank deferred,
  * MainLoop's place in its idle pass, its time and its idle flag, an H-interrupt's time owed or
- * held by the mask) */
+ * held by the mask, the Z80's next periodic sync) */
 static int main_idx = -1;               /* MainLoop's idle pass, where it goes on after the handler's rte (main_entry) */
 static uint64_t main_back;              /* and when */
 static int main_idle;                   /* MainLoop waits, no vertical blank served since (one masked or off) */
@@ -159,7 +168,8 @@ size_t native_hal_save(uint8_t *out)
         memcpy(out, &sr, 2);
         memcpy(out + 2, &f, 8);
         memcpy(out + 10, &frame_base, 8);
-        memset(out + 18, 0, 4);                           /* (once the bus accesses' spacing, always 0) */
+        uint32_t ns = next_sync > frame_base ? (uint32_t)(next_sync - frame_base) : 0;
+        memcpy(out + 18, &ns, 4);                         /* (the Z80's next periodic sync, from the frame's start) */
         memcpy(out + 22, &ym_busy_until, 8);
         memcpy(out + 30, &refresh_next, 8);
         memcpy(out + 38, &mclk_carry, 4);
@@ -183,6 +193,9 @@ int native_hal_load(const uint8_t *in, size_t size)
     uint8_t pending;
     memcpy(&sr, in, 2);
     memcpy(&frame_base, in + 10, 8);
+    uint32_t ns;
+    memcpy(&ns, in + 18, 4);
+    next_sync = frame_base + ns;
     memcpy(&ym_busy_until, in + 22, 8);
     memcpy(&refresh_next, in + 30, 8);
     memcpy(&mclk_carry, in + 38, 4);
@@ -205,6 +218,28 @@ int native_hal_load(const uint8_t *in, size_t size)
     native_cycles_reset();                                /* (the load goes on from MainLoop's wait, the routines' stack is empty there) */
     return 0;
 }
+/* The Z80's accesses to the 68k's bus hold the 68k 8 cycles each (BlastEm, genesis.c z80_read_bank),
+ * with --slowdown on they are charged as BlastEm charges them, when it runs its Z80 up to the 68k,
+ * at the 68k's accesses to the Z80's side (the RAM, the YM2612, the bus request), at the VDP's
+ * ports, at interrupts, and a line (3,420 master clocks, its max_cycles) after the last of those
+ * otherwise (cpu_charge). Charged there, they fall inside a bus request when one was just made, and
+ * the Z80 waits them out with the 68k. */
+static void z80_bill(void)
+{
+    uint32_t n = z80_player_bank_accesses;
+    if (!n || !native_slowdown) return;
+    z80_player_bank_accesses = 0;
+    bank_charged += n;
+    cpu_charge(n * 8);
+}
+static void z80_sync(void) { z80_now(); z80_bill(); }
+static void vdp_sync(void)
+{
+    if (!native_slowdown) return;
+    z80_sync();
+    next_sync = frame_base + mdrt_now(native_m) + 3420;
+}
+
 /* The status' vertical blank bit follows the beam, set at line 224's start, cleared at line 261's
  * (the oracle's core, system.c), the frame here starting at the interrupt 788 master clocks into
  * line 224 (770 in H32), its first 37 lines less that, and its last 788 (the runtime
@@ -218,12 +253,13 @@ static int in_blank(uint32_t t)
 }
 uint16_t vdp_status(void)
 {
+    vdp_sync();
     uint16_t st = mdrt_vdp_status(vdp());
     if (in_blank(mdrt_now(native_m)) || !(mdrt_vdp_reg(vdp(), 1) & 0x40)) st |= 8;
     else { st &= (uint16_t)~8; cpu_charge(30); }          /* move.w (xxx).l,d0 16, btst 10, bne.s taken 10 */
     return st;
 }
-uint16_t vdp_read(void) { return mdrt_vdp_read16(vdp()); }
+uint16_t vdp_read(void) { vdp_sync(); return mdrt_vdp_read16(vdp()); }
 /* A DMA from the 68k's bus holds the 68k, a command long with CD5 set, while register 1 enables
  * DMA and register 23 names the bus, costs by the length in registers 19 and 20, charged when the
  * command is written (one written as two words completes on the second). The oracle's VBlankDma
@@ -262,6 +298,7 @@ static void dma_command(uint32_t cmd, uint32_t words)
 
 void vdp_ctrl(uint32_t v)
 {
+    vdp_sync();
     uint32_t words = dma_words();
     ctrl_first = 0;
     mdrt_vdp_ctrl32(vdp(), v);
@@ -269,15 +306,16 @@ void vdp_ctrl(uint32_t v)
 }
 void vdp_ctrl16(uint16_t v)
 {
+    vdp_sync();
     uint32_t words = dma_words();
     mdrt_vdp_ctrl16(vdp(), v);
     if (ctrl_first) { dma_command((uint32_t)ctrl_first << 16 | v, words); ctrl_first = 0; }
     else if ((v >> 14) != 2) ctrl_first = v;
 }
-void vdp_data(uint16_t v) { mdrt_vdp_data16(vdp(), v); }
-void vdp_data32(uint32_t v) { mdrt_vdp_data32(vdp(), v); }
+void vdp_data(uint16_t v) { vdp_sync(); mdrt_vdp_data16(vdp(), v); }
+void vdp_data32(uint32_t v) { vdp_sync(); mdrt_vdp_data32(vdp(), v); }
 
-void psg_write(uint8_t v) { mdrt_psg_port(native_m, now(), v); }
+void psg_write(uint8_t v) { vdp_sync(); mdrt_psg_port(native_m, now(), v); }
 /* The YM2612 is busy for 32 of its cycles (42 master clocks each) after a data write, from the
  * write rounded up to its cycle (the oracle's sound.c). The driver polls the flag before each
  * write (tst.b (a0), bmi.s), a poll while busy takes the 68k to the flag's clearing. */
@@ -285,7 +323,7 @@ void psg_write(uint8_t v) { mdrt_psg_port(native_m, now(), v); }
 uint8_t ym_read8(uint16_t off)
 {
     (void)off;
-    z80_now();                                            /* (the Z80's DAC writes keep the chip busy too, one flag for both) */
+    z80_sync();                                           /* (the Z80's DAC writes keep the chip busy too, one flag for both) */
     bus_log(0x80A04000u | off);
     uint64_t t = frame_base + mdrt_now(native_m);
     if (zp.ym_free > ym_busy_until) ym_busy_until = zp.ym_free;
@@ -296,7 +334,7 @@ uint8_t ym_read8(uint16_t off)
 }
 void ym_write8(uint16_t off, uint8_t v)
 {
-    z80_now();
+    z80_sync();
     bus_log(0x40A04000u | off);
     mdrt_ym_write(native_m, now(), off & 3, v);
     if (off & 1) {
@@ -306,17 +344,17 @@ void ym_write8(uint16_t off, uint8_t v)
     }
 }
 
-uint8_t z80_ram_read8(uint16_t off) { z80_now(); bus_log(0x80A00000u | (off & 0x1FFF)); return z80_mem[off & 0x1FFF]; }
-void z80_ram_write8(uint16_t off, uint8_t v) { z80_now(); bus_log(0x40A00000u | (off & 0x1FFF)); z80_mem[off & 0x1FFF] = v; }
+uint8_t z80_ram_read8(uint16_t off) { z80_sync(); bus_log(0x80A00000u | (off & 0x1FFF)); return z80_mem[off & 0x1FFF]; }
+void z80_ram_write8(uint16_t off, uint8_t v) { z80_sync(); bus_log(0x40A00000u | (off & 0x1FFF)); z80_mem[off & 0x1FFF] = v; }
 void z80_ram_write32(uint16_t off, uint32_t v)
 {
-    z80_now();
+    z80_sync();
     for (int i = 0; i < 4; i++) z80_mem[(off + i) & 0x1FFF] = (uint8_t)(v >> (24 - 8 * i));
 }
-void z80_busreq(uint16_t v) { z80_now(); bus_log(0x40A11100u); z80_player_busreq(v); }
-uint8_t z80_busack(void) { z80_now(); bus_log(0x80A11100u); return zp.bus_taken ? 0 : 1; }    /* granted at once */
-uint8_t z80_busreq_bset(void) { z80_now(); bus_log(0x80A11100u); bus_log(0x40A11100u); z80_player_busreq(0x100); return 0; }   /* granted at once */
-uint8_t z80_busreq_bclr(void) { z80_now(); bus_log(0x80A11100u); bus_log(0x40A11100u); z80_player_busreq(0); return 1; }
+void z80_busreq(uint16_t v) { z80_now(); bus_log(0x40A11100u); z80_player_busreq(v); z80_bill(); }
+uint8_t z80_busack(void) { z80_sync(); bus_log(0x80A11100u); return zp.bus_taken ? 0 : 1; }    /* granted at once */
+uint8_t z80_busreq_bset(void) { z80_now(); bus_log(0x80A11100u); bus_log(0x40A11100u); z80_player_busreq(0x100); z80_bill(); return 0; }   /* granted at once */
+uint8_t z80_busreq_bclr(void) { z80_now(); bus_log(0x80A11100u); bus_log(0x40A11100u); z80_player_busreq(0); z80_bill(); return 1; }
 void z80_reset(uint16_t v)
 {
     z80_now();
@@ -399,7 +437,6 @@ void cpu_spin(uint32_t loops) { spinning++; cpu_charge(loops * 10); spinning--; 
 /* ALIENSOLDIER_MARKS=FILE, each mark as text, the logic pass ($A280 + 1), the frame and the
  * master clock in it (tools/oracle/logictime.py's points on the cartridge), the Z80's bank
  * accesses charged so far and the H-interrupts so far */
-static uint32_t bank_charged;           /* the Z80's bank accesses charged to the 68k so far (the marks) */
 void cpu_mark(uint32_t pc)
 {
     static FILE *f;
@@ -432,7 +469,33 @@ void cpu_charge_mclk(uint32_t mclk)
 static uint32_t overrun;                /* the cycles the logic ran past the frame (the trace) */
 uint32_t cpu_charge_owner;              /* the routine (its 68k address) whose cost is being charged, the trace's */
 static uint64_t charged;                /* the cycles charged since the last vertical blank (the trace) */
+static void cpu_charge_now(uint32_t cycles);
+static void periodic_sync(void)
+{
+    z80_now();
+    uint32_t n = z80_player_bank_accesses;
+    z80_player_bank_accesses = 0;
+    bank_charged += n;
+    if (n) cpu_charge_now(n * 8);
+    next_sync = frame_base + mdrt_now(native_m) + 3420;
+}
 void cpu_charge(uint32_t cycles)
+{
+    if (native_slowdown && !hint_running && cycles) {      /* (the periodic syncs inside the charge) */
+        uint64_t t = frame_base + mdrt_now(native_m);
+        if (t >= next_sync) { periodic_sync(); t = frame_base + mdrt_now(native_m); }
+        while (cycles && t + (uint64_t)cycles * 7 > next_sync) {
+            uint32_t c1 = (uint32_t)((next_sync - t + 6) / 7);
+            if (c1 > cycles) c1 = cycles;
+            cpu_charge_now(c1);
+            cycles -= c1;
+            periodic_sync();
+            t = frame_base + mdrt_now(native_m);
+        }
+    }
+    cpu_charge_now(cycles);
+}
+static void cpu_charge_now(uint32_t cycles)
 {
     static int trace = -1;
     if (hint_running) return;                             /* (the H-interrupt handler's, cpu_charge_hint) */
@@ -455,11 +518,7 @@ void cpu_charge(uint32_t cycles)
             overrun = cycles;
             vblank_interrupt();                           /* (masked, the frame passes, the interrupt waits) */
         }
-        if (native_slowdown && !idle_wait) z80_now();     /* (the Z80 kept up with the work, so its accesses hold the work they overlap) */
-        if (z80_player_bank_accesses) {                   /* (--slowdown on, BlastEm holds the 68k 8 cycles for each of the Z80's accesses to its bus) */
-            if (native_slowdown) hint_debt += z80_player_bank_accesses * 8 * 7, bank_charged += z80_player_bank_accesses;
-            z80_player_bank_accesses = 0;
-        }
+        if (!native_slowdown) z80_player_bank_accesses = 0;   /* (--slowdown on, charged at the syncs, z80_bill) */
         cycles = hint_debt / 7;                           /* the H-interrupts' time on top (any they meet in turn after) */
         if (!cycles) return;
         hint_debt %= 7;
@@ -547,7 +606,7 @@ void hal_wait_vblank(void)
     int main_wait = at_main;
     at_main = 0;
     z80_now();
-    if (native_slowdown && z80_player_bank_accesses) cpu_charge(0);   /* (the work's own accesses charged first) */
+    z80_bill();                                           /* (the work's own accesses charged first) */
     if (main_wait) cpu_mark(0x462);                       /* (MainLoop's pass, the work done) */
     idle_wait = 1;
     vblank_interrupt();

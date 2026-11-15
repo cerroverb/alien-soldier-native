@@ -93,6 +93,7 @@ class Model:
             syms['MoveObjects']: self.move_objects,
             syms['StageMode']: self.stage_mode,
             syms['MessageDispatch']: self.message_dispatch,
+            syms['HudSprites']: self.hud_sprites,
             syms['StageFlowB']: self.stage_flow_b,
             syms['DrawMapping']: self.draw_mapping,
             syms['DrawMappingDma']: self.draw_mapping_dma,
@@ -132,6 +133,7 @@ class Model:
             syms['PlayerStanding']: self.player_standing,
             syms['PlayerAirborne']: self.player_airborne,
             syms['PlayerFallingBack']: self.player_falling_back,
+            syms['PlayerFlying']: self.player_flying,
             syms['DrawChunks']: self.draw_chunks,
             syms['SpawnObjects']: self.spawn_objects,
             syms['AnimateEffect']: self.animate_effect,
@@ -1105,6 +1107,67 @@ class Model:
         c = self.air_course(ram, o, c + 10, True, fall) if s1c & 0x80000000 else self.air_course(ram, o, c + 8, False, fall)
         return c + c // 64
 
+    def player_flying(self, ram, regs):
+        """the 68000's instruction times of PlayerFlying (player_states.c), the object at a5, the
+        ends it runs inline (the landings, the dash's starts, the fall, the looks, PlayerFire's to
+        its jmp (a0)), the terrain's outcome (+6) from the call's changes"""
+        o = regs[13] & 0xFFFF
+        sy = self.syms
+        fin = {}
+        d = self.diff
+        for k in range(0, len(d), 4):
+            fin[d[k] | d[k + 1] << 8] = d[k + 3]
+        p69, p6a, e, f6 = ram[o + 0x69], ram[o + 0x6A], ram[o + 0xE], fin.get((o + 6) & 0xFFFF, 0)
+        c = 20 + 20 + 18 + 4 + 16 + 18 + 16
+        if f6 & 1:
+            c += 10 + 16 + 16 + 64 + 8 + 20 + 10
+            return c + c // 64
+        c += 12 + 16 + 18 + 16
+        if f6 & 2:
+            c += 10 + 16 + 16 + 16 + 20 + 48 + 8 + 20 + 10
+            return c + c // 64
+        c += 12 + 18
+        if p6a & 0x40 and not p69 & 2 and w16(ram, sy['v_weaponCooldown']) & 0x8000:
+            c += 10 + 16
+            return c + c // 64
+        c += 12 + 16
+        if ram[sy['v_fireFlags']] & 1:
+            c += 10 + 18 + 16 + 20 + 48 + 48 + 16 + (10 if e & 8 else 32) + 16 + 16
+            return c + c // 64
+        c += 12 + 16
+        if p6a & 0x20:
+            c += 8 + 12
+            if not ram[sy['v_fallFlags']]:
+                c += 8 + 16
+                if p69 & 2:
+                    c += 10 + 16 + 16 + 20 + 16 + 16 + 16 + 16 + 16 + 24 + 24 + 16
+                    if p69 & 4: c += 10 + 24 + 20 + 10
+                    elif p69 & 8: c += 8 + 16 + 10 + 24 + 20
+                    else: c += 8 + 16 + 8 + 16 + (10 + 24 + 20 if e & 8 else 8 + 24 + 20 + 10)
+                    c += 12
+                    if not w16(ram, sy['v_healthLost']) and not ram[sy['v_playerAction'] + 1] & 0x80:
+                        c += 8 + 16 + 8 + 18 + 24 + 16 + 4 + 16
+                    else:
+                        c += (10 if w16(ram, sy['v_healthLost']) else 8 + 16 + 10) + 8 + 20 + 24 + 16 + 4 + 16
+                    return c + c // 64
+                c += 12
+            else:
+                c += 10
+            c += 24 + 10 + 16 + 10 + 20 + 16 + 20 + 32 + 16 + 16 + 16
+            return c + c // 64
+        c += 10 + 12 + 16 + (10 if ram[sy['v_gameFrames'] + 1] & 1 else 8 + 12) + 16
+        if p69 & 0x10:
+            c += 10 + 12 + 4 + 4 + 8 + 4 + 10
+            c += 8 + 4 + 16 + (20 if e & 0x10 else 10) + 134
+            slot = sy['v_weaponSlots'] + w16(ram, sy['v_weaponSlot'])
+            c += 80 + (12 if e & 8 else 10) + 74 + (28 if w16(ram, slot + 0x10) else 10) + 50
+            to = 0x017F3A + w16(self.rom, 0x017F24 + w16(ram, sy['v_weaponState']))
+            if to not in [sy[n] for n in ('FireBuster', 'FireLancer', 'FireFlame', 'FireRanger', 'FireSword', 'FireForce')]:
+                c += 16
+        else:
+            c += 12 + 18 + 12 + 4 + 4 + 10
+        return c + c // 64
+
     def shot_knock(self, ram, regs):
         """ShotKnock's own (player_shots.c), the shot at a5"""
         o = regs[13] & 0xFFFF
@@ -1177,6 +1240,83 @@ class Model:
             c = 12 + 10 + 12 + 10 + 16
         else:
             c = 12 + 10 + 12 + 8 + 16 + (10 if ram[0x80A8] & 1 else 8 + 12 + 8 + 12) + 12 + 14 + 16 + 8
+        return c + c // 64
+
+    def hud_sprites(self, ram, regs):
+        """the 68000's instruction times of HudSprites (stages_hud.c), to its jmp DrawSpriteList"""
+        y = self.syms
+        hud = (w16(ram, y['v_vblankCount']) + 1) & 0xFF   # (v_hudFlags is the count's low byte, GameFrame's own code counted it)
+        bit = lambda a, b: (hud if a == 'v_hudFlags' else ram[y[a]]) >> b & 1
+        c = 8 + 8 + 12
+        if ram[y['v_pauseFlags']] < 0x80:
+            c += 10
+        elif not bit('v_pauseFlags', 0):
+            c += 12 + 16 + 10
+        elif bit('v_padHeld', 4):
+            c += 12 + 16 + 12 + 16 + 10
+        else:
+            c += 12 + 16 + 12 + 16 + 12 + 12
+            slow = w16(ram, y['v_slowdown'])
+            if not w16(ram, 0xFF0E):
+                c += 8 + 16
+                more = True
+                if bit('v_padPressed', 2):
+                    c += 8 + 16
+                    slow = (slow - 1) & 0xFFFF
+                    if not slow & 0x8000:
+                        more = False
+                        c += 10
+                    else:
+                        slow = 0
+                        c += 8 + 16
+                else:
+                    c += 10
+                if more:
+                    c += 16
+                    if bit('v_padPressed', 3):
+                        c += 8 + 16 + 16
+                        slow = (slow + 1) & 0xFFFF
+                        if not (slow - 4) & 0x8000:
+                            slow = 3
+                            c += 8 + 16
+                        else:
+                            c += 10
+                    else:
+                        c += 10
+            else:
+                c += 10
+            c += 16
+            if not bit('v_hudFlags', 1):
+                c += 12 + 8 * 12 + 10
+            elif w16(ram, 0xFF0E):
+                c += 10 + 12 + 10
+            else:
+                c += 10 + 12 + 8 + 8 + 8 + 3 * 12 + 12 + 8 + 4
+                n = ((slow & 3) - 1) & 0xFFFF
+                c += 10 if n & 0x8000 else 8
+                x = 0x12C
+                while not n & 0x8000:
+                    c += 8 + 3 * 12
+                    if x == 0x13C:
+                        break
+                    c += 4 + (10 if (n - 1) & 0x8000 else 8)
+                    n = (n - 1) & 0xFFFF
+                    x += 8
+        c += 3 * 12 + 16
+        if bit('v_hudFlags', 0):
+            c += 10 + 12 + 10
+        elif ram[y['v_messageOn']]:
+            c += 8 + 12 + 8 + 12 + 10
+        else:
+            c += 8 + 12 + 10 + 8 + 4 + 12 + 18
+        c += 12 + 12 + 8 + 12 + 12
+        if not w16(ram, y['v_hudStrip']):
+            c += 10
+        elif w16(ram, y['v_hudStripX']) & 0x8000:
+            c += 8 + 12 + 8 + 16 + 16 + 10
+        else:
+            c += 8 + 12 + 10 + 8 + 8 + 8 + 12 + 4 + 6 * (4 * 8 + 8 + 10) + 4
+        c += 12 + 12
         return c + c // 64
 
     def stage_flow_b(self, ram, regs):
