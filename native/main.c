@@ -9,6 +9,8 @@
  *           [--net-sim MS,MS,%,%] (netplay, net.c, from power on, in the window each player's
  *           controls, headless their column of the --input script)
  *           [--fm-core nuked|ymfm] (the FM core, pulseman's default, Nuked-OPN2) [--wav FILE] (the sound, as made)
+ *           [--run-ahead N] (frames shown ahead of the game, 0-8, input lag taken away, headless, for tests,
+ *           in the window the Options page's Run-ahead, this game's default 2)
  *           [--lowpass on|off] (a Model 1 console's low-pass on the sound, BlastEm's 3390 Hz, off by default,
  *           in the window on gives it for the run, else the Sound page's setting holds)
  *           [--version]
@@ -282,15 +284,38 @@ static void wav_header(void)
     fclose(wav);
 }
 
+/* with --run-ahead the picture column is the one shown after the frame's handshake (the frames
+ * ahead's, presented after it), the line waits for the next handshake */
+static int run_ahead;
+static char golden_head[64], golden_tail[48];
+static long golden_wait_frame = -1;
+static void golden_flush(void)
+{
+    if (golden_wait_frame < 0) return;
+    fprintf(golden, "%ld %s %016llx %s", golden_wait_frame, golden_head, (unsigned long long)golden_pic, golden_tail);
+    golden_wait_frame = -1;
+}
+
 static void golden_line(long frame)
 {
     mdrt_vdp_state s;
     mdrt_vdp_get_state(mdrt_get_vdp(native_m), &s);
     uint64_t v = fnv(fnv(fnv(fnv(FNV0, s.reg, 24), s.vram, 0x10000), s.cram, sizeof s.cram), s.vsram, sizeof s.vsram);
+    if (run_ahead) {
+        golden_flush();
+        snprintf(golden_head, sizeof golden_head, "%016llx %016llx %016llx", (unsigned long long)fnv(FNV0, ram, RAM_SIZE),
+                 (unsigned long long)v, (unsigned long long)fnv(FNV0, z80_mem, sizeof z80_mem));
+        snprintf(golden_tail, sizeof golden_tail, "%016llx %d\n", (unsigned long long)golden_snd, golden_samples);
+        golden_wait_frame = frame;
+        return;
+    }
     fprintf(golden, "%ld %016llx %016llx %016llx %016llx %016llx %d\n", frame, (unsigned long long)fnv(FNV0, ram, RAM_SIZE),
             (unsigned long long)v, (unsigned long long)fnv(FNV0, z80_mem, sizeof z80_mem), (unsigned long long)golden_pic,
             (unsigned long long)golden_snd, golden_samples);
 }
+
+/* --run-ahead N, headless, the frames ahead at every handshake */
+static int headless_ahead(void *user) { (void)user; return run_ahead; }
 
 static void keep_picture(void *user, const uint16_t *px, int w, int h, int pitch)
 {
@@ -368,7 +393,8 @@ void native_ram_dump(long frame)
 
 void native_frame_done(long frame)
 {
-    if (golden) golden_line(frame);
+    int ahead = mdrt_ahead_running(native_m);            /* (a frame run ahead, pokes and holds as ever, nothing kept) */
+    if (golden && !ahead) golden_line(frame);
 
     for (size_t i = 0; i < npokes; i++)
         if (pokes[i].frame == frame) wr16(pokes[i].addr, pokes[i].value);
@@ -380,6 +406,7 @@ void native_frame_done(long frame)
         fprintf(stderr, "frame %ld: mode %02X step %02X stage %02X fade %04X/%04X display %02X timer %04X jobs %04X\n", frame,
                 rd16(v_mode), rd16(v_modeState), rd16(v_stage), rd16(v_fadeMode), rd16(v_fadeLevel), rd8(v_displayOn),
                 rd16(v_modeTimer), rd16(v_jobKind));
+    if (ahead) return;
     if (shots_dir && frame % shots_every == 0) {
         char path[1024];
         snprintf(path, sizeof path, "%s/%06ld.ppm", shots_dir, frame);
@@ -495,6 +522,10 @@ int main(int argc, char **argv)
             else if (!strcmp(v, "off")) native_slowdown = 0;
             else { fprintf(stderr, "--slowdown on or off\n"); return 1; }
         }
+        else if (!strcmp(argv[i], "--run-ahead") && i + 1 < argc) {
+            run_ahead = atoi(argv[++i]);
+            if (run_ahead < 0 || run_ahead > 8) { fprintf(stderr, "--run-ahead 0 to 8\n"); return 1; }
+        }
         else if (!strcmp(argv[i], "--lowpass") && i + 1 < argc) {
             const char *v = argv[++i];
             if (!strcmp(v, "on")) lowpass = MDRT_MIX_LOWPASS_MODEL1;
@@ -533,7 +564,7 @@ int main(int argc, char **argv)
         else if (!strcmp(argv[i], "--poke") && i + 1 < argc) { add_setup(setup, sizeof setup, argv[i], argv[i + 1]); if (!read_pokes(argv[++i])) { fprintf(stderr, "bad --poke\n"); return 2; } }
         else if ((net = mdrt_net_parse(&netopt, argc, argv, &i, err, sizeof err)) < 0) { fprintf(stderr, "%s\n", err); return 2; }
         else if (!net) {
-            fprintf(stderr, "usage: %s [--version] [--rom FILE] [--headless] [--slowdown on|off] [--frames N] [--shot FILE.ppm] [--shots DIR --every N] [--scale N] [--input FILE] [--sound FILE.sndtrace] [--golden FILE] [--fm-core nuked|ymfm] [--wav FILE] [--lowpass on|off] [--save-state FRAME:FILE] [--load-state FILE] [--load-at FRAME:FILE] [--net-load FRAME:FILE] [--net-save FRAME:FILE] [--requests FILE --state FILE] [--hold ADDR=VAL,...] [--hold-if WADDR=WVAL:ADDR=VAL,...] [--poke FRAME:ADDR=VAL,...;...] %s\n", argv[0], ALIENSOLDIER_NET_USAGE);
+            fprintf(stderr, "usage: %s [--version] [--rom FILE] [--headless] [--slowdown on|off] [--frames N] [--shot FILE.ppm] [--shots DIR --every N] [--scale N] [--input FILE] [--sound FILE.sndtrace] [--golden FILE] [--fm-core nuked|ymfm] [--wav FILE] [--lowpass on|off] [--run-ahead N] [--save-state FRAME:FILE] [--load-state FILE] [--load-at FRAME:FILE] [--net-load FRAME:FILE] [--net-save FRAME:FILE] [--requests FILE --state FILE] [--hold ADDR=VAL,...] [--hold-if WADDR=WVAL:ADDR=VAL,...] [--poke FRAME:ADDR=VAL,...;...] %s\n", argv[0], ALIENSOLDIER_NET_USAGE);
             return 2;
         }
     }
@@ -550,7 +581,8 @@ int main(int argc, char **argv)
         mdrt_sdl_options o = { .title = "Alien Soldier", .scale = scale, .app = "aliensoldier",
                                .rom_path = rom_given, .rom_default = rom,
                                .rom_hint = "Alien Soldier (J): the 2 MB cartridge",
-                               .rom_check = rom_ok, .rom_use = rom_use };
+                               .rom_check = rom_ok, .rom_use = rom_use,
+                               .can_run_ahead = 1, .run_ahead = 2 };                  /* (the game's own delay, 2 frames at most) */
         o.net_identity = native_net_identity(ALIENSOLDIER_VERSION, setup);   /* (the menu's Online page) */
         o.net_reset = 1;                                  /* (the host's Reset in a session, the console for everyone) */
         o.net_states = 1;                                 /* (save slots in a session, anyone saves, the host loads for everyone) */
@@ -574,7 +606,7 @@ int main(int argc, char **argv)
         return r;
     }
     if (!rom_load(rom)) { fprintf(stderr, "cannot load the ROM %s\n", rom); return 1; }
-    c.platform = (mdrt_platform){ .present = keep_picture };
+    c.platform = (mdrt_platform){ .present = keep_picture, .ahead = run_ahead ? headless_ahead : NULL };
     if (golden_path) {
         if (!(golden = fopen(golden_path, "w"))) { fprintf(stderr, "cannot write %s\n", golden_path); return 1; }
         c.platform.audio = golden_audio;
@@ -611,6 +643,7 @@ int main(int argc, char **argv)
         fclose(sound);
     }
     if (wav) wav_header();
+    if (golden) golden_flush();
     if (golden && fclose(golden)) { fprintf(stderr, "cannot write %s\n", golden_path); return 1; }
     if (shot_path) write_ppm(shot_path);
     if (getenv("ALIENSOLDIER_TRACE")) {

@@ -530,6 +530,7 @@ static void cpu_charge_now(uint32_t cycles)
 static void vblank_interrupt(void)
 {
     uint32_t len = mdrt_frame_mclks(native_m);
+    int from_wait = idle_wait;                            /* (MainLoop's or a job's wait, not the logic overrunning) */
     if (mdrt_wait_vblank(native_m)) native_quit();
     handshakes++;
     run_to(frame_base + len);                             /* (if the runtime's tick has not) */
@@ -540,6 +541,7 @@ static void vblank_interrupt(void)
     memset(fifo, 0, sizeof fifo);
     z80_player_frame();
     native_frame_done(native_frames());
+    if (!from_wait) mdrt_present_held(native_m);         /* (run-ahead, a frame the logic overran is shown as it is) */
     native_load_now();                                    /* (--load-state, at the first frame) */
     static int trace = -1;
     if (trace < 0) trace = getenv("ALIENSOLDIER_TRACE") != NULL;
@@ -610,9 +612,11 @@ void hal_wait_vblank(void)
     if (main_wait) cpu_mark(0x462);                       /* (MainLoop's pass, the work done) */
     idle_wait = 1;
     vblank_interrupt();
+    if (native_ahead_wait()) return;                      /* (run-ahead, inside the frames run ahead, state.c) */
     native_script_reset();                                /* (alone, a script's RESET, as a session's host's) */
     native_net_wait(main_wait);                           /* (netplay, a rollback goes on from MainLoop, a reset from power on) */
     native_states_wait(main_wait);                        /* (a state saved or loaded, state.c) */
+    native_ahead_begin(main_wait);                        /* (run-ahead, the frames ahead run from here, state.c) */
 }
 
 /* MainLoop's wait, where states are taken and the game goes on from after a load */

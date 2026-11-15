@@ -215,6 +215,41 @@ void native_load_now(void)
     }
 }
 
+/* ---- run-ahead ----------------------------------------------------------------------------- */
+
+static uint8_t *ahead_buf;
+static size_t ahead_cap, ahead_len;
+static long ahead_from;                 /* the handshake the frames ahead began after */
+static int ahead_n;
+
+int native_ahead_wait(void)
+{
+    if (!m || !mdrt_ahead_running(m)) return 0;
+    if (native_handshakes() - ahead_from < ahead_n) return 1;   /* (still running ahead) */
+    mdrt_ahead(m, 0);
+    if (mdrt_set_state(m, ahead_buf, ahead_len) == 0) native_restart();
+    fprintf(stderr, "aliensoldier: run-ahead's state would not load back\n");
+    native_quit();
+    return 1;
+}
+
+void native_ahead_begin(int at_main)
+{
+    if (!m) return;
+    int n = mdrt_ahead_wanted(m);
+    if (n <= 0) return;
+    size_t len = at_main && !native_net_on() ? mdrt_get_state(m, NULL, 0) : 0;
+    if (len > ahead_cap) {
+        uint8_t *b = realloc(ahead_buf, len);
+        if (b) { ahead_buf = b; ahead_cap = len; }
+    }
+    if (!len || len > ahead_cap) { mdrt_present_held(m); return; }   /* (not MainLoop's wait, or online, the frame as it is) */
+    ahead_len = mdrt_get_state(m, ahead_buf, ahead_cap);
+    ahead_from = native_handshakes();
+    ahead_n = n;
+    mdrt_ahead(m, n);
+}
+
 void native_states_wait(int at_main)
 {
     if (!m) return;

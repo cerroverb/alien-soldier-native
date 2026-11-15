@@ -39,6 +39,13 @@ void native_states_init(mdrt *m);
 void native_states_forget(void);
 void native_states_options(long save_frame, const char *save_path, const char *load_path, long load_at, const char *load_at_path);
 void native_states_wait(int at_main);
+/* run-ahead (pulseman's mdrt_ahead, the window's Options page, --run-ahead N headless), at MainLoop's
+ * wait, the state kept and the frames ahead run, at the wait after the last of them, the state
+ * put back and the game restarted from MainLoop (native_restart) as a rollback does. Elsewhere
+ * the frame is shown as it is. native_ahead_wait, nonzero inside the frames run ahead (then the
+ * wait does nothing else), it does not return when it puts the state back. */
+int native_ahead_wait(void);
+void native_ahead_begin(int at_main);
 /* a state's bytes are aliensoldier's (its parts' sizes, mdrt_state_fits checks the rest), NULL, or why
  * not (the window's state_check, and --net-load's) */
 const char *native_state_check(const void *state, size_t size, void *user);
