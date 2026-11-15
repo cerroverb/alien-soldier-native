@@ -89,6 +89,7 @@ class Model:
             syms['BuildSprites']: self.build_sprites,
             syms['ShotHoming']: self.shot_homing,
             syms['MoveObjects']: self.move_objects,
+            syms['StageMode']: self.stage_mode,
             syms['DrawMapping']: self.draw_mapping,
             syms['DrawMappingDma']: self.draw_mapping_dma,
             syms['DrawPlayerSprites']: self.draw_player_sprites,
@@ -211,7 +212,7 @@ class Model:
         if lock & 0x80:
             dy = 0
         cam = dx or dy
-        t += 4 + 10 if dx else 4 + 8 + 4 + (8 if dy else 10)
+        t += 4 + 10 if dx else 4 + 8 + 4 + (12 if dy else 10)
         t += (24 if cam else 16) + 8 + 12 + (8 + (3 if cam else 2) * 18 if ram[0xA402] else 10)
         n = w16(ram, v_drawCount)
         t += 12
@@ -225,7 +226,7 @@ class Model:
                 continue
             t += 8 + 6 + 6 + (48 if f & 8 else 10) + (48 if f & 4 else 10)
             if cam:
-                t += 6 + (48 if f & 1 else 10)
+                t += 6 + (40 if f & 1 else 10)
         t += 16
         return t + t // 64
 
@@ -1011,6 +1012,17 @@ class Model:
             else:
                 c += 10
             c += 16
+        return c + c // 64
+
+    def stage_mode(self, ram, regs):
+        """the 68000's instruction times of StageMode's own code (frontend_stage.c), the debug
+        colours off and no fade ending (FadeStep's bits are set inside the call)"""
+        c = 6 * 18 + 16 * 20 + 13 * 22 + 20 + 10 + 20 + 10 + 12
+        if ram[self.syms['v_pauseFlags']] & 0x80:
+            c += 10
+        else:
+            c += 8 + 16 + 16 + (8 + 16 + 8 + 10 if (w16(ram, 0x813C) - 1) & 0x8000 else 10 + 8) + 12
+        c += 12 + 16 + 12 + 12 + 10 + 16
         return c + c // 64
 
     def blink_timed(self, ram, regs):

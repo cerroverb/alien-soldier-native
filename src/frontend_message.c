@@ -11,9 +11,12 @@
  * bit 0 of $FF80A8, the buttons A, B, C pressed this frame into $FF8310. */
 void MessageDispatch(void)
 {
-    if ((int8_t)rd8(v_paletteOff) < 0) return;
-    if (!rd16(MSG_STATE)) return;
-    if (!bit8(0x80A8, 0)) wr8(0x8310, rd8(v_padPressed) & 0x70);
+    /* charged by instruction (the 68000's times), the median was 60, the path with no message */
+    if ((int8_t)rd8(v_paletteOff) < 0) { cpu_charge_insn(12 + 8 + 16); return; }
+    if (!rd16(MSG_STATE)) { cpu_charge_insn(12 + 10 + 12 + 10 + 16); return; }
+    uint32_t c = 12 + 10 + 12 + 8 + 16;
+    if (!bit8(0x80A8, 0)) { wr8(0x8310, rd8(v_padPressed) & 0x70); c += 8 + 12 + 8 + 12; } else c += 10;
+    cpu_charge_insn(c + 12 + 14 + 16 + 8);                /* (the state's jump, movea.w, adda.l, jmp) */
     call68k(STATE_BASE + (uint32_t)(int16_t)rom16(STATES + rd16(MSG_STATE)));
 }
 

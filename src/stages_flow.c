@@ -1178,12 +1178,20 @@ void FlowA64(uint16_t obj)
  * state (the table at $D95C). */
 void StageFlowB(uint16_t obj)
 {
-    if ((int16_t)(rd16(v_stageStep) - 0x40) < 0 && !bit8(0xA001, 0)) {
+    /* charged by instruction (the 68000's times, the callees' time theirs), the median was 100,
+     * the frames without the sprites */
+    uint32_t c = 16;
+    if ((int16_t)(rd16(v_stageStep) - 0x40) >= 0) c += 10;
+    else if (c += 8 + 16, bit8(0xA001, 0)) c += 10;
+    else {
         static const uint16_t sprites[] = { 0x148, 0x300, 0, 1, 0x148, 0x300, 0, 0 };
         for (int k = 0; k < 8; k++) wr16((uint16_t)(0xA100 + 2 * k), sprites[k]);
         wr16(0xA110, 0xFFFF);
+        cpu_charge_insn(c + 8 + 8 + 4 + 7 * 12 + 12 + 12 + 20);
+        c = 0;
         DrawSpriteList(0xFFFFA100u);
     }
+    cpu_charge_insn(c + 12 + 14 + 16 + 8);                /* (the step's jump, movea.w, adda.l, jmp) */
     call_object(0xD9D2 + (uint32_t)(int16_t)rom16(0xD95C + rd16(v_stageStep)), obj);
 }
 

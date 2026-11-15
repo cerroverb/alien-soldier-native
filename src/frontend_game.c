@@ -113,7 +113,7 @@ void MoveObjects(void)
     if (bit8(CAMERA_LOCK, 6)) { dx = 0; t += 16 + 8 + 4; } else t += 16 + 10;
     if (bit8(CAMERA_LOCK, 7)) { dy = 0; t += 16 + 8 + 4; } else t += 16 + 10;
     int camera = dx != 0 || dy != 0;
-    t += dx ? 4 + 10 : 4 + 8 + 4 + (dy ? 8 : 10);
+    t += dx ? 4 + 10 : 4 + 8 + 4 + (dy ? 12 : 10);        /* (beq.w, 12 when it falls through) */
     uint8_t flags = rd8(PLAYER + 2);
     reg_d2 = (reg_d2 & 0xFFFFFF00u) | flags;
     t += (camera ? 24 : 16) + 8 + 12;
@@ -142,7 +142,7 @@ void MoveObjects(void)
         if (camera) {
             t += 6;
             if (flags & 1) {
-                t += 8 + 20 + 20;
+                t += 8 + 16 + 16;                         /* (sub.w d0,$10(a5), add.w d1,$14(a5), 8 and the d16(An) ea's 8) */
                 wr16((uint16_t)(obj + 0x10), (uint16_t)(rd16((uint16_t)(obj + 0x10)) - dx));
                 wr16((uint16_t)(obj + 0x14), (uint16_t)(rd16((uint16_t)(obj + 0x14)) + dy));
             } else t += 10;

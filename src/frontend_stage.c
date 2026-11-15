@@ -164,77 +164,124 @@ void StageEnterLit(void)
  * end (bit 1, by $FF8230, mode $2C, $34 or $68), the frame counted and frozen while paused. */
 void StageMode(void)
 {
+    /* charged by instruction (the 68000's times, bsr.w 18, jsr abs.l 20, each debug test's tst.b
+     * and bpl.s 22 with the colours off, the callees' time theirs) as each call is made, the
+     * median was 970 */
+#define DBG(colour) (cpu_charge_insn(12 + ((int8_t)rd8(DEBUG_COLOURS) < 0 ? 8 : 10)), DebugColour(colour))
+    cpu_charge_insn(18);
     StageNothing();
+    cpu_charge_insn(12);
     if ((int8_t)rd8(DEBUG_COLOURS) < 0) {
+        cpu_charge_insn(8 + 18 + 18);
         wr16(0x8110, 0xC7F0);
         wr16(0x8112, 0x20);
-    }
-    DebugColour(0x822);
+    } else cpu_charge_insn(10);
+    DBG(0x822);
+    cpu_charge_insn(18);
     MoveObjects();
-    DebugColour(0xEEE);
+    DBG(0xEEE);
+    cpu_charge_insn(20);
     CollideFrame();
-    DebugColour(0x00E);
+    DBG(0x00E);
+    cpu_charge_insn(20);
     SpritesStart();
+    cpu_charge_insn(18);
     DrawListStart();
-    uint16_t d0 = PaletteCycle(StageBcd());
-    DebugColour(0xE00);
+    cpu_charge_insn(18);
+    uint16_t bcd = StageBcd();
+    cpu_charge_insn(20);
+    uint16_t d0 = PaletteCycle(bcd);
+    DBG(0xE00);
+    cpu_charge_insn(20);
     HudSprites(d0);                      /* (d0 as PaletteCycle left it) */
-    DebugColour(0x0E0);
+    DBG(0x0E0);
+    cpu_charge_insn(20);
     PlayerFrame(0);
+    cpu_charge_insn(20);
     WeaponsFrame(0xA400);    /* (a5 as PlayerFrame left it, the player) */
-    DebugColour(0x00E);
+    DBG(0x00E);
+    cpu_charge_insn(20);
     ObjectsFrame();
-    DebugColour(0xE00);
+    DBG(0xE00);
+    cpu_charge_insn(20);
     RunShots();
-    DebugColour(0);
+    DBG(0);
+    cpu_charge_insn(20);
     WalkerSpawner();
+    cpu_charge_insn(20);
     RasterEffect();
-    DebugColour(0);
+    DBG(0);
+    cpu_charge_insn(20);
     StageProcess();
-    DebugColour(0xEEE);
+    DBG(0xEEE);
+    cpu_charge_insn(20);
     PaletteEffect();
+    cpu_charge_insn(18);
     DrawListEnd();
+    cpu_charge_insn(20);
     MessageDispatch();
+    cpu_charge_insn(20);
     UpdateHud();
+    cpu_charge_insn(18);
     PlaneShake();
-    DebugColour(0x00E);
+    DBG(0x00E);
+    cpu_charge_insn(20);
     BuildSprites();
-    DebugColour(0);
+    DBG(0);
+    cpu_charge_insn(20);
     FadeStep();
+#undef DBG
+    uint32_t c = 20;
     if (bit8(v_fadeComponents, 0)) {
         clr8(v_fadeComponents, 0);
+        c += 8 + 16 + 10;
         wr8(v_pauseFlags, 0x41);
-    } else if (bit8(v_fadeComponents, 1)) {
+    } else if (c += 10 + 20, bit8(v_fadeComponents, 1)) {
         clr8(v_fadeComponents, 1);
         uint16_t end = rd16(0x8230);
+        c += 8 + 12;
         if (!end) {
+            c += 10 + 16 + 10;
             wr8(v_pauseFlags, 0x41);
         } else {
+            c += 8 + 16;
             wr16(0xA21E, 0);
             if (end == 1) {
+                c += 8 + 8 + 16 + 16 + 4 + 20 + 10;
+                cpu_charge_insn(c);
+                c = 0;
                 wr16(v_mode, 0x2C);
                 wr16(v_modeState, 0);
                 QueueSoundUnless2(4);
             } else if (end == 3) {
+                c += 10 + 8 + 8 + 16 + 16 + 10;
                 wr16(v_mode, 0x34);
                 wr16(v_modeState, 0);
             } else {
+                c += 10 + 8 + 10 + 16 + 16;
                 wr16(v_mode, 0x68);
                 wr16(v_modeState, 0);
             }
         }
-    }
+    } else c += 10;
+    c += 12;
     if ((int8_t)rd8(v_pauseFlags) >= 0) {
+        c += 8 + 16 + 16;
         wr16(v_gameFrames, (uint16_t)(rd16(v_gameFrames) + 1));
         wr16(0x813C, (uint16_t)(rd16(0x813C) - 1));
         uint8_t off = 0x80;
         if ((int16_t)rd16(0x813C) < 0) {
+            c += 8 + 16 + 8 + 10;
             wr16(0x813C, 0xFFFF);
             off = 0;
-        }
+        } else c += 10 + 8;
+        c += 12;
         wr8(v_paletteOff, off);
-    }
+    } else c += 10;
     wr8(v_paletteOff, rd8(v_paletteOff) | rd8(v_pauseFlags));
+    c += 12 + 16 + 12 + 12;                               /* (then $0012E0's test, tst.b 12, the bpl.w and rts below) */
+    if ((int8_t)rd8(DEBUG_COLOURS) >= 0) c += 10 + 16;
+    cpu_charge_insn(c);
     DebugColoursEnd();
 }
 

@@ -126,3 +126,9 @@
 01459A 0    TerrainAt        all of it in the C by instruction (the 68000's times, the median was 204)
 016C6E 0    PlayerPalette    all of it in the C by instruction (the 68000's times, the median was 210)
 0125EE 18092 ResampleStage20Tiles the median's part before ResampleTiles (18,048) and the four instructions after it (44), its last, jmp DmaRamNow, put the DMA in the oracle's median (22,652 after the call), which DmaRamNow charges itself
+01C65C 0    StageMode        all of it in the C by instruction (the 68000's times), the median was 970 a call, all charged at the return
+040AF6 0    SnakePart        all of it in the C by instruction (the 68000's times), the median was 112 (the path of a part blown up, 132-152 alive)
+040C82 0    SnakeMapping     all of it in the C by instruction (the 68000's times), the median was 142, the stepping frames' (46 on the others)
+01B784 20   QueueTileStage   its own two instructions (move.w #,d3 8, movea.w abs.w,a0 12), it falls into sub_1B78C (QueueDmaRam), whose time the oracle's median (286) held and QueueDmaRam charges itself
+00A970 0    MessageDispatch  all of it in the C by instruction (the 68000's times), the median was 60, the path with no message (152 with one)
+00D90E 0    StageFlowB       all of it in the C by instruction (the 68000's times), the median was 100, the frames without its two sprites (238 with them)

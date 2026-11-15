@@ -221,19 +221,35 @@ void SnakeBreakUp(uint16_t obj)
  * (sub_2BD20), state 4. Then the state's routine (the table at $40B52). */
 void SnakePart(uint16_t obj)
 {
+    /* charged by instruction (the 68000's times, the callees' time theirs), the median was 112,
+     * the path of a part blown up */
+    cpu_charge_insn(18);
     SnakeMapping(obj);
-    if (rd8(obj + 0x21) && !rd16(v_bossHealth)) wr8(obj + 0x21, 0);
-    if (rd16(obj + 4) < 4 && rd16(obj + 0x5E)) {
-        wr16(obj + 4, 4);
-        SpawnExplosionBurst(obj);
-        wr16(obj + 2, rd16(obj + 2) & 0x7FFF);
-        uint16_t slot, type;
-        if (FreeSlot28(&slot, &type)) {
-            DropHealthMaybe(slot, 3);
-            wr16(slot + 0x10, rd16(obj + 0x10));
-            wr16(slot + 0x14, rd16(obj + 0x14));
-        }
-    }
+    uint32_t c = 12;
+    if (rd8(obj + 0x21)) {
+        c += 8 + 12;
+        if (!rd16(v_bossHealth)) { c += 8 + 16; wr8(obj + 0x21, 0); } else c += 10;
+    } else c += 10;
+    c += 16;
+    if (rd16(obj + 4) < 4) {
+        c += 8 + 12;
+        if (rd16(obj + 0x5E)) {
+            cpu_charge_insn(c + 8 + 16 + 20);
+            wr16(obj + 4, 4);
+            SpawnExplosionBurst(obj);
+            wr16(obj + 2, rd16(obj + 2) & 0x7FFF);
+            cpu_charge_insn(20 + 20);
+            uint16_t slot, type;
+            if (FreeSlot28(&slot, &type)) {
+                cpu_charge_insn(8 + 4 + 20);
+                DropHealthMaybe(slot, 3);
+                wr16(slot + 0x10, rd16(obj + 0x10));
+                wr16(slot + 0x14, rd16(obj + 0x14));
+                c = 20 + 20;
+            } else c = 10;
+        } else c += 10;
+    } else c += 10;
+    cpu_charge_insn(c + 12 + 12 + 12 + 8);                /* (the state's jump through the table) */
     BossStateRel(obj, PART_STATES);
 }
 
@@ -297,9 +313,13 @@ void SnakeSteer(uint16_t obj)
  * table, back and forth through 0-$F. */
 void SnakeMapping(uint16_t obj)
 {
-    if (rd16(v_gameFrames) & 1) return;
+    /* charged by instruction (the 68000's times), the median was 142, the stepping frames' */
+    if (rd16(v_gameFrames) & 1) { cpu_charge_insn(12 + 8 + 10 + 16); return; }
+    uint32_t c = 12 + 8 + 8 + 16 + 16;
     wr16(obj + 0x54, rd16(obj + 0x54) + 1);
-    if (rd16(obj + 0x54) == 0x1E) wr16(obj + 0x54, 0);
+    if (rd16(obj + 0x54) == 0x1E) { wr16(obj + 0x54, 0); c += 8 + 16; } else c += 10;
     uint16_t i = rom16(BODY_SCRIPTS + rd16(obj + 0x54) * 2);
+    cpu_charge_insn(c + 12 + 4 + 14 + 4 + 20);
     SetObjectScript(obj, (uint16_t)(i + i));
+    cpu_charge_insn(16);
 }
