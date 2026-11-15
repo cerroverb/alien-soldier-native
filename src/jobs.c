@@ -24,6 +24,18 @@ static void wait_buffer(void)
     while (rd8(v_jobBufferFull)) hal_wait_vblank();
 }
 
+/* A job waiting for the buffer, its place kept in job_wait (with RunJobs' list and cost, kept as
+ * it called the job) while it waits, so that a state taken at the wait goes on from it. A job
+ * entered with its own number in job_wait goes on from its wait (RunJobs after a state loaded). */
+JobWait job_wait;
+static void job_waits(uint32_t job, uint32_t src, uint32_t vram, uint32_t n, uint32_t last)
+{
+    job_wait.job = job;
+    job_wait.src = src; job_wait.vram = vram; job_wait.n = n; job_wait.last = last;
+    wait_buffer();
+    job_wait.job = 0;
+}
+
 /* ---- command lists -------------------------------------------------------------------------- */
 
 /* $00263E. Each command, a word (its kind, negative ends the list) and its arguments. */
@@ -199,12 +211,17 @@ void RunJobs(void)
     /* charged by instruction (the 68000's times, the jobs' jsr (a3) 16, NextJob's bsr.w 18, their
      * time theirs), the median was 94, from frames with a job, with none it is 38 */
     uint16_t kind = rd16(v_jobKind);
+    uint32_t c, list, job;
+    if (job_wait.job) { list = job_wait.list; c = job_wait.cost; goto resume; }   /* (a state taken at a job's wait) */
     if (!kind) { cpu_charge_insn(12 + 10 + 16); return; }
-    uint32_t c = 12 + 12 + 16;
-    uint32_t list = rd32(v_jobList);
+    c = 12 + 12 + 16;
+    list = rd32(v_jobList);
     do {
         c += 4 + 4 + 18 + 16 + 18 + 8;
-        uint32_t job = rom32(JOB_TABLE + (uint32_t)(int16_t)(kind << 2));
+        job_wait.list = list;
+        job_wait.cost = c;
+    resume:
+        job = rom32(JOB_TABLE + (uint32_t)(int16_t)(kind << 2));
         switch (job) {
         case SYM_JobCopyToRam: JobCopyToRam(); break;
         case SYM_JobCopyToVram: JobCopyToVram(); break;
@@ -273,13 +290,18 @@ void JobCopyToRam(void)
  * v_jobDst (where a VRAM job has 0), not the low one. */
 void JobCopyToVram(void)
 {
-    uint32_t src = rd32(v_jobSrc), vram = (uint32_t)(int16_t)rd16(v_jobDst);
-    uint16_t left = rd16(v_jobLength);
+    uint32_t src, vram;
+    uint16_t left;
+    if (job_wait.job == 1) { src = job_wait.src; vram = job_wait.vram; left = (uint16_t)job_wait.n; goto wait; }
+    src = rd32(v_jobSrc);
+    vram = (uint32_t)(int16_t)rd16(v_jobDst);
+    left = rd16(v_jobLength);
     do {
         uint16_t chunk = (int16_t)left >= 0x200 ? 0x200 : left;
         QueueTileDma(chunk, &src, &vram);
-        wait_buffer();
         left -= chunk;
+    wait:
+        job_waits(1, src, vram, left, 0);
     } while (left);
 }
 
@@ -306,8 +328,12 @@ void JobDecodeToVram(void)
 {
     /* charged by instruction (the 68000's times, never timed by a record), 16 tiles a buffer,
      * each DMA'd by the vertical blank (the wait for it is hal_wait_vblank's) */
-    uint32_t src = rd32(v_jobSrc), vram = rd32(v_jobDst);
-    uint16_t left = rd16(v_jobLength);
+    uint32_t src, vram;
+    uint16_t left;
+    if (job_wait.job == 2) { src = job_wait.src; vram = job_wait.vram; left = (uint16_t)job_wait.n; goto wait; }
+    src = rd32(v_jobSrc);
+    vram = rd32(v_jobDst);
+    left = rd16(v_jobLength);
     cpu_charge_insn(16 + 16 + 12);
     for (;;) {
         uint32_t buf = RAM_BASE | v_jobBuffer;
@@ -327,7 +353,8 @@ void JobDecodeToVram(void)
         buf = RAM_BASE | v_jobBuffer;
         cpu_charge_insn(4 + (left ? 12 : 10) + 8 + 18);
         QueueTileDma(bytes, &buf, &vram);
-        wait_buffer();
+    wait:
+        job_waits(2, src, vram, left, 0);
         cpu_charge_insn(12 + 8);                          /* the poll that finds the buffer taken */
         if (!left) { cpu_charge_insn(16); return; }
         cpu_charge_insn(10);
@@ -354,18 +381,24 @@ void JobRleToVram(void)
 {
     /* charged by instruction (the 68000's times, 48, a chunk's 26 to RleChunk, 52 or 54 to
      * QueueTileDma, the wait's last poll 20, the branch back 10) */
-    uint32_t src = rd32(v_jobSrc), vram = rd32(v_jobDst), end = rd32(v_bitsLeft);
+    uint32_t src, vram, end;
+    int last;
+    if (job_wait.job == 3) { src = job_wait.src; vram = job_wait.vram; end = job_wait.n; last = (int)job_wait.last; goto wait; }
+    src = rd32(v_jobSrc);
+    vram = rd32(v_jobDst);
+    end = rd32(v_bitsLeft);
     cpu_charge_insn(3 * 16);
     for (;;) {
         uint32_t buf = RAM_BASE | v_tilePixels;
         cpu_charge_insn(8 + 18);
         RleChunk(end, &src, &buf);
-        int last = src >= end;
+        last = src >= end;
         cpu_charge_insn(last ? 6 + 10 + 4 + 8 + 8 + 18 : 6 + 12 + 8 + 8 + 18);
         uint16_t bytes = last ? (uint16_t)((uint16_t)buf - v_tilePixels) : RLE_CHUNK;
         buf = RAM_BASE | v_tilePixels;
         QueueTileDma(bytes, &buf, &vram);
-        wait_buffer();
+    wait:
+        job_waits(3, src, vram, end, (uint32_t)last);
         cpu_charge_insn(12 + 8);                          /* the poll that finds the buffer taken */
         if (last) { cpu_charge_insn(16); return; }
         cpu_charge_insn(10);

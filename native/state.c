@@ -1,14 +1,16 @@
 /* States of the native game, pulseman's whole console (mdrt_get_state) with the game's own parts,
  * work RAM ("RAM "), the Z80's sample player ("Z80 ", its RAM and registers) and "GSTR" (what the
  * C port keeps outside RAM from one frame to the next, reg_a6, the H-interrupt handler's table,
- * which the next frame's lines read, reg_d2, and the HAL's clock and frame count).
+ * which the next frame's lines read, reg_d2, the HAL's clock and frame count, and a waiting job's
+ * place, job_wait).
  *
  * A state is taken at MainLoop's wait (hal_wait_vblank_main), once the frame's vertical blank code
  * has run, the job list is done there, so nothing on the C stack is needed again, and a loaded
- * state goes on by calling MainLoop afresh (native_restart). A job under way (a stage's graphics
- * being decoded) waits for the vertical blank inside itself, a save asked for then is taken at
- * the next MainLoop wait, if it comes within a second (the platform gives up on it after 1.5),
- * a load is taken at any wait.
+ * state goes on by calling MainLoop afresh (native_restart). Or at a job's wait for the vertical
+ * blank to take its buffer (a stage's graphics being decoded, in play too), the job's place is
+ * kept in job_wait, and MainLoop's RunJobs, entered afresh, goes on from it (jobs.c). Elsewhere (a
+ * load's work the frame's end interrupts) a save asked for is taken at the next such wait, if it
+ * comes within a second (the platform gives up on it after 1.5), a load is taken at any wait.
  *
  * In the window, the menu's save slots and the Autosave (the file each request names
  * mdrt_request_path), F4 held steps back through the last ten seconds (a state every third frame).
@@ -76,25 +78,35 @@ static int z80_load(void *user, const uint8_t *in, size_t size)
 }
 
 #define GSTR_PORT 12                    /* reg_a6, reg_d2, reg_a3 */
+#define GSTR_JOB 28                     /* then the HAL's, then a waiting job's place (job_wait, jobs.c), a state from
+                                           before it had none (no job waiting, taken at MainLoop's wait) */
 
 static size_t gstr_save(void *user, uint8_t *out)
 {
     (void)user;
+    size_t hal = native_hal_save(out ? out + GSTR_PORT : NULL);
     if (out) {
         memcpy(out, &reg_a6, 4);
         memcpy(out + 4, &reg_d2, 4);
         memcpy(out + 8, &reg_a3, 4);
+        const uint32_t w[7] = { job_wait.job, job_wait.src, job_wait.vram, job_wait.n, job_wait.last, job_wait.list, job_wait.cost };
+        for (int k = 0; k < 7; k++) put_le(out + GSTR_PORT + hal + 4 * k, w[k], 4);
     }
-    return GSTR_PORT + native_hal_save(out ? out + GSTR_PORT : NULL);
+    return GSTR_PORT + hal + GSTR_JOB;
 }
 
 static int gstr_load(void *user, const uint8_t *in, size_t size)
 {
     (void)user;
-    if (size < GSTR_PORT || native_hal_load(in + GSTR_PORT, size - GSTR_PORT)) return -1;
+    size_t hal = native_hal_save(NULL);
+    if (size != GSTR_PORT + hal && size != GSTR_PORT + hal + GSTR_JOB) return -1;
+    if (native_hal_load(in + GSTR_PORT, hal)) return -1;
     memcpy(&reg_a6, in, 4);
     memcpy(&reg_d2, in + 4, 4);
     memcpy(&reg_a3, in + 8, 4);
+    uint32_t w[7] = { 0 };
+    if (size > GSTR_PORT + hal) for (int k = 0; k < 7; k++) w[k] = (uint32_t)get_le(in + GSTR_PORT + hal + 4 * k, 4);
+    job_wait = (JobWait){ w[0], w[1], w[2], w[3], w[4], w[5], w[6] };
     return 0;
 }
 
@@ -156,7 +168,7 @@ const char *native_state_check(const void *state, size_t size, void *user)
     size_t ram_n, z80_n, gstr_n;
     if (!mdrt_state_part(state, size, "RAM ", &ram_n) || !mdrt_state_part(state, size, "Z80 ", &z80_n)
         || !mdrt_state_part(state, size, "GSTR", &gstr_n) || ram_n != RAM_SIZE || z80_n != sizeof z80_mem + Z80_REGS
-        || gstr_n != GSTR_PORT + native_hal_save(NULL))
+        || (gstr_n != GSTR_PORT + native_hal_save(NULL) && gstr_n != GSTR_PORT + native_hal_save(NULL) + GSTR_JOB))
         return "that state is not aliensoldier's";
     return NULL;
 }
