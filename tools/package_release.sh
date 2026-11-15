@@ -54,6 +54,9 @@ the menus and the loads keep the cartridge's pace. To have the slowdown in play 
 ./aliensoldier --slowdown on (or Esc, Game, Slowdown): the lag frames as the clock model has
 them, close to the cartridge's but not exact yet.
 
+Low-pass (Esc, Sound, Low-pass; off by default): the muffled sound of a Model 1 Mega Drive, as
+BlastEm has it (3390 Hz). ./aliensoldier --lowpass on gives it for one run.
+
 Online play (Esc, Online play) is in the menu but not yet tested with this game.
 
 Settings, saves and screenshots go in the folder you run it from.

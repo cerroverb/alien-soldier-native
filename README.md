@@ -5,7 +5,8 @@ Alien Soldier (Mega Drive, 1995) rebuilt in C. You need your own dump of the Jap
 
 ## Install
 
-The Mega Drive runtime, [pulseman](https://github.com/1nputs/pulseman), is a git submodule in
+The Mega Drive runtime, [pulseman](https://github.com/1nputs/pulseman) (this project's fork of it,
+[cerroverb/pulseman](https://github.com/cerroverb/pulseman), with the low-pass), is a git submodule in
 `ext/pulseman`. Clone with `--recursive`, or run `git submodule update --init` after a plain clone.
 You also need a C and C++ compiler, `make`, `pkg-config` and SDL2.
 
