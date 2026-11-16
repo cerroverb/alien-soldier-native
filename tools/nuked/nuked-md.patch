@@ -1,0 +1,107 @@
+diff --git a/md.c b/md.c
+index f8b309c..5e9e7bb 100644
+--- a/md.c
++++ b/md.c
+@@ -23,6 +23,7 @@
+  */
+ 
+ #include <stdio.h>
++#include <stdlib.h>
+ #include <string.h>
+ #include <string.h>
+ #define SDL_MAIN_HANDLED
+@@ -54,6 +55,7 @@ static int work_thread_run;         // It is used internally and does not requir
+ // Used to initiate the save/load state process
+ int pending_save_state;
+ int pending_load_state;
++static volatile int exit_save;              /* NMD_SAVE: 1 asked (main thread), 2 done (work thread) */
+ 
+ void init_chips(void)
+ {
+@@ -69,6 +71,11 @@ int SDLCALL work_thread(void *data)
+     {
+         const int frame_div = 1789772;
+ 
++        {
++            static int loaded;
++            if (!loaded) { loaded = 1; if (getenv("NMD_LOAD")) { printf("load %s: %d\n", getenv("NMD_LOAD"), load_state(getenv("NMD_LOAD"))); fflush(stdout); } }
++        }
++        if (exit_save == 1) { printf("save %s: %d\n", getenv("NMD_SAVE"), save_state(getenv("NMD_SAVE"))); fflush(stdout); exit_save = 2; }
+         if (pending_load_state) {
+             load_state(DEFAULT_SAVE_NAME);
+             pending_load_state = 0;
+@@ -310,6 +317,42 @@ int SDLCALL work_thread(void *data)
+         {
+             printf("frame %lld\n", (long long)(mcycles / frame_div));
+         }
++        {   /* NMD_WATCH: the 68k's writes to the words at these addresses (hex, comma separated), each as its bus cycle ends */
++            static int init, n, was_as = 1, hit, hit_addr, hit_data;
++            static unsigned watch[8];
++            static FILE *wf;
++            if (!init) {
++                init = 1;
++                const char *e = getenv("NMD_WATCH");
++                for (char *end; e && *e && n < 8; e = *end ? end + 1 : end) { watch[n++] = (unsigned)strtoul(e, &end, 16) & 0xFFFFFF; if (end == e) break; }
++                if (n) wf = fopen(getenv("NMD_WATCH_OUT") ? getenv("NMD_WATCH_OUT") : "watch.txt", "w");
++            }
++            if (n) {
++                if (!m68k.o_as && !m68k.o_rw && !m68k.o_address_z) {
++                    unsigned a = ((unsigned)m68k.o_address << 1) & 0xFFFFFF;
++                    for (int k = 0; k < n; k++) if ((a & ~1u) == (watch[k] & ~1u)) { hit = 1; hit_addr = (int)a; hit_data = m68k.o_data & 0xFFFF; hit_data |= (!m68k.o_uds) << 16 | (!m68k.o_lds) << 17; }
++                }
++                if (m68k.o_as && !was_as && hit && (hit_addr & ~1) == 0xFFA280) {   /* NMD_INPUT: PASS:BUTTONS,... once each, by the pass coming */
++                    static int ni = -1, nn; static struct { int pass, b; } in[64];
++                    if (ni < 0) {
++                        ni = 0;
++                        const char *e = getenv("NMD_INPUT");
++                        while (e && *e && nn < 64) {
++                            int pass = atoi(e), b = 0;
++                            const char *c = strchr(e, ':'); if (!c) break; c++;
++                            const char *end = strchr(c, ','); if (!end) end = c + strlen(c);
++                            if (strstr(c, "START") && strstr(c, "START") < end) b |= CTRL_BUTTON_START;
++                            in[nn].pass = pass; in[nn++].b = b;
++                            e = *end ? end + 1 : end;
++                        }
++                    }
++                    int coming = (hit_data & 0xFFFF) + 1;
++                    while (ni < nn && in[ni].pass <= coming) { controller_buttons_state_1 = in[ni].b; fprintf(wf, "input %d at pass %d\n", in[ni].b, coming); ni++; }
++                }
++                if (m68k.o_as && !was_as && hit) { fprintf(wf, "%llu %06X %04X %d%d\n", (unsigned long long)mcycles, hit_addr, hit_data & 0xFFFF, (hit_data >> 16) & 1, (hit_data >> 17) & 1); fflush(wf); hit = 0; }
++                was_as = m68k.o_as;
++            }
++        }
+         mcycles++;
+     }
+     return 0;
+@@ -450,6 +493,12 @@ int main(int argc, char *argv[])
+     do
+     {
+         SDL_Delay(30);
++        if (getenv("NMD_SECONDS") && SDL_GetTicks() > 1000u * (unsigned)atoi(getenv("NMD_SECONDS"))) {
++            uint64_t divider = md.ntsc ? MCLK_NTSC : MCLK_PAL;
++            if (getenv("NMD_SAVE")) { exit_save = 1; while (exit_save != 2) SDL_Delay(10); }
++            printf("emulated ms %llu\n", (unsigned long long)((mcycles * 1000) / (2 * divider)));
++            exit(0);
++        }
+ 
+         {
+             uint64_t divider = md.ntsc ? MCLK_NTSC : MCLK_PAL;
+diff --git a/savestate.c b/savestate.c
+index b66492b..dabd5b7 100644
+--- a/savestate.c
++++ b/savestate.c
+@@ -141,6 +141,14 @@ int load_state(const char* filename)
+ 	if (cart_load(f))
+ 		return -1;
+ 
++	/* the chipset's bus pointers are addresses in the saving process */
++	ym.arb.ext_vaddress_out = &ym.o_vaddress;
++	ym.arb.ext_data_out = &ym.o_vdata;
++	ym.ioc.ext_vdata_out = &ym.o_vdata;
++	ym.ioc.ext_zdata_out = &ym.o_zdata;
++	ym.ioc.ext_vaddress_out = &ym.o_vaddress;
++	ym.tmss.ext_data_out = &ym.o_vdata;
++
+ 	printf("Loaded state: %s\n", filename);
+ 	fclose(f);
+ 	return 0;
