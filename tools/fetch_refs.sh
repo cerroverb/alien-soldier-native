@@ -13,7 +13,9 @@ if [ ! -d ref/gpgx ]; then
 fi
 tools/patches/gpgx-cpuhook-extern.sh ref/gpgx
 tools/patches/gpgx-evidence-hooks.sh ref/gpgx
-if [ ! -f ref/gpgx/core/z80/z80.o ] || [ tools/patches/gpgx-evidence-hooks.sh -nt ref/gpgx/core/z80/z80.o ]; then
+tools/patches/gpgx-refresh-count.sh ref/gpgx   # (the oracle shim reads gpgx_refresh_total)
+if [ ! -f ref/gpgx/core/z80/z80.o ] || [ tools/patches/gpgx-evidence-hooks.sh -nt ref/gpgx/core/z80/z80.o ] ||
+   [ tools/patches/gpgx-refresh-count.sh -nt ref/gpgx/core/m68k/m68kcpu.o ]; then
   touch ref/gpgx/core/z80/z80.c ref/gpgx/core/m68k/m68kcpu.c ref/gpgx/core/m68k/s68kcpu.c
   make -C ref/gpgx -f Makefile.libretro HOOK_CPU=1 -j"$(nproc)" > ref/gpgx/hook_build.log 2>&1
 fi
