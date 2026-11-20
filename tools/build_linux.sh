@@ -36,6 +36,8 @@ ls src/*.c | xargs -P "$(nproc)" -I{} sh -c \
   "$ZIG cc $T $CFLAGS -finstrument-functions -Isrc -Ibuild -Inative -Iext/pulseman/include $SDLC -c {} -o $B/obj/\$(basename {} .c).o"
 ls native/*.c | xargs -P "$(nproc)" -I{} sh -c \
   "$ZIG cc $T $CFLAGS -Isrc -Ibuild -Inative -Iext/pulseman/include $SDLC -c {} -o $B/obj/\$(basename {} .c).o"
-$ZIG c++ $T -s -o "$B/aliensoldier" "$B"/obj/*.o ext/pulseman/build/linux-x64/libmdrt_sdl2.a \
+# (--allow-shlib-undefined, a newer distribution's libSDL2 names glibc 2.34's dlopen and the like,
+# which the 2.28 stubs lack, at run time they come from the system's own libc, as the library's do)
+$ZIG c++ $T -s -Wl,--allow-shlib-undefined -o "$B/aliensoldier" "$B"/obj/*.o ext/pulseman/build/linux-x64/libmdrt_sdl2.a \
   ext/pulseman/build/linux-x64/libmdrt.a "$SDLLIB" -lm
 echo "$B/aliensoldier"
