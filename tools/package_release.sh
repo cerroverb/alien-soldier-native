@@ -36,7 +36,8 @@ cat > "$P/README.txt" <<EOF
 aliensoldier $VERSION: Alien Soldier, rebuilt in C (https://github.com/cerroverb/alien-soldier-native).
 
 Run ./aliensoldier. The first time it asks for your ROM: Alien Soldier (J), the 2 MB retail
-cartridge; pick it in the file browser, or run ./aliensoldier --rom "/path/to/the.bin".
+cartridge; pick it in the file browser, drop the file on the window, or run
+./aliensoldier --rom "/path/to/the.bin".
 It needs SDL2 (most desktops have it):
   sudo apt install libsdl2-2.0-0     (Debian, Ubuntu)
   sudo dnf install SDL2              (Fedora)
@@ -45,7 +46,8 @@ and a 64-bit x86 Linux from about 2018 on (glibc 2.28).
 
 Keys: pad 1 arrows, Z / X / C = A / B / C, Enter = Start (A weapon, B shoot, C jump);
 pad 2 I J K L, Q / W / E, Tab. Esc opens the menu (save slots, video, sound, controls).
-F4 held rewinds, F5 pauses, F6 held fast-forwards, F10 saves the last 20 seconds as a GIF.
+F4 held rewinds, F5 pauses, F6 held fast-forwards, F10 saves the last 20 seconds as a GIF,
+Alt+Enter records (again: stops), F11 full screen, F12 a screenshot.
 
 Closing the game keeps the moment as the Autosave: Esc, Load state, its first line.
 
