@@ -56,6 +56,31 @@ If a newer compiler stops on a warning, `make WERROR= aliensoldier` builds anywa
 Settings are kept in `settings.ini` and save states in `states/`, both in the folder you run the
 game from.
 
+## Work in progress, slowdown
+
+The cartridge slows down when its logic takes longer than a frame, that frame shows the last
+picture again (a lag frame). This port runs the same logic, so by default it never slows down
+(`--slowdown off`). `--slowdown on` adds the lag frames back by timing the game the way the console
+would. It is optional and not finished.
+
+How close it is. Timing is checked against BlastEm, the reference here. With the same input, the
+port and BlastEm lag on the same logic passes through the logos, the title, most of the attract
+demo and most of each stage. They part after that, in the stage 2 demo the first disagreement is
+at pass 3474 (BlastEm lags there and the port does not), and later ones follow from it.
+
+Why it stops there. The sound CPU (the Z80) plays drum samples while the main CPU writes to the
+FM chip, and each write holds the Z80 for a moment. The port's Z80 loses a little less time per
+hold than BlastEm's (about 150 master clocks, with 10 to 30 holds a frame), so after a few
+thousand frames it is at a different point in its loop. At pass 3474 BlastEm's Z80 picks up a drum
+request just in time and keeps the FM chip busy for about 10,700 master clocks, the port's picks
+it up a loop later, the main CPU waits less, and that frame does not lag. Matching BlastEm's
+YM2612 busy timing and its Z80 restart after a hold was tried and did not move the first
+disagreement, so exact slowdown is left as best effort.
+
+Nuked-MD was also tried as a second reference. It models an NMOS 68000 with the FC1004 chip, a
+pairing no console shipped with, and it agreed with neither BlastEm nor the port on the disputed
+passes, so it is not used.
+
 ## Credits
 
 - **Treasure**, who made Alien Soldier, and **Sega**, who published it.
