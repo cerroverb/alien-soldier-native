@@ -424,9 +424,12 @@ void HintHandler(void)
         { 0x001AD4, handler_register, 40 }, { 0x001B7A, handler_rows, 384 },
         { 0x001C78, handler_half, 316 },
     };
+    /* each handler compared to its rte, $001534's first 16 bytes are $001848's as well */
     for (unsigned k = 0; k < sizeof handlers / sizeof *handlers; k++) {
+        uint32_t n = 0;
+        while (n < 0x200 && (rom8(handlers[k].rom + n) << 8 | rom8(handlers[k].rom + n + 1)) != RTE) n += 2;
         int same = 1;
-        for (uint32_t i = 0; i < 16 && same; i++) same = rd8((uint16_t)(v_hintCode + i)) == rom8(handlers[k].rom + i);
+        for (uint32_t i = 0; i < n + 2 && same; i++) same = rd8((uint16_t)(v_hintCode + i)) == rom8(handlers[k].rom + i);
         if (same) {
             handlers[k].run();
             cpu_charge_hint(handlers[k].cycles);

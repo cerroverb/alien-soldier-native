@@ -79,7 +79,7 @@ index d844080..5c79430 100644
  	location &= 0x7FFF;
  	uint32_t address = gen->z80_bank_reg << 15 | location;
 diff --git a/libblastem.c b/libblastem.c
-index 9bb014f..ac1b48f 100644
+index 9bb014f..c1244bf 100644
 --- a/libblastem.c
 +++ b/libblastem.c
 @@ -1,3 +1,8 @@
@@ -178,6 +178,30 @@ index 9bb014f..ac1b48f 100644
  		return 1;
  	}
  	//The frontend only says the content failed to load, or not even that; say why.
+@@ -1173,6 +1240,12 @@ RETRO_API void *retro_get_memory_data(unsigned id)
+ 				return gen->save_storage;
+ 		}
+ 		break;
++	case 0x100: case 0x101: case 0x102: case 0x103:           /* (timing hooks: the VDP's VRAM, CRAM, VSRAM, registers) */
++		if (stype == SYSTEM_GENESIS) {
++			vdp_context *v = ((genesis_context *)current_system)->vdp;
++			return id == 0x100 ? (void *)v->vdpmem : id == 0x101 ? (void *)v->cram : id == 0x102 ? (void *)v->vsram : (void *)v->regs;
++		}
++		break;
+ 	default:
+ 		break;
+ 	}
+@@ -1199,6 +1272,10 @@ RETRO_API size_t retro_get_memory_size(unsigned id)
+ 				return gen->save_size;
+ 		}
+ 		break;
++	case 0x100: return stype == SYSTEM_GENESIS ? 0x10000 : 0;
++	case 0x101: return stype == SYSTEM_GENESIS ? CRAM_SIZE * 2 : 0;
++	case 0x102: return stype == SYSTEM_GENESIS ? 40 * 2 : 0;
++	case 0x103: return stype == SYSTEM_GENESIS ? VDP_REGS : 0;
+ 	default:
+ 		break;
+ 	}
 diff --git a/vdp.c b/vdp.c
 index b4b6051..57d0cf7 100644
 --- a/vdp.c

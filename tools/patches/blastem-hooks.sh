@@ -19,6 +19,7 @@
 # BLASTEM_BANKLOG=FILE, each Z80 read through its bank window as text (the 68k address, the
 #   Z80's cycle count), and "F n" at each frame's end.
 # BLASTEM_SLOTS=FILE, each external access slot of lines 100-102 (vcounter, hslot, master clock).
+# retro_get_memory_data/size ids $100-$103, the VDP's VRAM, CRAM, VSRAM and registers.
 #
 #   tools/patches/blastem-hooks.sh BLASTEM_DIR     (then, make -C BLASTEM_DIR -f Makefile.libretro)
 set -eu
