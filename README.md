@@ -22,7 +22,8 @@ make aliensoldier
 ./build/aliensoldier --rom "/path/to/Alien Soldier (J) [!].bin"
 ```
 
-On the first start without `--rom`, the game asks for the ROM and remembers it.
+On the first start without `--rom`, the game asks for the ROM and remembers it. A ROM file dropped
+on the window loads too (and is remembered), at any time.
 
 **macOS** (a universal app, cross-built from Linux with Zig's Clang, also needs `llvm-lipo`,
 `7z` and `zip`)
