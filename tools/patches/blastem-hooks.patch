@@ -1,0 +1,195 @@
+diff --git a/genesis.c b/genesis.c
+index d844080..5c79430 100644
+--- a/genesis.c
++++ b/genesis.c
+@@ -524,6 +524,9 @@ static void sync_sound(genesis_context * gen, uint32_t target)
+ //large the chunks are that the caller happens to hand us; the interpreter and the
+ //JIT sync at different granularity, so anything chunk-dependent makes the two
+ //cores drift apart.
++uint64_t blastem_refresh_total;
++uint64_t blastem_bank_accesses;
++uint64_t blastem_hint_count;
+ static uint32_t refresh_advance(genesis_context *gen, uint32_t elapsed)
+ {
+ 	uint32_t interval = MCLKS_PER_68K * REFRESH_INTERVAL;
+@@ -533,6 +536,7 @@ static uint32_t refresh_advance(genesis_context *gen, uint32_t elapsed)
+ 		gen->refresh_counter -= interval;
+ 		gen->refresh_counter += REFRESH_DELAY * MCLKS_PER_68K;
+ 		delay += REFRESH_DELAY * MCLKS_PER_68K;
++		blastem_refresh_total += REFRESH_DELAY * MCLKS_PER_68K;
+ 	}
+ 	return delay;
+ }
+@@ -1000,6 +1004,7 @@ static m68k_context *int_ack(m68k_context *context)
+ 		//printf("acknowledging %d @ %d:%d, vcounter: %d, hslot: %d\n", context->int_ack, context->cycles, v_context->cycles, v_context->vcounter, v_context->hslot);
+ 		vdp_run_context(v_context, context->cycles);
+ 		vdp_int_ack(v_context);
++		if (context->int_num == 4) blastem_hint_count++;
+ 	}
+ 
+ 	//the Genesis responds to these exclusively with !VPA which means its a slow
+@@ -1272,6 +1277,7 @@ static uint8_t z80_vdp_port_read(uint32_t vdp_port, void * vcontext)
+ 	//TODO: Below cycle time is an estimate based on the time between 68K !BG goes low and Z80 !MREQ goes high
+ 	//      Needs a new logic analyzer capture to get the actual delay on the 68K side
+ 	gen->m68k->cycles += 8 * MCLKS_PER_68K;
++	blastem_bank_accesses++;
+ 
+ 
+ 	vdp_port &= 0x1F;
+@@ -1760,11 +1766,14 @@ static void* copera_io_write(uint32_t location, void *vcontext, uint8_t value)
+ 	return vcontext;
+ }
+ 
++FILE *blastem_zym_log;
++uint32_t blastem_zym_frame;
+ static void * z80_write_ym(uint32_t location, void * vcontext, uint8_t value)
+ {
+ 	z80_context * context = vcontext;
+ 	genesis_context * gen = context->system;
+ 	sync_sound(gen, context->Z80_CYCLE);
++	if (blastem_zym_log) { uint32_t rec[3] = { blastem_zym_frame, (location & 3) << 8 | value, context->Z80_CYCLE }; fwrite(rec, 4, 3, blastem_zym_log); }
+ 	if (location & 1) {
+ 		ym_data_write(gen->ym, value);
+ 	} else if (location & 2) {
+@@ -1783,6 +1792,7 @@ static uint8_t z80_read_ym(uint32_t location, void * vcontext)
+ 	return ym_read_status(gen->ym, context->Z80_CYCLE, location);
+ }
+ 
++FILE *blastem_bank_log;
+ static uint8_t z80_read_bank(uint32_t location, void * vcontext)
+ {
+ 	z80_context * context = vcontext;
+@@ -1796,8 +1806,10 @@ static uint8_t z80_read_bank(uint32_t location, void * vcontext)
+ 	//TODO: Below cycle time is an estimate based on the time between 68K !BG goes low and Z80 !MREQ goes high
+ 	//      Needs a new logic analyzer capture to get the actual delay on the 68K side
+ 	gen->m68k->cycles += 8 * MCLKS_PER_68K;
++	blastem_bank_accesses++;
+ 
+ 	location &= 0x7FFF;
++	if (blastem_bank_log) fprintf(blastem_bank_log, "%X %u\n", gen->z80_bank_reg << 15 | location, (unsigned)context->Z80_CYCLE);
+ 	if (context->mem_pointers[1]) {
+ 		return context->mem_pointers[1][location ^ 1];
+ 	}
+@@ -1834,6 +1846,7 @@ static void *z80_write_bank(uint32_t location, void * vcontext, uint8_t value)
+ 	//TODO: Below cycle time is an estimate based on the time between 68K !BG goes low and Z80 !MREQ goes high
+ 	//      Needs a new logic analyzer capture to get the actual delay on the 68K side
+ 	gen->m68k->cycles += 8 * MCLKS_PER_68K;
++	blastem_bank_accesses++;
+ 
+ 	location &= 0x7FFF;
+ 	uint32_t address = gen->z80_bank_reg << 15 | location;
+diff --git a/libblastem.c b/libblastem.c
+index 9bb014f..ac1b48f 100644
+--- a/libblastem.c
++++ b/libblastem.c
+@@ -1,3 +1,8 @@
++#include <stdint.h>
++#include "m68k_core.h"
++static FILE *hook_file;
++static uint32_t hook_frame;
++extern uint64_t blastem_refresh_total, blastem_bank_accesses, blastem_hint_count;
+ #include <stdio.h>
+ #include <stdlib.h>
+ #include <string.h>
+@@ -11,6 +16,7 @@
+ #include "render.h"
+ #include "io.h"
+ #include "genesis.h"
++#include "z80_to_x86.h"
+ #include "sms.h"
+ #include "cdimage.h"
+ #include "vfs_file.h"
+@@ -843,6 +849,10 @@ RETRO_API void retro_run(void)
+ 	//once per frame, before the machine that will read it runs
+ 	poll_input();
+ 	frame_presented = 0;
++	if (hook_file) { uint32_t rec[9] = { hook_frame, 0xFFFFFFFFu, (uint32_t)blastem_refresh_total, hook_frame, 0xFFFFFFFEu, (uint32_t)blastem_bank_accesses, hook_frame, 0xFFFFFFFDu, (uint32_t)blastem_hint_count }; fwrite(rec, 4, 9, hook_file); }
++	{ extern FILE *blastem_bank_log; if (blastem_bank_log) fprintf(blastem_bank_log, "F %u\n", hook_frame); }
++	hook_frame++;
++	{ extern uint32_t blastem_zym_frame; blastem_zym_frame = hook_frame; }
+ 	if (started) {
+ 		current_system->resume_context(current_system);
+ 	} else {
+@@ -1032,10 +1042,67 @@ static void release_media(void)
+ /* Loads a game. */
+ static system_type stype;
+ static bool load_game(const struct retro_game_info *game);
++
++/* ---- timing hooks (tools/patches/blastem-hooks.sh) ---- */
++static void hook_hit(void *context, uint32_t pc)
++{
++	m68k_context *m = context;
++	uint32_t rec[12] = { hook_frame, pc, m->cycles, hook_frame, pc | 0x40000000u, (uint32_t)blastem_refresh_total, hook_frame, pc | 0x20000000u, (uint32_t)blastem_bank_accesses, hook_frame, pc | 0x10000000u, (uint32_t)blastem_hint_count };
++	fwrite(rec, 4, 12, hook_file);                     /* (and the refresh's delays so far: the address with bit 30; the Z80's bank accesses so far: bit 29; level 4 interrupts so far: bit 28) */
++}
++static FILE *zhook_file;
++static z80_context *zhook_hit(z80_context *z, uint16_t pc)
++{
++	uint32_t rec[3] = { hook_frame, 0x80000000u | pc, z->current_cycle };
++	fwrite(rec, 4, 3, zhook_file);
++	return z;
++}
++static void hooks_install(void)
++{
++	extern FILE *blastem_slot_log;
++	{ extern FILE *blastem_zym_log; if (getenv("BLASTEM_ZYMLOG")) blastem_zym_log = fopen(getenv("BLASTEM_ZYMLOG"), "wb"); }
++	extern FILE *blastem_bank_log;
++	if (getenv("BLASTEM_BANKLOG")) blastem_bank_log = fopen(getenv("BLASTEM_BANKLOG"), "w");
++	if (getenv("BLASTEM_SLOTS")) blastem_slot_log = fopen(getenv("BLASTEM_SLOTS"), "w");
++	const char *zspec = getenv("BLASTEM_ZHOOKS");                 /* PATH:ADDR,... Z80 addresses: frame, address | $80000000, the Z80's cycle */
++	if (zspec && current_system->type == SYSTEM_GENESIS) {
++		char zpath[512]; const char *zc = strchr(zspec, ':');
++		if (zc && zc - zspec < (int)sizeof(zpath)) {
++			memcpy(zpath, zspec, zc - zspec); zpath[zc - zspec] = 0;
++			if ((zhook_file = fopen(zpath, "wb"))) {
++				genesis_context *zg = (genesis_context *)current_system;
++				for (const char *a = zc + 1; *a; ) {
++					char *end; uint32_t addr = strtoul(a, &end, 16);
++					if (end == a) break;
++					zinsert_breakpoint(zg->z80, addr, (uint8_t *)zhook_hit);
++					a = *end ? end + 1 : end;
++				}
++			}
++		}
++	}
++	const char *spec = getenv("BLASTEM_HOOKS");
++	if (!spec || current_system->type != SYSTEM_GENESIS) return;
++	char path[512];
++	const char *colon = strchr(spec, ':');
++	if (!colon || colon - spec >= (int)sizeof(path)) return;
++	memcpy(path, spec, colon - spec);
++	path[colon - spec] = 0;
++	if (!(hook_file = fopen(path, "wb"))) return;
++	genesis_context *gen = (genesis_context *)current_system;
++	for (const char *a = colon + 1; *a; ) {
++		char *end;
++		uint32_t addr = strtoul(a, &end, 16);
++		if (end == a) break;
++		insert_breakpoint(gen->m68k, addr, hook_hit);
++		a = *end ? end + 1 : end;
++	}
++}
++
+ RETRO_API bool retro_load_game(const struct retro_game_info *game)
+ {
+ 	last_warning[0] = 0;
+ 	if (load_game(game)) {
++		hooks_install();
+ 		return 1;
+ 	}
+ 	//The frontend only says the content failed to load, or not even that; say why.
+diff --git a/vdp.c b/vdp.c
+index b4b6051..57d0cf7 100644
+--- a/vdp.c
++++ b/vdp.c
+@@ -1173,8 +1173,10 @@ static void vdp_advance_dma(vdp_context * context)
+ #define DMA_FILL 0x80
+ #define DMA_COPY 0xC0
+ #define DMA_TYPE_MASK 0xC0
++FILE *blastem_slot_log;
+ static void external_slot(vdp_context * context)
+ {
++	if (blastem_slot_log && context->vcounter >= 100 && context->vcounter < 103) fprintf(blastem_slot_log, "%u %u %u\n", context->vcounter, context->hslot, context->cycles);
+ 	if ((context->flags & FLAG_DMA_RUN) && (context->regs[REG_DMASRC_H] & DMA_TYPE_MASK) == DMA_FILL && context->fifo_read < 0) {
+ 		context->fifo_read = (context->fifo_write-1) & (FIFO_SIZE-1);
+ 		fifo_entry * cur = context->fifo + context->fifo_read;
