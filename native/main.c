@@ -43,6 +43,7 @@
 static jmp_buf out, again, fresh;
 static long stop_after = -1;
 static const char *shot_path, *shots_dir;
+static FILE *picture_log;                 /* --picture-log FILE, each frame, its number, the pass count, the size and the picture as RGB */
 static long shots_every = 60;
 static uint16_t picture[320 * 240];
 static int pic_w, pic_h;
@@ -407,6 +408,18 @@ void native_frame_done(long frame)
                 rd16(v_mode), rd16(v_modeState), rd16(v_stage), rd16(v_fadeMode), rd16(v_fadeLevel), rd8(v_displayOn),
                 rd16(v_modeTimer), rd16(v_jobKind));
     if (ahead) return;
+    if (picture_log) {
+        uint32_t head[4] = { (uint32_t)frame, rd16(v_vblankCount), (uint32_t)pic_w, (uint32_t)pic_h };
+        fwrite(head, 4, 4, picture_log);
+        static uint8_t row[3 * 512];
+        for (int y = 0; y < pic_h; y++) {
+            for (int x = 0; x < pic_w; x++) {
+                uint32_t rgb = mdrt_vdp_rgb(picture[y * pic_w + x], 0);
+                row[3 * x] = (uint8_t)(rgb >> 16); row[3 * x + 1] = (uint8_t)(rgb >> 8); row[3 * x + 2] = (uint8_t)rgb;
+            }
+            fwrite(row, 3, (size_t)pic_w, picture_log);
+        }
+    }
     if (shots_dir && frame % shots_every == 0) {
         char path[1024];
         snprintf(path, sizeof path, "%s/%06ld.ppm", shots_dir, frame);
@@ -535,6 +548,7 @@ int main(int argc, char **argv)
         else if (!strcmp(argv[i], "--frames") && i + 1 < argc) stop_after = atol(argv[++i]);
         else if (!strcmp(argv[i], "--shot") && i + 1 < argc) shot_path = argv[++i];
         else if (!strcmp(argv[i], "--shots") && i + 1 < argc) shots_dir = argv[++i];
+        else if (!strcmp(argv[i], "--picture-log") && i + 1 < argc) { const char *pl = argv[++i]; picture_log = strcmp(pl, "-") ? fopen(pl, "wb") : stdout; }
         else if (!strcmp(argv[i], "--every") && i + 1 < argc) shots_every = atol(argv[++i]);
         else if (!strcmp(argv[i], "--scale") && i + 1 < argc) scale = atoi(argv[++i]);
         else if (!strcmp(argv[i], "--input") && i + 1 < argc) { if (!read_script(argv[++i])) return 1; }
@@ -564,7 +578,7 @@ int main(int argc, char **argv)
         else if (!strcmp(argv[i], "--poke") && i + 1 < argc) { add_setup(setup, sizeof setup, argv[i], argv[i + 1]); if (!read_pokes(argv[++i])) { fprintf(stderr, "bad --poke\n"); return 2; } }
         else if ((net = mdrt_net_parse(&netopt, argc, argv, &i, err, sizeof err)) < 0) { fprintf(stderr, "%s\n", err); return 2; }
         else if (!net) {
-            fprintf(stderr, "usage: %s [--version] [--rom FILE] [--headless] [--slowdown on|off] [--frames N] [--shot FILE.ppm] [--shots DIR --every N] [--scale N] [--input FILE] [--sound FILE.sndtrace] [--golden FILE] [--fm-core nuked|ymfm] [--wav FILE] [--lowpass on|off] [--run-ahead N] [--save-state FRAME:FILE] [--load-state FILE] [--load-at FRAME:FILE] [--net-load FRAME:FILE] [--net-save FRAME:FILE] [--requests FILE --state FILE] [--hold ADDR=VAL,...] [--hold-if WADDR=WVAL:ADDR=VAL,...] [--poke FRAME:ADDR=VAL,...;...] %s\n", argv[0], ALIENSOLDIER_NET_USAGE);
+            fprintf(stderr, "usage: %s [--version] [--rom FILE] [--headless] [--slowdown on|off] [--frames N] [--shot FILE.ppm] [--shots DIR --every N] [--picture-log FILE] [--scale N] [--input FILE] [--sound FILE.sndtrace] [--golden FILE] [--fm-core nuked|ymfm] [--wav FILE] [--lowpass on|off] [--run-ahead N] [--save-state FRAME:FILE] [--load-state FILE] [--load-at FRAME:FILE] [--net-load FRAME:FILE] [--net-save FRAME:FILE] [--requests FILE --state FILE] [--hold ADDR=VAL,...] [--hold-if WADDR=WVAL:ADDR=VAL,...] [--poke FRAME:ADDR=VAL,...;...] %s\n", argv[0], ALIENSOLDIER_NET_USAGE);
             return 2;
         }
     }
