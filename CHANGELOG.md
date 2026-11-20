@@ -1,6 +1,29 @@
 # Changelog
 
-## Unreleased
+## 0.1.0 (20 November 2026), the first release
+
+Bring your own ROM of Alien Soldier (J), the 2 MB retail cartridge.
+
+**Downloads**
+
+| | |
+|---|---|
+| `aliensoldier-0.1.0-linux-x64.tar.gz` | x86-64 Linux from about 2018 on (glibc 2.28), needs SDL2 (`libsdl2-2.0-0`, `SDL2`, `sdl2`) |
+| `SHA256SUMS` | the files' checksums |
+
+**Fixed**
+
+- Graphics, found by comparing every picture with BlastEm's over the attract demo, a whole game and
+  every stage, a stage's bottom band showed the wrong plane (the H-interrupt's plane swap took
+  another effect's handler, stages 9, 10, 11 and others), a one-line seam at H-interrupt splits,
+  a flipped sprite on an overfull line lost the wrong side (explosions and busy lines in most
+  stages). The attract demo, a whole game and stages 1, 14 and 15 now match BlastEm picture for
+  picture.
+
+**Changed**
+
+- Record is Alt+Enter (it no longer presses Start), full screen F11. A settings file with
+  Record on F11 moves it.
 
 **New**
 
@@ -17,6 +40,13 @@
   arrival), not only between them.
 - A Low-pass setting (Esc, Sound, `--lowpass on`), off by default, the muffled sound of a Model 1
   console, BlastEm's filter (a one-pole low-pass at 3,390 Hz, its coefficient the same).
+
+**Not done yet**
+
+- Exact slowdown (`--slowdown on`), the lag frames follow BlastEm's through most of the attract
+  demo and the stages, then part (README, Work in progress, slowdown). Off by default.
+- Online play is in the menu but not tested with this game.
+- Windows and macOS builds are not made for this release.
 
 ## 0.1.0-pre3 (15 November 2026), slowdown closer to BlastEm's, loads at the console's pace
 
