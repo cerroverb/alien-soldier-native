@@ -90,6 +90,6 @@ retail cartridge. This is a pre-release, for testing before 0.1.0.
 
 **Not done yet**
 
-- Exact slowdown, verified against BlastEm, Nuked-MD for a last check.
+- Exact slowdown, verified against BlastEm.
 - Online play is in the menu but not tested with this game.
 - Windows and macOS builds are not made for this release.
