@@ -55,7 +55,9 @@ static void sound_tick(void *user, uint32_t until)
 /* The H-interrupt, the handler runs at its line's start (the runtime's call), its time, and the
  * exception's, are taken from the 68k's work, cpu_charge_hint adds them to what the charge under
  * way moves the clock (the charges inside the handler are its count's, not the clock's). */
-static int hint_running;                /* inside the handler */
+static int hint_running;
+static uint32_t hint_clock;              /* inside the handler, master clocks since the interrupt, for its VDP writes' place in the line */
+static void hint_step(uint32_t cycles) { if (hint_running) { hint_clock += cycles * 7; mdrt_hint_clock(native_m, hint_clock); } }                /* inside the handler */
 static int charging;                    /* inside cpu_charge, the 68k at work */
 static uint32_t hint_debt;              /* master clocks the H-interrupts took from the work under way */
 static uint32_t hint_masked;            /* one that came while level 4 was masked, taken as the mask drops */
@@ -74,6 +76,8 @@ static void hint(void *user)
         next_sync = frame_base + mdrt_now(native_m) + 3420;
     }
     hint_running = 1;
+    hint_clock = 44 * 7 + 10;                             /* (the exception, as cpu_charge_hint's note) */
+    mdrt_hint_clock(native_m, hint_clock);
     HintHandler();
     hint_running = 0;
 }
@@ -298,6 +302,7 @@ static void dma_command(uint32_t cmd, uint32_t words)
 
 void vdp_ctrl(uint32_t v)
 {
+    hint_step(28);
     vdp_sync();
     uint32_t words = dma_words();
     ctrl_first = 0;
@@ -306,14 +311,15 @@ void vdp_ctrl(uint32_t v)
 }
 void vdp_ctrl16(uint16_t v)
 {
+    hint_step(20);
     vdp_sync();
     uint32_t words = dma_words();
     mdrt_vdp_ctrl16(vdp(), v);
     if (ctrl_first) { dma_command((uint32_t)ctrl_first << 16 | v, words); ctrl_first = 0; }
     else if ((v >> 14) != 2) ctrl_first = v;
 }
-void vdp_data(uint16_t v) { vdp_sync(); mdrt_vdp_data16(vdp(), v); }
-void vdp_data32(uint32_t v) { vdp_sync(); mdrt_vdp_data32(vdp(), v); }
+void vdp_data(uint16_t v) { hint_step(20); vdp_sync(); mdrt_vdp_data16(vdp(), v); }
+void vdp_data32(uint32_t v) { hint_step(28); vdp_sync(); mdrt_vdp_data32(vdp(), v); }
 
 void psg_write(uint8_t v) { vdp_sync(); mdrt_psg_port(native_m, now(), v); }
 /* The YM2612 is busy for 32 of its cycles (42 master clocks each) after a data write, from the
@@ -428,7 +434,7 @@ void cpu_set_sr(uint16_t v)
  * their time. --slowdown on, the cartridge's lag frames, as the clock model has them. */
 int native_slowdown;
 static int spinning;
-void cpu_spin(uint32_t loops) { spinning++; cpu_charge(loops * 10); spinning--; }
+void cpu_spin(uint32_t loops) { hint_step(loops * 10); spinning++; cpu_charge(loops * 10); spinning--; }
 
 /* a routine's 68k cycles (native/cycles.c). When they reach the frame's end the vertical blank
  * interrupt comes now, inside whatever runs (the frame's logic, it goes on after, a lag frame,
