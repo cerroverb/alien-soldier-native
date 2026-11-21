@@ -3,15 +3,16 @@
 consuming the sound at its rate, which paces the game as a sound card does), the attract mode for
 FRAMES frames at each run-ahead, the time taken, the processor time, and the sound written against
 the headless run's (the same frames, any sample missing or added is a dropout).
-usage, tools/runahead/realtime.py FRAMES RA... (the release build, tools/build_linux.sh, the ROM
-as the Makefile names it). SDL's disk driver takes the sound about 4.7% faster than a sound card
-the same for every run-ahead."""
+usage, tools/runahead/realtime.py FRAMES RA... (the release build, tools/build_linux.sh, or BIN=;
+the ROM as the Makefile names it, or ROM=). The SDL2 and SDL3 platforms' driver names are both
+set. SDL's disk driver takes the sound about 4.7% faster than a sound card, the same for every
+run-ahead. Also the sound queued after each frame (MDRT_SDL_STATS), its median and range, in ms."""
 import os, resource, subprocess, sys, time, wave
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 D = os.path.join(ROOT, 'out', 'runahead', 'realtime')
 os.makedirs(D, exist_ok=True)
-BIN = os.path.join(ROOT, 'build', 'linux-x64', 'aliensoldier')
-ROM = os.path.join(ROOT, 'Alien Soldier (J) [!].bin')
+BIN = os.environ.get('BIN', os.path.join(ROOT, 'build', 'linux-x64', 'aliensoldier'))
+ROM = os.environ.get('ROM', os.path.join(ROOT, 'Alien Soldier (J) [!].bin'))
 FRAMES = int(sys.argv[1]); RAS = [int(a) for a in sys.argv[2:]]
 os.chdir(D)
 subprocess.run([BIN, '--headless', '--rom', ROM, '--frames', str(FRAMES), '--wav', 'ref.wav'], check=True, stdout=subprocess.DEVNULL)
@@ -20,7 +21,8 @@ def frames(b): return [b[i:i + 4] for i in range(0, len(b) - 3, 4)]
 R = frames(ref)
 for ra in RAS:
     open('settings.ini', 'w').write('general.run_ahead = %d\n' % ra)
-    env = dict(os.environ, SDL_VIDEODRIVER='dummy', SDL_AUDIODRIVER='disk', SDL_DISKAUDIOFILE='live%d.raw' % ra)
+    env = dict(os.environ, SDL_VIDEODRIVER='dummy', SDL_AUDIODRIVER='disk', SDL_DISKAUDIOFILE='live%d.raw' % ra,
+               SDL_VIDEO_DRIVER='dummy', SDL_AUDIO_DRIVER='disk', SDL_AUDIO_DISK_OUTPUT_FILE='live%d.raw' % ra, MDRT_SDL_STATS='queue%d.txt' % ra)
     before = resource.getrusage(resource.RUSAGE_CHILDREN)
     t = time.monotonic()
     subprocess.run([BIN, '--rom', ROM, '--frames', str(FRAMES)], env=env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, check=True)
@@ -44,3 +46,7 @@ for ra in RAS:
           % (ra, FRAMES, wall, FRAMES / wall, 53693175 / 896040, cpu, 100 * cpu / wall, j, len(R), len(gaps), added,
              ' (the live sound ends %d samples early: the window closed with them queued)' % (len(R) - j) if i == len(L) else ' MISMATCH at sample %d' % j))
     print('  dropouts at samples', gaps[:10])
+    q = sorted([int(x) for x in open('queue%d.txt' % ra) if x.strip()][60:]) if os.path.exists('queue%d.txt' % ra) else []
+    if q:
+        ms = lambda v: v * 1000.0 / 48000
+        print('  sound queued after a frame: median %.1f ms, p1 %.1f, p99 %.1f, max %.1f (%d frames)' % (ms(q[len(q) // 2]), ms(q[len(q) // 100]), ms(q[len(q) * 99 // 100]), ms(q[-1]), len(q)))
