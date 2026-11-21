@@ -43,13 +43,21 @@ build/captest: $(SRC) $(HDR) $(TESTSRC) $(TESTHDR) build/ports_gen.inc $(DRAFT)
 	$(CC) $(CFLAGS) $(DRAFTFLAGS) -Isrc -Itest -Ibuild -o $@ $(SRC) $(DRAFT) $(TESTSRC) -lz
 
 # the native game, build/aliensoldier, on pulseman (MDRT, the submodule ext/pulseman, its release
-# build with the SDL2 platform)
+# build with the SDL2 platform, or with SDL=3 the SDL3 one, build/sdl3/aliensoldier)
 MDRT    ?= ext/pulseman
 MDRTB   ?= build/release
 NATIVE  := $(wildcard native/*.c)
-MDRTLIBS := $(MDRT)/$(MDRTB)/libmdrt_sdl2.a $(MDRT)/$(MDRTB)/libmdrt.a
+SDL     ?= 2
+ifeq ($(SDL),3)
+SDLPKG  := sdl3
+GAMEDIR := build/sdl3
+else
+SDLPKG  := sdl2
+GAMEDIR := build
+endif
+MDRTLIBS := $(MDRT)/$(MDRTB)/libmdrt_sdl$(SDL).a $(MDRT)/$(MDRTB)/libmdrt.a
 # (SDL2's -mwindows is left out on Windows, so the game keeps its console)
-SDLLIBS := $(filter-out -mwindows,$(shell pkg-config --libs sdl2 2>/dev/null))
+SDLLIBS := $(filter-out -mwindows,$(shell pkg-config --libs $(SDLPKG) 2>/dev/null))
 ifeq ($(OS),Windows_NT)
 EXE     ?= .exe
 # (Windows, MSYS2, the C++ runtime linked in, so the game needs only SDL2.dll beside it)
@@ -59,15 +67,15 @@ CXXLIB  ?= -lstdc++                  # (pulseman's ymfm core is C++)
 ifeq ($(OS),Windows_NT)
 NETLIB  ?= -lws2_32                  # (netplay's sockets)
 endif
-aliensoldier: build/aliensoldier$(EXE)
+aliensoldier: $(GAMEDIR)/aliensoldier$(EXE)
 # the 68k's time, every routine of src/ charges its measured cycles as it is entered (native/cycles.c)
 CYCLEFLAGS := -finstrument-functions -finstrument-functions-exclude-file-list=native/,ext/,.h
 build/cycles_gen.inc: tools/hybrid/costs.txt tools/hybrid/costs_fixed.txt tools/gen_cycles.py tools/protos.py $(HDR)
 	@mkdir -p build
 	$(PY) tools/gen_cycles.py --out $@
-build/aliensoldier$(EXE): $(SRC) $(HDR) $(NATIVE) native/native.h build/ports_gen.inc build/cycles_gen.inc build/build_id.h mdrt
-	@mkdir -p build
-	$(CC) $(CFLAGS) -O2 $(CYCLEFLAGS) -Isrc -Ibuild -Inative -I$(MDRT)/include $(shell pkg-config --cflags sdl2 2>/dev/null) \
+$(GAMEDIR)/aliensoldier$(EXE): $(SRC) $(HDR) $(NATIVE) native/native.h build/ports_gen.inc build/cycles_gen.inc build/build_id.h mdrt
+	@mkdir -p $(GAMEDIR)
+	$(CC) $(CFLAGS) -O2 $(CYCLEFLAGS) -Isrc -Ibuild -Inative -I$(MDRT)/include $(shell pkg-config --cflags $(SDLPKG) 2>/dev/null) \
 	    -o $@ $(SRC) $(NATIVE) $(MDRTLIBS) $(SDLLIBS) -lm $(CXXLIB) $(NETLIB)
 # the build's identity, which netplay's peers compare (the same code on both), the commit (its hash,
 # whatever tags it has, so a build from the tag agrees with the download), "-dirty" with changes
@@ -109,7 +117,7 @@ release:
 	tools/package_release.sh
 mdrt:
 	@test -f $(MDRT)/Makefile || { echo "no pulseman at $(MDRT): git submodule update --init"; exit 1; }
-	$(MAKE) -C $(MDRT) MODE=release B=$(MDRTB) sdl
+	$(MAKE) -C $(MDRT) MODE=release B=$(MDRTB) $(if $(filter 3,$(SDL)),sdl3,sdl)
 
 test: build/captest
 	@test -n "$(CAPS)" || { echo "no captures in out/captures (tools/hybrid/capture_all.sh records them)"; exit 1; }
