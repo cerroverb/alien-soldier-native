@@ -59,41 +59,15 @@ If a newer compiler stops on a warning, `make WERROR= aliensoldier` builds anywa
 
 ## Slowdown (work in progress)
 
-On the real cartridge the game slows down when its logic takes longer than a frame, and that frame
-just shows the previous picture again. The port runs the same logic without that limit, so by
-default it never slows down. `--slowdown on` puts the slowdown back by timing the game the way the
-console would. It's optional and not finished.
+The cartridge slows down when its logic takes longer than a frame. The port doesn't by default.
+`--slowdown on` adds it back by timing the game the way the console would, checked against
+BlastEm. It matches BlastEm through the logos, the title, most of each stage and the attract demo
+up to pass 3474, where BlastEm slows down and the port doesn't.
 
-I check the timing against BlastEm. Given the same input, the port and BlastEm slow down on the
-same frames through the logos, the title, the attract demo up to pass 3473 and most of each stage.
-At pass 3474 of the attract demo BlastEm slows down and the port doesn't, and the later
-differences all follow from that.
-
-What happens there is that BlastEm's sound CPU (the Z80) picks up a drum request just in time and
-keeps the FM chip busy for about 10,700 master clocks, while the port's Z80 picks it up one loop
-later, so the main CPU waits less and the frame finishes in time. The Z80 gets paused briefly every
-time the main CPU writes to the FM chip, so I first suspected those pauses. I tried matching
-BlastEm's FM chip busy timing, its Z80 restart after a pause and its bus refresh delays during a
-pause, and none of them changed pass 3474.
-
-The real problem is bigger. Measured frame by frame, the port's Z80 is up to about 4,000 master
-clocks away from BlastEm's, and the gap jumps around by about 1,000 between frames, which isn't
-what a small error per pause would look like. It follows the main CPU's timing, and the port's game
-logic is off from BlastEm's by a median of 1,246 master clocks a pass (4,739 at the 90th
-percentile). That's because most routines are charged an average time per call, measured in
-advance, instead of the time of the instructions that call actually ran. It's right on average and
-wrong on any single pass.
-
-Getting it exact would mean timing every routine by its instructions at each branch, the way a few
-already are (2,668 routines still use an average from `tools/hybrid/costs.txt`), checking each one
-call by call against BlastEm starting with the ones that cause the most error, and then placing
-the bus refresh delays the way BlastEm does. That's a big job and it might still not match, since
-the VDP's FIFO, DMA and interrupt timing would all have to be exact too. It only affects
-`--slowdown on`. The tools I used to measure all this are in `tools/slowdown/`.
-
-I also tried Nuked-MD as a second reference and dropped it. It models an NMOS 68000 with the FC1004
-chip, a combination no console shipped with, and it didn't agree with either BlastEm or the port on
-the frames in question.
+Most routines are charged an average time per call instead of the time of the instructions that
+call ran, so the timing is right on average but off by about 1,200 master clocks on a typical
+frame. Matching exactly would mean timing all 2,668 averaged routines instruction by instruction.
+The tools are in `tools/slowdown/`.
 
 ## Credits
 
