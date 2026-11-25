@@ -89,6 +89,7 @@ cat > "$APP/Info.plist" <<EOF
 </plist>
 EOF
 cp LICENSE "$P/LICENSE.txt"
+cp LICENSE-MIT "$P/LICENSE-MIT.txt"
 cat > "$P/README.txt" <<EOF
 aliensoldier $VERSION: Alien Soldier, rebuilt in C (https://github.com/1nputs/aliensoldier).
 
@@ -124,7 +125,8 @@ in the folder you run it from.
 
 macOS 11 (Big Sur) or newer, on Apple Silicon or Intel: one app, with SDL2 inside it (SDL's,
 zlib licence). Built on Linux with Zig's Clang and not yet run on a Mac: tell us how it runs.
-The game's code is MIT (LICENSE.txt); Alien Soldier itself belongs to Sega and Treasure.
+The game's code is GPL v3 (LICENSE.txt), with parts from gunstars under MIT (LICENSE-MIT.txt);
+Alien Soldier itself belongs to Sega and Treasure.
 EOF
 (cd "$B/pkg" && rm -f ../../aliensoldier-macos-universal.zip && zip -qrXy ../../aliensoldier-macos-universal.zip aliensoldier)
 echo "$P/aliensoldier.app, build/aliensoldier-macos-universal.zip"
