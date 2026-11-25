@@ -78,6 +78,21 @@ it up a loop later, the main CPU waits less, and that frame does not lag. Matchi
 YM2612 busy timing and its Z80 restart after a hold was tried and did not move the first
 disagreement, so exact slowdown is left as best effort.
 
+Why the holds are not the real cause. BlastEm's bus refresh inside the holds (its delays paid at
+the next I/O access) was tried as well and did not move it either. Measured frame by frame, the
+port's Z80 is up to about 4,000 master clocks away from BlastEm's and the gap changes by about
+1,000 from one frame to the next, so it is not a small error piling up. It follows the main CPU's
+own timing, the port's game logic differs from BlastEm's by a median of 1,246 master clocks a
+pass (4,739 at the 90th percentile). Most routines are charged a measured average per call, not
+the time of the instructions that call actually ran, so their time is right on average and off on
+any single pass.
+
+What exact slowdown needs. Every routine timed by its instructions, branch by branch, as a few
+already are (2,668 routines still have an average in `tools/hybrid/costs.txt`), each checked call by call against BlastEm, the
+routines that cost the most error first, and then BlastEm's placement of the bus refresh. It is a
+large job and may still not match exactly, since the VDP's FIFO, DMA and interrupt timing must be
+exact too. It only affects `--slowdown on`. The measuring tools are in `tools/slowdown/`.
+
 Nuked-MD was also tried as a second reference. It models an NMOS 68000 with the FC1004 chip, a
 pairing no console shipped with, and it agreed with neither BlastEm nor the port on the disputed
 passes, so it is not used.
