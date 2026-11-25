@@ -37,6 +37,7 @@ P=$B/pkg/aliensoldier
 mkdir -p "$P"
 cp "$B/aliensoldier" "$P/"
 cp LICENSE "$P/LICENSE.txt"
+cp LICENSE-MIT "$P/LICENSE-MIT.txt"
 cat > "$P/README.txt" <<EOF
 aliensoldier $VERSION: Alien Soldier, rebuilt in C (https://github.com/cerroverb/alien-soldier-native).
 
@@ -77,7 +78,8 @@ BlastEm has it (3390 Hz). ./aliensoldier --lowpass on gives it for one run.
 Online play (Esc, Online play) is in the menu but not yet tested with this game.
 
 Settings, saves and screenshots go in the folder you run it from.
-The game's code is MIT (LICENSE.txt); Alien Soldier itself belongs to Sega and Treasure.
+The game's code is GPL v3 (LICENSE.txt), with parts from gunstars under MIT (LICENSE-MIT.txt);
+Alien Soldier itself belongs to Sega and Treasure.
 EOF
 tar -C "$B/pkg" --owner=0 --group=0 -czf "$OUT/aliensoldier-$VERSION-$2.tar.gz" aliensoldier
 }

@@ -40,6 +40,7 @@ $CXX -o build/win/aliensoldier.exe build/win/obj/*.o ext/pulseman/build/win/libm
   "$SDL/lib/libSDL2main.a" "$SDL/lib/libSDL2.dll.a" -lm -lws2_32
 cp "$SDL/bin/SDL2.dll" build/win/
 cp LICENSE build/win/LICENSE.txt
+cp LICENSE-MIT build/win/LICENSE-MIT.txt
 cat > build/win/README.txt <<EOF
 aliensoldier $VERSION: Alien Soldier, rebuilt in C (https://github.com/1nputs/aliensoldier).
 
@@ -58,11 +59,12 @@ you can save a state; the host's Load state and Reset do it for both games at on
 Let aliensoldier on the network when Windows asks.
 
 Settings, saves and screenshots go beside aliensoldier.exe. SDL2.dll is SDL's (zlib licence).
-The game's code is MIT (LICENSE.txt); Alien Soldier itself belongs to Sega and Treasure.
+The game's code is GPL v3 (LICENSE.txt), with parts from gunstars under MIT (LICENSE-MIT.txt);
+Alien Soldier itself belongs to Sega and Treasure.
 EOF
 (cd build/win && rm -f ../aliensoldier-windows-x64.zip && python3 -c "
 import zipfile
 with zipfile.ZipFile('../aliensoldier-windows-x64.zip', 'w', zipfile.ZIP_DEFLATED) as z:
-    for f in ('aliensoldier.exe', 'SDL2.dll', 'README.txt', 'LICENSE.txt'): z.write(f, 'aliensoldier/' + f)
+    for f in ('aliensoldier.exe', 'SDL2.dll', 'README.txt', 'LICENSE.txt', 'LICENSE-MIT.txt'): z.write(f, 'aliensoldier/' + f)
 ")
 echo "build/win/aliensoldier.exe, build/aliensoldier-windows-x64.zip"

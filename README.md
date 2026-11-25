@@ -95,7 +95,8 @@ The tools are in `tools/slowdown/`.
 
 ## License
 
-The code written for this project is MIT (`LICENSE`). That doesn't give any rights to Alien Soldier
-itself, its name or its data, which belong to Sega and Treasure. pulseman is MIT too. Its FM cores
-are Nuked-OPN2 (LGPL-2.1) and ymfm (BSD-3), and its MMPX and xBR upscalers follow their authors'
-MIT-licensed code.
+The code written for this project is GPL v3 (`LICENSE`). It started from the gunstars authors' code,
+which is MIT, and their notice is kept in `LICENSE-MIT`. Neither license gives any rights to Alien
+Soldier itself, its name or its data, which belong to Sega and Treasure. pulseman is MIT. Its FM
+cores are Nuked-OPN2 (LGPL-2.1) and ymfm (BSD-3), and its MMPX and xBR upscalers follow their
+authors' MIT-licensed code.

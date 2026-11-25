@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+**Changed**
+
+- The license is GPL v3 (`LICENSE`). The gunstars authors' MIT notice for the code this project
+  started from is kept in `LICENSE-MIT`.
+
 ## 0.2.0 (25 November 2026)
 
 Bring your own ROM of Alien Soldier (J), the 2 MB retail cartridge.
