@@ -2,14 +2,14 @@
 # The release files, in build/release/ (the version is ALIENSOLDIER_VERSION in native/main.c)
 #   aliensoldier-VERSION-linux-x64.tar.gz    aliensoldier for x86-64 Linux, built with Zig's Clang against
 #                                        glibc 2.28 (so it runs on distributions from 2018 on) with
-#                                        the C++ runtime linked in, it needs only the system's SDL2
+#                                        the C++ runtime linked in, it needs only the system's SDL3
 #   aliensoldier-VERSION-windows-x64.zip     aliensoldier.exe and SDL2.dll (tools/build_windows.sh)
 #   aliensoldier-VERSION-macos-universal.zip aliensoldier.app for macOS 11 or later, Apple Silicon and
 #                                        Intel in one, SDL2.framework inside (tools/build_macos.sh)
 #   SHA256SUMS
 #   release-notes.md                     this version's section of CHANGELOG.md, unwrapped
-# Needs Zig (`zig`, or `pip install ziglang`, ZIG= names another), SDL2's development files
-# (the headers and libSDL2-2.0.so.0 to link against, libsdl2-dev), and for macOS LLVM's llvm-lipo,
+# Needs Zig (`zig`, or `pip install ziglang`, ZIG= names another), SDL3's development files
+# (the headers and libSDL3.so.0 to link against, libsdl3-dev), and for macOS LLVM's llvm-lipo,
 # 7z and zip.
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -38,11 +38,11 @@ aliensoldier $VERSION: Alien Soldier, rebuilt in C (https://github.com/cerroverb
 Run ./aliensoldier. The first time it asks for your ROM: Alien Soldier (J), the 2 MB retail
 cartridge; pick it in the file browser, drop the file on the window, or run
 ./aliensoldier --rom "/path/to/the.bin".
-It needs SDL2 (most desktops have it):
-  sudo apt install libsdl2-2.0-0     (Debian, Ubuntu)
-  sudo dnf install SDL2              (Fedora)
-  sudo pacman -S sdl2                (Arch)
-and a 64-bit x86 Linux from about 2018 on (glibc 2.28).
+It needs SDL3, from the distribution:
+  sudo apt install libsdl3-0         (Debian, Ubuntu)
+  sudo dnf install SDL3              (Fedora)
+  sudo pacman -S sdl3                (Arch)
+and a 64-bit x86 Linux with glibc 2.28 or later.
 
 Keys: pad 1 arrows, Z / X / C = A / B / C, Enter = Start (A weapon, B shoot, C jump);
 pad 2 I J K L, Q / W / E, Tab. Esc opens the menu (save slots, video, sound, controls).

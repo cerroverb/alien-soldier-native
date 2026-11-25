@@ -8,14 +8,14 @@ Alien Soldier (Mega Drive, 1995) rebuilt in C. You need your own dump of the Jap
 The Mega Drive runtime, [pulseman](https://github.com/1nputs/pulseman) (this project's fork of it,
 [cerroverb/pulseman](https://github.com/cerroverb/pulseman), with the low-pass), is a git submodule in
 `ext/pulseman`. Clone with `--recursive`, or run `git submodule update --init` after a plain clone.
-You also need a C and C++ compiler, `make`, `pkg-config` and SDL2.
+You also need a C and C++ compiler, `make`, `pkg-config` and SDL3 (SDL2 with `make SDL=2`).
 
 **Linux**
 
 ```
-sudo apt install build-essential pkg-config libsdl2-dev          # Debian, Ubuntu
-sudo dnf install gcc gcc-c++ make pkgconf-pkg-config SDL2-devel  # Fedora
-sudo pacman -S --needed base-devel sdl2                          # Arch
+sudo apt install build-essential pkg-config libsdl3-dev          # Debian, Ubuntu (where they ship SDL3)
+sudo dnf install gcc gcc-c++ make pkgconf-pkg-config SDL3-devel  # Fedora
+sudo pacman -S --needed base-devel sdl3                          # Arch
 git clone --recursive https://github.com/cerroverb/alien-soldier-native.git
 cd alien-soldier-native
 make aliensoldier
@@ -36,7 +36,7 @@ Or on the Mac itself
 
 ```
 brew install sdl2 pkg-config
-make aliensoldier
+make SDL=2 aliensoldier
 ```
 
 **Windows** (cross-built from Linux with [Zig](https://ziglang.org), `pip install ziglang`)
@@ -49,7 +49,7 @@ Or on Windows with [MSYS2](https://www.msys2.org), in its UCRT64 shell
 
 ```
 pacman -S --needed git make mingw-w64-ucrt-x86_64-gcc mingw-w64-ucrt-x86_64-pkgconf mingw-w64-ucrt-x86_64-SDL2
-make CC=gcc CXX=g++ aliensoldier
+make CC=gcc CXX=g++ SDL=2 aliensoldier
 ```
 
 If a newer compiler stops on a warning, `make WERROR= aliensoldier` builds anyway.

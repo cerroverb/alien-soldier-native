@@ -1,4 +1,4 @@
-/* The native game's entry, a window (pulseman's SDL2 platform), or headless with pictures.
+/* The native game's entry, a window (pulseman's SDL3 platform, or SDL2's, make SDL=2), or headless with pictures.
  *
  *   aliensoldier [--rom FILE] [--headless] [--slowdown on|off] [--frames N] [--shot FILE.ppm] [--shots DIR --every N]
  *           [--input FILE [--input-by-pass]] (both pads from a script, as tools/oracle/script.py's, pad 1's RESET the
