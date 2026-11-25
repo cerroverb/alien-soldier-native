@@ -43,20 +43,20 @@ build/captest: $(SRC) $(HDR) $(TESTSRC) $(TESTHDR) build/ports_gen.inc $(DRAFT)
 	$(CC) $(CFLAGS) $(DRAFTFLAGS) -Isrc -Itest -Ibuild -o $@ $(SRC) $(DRAFT) $(TESTSRC) -lz
 
 # the native game, build/aliensoldier, on pulseman (MDRT, the submodule ext/pulseman, its release
-# build with the SDL2 platform, or with SDL=3 the SDL3 one, build/sdl3/aliensoldier)
+# build with the SDL3 platform, or with SDL=2 the SDL2 one, build/sdl2/aliensoldier)
 MDRT    ?= ext/pulseman
 MDRTB   ?= build/release
 NATIVE  := $(wildcard native/*.c)
-SDL     ?= 2
-ifeq ($(SDL),3)
-SDLPKG  := sdl3
-GAMEDIR := build/sdl3
-else
+SDL     ?= 3
+ifeq ($(SDL),2)
 SDLPKG  := sdl2
+GAMEDIR := build/sdl2
+else
+SDLPKG  := sdl3
 GAMEDIR := build
 endif
 MDRTLIBS := $(MDRT)/$(MDRTB)/libmdrt_sdl$(SDL).a $(MDRT)/$(MDRTB)/libmdrt.a
-# (SDL2's -mwindows is left out on Windows, so the game keeps its console)
+# (SDL2's -mwindows, with SDL=2, is left out on Windows, so the game keeps its console)
 SDLLIBS := $(filter-out -mwindows,$(shell pkg-config --libs $(SDLPKG) 2>/dev/null))
 ifeq ($(OS),Windows_NT)
 EXE     ?= .exe
@@ -117,7 +117,7 @@ release:
 	tools/package_release.sh
 mdrt:
 	@test -f $(MDRT)/Makefile || { echo "no pulseman at $(MDRT): git submodule update --init"; exit 1; }
-	$(MAKE) -C $(MDRT) MODE=release B=$(MDRTB) $(if $(filter 3,$(SDL)),sdl3,sdl)
+	$(MAKE) -C $(MDRT) MODE=release B=$(MDRTB) $(if $(filter 2,$(SDL)),sdl,sdl3)
 
 test: build/captest
 	@test -n "$(CAPS)" || { echo "no captures in out/captures (tools/hybrid/capture_all.sh records them)"; exit 1; }
