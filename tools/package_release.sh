@@ -3,6 +3,8 @@
 #   aliensoldier-VERSION-linux-x64.tar.gz    aliensoldier for x86-64 Linux, built with Zig's Clang against
 #                                        glibc 2.28 (so it runs on distributions from 2018 on) with
 #                                        the C++ runtime linked in, it needs only the system's SDL3
+#   aliensoldier-VERSION-linux-arm64.tar.gz  the same for 64-bit ARM Linux, with SDL3_LIB_AARCH64
+#                                        naming a libSDL3.so.0 built for aarch64 to link against
 #   aliensoldier-VERSION-windows-x64.zip     aliensoldier.exe and SDL2.dll (tools/build_windows.sh)
 #   aliensoldier-VERSION-macos-universal.zip aliensoldier.app for macOS 11 or later, Apple Silicon and
 #                                        Intel in one, SDL2.framework inside (tools/build_macos.sh)
@@ -26,8 +28,11 @@ rm -rf "$OUT"
 mkdir -p "$OUT"
 
 # ---- Linux ---------------------------------------------------------------------------------
-B=build/linux-x64
-tools/build_linux.sh > /dev/null
+linux() {   # ARCH, the package's name, the machine named in its README
+ARCH=$1
+case "$ARCH" in x86_64) B=build/linux-x64 ;; aarch64) B=build/linux-arm64 ;; esac
+if [ "$ARCH" = aarch64 ]; then ARCH=aarch64 SDL3_LIB="$SDL3_LIB_AARCH64" tools/build_linux.sh > /dev/null
+else tools/build_linux.sh > /dev/null; fi
 P=$B/pkg/aliensoldier
 mkdir -p "$P"
 cp "$B/aliensoldier" "$P/"
@@ -42,7 +47,7 @@ It needs SDL3, from the distribution:
   sudo apt install libsdl3-0         (Debian, Ubuntu)
   sudo dnf install SDL3              (Fedora)
   sudo pacman -S sdl3                (Arch)
-and a 64-bit x86 Linux with glibc 2.28 or later.
+and a $3 Linux with glibc 2.28 or later.
 
 Keys: pad 1 arrows, Z / X / C = A / B / C, Enter = Start (A weapon, B shoot, C jump);
 pad 2 I J K L, Q / W / E, Tab. Esc opens the menu (save slots, video, sound, controls).
@@ -74,7 +79,10 @@ Online play (Esc, Online play) is in the menu but not yet tested with this game.
 Settings, saves and screenshots go in the folder you run it from.
 The game's code is MIT (LICENSE.txt); Alien Soldier itself belongs to Sega and Treasure.
 EOF
-tar -C "$B/pkg" --owner=0 --group=0 -czf "$OUT/aliensoldier-$VERSION-linux-x64.tar.gz" aliensoldier
+tar -C "$B/pkg" --owner=0 --group=0 -czf "$OUT/aliensoldier-$VERSION-$2.tar.gz" aliensoldier
+}
+linux x86_64 linux-x64 "64-bit x86"
+if [ -n "${SDL3_LIB_AARCH64:-}" ]; then linux aarch64 linux-arm64 "64-bit ARM"; fi
 
 # ---- Windows and macOS, only with ALL_PLATFORMS=1 (Linux is the platform this project ships) --
 if [ "${ALL_PLATFORMS:-0}" = 1 ]; then

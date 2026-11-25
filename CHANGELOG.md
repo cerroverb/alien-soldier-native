@@ -9,6 +9,7 @@ Bring your own ROM of Alien Soldier (J), the 2 MB retail cartridge.
 | | |
 |---|---|
 | `aliensoldier-0.2.0-linux-x64.tar.gz` | x86-64 Linux with glibc 2.28 or later, needs SDL3 (`libSDL3.so.0`) |
+| `aliensoldier-0.2.0-linux-arm64.tar.gz` | 64-bit ARM Linux with glibc 2.28 or later, needs SDL3 (`libSDL3.so.0`) |
 | `SHA256SUMS` | the files' checksums |
 
 **Changed**
