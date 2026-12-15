@@ -127,18 +127,23 @@ void MessageFall(void)
  * sprite's link $FFFF. */
 void SpriteLetters(uint32_t text)
 {
+    /* charged by instruction (a letter, moveq, move.b (a0)+ 8, bmi.s, addi.w, bclr #0,d0 12,
+     * bne.s (subi.w), the two moves, addq.w, bra.s, the end's move.w #,d16(a1) 16, rts) */
+    uint32_t cy = 8 + 8;
     uint16_t at = 0xA104;
     for (;;) {
         uint8_t c = bus_rd8(text++);
         if (c & 0x80) break;
         uint16_t tile = (uint16_t)(c + 0xE6A0);
-        if (tile & 1) tile &= 0xFFFE;
-        else tile = (uint16_t)(tile - 0x2000);
+        if (tile & 1) { tile &= 0xFFFE; cy += 10; }
+        else { tile = (uint16_t)(tile - 0x2000); cy += 8 + 8; }
+        cy += 4 + 8 + 8 + 8 + 12 + 8 + 12 + 8 + 10;
         wr16(at, tile);
         wr16((uint16_t)(at - 2), 0x100);
         at += 8;
     }
     wr16((uint16_t)(at - 4), 0xFFFF);
+    cpu_charge_insn(cy + 4 + 8 + 10 + 16 + 16);
 }
 
 /* $00B268. The results' rays, five pairs of sprites at the angle $FF80C6 (the sine table at
@@ -432,18 +437,29 @@ void ResultBonusAdd(void)
  * $FF80D4 frames (at $40 the sound $FF80C8 holds, once), the word at $B37A, x $EC. */
 void MessageNumber(void)
 {
+    /* charged by instruction (addq/subq.w and cmpi.w on abs.w 16, jsr abs.l 20, bsr.w 18, asr.w
+     * #4 14, the five sprites' loop 46 each, jmp abs.l 12), paid before each call, the fit was
+     * 594 on entry, 140 on leaving */
+    uint32_t c = 16 + 16;
     wr16(0x80C6, (uint16_t)(rd16(0x80C6) + 1));
-    if ((int16_t)(uint16_t)(rd16(0x80C6) - 0xFC) >= 0) wr16(0x80C6, 0xFC);
+    if ((int16_t)(uint16_t)(rd16(0x80C6) - 0xFC) >= 0) { wr16(0x80C6, 0xFC); c += 8 + 16; } else c += 10;
+    c += 16;
     if (rd16(0x80D4) == 0x40) {
         uint8_t sound = rd8(0x80C8);
+        c += 8 + 12;
         if (sound) {
+            cpu_charge_insn(c + 8 + 16 + 20);
+            c = 0;
             wr8(0x80C8, 0);
             QueueSoundUnless2(sound);
-        }
-    }
+        } else c += 10;
+    } else c += 10;
     wr16(0x80D4, (uint16_t)(rd16(0x80D4) - 1));
-    if ((int16_t)rd16(0x80D4) < 0) wr16(MSG_STATE, 0);
+    c += 16;
+    if ((int16_t)rd16(0x80D4) < 0) { wr16(MSG_STATE, 0); c += 8 + 16; } else c += 10;
+    cpu_charge_insn(c + 8 + 4 + 18);
     SpriteLetters(0x00B37A);
+    cpu_charge_insn(110 + 5 * 46 + 4 + 84 + 8 + 12);
     uint8_t b = rd8(0x8232);
     uint16_t lo = (uint16_t)((b & 0xF) * 2 + 0xC6A0), hi = (uint16_t)(((b >> 4) & 0xF) * 2 + 0xC6A0);
     reg_d2 = (reg_d2 & 0xFFFF0000u) | lo;
@@ -469,11 +485,18 @@ void MessageNumber(void)
  * sound at $5C. */
 void MessageBlinkWord(void)
 {
-    if (rd16(0x80D4) == 0x5C) QueueSoundUnless2(0x15);
+    /* charged by instruction (as MessageNumber, the nine sprites' loop 46 each), paid before
+     * each call, the fit was 124 on entry, 96 on leaving */
+    uint32_t c = 16;
+    if (rd16(0x80D4) == 0x5C) { cpu_charge_insn(c + 8 + 8 + 20); c = 0; QueueSoundUnless2(0x15); } else c += 10;
     wr16(0x80D4, (uint16_t)(rd16(0x80D4) - 1));
-    if ((int16_t)rd16(0x80D4) < 0) wr16(MSG_STATE, 0);
-    if (bit8(0x80D5, 4)) return;
+    c += 16;
+    if ((int16_t)rd16(0x80D4) < 0) { wr16(MSG_STATE, 0); c += 8 + 16; } else c += 10;
+    c += 16;
+    if (bit8(0x80D5, 4)) { cpu_charge_insn(c + 10 + 16); return; }
+    cpu_charge_insn(c + 8 + 8 + 4 + 18);
     SpriteLetters(0x00B382);
+    cpu_charge_insn(32 + 9 * 46 + 4 + 8 + 12);
     uint16_t y = rd16(0x80C6), at = READY;
     for (int i = 0; i < 9; i++, at += 8) {
         wr16(at, 0xEC);

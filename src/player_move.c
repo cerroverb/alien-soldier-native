@@ -7,24 +7,43 @@
 static int no_terrain(void) { return bit8(v_playerAction + 1, 5); }
 
 /* $016CC8. */
-void PlayerSides(uint16_t obj) { if (!no_terrain()) TerrainSides(obj); }
+void PlayerSides(uint16_t obj)
+{
+    /* charged by instruction (btst #,abs.w 16, bne.w 10 to an rts or 12, jmp abs.l 12) */
+    if (no_terrain()) { cpu_charge_insn(16 + 10 + 16); return; }
+    cpu_charge_insn(16 + 12 + 12);
+    TerrainSides(obj);
+}
 
 /* $016CD8. */
-void PlayerSidesTall(uint16_t obj) { if (!no_terrain()) TerrainSidesTall(obj); }
+void PlayerSidesTall(uint16_t obj)
+{
+    /* charged by instruction, as PlayerSides */
+    if (no_terrain()) { cpu_charge_insn(16 + 10 + 16); return; }
+    cpu_charge_insn(16 + 12 + 12);
+    TerrainSidesTall(obj);
+}
 
 /* $016CE8. The platforms, then the floor. */
 void PlayerFloor(uint16_t obj)
 {
-    if (no_terrain()) return;
+    /* charged by instruction (btst #,abs.w 16, bne.w, jsr abs.l 20, jmp abs.l 12), paid before
+     * each call */
+    if (no_terrain()) { cpu_charge_insn(16 + 10 + 16); return; }
+    cpu_charge_insn(16 + 12 + 20);
     PlatformsCheck(obj);
+    cpu_charge_insn(12);
     TerrainDown(obj);
 }
 
 /* $016CFE. The platforms, then the floor while not going up. */
 void PlayerFloorFalling(uint16_t obj)
 {
-    if (no_terrain()) return;
+    /* charged by instruction, as PlayerFloor */
+    if (no_terrain()) { cpu_charge_insn(16 + 10 + 16); return; }
+    cpu_charge_insn(16 + 12 + 20);
     PlatformsCheck(obj);
+    cpu_charge_insn(12);
     TerrainDownFalling(obj);
 }
 
@@ -39,8 +58,11 @@ void PlayerCeiling(uint16_t obj)
 /* $016D2A. The platforms, then the ceiling while going up. */
 void PlayerCeilingRising(uint16_t obj)
 {
-    if (no_terrain()) return;
+    /* charged by instruction, as PlayerFloor */
+    if (no_terrain()) { cpu_charge_insn(16 + 10 + 16); return; }
+    cpu_charge_insn(16 + 12 + 20);
     PlatformsCheck(obj);
+    cpu_charge_insn(12);
     TerrainUpRising(obj);
 }
 

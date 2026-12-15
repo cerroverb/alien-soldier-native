@@ -143,7 +143,7 @@ void FlyCirclerState(uint16_t obj)
     jump_rel(0x02D428u, rd16(O(obj, 4)), obj);
 }
 
-static void fly_drift(uint16_t obj);
+static uint32_t fly_drift(uint16_t obj);
 
 /* $02D432. Set up, its home here, a random speed. */
 void FlyCirclerStart(uint16_t obj)
@@ -159,9 +159,13 @@ void FlyCirclerStart(uint16_t obj)
  * $180, turning $10 a frame, $101 frames). */
 void FlyCirclerWait(uint16_t obj)
 {
+    /* charged by instruction (jsr abs.l 20, cmpi.w, bcs.s, bra.w, the four move.w #,d16(a5) 16,
+     * addq.w 16, rts), paid before the call, the fit was 370 on entry, 20 on leaving */
     uint16_t dx, dy;
     uint32_t one;
-    if (PlayerDistance(obj, &dx, &dy, &one) >= 0x60) { fly_drift(obj); return; }
+    cpu_charge_insn(20);
+    if (PlayerDistance(obj, &dx, &dy, &one) >= 0x60) { cpu_charge_insn(8 + 8 + 10 + fly_drift(obj)); return; }
+    cpu_charge_insn(8 + 10 + 4 * 16 + 16 + 16);
     wr16(O(obj, 0x4C), 0x180);
     wr16(O(obj, 0x4A), 0x10);
     wr16(O(obj, 0x48), 0x10);
@@ -182,28 +186,39 @@ void FlyHome(uint16_t obj)
     wr32(O(obj, 0x1C), vy << 3);
 }
 
-/* the speed $4000 a frame toward the target, within -$20000..$20000 */
-static void drift_toward(uint16_t obj, uint16_t off, int16_t d)
+/* the speed $4000 a frame toward the target, within -$20000..$20000, returns the 68000's cycles
+ * from beq.s on (subi.l/addi.l #,d16(a5) 28, cmpi.l #,d16(a5) 20, move.l #,d16(a5) 24), to the
+ * next part (`last`, to the rts, 16, with no bra.s) */
+static uint32_t drift_toward(uint16_t obj, uint16_t off, int16_t d, int last)
 {
-    if (!d) return;
+    if (!d) return 10 + (last ? 16 : 0);
+    uint32_t c = 8 + 4;
     if (d < 0) {
         wr32(O(obj, off), rd32(O(obj, off)) - 0x4000);
-        if ((int32_t)rd32(O(obj, off)) < (int32_t)0xFFFE0000) wr32(O(obj, off), 0xFFFE0000);
-        return;
+        c += 8 + 28 + 20;
+        if ((int32_t)rd32(O(obj, off)) < (int32_t)0xFFFE0000) {
+            wr32(O(obj, off), 0xFFFE0000);
+            return c + 8 + 24 + (last ? 16 : 10);
+        }
+        return c + 10 + (last ? 16 : 0);
     }
     wr32(O(obj, off), rd32(O(obj, off)) + 0x4000);
-    if ((int32_t)rd32(O(obj, off)) > 0x20000) wr32(O(obj, off), 0x20000);
+    c += 10 + 28 + 20;
+    if ((int32_t)rd32(O(obj, off)) > 0x20000) { wr32(O(obj, off), 0x20000); return c + 8 + 24 + (last ? 16 : 0); }
+    return c + 10 + (last ? 16 : 0);
 }
 
 /* loc_2D4B2. Drifting about its home (up to $20 off either way, by the random number). */
-static void fly_drift(uint16_t obj)
+static uint32_t fly_drift(uint16_t obj)
 {
+    /* returns its 68000 cycles, each part's move.w d16(a5) 12, move.b abs.w 12, andi.w, subi.w,
+     * add.w, (move.w d16(a5) 12, add.w abs.w 12, sub.w, or sub.w d16(a5) 12), then the speed's */
     uint16_t d = (uint16_t)(rd16(O(obj, 0x52)) + (uint16_t)((rd8(v_random) & 0x3F) - 0x20));
     d = (uint16_t)(d - (uint16_t)(rd16(O(obj, 0x10)) + rd16(v_camX)));
-    drift_toward(obj, 0x18, (int16_t)d);
+    uint32_t c = 12 + 12 + 8 + 8 + 4 + 12 + 12 + 4 + drift_toward(obj, 0x18, (int16_t)d, 0);
     d = (uint16_t)(rd16(O(obj, 0x54)) + (uint16_t)((rd8(v_random + 1) & 0x3F) - 0x20));
     d = (uint16_t)(d - rd16(O(obj, 0x14)));
-    drift_toward(obj, 0x1C, (int16_t)d);
+    return c + 12 + 12 + 8 + 8 + 4 + 12 + drift_toward(obj, 0x1C, (int16_t)d, 1);
 }
 
 /* $02D55E. Circling, turning +$4A a frame, every $11 frames three times a random wait and a turn
