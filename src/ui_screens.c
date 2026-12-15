@@ -15,6 +15,15 @@
  * as a ready list at $FFA100, drawn. */
 void DrawSpriteGrid(void)
 {
+    /* charged by instruction, 164 outside the loops (movea.w # 8, clr.w 4, move.w abs.l 16,
+     * asr.w #1 8, add.w abs.l 16, move.w #,(a1) 12, jmp abs.l 12) and 12 for the last dbf of the
+     * two size loops and the column loop, the size loops 18 a pass, a column 38 (move.w abs.l 16,
+     * move.w 4, addi.w 8, dbf 10) and 4 for its rows' last dbf, a row 54 (move.w d0/d4/d1,(a1)+ 8,
+     * move.w #,(a1)+ 12, addi.w 8, dbf 10). The fit was 728 */
+    {
+        uint32_t cols = (uint32_t)rd16(GRID_COLUMNS) + 1, rows = (uint32_t)rd16(GRID_ROWS) + 1;
+        cpu_charge_insn(176 + 18 * cols + 18 * rows + cols * (42 + 54 * rows));
+    }
     uint16_t x0 = 0, y0 = 0, n;
     n = rd16(GRID_COLUMNS);
     do x0 = (uint16_t)(x0 - 0x20); while (n-- != 0);
@@ -56,6 +65,7 @@ void MaskFill(void)
  * word it is in, the VRAM command of that word's tile. */
 uint16_t MaskBit(uint16_t i, uint32_t *word, uint32_t *command)
 {
+    cpu_charge_insn(156);   /* by instruction, the rts in (lea abs.l 12, lea (d8,pc,Xn) 12, move.l abs.l 20) */
     uint8_t b = rom8(0x0079BA + (uint32_t)(int32_t)(int16_t)i);
     uint16_t bit = rom16(0x0079FA + (uint8_t)((b & 3) << 1));
     uint32_t off = (uint8_t)((b & 0x3C) >> 1);
@@ -80,12 +90,17 @@ static void mask_dma(uint16_t w, uint32_t command)
 /* $0078C0. A bit of the mask set again (MASK_STEP down one), on the frames MASK_FRAMES lets. */
 void MaskHide(void)
 {
-    if (rd16(v_vblankCount) & rd16(MASK_FRAMES)) return;
+    /* charged by instruction (move.w abs.w 12, and.w abs.l 16, move.w abs.l 16, subq.w #,abs.l
+     * 20, bsr.w 18, after MaskBit eori.w # 8, the mask's word 20, lea and move.w # 20, the 16
+     * words 292, the queue's entry and the rts 140), the fit was 108 on entry, 480 on leaving, also on the frames it does nothing */
+    if (rd16(v_vblankCount) & rd16(MASK_FRAMES)) { cpu_charge_insn(12 + 16 + 10 + 16); return; }
     uint16_t i = rd16(MASK_STEP);
-    if ((int16_t)i < 0) return;
+    if ((int16_t)i < 0) { cpu_charge_insn(12 + 16 + 12 + 16 + 10 + 16); return; }
+    cpu_charge_insn(12 + 16 + 12 + 16 + 12 + 20 + 18);
     wr16(MASK_STEP, (uint16_t)(i - 1));
     uint32_t word, command;
     uint16_t bit = (uint16_t)~MaskBit(i, &word, &command);
+    cpu_charge_insn(8 + 472);
     reg_d2 = bit;
     uint16_t w = bus_rd16(word) | bit;
     bus_wr16(word, w);
@@ -95,12 +110,17 @@ void MaskHide(void)
 /* $007924. A bit of the mask cleared (MASK_STEP up one, to $40), on the frames MASK_FRAMES lets. */
 void MaskShow(void)
 {
-    if (rd16(v_vblankCount) & rd16(MASK_FRAMES)) return;
+    /* charged by instruction (as MaskHide, with cmpi.w #,d0 and beq.w, after MaskBit the mask's
+     * word 20, lea and move.w # 20, the 16 words 292, the queue's entry and the rts 140), the fit was 116 on entry, 480 on
+     * leaving, also on the frames it does nothing */
+    if (rd16(v_vblankCount) & rd16(MASK_FRAMES)) { cpu_charge_insn(12 + 16 + 10 + 16); return; }
     uint16_t i = rd16(MASK_STEP);
-    if (i == 0x40) return;
+    if (i == 0x40) { cpu_charge_insn(12 + 16 + 12 + 16 + 8 + 10 + 16); return; }
+    cpu_charge_insn(12 + 16 + 12 + 16 + 8 + 12 + 20 + 18);
     wr16(MASK_STEP, (uint16_t)(i + 1));
     uint32_t word, command;
     uint16_t bit = MaskBit(i, &word, &command);
+    cpu_charge_insn(472);
     uint16_t w = bus_rd16(word) & bit;
     bus_wr16(word, w);
     mask_dma(w, command);

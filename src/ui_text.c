@@ -136,6 +136,9 @@ void DrawTextTall82(uint16_t tile, uint16_t vram, uint32_t text)
  * `vram`, its low word $82). */
 void QueueDmaFrom(uint32_t src, uint16_t vram)
 {
+    /* by instruction (movea.w abs.w 12, the moves to -(a1) 8/12/20, lsr.l #1 10 and #8 24, move.w
+     * a1,abs.w 12, rts 16), the median was 214 */
+    cpu_charge_insn(12 + 12 + 8 + 10 + 8 + 12 + 24 + 8 + 12 + 24 + 8 + 12 + 12 + 20 + 12 + 16);
     uint16_t q = rd16(v_dmaQueue);
     src >>= 1;
     q -= 2; wr16(q, 0x0082);
