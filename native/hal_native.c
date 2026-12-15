@@ -57,10 +57,11 @@ static void sound_tick(void *user, uint32_t until)
  * way moves the clock (the charges inside the handler are its count's, not the clock's). */
 static int hint_running;
 static uint32_t hint_clock;              /* inside the handler, master clocks since the interrupt, for its VDP writes' place in the line */
-static void hint_step(uint32_t cycles) { if (hint_running) { hint_clock += cycles * 7; mdrt_hint_clock(native_m, hint_clock); } }                /* inside the handler */
+static void hint_step(uint32_t cycles) { if (hint_running) { hint_clock += cycles * 7 * 65 / 64; mdrt_hint_clock(native_m, hint_clock); } }      /* inside the handler (with the bus refresh, 2 cycles a 128) */
 static int charging;                    /* inside cpu_charge, the 68k at work */
 static uint32_t hint_debt;              /* master clocks the H-interrupts took from the work under way */
-static uint32_t hint_masked;            /* one that came while level 4 was masked, taken as the mask drops */
+static uint32_t hint_masked;            /* the time of one taken as the mask dropped, charged after it */
+static int hint_late;                   /* inside cpu_set_sr, the 68k takes a held H-interrupt as its mask drops */
 static uint32_t hint_count;             /* the H-interrupts so far (the marks) */
 static void run_to(uint64_t t);
 static uint32_t bank_charged;           /* the Z80's bank accesses charged to the 68k so far (the marks) */
@@ -76,7 +77,11 @@ static void hint(void *user)
         next_sync = frame_base + mdrt_now(native_m) + 3420;
     }
     hint_running = 1;
-    hint_clock = 44 * 7 + 10;                             /* (the exception, as cpu_charge_hint's note) */
+    /* the exception (as cpu_charge_hint's note), then the wait for the instruction under way to end
+     * and int_ack's 6800 cycle beyond its 10, in BlastEm on average 145 master clocks while the
+     * 68k waits in the main loop ($000460, jsr $002866), 102 while it works (stage 9's 2,268
+     * line-200 H-interrupts, their VDP writes and acknowledgements) */
+    hint_clock = 44 * 7 + 10 + (charging || hint_late ? 102 : 145);
     mdrt_hint_clock(native_m, hint_clock);
     HintHandler();
     hint_running = 0;
@@ -85,11 +90,12 @@ static void hint(void *user)
 /* the handler's instruction times and the exception's as BlastEm counts them (m68k_core_x86.c
  * 44 cycles, genesis.c int_ack adds 5 + (the 68k's cycle count mod 10) master clocks, 9.5 the
  * mean), all with the bus refresh, 2 cycles a 128, 323 master clocks for the exception. Taken
- * while the 68k works, while it waits for the vertical blank it costs nothing. */
+ * while the 68k works (one held by the mask, as the mask drops, after it), while it waits for the
+ * vertical blank it costs nothing. */
 void cpu_charge_hint(uint32_t cycles)
 {
     uint32_t mclk = (cycles * 7 + 318) * 65 / 64;
-    if ((sr & 0x700) >= 0x400) hint_masked = mclk;
+    if (hint_late) hint_masked = mclk;
     else if (charging) hint_debt += mclk;
 }
 
@@ -136,6 +142,7 @@ void native_hal_start(mdrt *m)
     mdrt_set_hint(m, hint, NULL);
     mdrt_set_sound_tick(m, sound_tick, NULL);
     sr = 0x2700;
+    mdrt_set_hint_masked(m, 1);
     at_main = 0;
     frame_base = 0;
     z80_player_native = !native_slowdown;                 /* (--slowdown off, the sample player without its instructions, z80_native.c) */
@@ -216,6 +223,7 @@ int native_hal_load(const uint8_t *in, size_t size)
     main_idle = idle;
     memcpy(&hint_debt, in + 72, 4);
     memcpy(&hint_masked, in + 76, 4);
+    mdrt_set_hint_masked(native_m, (sr & 0x700) >= 0x400);
     fifo_idx &= 3;
     vblank_pending = pending;
     vblank_depth = 0;
@@ -421,11 +429,17 @@ static int idle_wait;                    /* the 68k waits for the frame's end (h
 
 uint16_t cpu_get_sr(void) { return sr; }
 static void vblank_serve(void);
+/* the mask, a held vertical blank interrupt (level 6) served as it drops below 6, then a held
+ * H-interrupt (level 4, the runtime holds it, mdrt_set_hint_masked) taken as it drops below 4 */
 void cpu_set_sr(uint16_t v)
 {
     sr = v;
-    if (hint_masked && (sr & 0x700) < 0x400) { uint32_t m = hint_masked; hint_masked = 0; cpu_charge_mclk(m); }
     if (vblank_pending && (sr & 0x700) < 0x600) { vblank_pending = 0; vblank_depth++; vblank_serve(); vblank_depth--; }
+    if ((sr & 0x700) >= 0x400) { mdrt_set_hint_masked(native_m, 1); return; }
+    hint_late = 1;
+    mdrt_set_hint_masked(native_m, 0);
+    hint_late = 0;
+    if (hint_masked) { uint32_t m = hint_masked; hint_masked = 0; cpu_charge_mclk(m); }
 }
 
 /* a busy loop, the time it takes (dbf, ~10 cycles a turn) */
@@ -435,6 +449,7 @@ void cpu_set_sr(uint16_t v)
 int native_slowdown;
 static int spinning;
 void cpu_spin(uint32_t loops) { hint_step(loops * 10); spinning++; cpu_charge(loops * 10); spinning--; }
+void cpu_nops(uint32_t n) { hint_step(n * 4); cpu_charge_insn(n * 4); }
 
 /* a routine's 68k cycles (native/cycles.c). When they reach the frame's end the vertical blank
  * interrupt comes now, inside whatever runs (the frame's logic, it goes on after, a lag frame,
@@ -591,6 +606,9 @@ static void vblank_serve(void)
     if (trace && !rd8(v_frameReady)) fprintf(stderr, "frame %ld: lag (the logic runs %u cycles into this frame)\n", native_frames(), (unsigned)overrun);
     if (trace && getenv("ALIENSOLDIER_TRACE_CYCLES")) fprintf(stderr, "frame %ld: vblank at %u sr %04X divider %04X ready %d\n", native_frames(), (unsigned)mdrt_now(native_m), sr, rd16(v_frameDivider), rd8(v_frameReady));
     native_ram_dump(native_frames());
+    uint16_t sr0 = sr;                                    /* (the exception masks level 6 and below, the rte puts the mask back) */
+    sr = (uint16_t)((sr & ~0x700) | 0x600);
+    mdrt_set_hint_masked(native_m, 1);
     int idle = main_idle;
     main_idle = 0;
     if (vblank_depth == 1 && idle && main_idx >= 0 && main_back < frame_base) cpu_charge_mclk(main_entry());
@@ -602,6 +620,7 @@ static void vblank_serve(void)
         main_idx = -1;
     }
     VBlank();
+    cpu_set_sr(sr0);
     if (vblank_depth == 1 && idle) {                      /* back into MainLoop's pass, with no job, it idles to the next */
         main_back = frame_base + now();
         if (!rd16(v_jobKind)) main_idx = main_next; else main_idx = -1;

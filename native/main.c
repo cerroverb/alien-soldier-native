@@ -408,7 +408,8 @@ void native_frame_done(long frame)
                 rd16(v_mode), rd16(v_modeState), rd16(v_stage), rd16(v_fadeMode), rd16(v_fadeLevel), rd8(v_displayOn),
                 rd16(v_modeTimer), rd16(v_jobKind));
     if (ahead) return;
-    {   /* ALIENSOLDIER_VDPDUMP=DIR:FIRST:LAST, the VDP's state (mdrt_vdp_state) at each of those frames' ends, DIR/FRAME.vdp */
+    {   /* ALIENSOLDIER_VDPDUMP=DIR:FIRST:LAST, the VDP's state (mdrt_vdp_state) at each of those frames' ends, DIR/FRAME.vdp,
+         * and work RAM, DIR/FRAME.ram */
         static int checked; static char dir[512]; static long first, last;
         if (!checked) { const char *e = getenv("ALIENSOLDIER_VDPDUMP"); checked = 1; if (!e || sscanf(e, "%511[^:]:%ld:%ld", dir, &first, &last) != 3) dir[0] = 0; }
         if (dir[0] && frame >= first && frame <= last) {
@@ -416,6 +417,8 @@ void native_frame_done(long frame)
             mdrt_vdp_get_state(mdrt_get_vdp(native_m), &st);
             char path[600]; snprintf(path, sizeof path, "%s/%06ld.vdp", dir, frame);
             FILE *f = fopen(path, "wb"); if (f) { fwrite(&st, sizeof st, 1, f); fclose(f); }
+            snprintf(path, sizeof path, "%s/%06ld.ram", dir, frame);
+            f = fopen(path, "wb"); if (f) { fwrite(ram, 1, RAM_SIZE, f); fclose(f); }
         }
     }
     if (picture_log) {
