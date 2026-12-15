@@ -39,18 +39,34 @@ void LookCrouch(uint16_t obj)
 
 /* loc_16F36. Walking, facing the way held, every 4 frames the next of 8 steps (+$48 by 4, the
  * steps 0 and $10 sound $D6), its body and legs. */
-void LookWalk(uint16_t obj)
+static void look_walk(uint16_t obj, int timed)
 {
+    /* timed, bclr #,d16 20, btst 16, bne.s (bset 20), subq.w #,d16 16, bmi.s (rts 16), move.w #,d16
+     * 16, addq.w 16, andi.w #,d16 20, move.w d16 12, the cmpi.w 8 and their branches, move.b # 8,
+     * jsr abs.l 20, the two movea.l (d8,pc,Xn) 14, the two moveq, bra.w */
+    uint32_t c = 20 + 16 + (bit8(P(0x69), 2) ? 10 : 8 + 20) + 16;
     clr8(P(0xE), 3);
     if (!bit8(P(0x69), 2)) set8(P(0xE), 3);
     wr16(P(0xC), (uint16_t)(rd16(P(0xC)) - 1));
-    if ((int16_t)rd16(P(0xC)) >= 0) return;
+    if ((int16_t)rd16(P(0xC)) >= 0) { if (timed) cpu_charge_insn(c + 8 + 16); return; }
+    c += 10 + 16 + 16 + 20 + 12 + 8;
     wr16(P(0xC), 3);
     wr16(P(0x48), (uint16_t)((rd16(P(0x48)) + 4) & 0x1C));
     uint16_t step = rd16(P(0x48));
-    if (step == 0x10 || step == 0) QueueSoundUnless2(0xD6);
+    c += step == 0x10 ? 10 : 8 + 8 + (step ? 10 : 8);
+    if (step == 0x10 || step == 0) {
+        if (timed) cpu_charge_insn(c + 8 + 20);
+        c = 0;
+        QueueSoundUnless2(0xD6);
+    }
+    if (timed) cpu_charge_insn(c + 14 + 14 + 4 + 4 + 10);
     sprites(obj, 0, 0, rom32(WALK_BODIES + step), rom32(WALK_LEGS + step));
 }
+
+void LookWalk(uint16_t obj) { look_walk(obj, 0); }
+
+/* the same, its instructions charged (the caller's own time on the oracle) */
+void LookWalkTimed(uint16_t obj) { look_walk(obj, 1); }
 
 /* $016FEC. The firing walk's step, every 5 frames the next of 6 (+$48 by 4, the steps 0 and
  * $C sound $D6), the legs ($1703A) and their dy ($1702E) of the step before. */

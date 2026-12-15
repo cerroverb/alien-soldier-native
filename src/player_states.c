@@ -131,6 +131,46 @@ static uint32_t walk_from_stand_cycles(uint16_t obj)
     return c + 12 + 16 + (bit8(P(0xE), 3) ? 12 + 90 : 10 + 80);
 }
 
+/* LookCrouch (loc_16EF2) run inline, its instructions charged, flat (+$48 negative) tst.w, bpl.s,
+ * move.w abs.w, asr.w #2, andi.w, the two move.b (d8,pc,Xn), the two movea.l, bra.w, else tst.w,
+ * bpl.s, the two moveq, the two movea.l, bra.w */
+static void look_crouch_timed(uint16_t obj)
+{
+    if ((int16_t)rd16(P(0x48)) < 0) cpu_charge_insn(12 + 8 + 12 + 10 + 8 + 14 + 14 + 12 + 12 + 10);
+    else cpu_charge_insn(12 + 10 + 4 + 4 + 12 + 12 + 10);
+    LookCrouch(obj);
+}
+
+/* LookFireCrouching (loc_170F6) run inline, its instructions charged, tst.w, bpl.w, still
+ * (loc_17146, movea.l, the two moveq, lea abs.l, bra.w, loc_17274's lea, nop), else tst.w abs.w,
+ * beq.s, lea abs.l, the two moveq, the table's lea and nop (loc_17274's with the other table),
+ * movea.l, bra.w */
+static void look_fire_crouching_timed(uint16_t obj)
+{
+    if ((int16_t)rd16(P(0x48)) >= 0) {
+        cpu_charge_insn(12 + 10 + 12 + 4 + 4 + 12 + 10 + 8 + 4);
+        LookFireAimedTimed(obj, 0x0172BC, 0x0198D2, 0, 12, 0x0E89C2);
+    } else if (rd16(v_shotMode)) {
+        cpu_charge_insn(12 + 12 + 12 + 8 + 12 + 4 + 4 + 8 + 4 + 12 + 10);
+        LookFireAimedTimed(obj, 0x0172F8, 0x0198C2, 0, 17, 0x0E8F0A);
+    } else {
+        cpu_charge_insn(12 + 12 + 12 + 10 + 12 + 4 + 4 + 12 + 10 + 8 + 4);
+        LookFireAimedTimed(obj, 0x0172BC, 0x0198E2, 0, 19, 0x0E89F2);
+    }
+}
+
+/* walk_from_still's instructions (to its rts, or the bra.w to PlayerFaceAim), stand 150 */
+static uint32_t walk_from_still_cycles(uint16_t obj)
+{
+    if (!bit8(P(0x69), 4)) return 16 + 10 + 90;
+    if (rd16(v_shotMode)) return 16 + 8 + 12 + 10 + 150;
+    uint32_t c = 16 + 8 + 12 + 12 + 16;
+    if (bit8(P(0x69), 3)) return c + 8 + 16 + (bit8(P(0xE), 3) ? 10 + 80 : 12 + 10 + 90);
+    c += 10 + 16;
+    if (!bit8(P(0x69), 2)) return c + 10 + 90;
+    return c + 12 + 16 + (bit8(P(0xE), 3) ? 12 + 90 : 10 + 80);
+}
+
 /* loc_1564C, from standing, with fire held in the held mode nothing changes */
 static void walk_from_stand(uint16_t obj)
 {
@@ -388,7 +428,6 @@ static void dash_start_timed(uint16_t obj, int timed)
     if (!bit8(P(0xE), 3)) wr32(P(0x18), 0 - rd32(P(0x18)));
 }
 
-static void dash_start(uint16_t obj) { dash_start_timed(obj, 0); }
 
 /* loc_1646C, the same on a ceiling (state $3E) */
 static void dash_start_ceiling(uint16_t obj)
@@ -746,10 +785,17 @@ int PlayerWeaponChoice(uint16_t obj)
  * below $12), standing, else the idle look. */
 void PlayerChoosing(uint16_t obj)
 {
+    /* charged by instruction (jsr 18, nop, bsr.w 18, btst 16, beq.w, cmpi.w #,abs.w 16, bmi.w,
+     * bra.w, standing and LookIdle (loc_16EC8, move.w, asr.w #2, andi.w, the two offsets, the
+     * two movea.l, bra.w) run inline), paid before each call, the fit was 18 on entry, 184 on
+     * leaving */
+    cpu_charge_insn(18);
     PlayerSides(obj);
+    cpu_charge_insn(4 + 18);
     PlayerFloor(obj);
-    if (!bit8(P(6), 0)) { PlayerFallOff(obj); return; }
-    if ((int16_t)(rd16(v_weaponState) - 0x12) < 0) { stand(obj); return; }
+    if (!bit8(P(6), 0)) { cpu_charge_insn(16 + 10); PlayerFallOff(obj); return; }
+    if ((int16_t)(rd16(v_weaponState) - 0x12) < 0) { cpu_charge_insn(16 + 12 + 16 + 10 + 150); stand(obj); return; }
+    cpu_charge_insn(16 + 12 + 16 + 12 + 10 + 12 + 10 + 8 + 14 + 14 + 12 + 12 + 10);
     LookIdle(obj);
 }
 
@@ -836,21 +882,40 @@ void PlayerStanding(uint16_t obj)
  * mode), the crouched look, or the crouched firing one. */
 void PlayerCrouching(uint16_t obj)
 {
+    /* charged by instruction (the 68000's times, the routines it reaches charge their own, the
+     * dash's start, standing and the looks run inline on the oracle are charged here), paid
+     * before each call, the fit was 38 on entry, 798 on leaving */
     set8(v_playerAction, 1);
+    cpu_charge_insn(20 + 18);
     PlayerSides(obj);
+    cpu_charge_insn(4 + 18);
     PlayerFloor(obj);
-    if (!bit8(P(6), 0)) { PlayerFallOff(obj); return; }
-    if (PlayerWeaponChoice(obj)) return;
-    if (PlayerJumpCheck(obj)) return;
-    if (bit8(v_fireFlags, 0)) { dash_start(obj); return; }
+    if (!bit8(P(6), 0)) { cpu_charge_insn(16 + 10); PlayerFallOff(obj); return; }
+    cpu_charge_insn(16 + 12 + 18);
+    if (PlayerWeaponChoice(obj)) { cpu_charge_insn(10 + 16); return; }
+    cpu_charge_insn(8 + 18);
+    if (PlayerJumpCheck(obj)) { cpu_charge_insn(10 + 16); return; }
+    if (bit8(v_fireFlags, 0)) { cpu_charge_insn(8 + 16 + 10); dash_start_timed(obj, 1); return; }
+    cpu_charge_insn(8 + 16 + 12 + 18);
     PlayerSlowDefault(obj);
     wr16(P(0x48), (uint16_t)(rd16(P(0x48)) - 1));
+    uint32_t c = 16;                                      /* subq.w */
     if ((int16_t)rd16(P(0x48)) < 0) {
         wr16(P(0x48), 0xFFFF);
-        if (!(bit8(P(0x69), 4) && rd16(v_shotMode)) && !bit8(P(0x69), 1)) { stand(obj); return; }
-    }
-    if (!bit8(P(0x69), 4)) LookCrouch(obj);
-    else LookFireCrouching(obj);
+        c += 8 + 16 + 16;
+        int stay = 0;
+        if (!bit8(P(0x69), 4)) c += 10;
+        else if (c += 8 + 12, rd16(v_shotMode)) { c += 10; stay = 1; }
+        else c += 8;
+        if (!stay) {
+            c += 16;
+            if (!bit8(P(0x69), 1)) { cpu_charge_insn(c + 10 + 150); stand(obj); return; }
+            c += 12;
+        }
+    } else c += 10;
+    c += 16;
+    if (!bit8(P(0x69), 4)) { cpu_charge_insn(c + 10); look_crouch_timed(obj); }
+    else { cpu_charge_insn(c + 12 + 10); look_fire_crouching_timed(obj); }
 }
 
 /* $01548C. Standing still (state $A), the walls and floor, the choice, the jump, the dash, down
@@ -858,20 +923,42 @@ void PlayerCrouching(uint16_t obj)
  * with fire held, else the walking sprites still. */
 void PlayerStill(uint16_t obj)
 {
+    /* charged by instruction (the 68000's times, the routines it reaches charge their own, the
+     * dash's start, the walks, standing and the firing look run inline on the oracle are
+     * charged here), paid before each call, the fit was 18 on entry, 690 on leaving */
+    cpu_charge_insn(18);
     PlayerSides(obj);
+    cpu_charge_insn(4 + 18);
     PlayerFloor(obj);
-    if (!bit8(P(6), 0)) { PlayerFallOff(obj); return; }
-    if (PlayerWeaponChoice(obj)) return;
-    if (PlayerJumpCheck(obj)) return;
-    if (bit8(v_fireFlags, 0)) { dash_start(obj); return; }
-    if (bit8(P(0x69), 1)) { PlayerCrouch(obj); return; }
+    if (!bit8(P(6), 0)) { cpu_charge_insn(16 + 10); PlayerFallOff(obj); return; }
+    cpu_charge_insn(16 + 12 + 18);
+    if (PlayerWeaponChoice(obj)) { cpu_charge_insn(10 + 16); return; }
+    cpu_charge_insn(8 + 18);
+    if (PlayerJumpCheck(obj)) { cpu_charge_insn(10 + 16); return; }
+    uint32_t c = 8 + 16;
+    if (bit8(v_fireFlags, 0)) { cpu_charge_insn(c + 10); dash_start_timed(obj, 1); return; }
+    c += 12 + 16;
+    if (bit8(P(0x69), 1)) { cpu_charge_insn(c + 10); PlayerCrouch(obj); return; }
+    cpu_charge_insn(c + 12 + 18);
     PlayerSlowDefault(obj);
+    c = 16;                                               /* move.l d16,d0 */
     if (!rd32(P(0x18))) {
-        if (bit8(P(0x69), 2) || bit8(P(0x69), 3)) { walk_from_still(obj); return; }
+        c += 8 + 16;
+        if (bit8(P(0x69), 2)) { cpu_charge_insn(c + 10 + walk_from_still_cycles(obj)); walk_from_still(obj); return; }
+        c += 12 + 16;
+        if (bit8(P(0x69), 3)) { cpu_charge_insn(c + 10 + walk_from_still_cycles(obj)); walk_from_still(obj); return; }
+        cpu_charge_insn(c + 12 + 10 + 150);                /* bra.w, loc_151EE to its bra.w */
         stand(obj);
         return;
     }
-    if (bit8(P(0x69), 4)) { LookFireStillHeld(obj); return; }
+    c += 10 + 16;
+    if (bit8(P(0x69), 4)) {
+        /* loc_17146 inline, movea.l, the two moveq, lea abs.l, bra.w, loc_17274's lea, nop */
+        cpu_charge_insn(c + 10 + 12 + 4 + 4 + 12 + 10 + 8 + 4);
+        LookFireAimedTimed(obj, 0x0172BC, 0x0198D2, 0, 12, 0x0E89C2);
+        return;
+    }
+    cpu_charge_insn(c + 12 + 12 + 12 + 4 + 4 + 10);       /* the two movea.l, the two moveq, bra.w */
     uint32_t list = 0x0E8972, parts = 0x0E89C2;
     uint16_t out;
     PlayerSprites(obj, 0, 6, &list, &parts, &out);
@@ -882,28 +969,45 @@ void PlayerStill(uint16_t obj)
  * right walks, else standing still, the crouched looks. */
 void PlayerLanding(uint16_t obj)
 {
+    /* charged by instruction (the 68000's times, the routines it reaches charge their own, the
+     * dash's start, the walks, standing still and the looks run inline on the oracle are
+     * charged here), paid before each call, the fit was 38 on entry, 724 on leaving */
     set8(v_playerAction, 1);
+    cpu_charge_insn(20 + 18);
     PlayerSides(obj);
+    cpu_charge_insn(4 + 18);
     PlayerFloor(obj);
-    if (!bit8(P(6), 0)) { PlayerFallOff(obj); return; }
-    if (PlayerWeaponChoice(obj)) return;
-    if (PlayerJumpCheck(obj)) return;
-    if (bit8(v_fireFlags, 0)) { dash_start(obj); return; }
+    if (!bit8(P(6), 0)) { cpu_charge_insn(16 + 10); PlayerFallOff(obj); return; }
+    cpu_charge_insn(16 + 12 + 18);
+    if (PlayerWeaponChoice(obj)) { cpu_charge_insn(10 + 16); return; }
+    cpu_charge_insn(8 + 18);
+    if (PlayerJumpCheck(obj)) { cpu_charge_insn(10 + 16); return; }
+    if (bit8(v_fireFlags, 0)) { cpu_charge_insn(8 + 16 + 10); dash_start_timed(obj, 1); return; }
+    cpu_charge_insn(8 + 16 + 12 + 12 + 18);               /* move.l #,d1, bsr.w */
     PlayerSlow(obj, 0x4000);
     wr16(P(0x4A), (uint16_t)(rd16(P(0x4A)) - 1));
     wr16(P(0x48), (uint16_t)(rd16(P(0x48)) - 1));
+    uint32_t c = 16 + 16;                                 /* the two subq.w */
     if ((int16_t)rd16(P(0x48)) < 0) {
+        c += 8 + 16;
         if (bit8(P(0x69), 1)) {
+            cpu_charge_insn(c + 8 + 18);
             PlayerCrouch(obj);
             wr16(P(0x48), 0xFFFF);
+            c = 16 + 10;                                  /* move.w #,d16, bra.s */
         } else {
-            if (bit8(P(0x69), 2) || bit8(P(0x69), 3)) { walk_from_still(obj); return; }
+            c += 10 + 16;
+            if (bit8(P(0x69), 2)) { cpu_charge_insn(c + 10 + walk_from_still_cycles(obj)); walk_from_still(obj); return; }
+            c += 12 + 16;
+            if (bit8(P(0x69), 3)) { cpu_charge_insn(c + 10 + walk_from_still_cycles(obj)); walk_from_still(obj); return; }
+            cpu_charge_insn(c + 12 + 10 + 90);             /* bra.w, loc_1546E to its bra.w */
             stand_still(obj);
             return;
         }
-    }
-    if (!bit8(P(0x69), 4)) LookCrouch(obj);
-    else LookFireCrouching(obj);
+    } else c += 10;
+    c += 16;
+    if (!bit8(P(0x69), 4)) { cpu_charge_insn(c + 10); look_crouch_timed(obj); }
+    else { cpu_charge_insn(c + 12 + 10); look_fire_crouching_timed(obj); }
 }
 
 /* $0156B8. Walking (state 2), the walls and floor, the choice, the jump, the dash, down
@@ -911,37 +1015,70 @@ void PlayerLanding(uint16_t obj)
  * accelerating, fire held, walking backwards fires (state 4), forwards the firing walk's look. */
 void PlayerWalking(uint16_t obj)
 {
+    /* charged by instruction (the 68000's times, the routines it reaches charge their own, the
+     * dash's start, standing still, the firing walk's start and the looks run inline on the
+     * oracle are charged here), paid before each call, the fit was 18 on entry, 542 on leaving */
+    cpu_charge_insn(18);
     PlayerSides(obj);
+    cpu_charge_insn(4 + 18);
     PlayerFloor(obj);
-    if (!bit8(P(6), 0)) { PlayerFallOff(obj); return; }
-    if (PlayerWeaponChoice(obj)) return;
-    if (PlayerJumpCheck(obj)) return;
-    if (bit8(v_fireFlags, 0)) { dash_start(obj); return; }
-    if (bit8(P(0x69), 1)) { PlayerCrouch(obj); return; }
-    if (bit8(P(0x69), 4) && rd16(v_shotMode)) { stand_still(obj); return; }
-    if (!bit8(P(0x69), 2) && !bit8(P(0x69), 3)) { stand_still(obj); return; }
+    if (!bit8(P(6), 0)) { cpu_charge_insn(16 + 10); PlayerFallOff(obj); return; }
+    cpu_charge_insn(16 + 12 + 18);
+    if (PlayerWeaponChoice(obj)) { cpu_charge_insn(10 + 16); return; }
+    cpu_charge_insn(8 + 18);
+    if (PlayerJumpCheck(obj)) { cpu_charge_insn(10 + 16); return; }
+    uint32_t c = 8 + 16;
+    if (bit8(v_fireFlags, 0)) { cpu_charge_insn(c + 10); dash_start_timed(obj, 1); return; }
+    c += 12 + 16;
+    if (bit8(P(0x69), 1)) { cpu_charge_insn(c + 10); PlayerCrouch(obj); return; }
+    c += 12 + 16;
+    if (!bit8(P(0x69), 4)) c += 10;
+    else if (c += 8 + 12, rd16(v_shotMode)) { cpu_charge_insn(c + 10 + 90); stand_still(obj); return; }
+    else c += 12;
+    c += 16;
+    if (!bit8(P(0x69), 2)) {
+        c += 8 + 16;
+        if (!bit8(P(0x69), 3)) { cpu_charge_insn(c + 10 + 90); stand_still(obj); return; }
+        c += 12;
+    } else c += 10;
+    cpu_charge_insn(c + 18);
     PlayerAccelerate(obj);
-    if (!bit8(P(0x69), 4)) { LookWalk(obj); return; }
+    c = 16;
+    if (!bit8(P(0x69), 4)) { cpu_charge_insn(c + 10); LookWalkTimed(obj); return; }
+    c += 12 + 16;
     if (bit8(P(0x69), 3)) {
-        if (!bit8(P(0xE), 3)) { walk_fire_start(obj); return; }
+        c += 8 + 16;
+        if (!bit8(P(0xE), 3)) { cpu_charge_insn(c + 10 + 80); walk_fire_start(obj); return; }
+        c += 12 + 10;
     } else {
-        if (bit8(P(0xE), 3)) { walk_fire_start(obj); return; }
+        c += 10 + 16;
+        if (bit8(P(0xE), 3)) { cpu_charge_insn(c + 10 + 80); walk_fire_start(obj); return; }
+        c += 12 + 10;
     }
-    LookFireWalking(obj);
+    /* loc_1716A inline, bsr.s, then moveq, addq.w, lea abs.l, bra.w, loc_17274's lea, nop */
+    cpu_charge_insn(c + 18);
+    uint16_t dy;
+    uint32_t legs = WalkFireStepFast(obj, &dy);
+    cpu_charge_insn(4 + 4 + 12 + 10 + 8 + 4);
+    LookFireAimedTimed(obj, 0x0172BC, 0x0198D2, 0xFF, (uint8_t)(dy + 3), legs);
 }
 
 /* loc_16E70, the slower acceleration leftwards, to 2.375 */
-static void accelerate_left_slow(uint16_t obj)
+static void accelerate_left_slow(uint16_t obj, int timed)
 {
+    /* timed, move.l d16 16, bpl.s, cmpi.l # 14, bmi.s, subi.l # 16, move.l to d16 16, rts 16 */
     uint32_t v = rd32(P(0x18));
+    if (timed) cpu_charge_insn(16 + ((int32_t)v >= 0 ? 10 + 16 : 8 + 14 + ((int32_t)(v - 0xFFFD6000u) < 0 ? 10 : 8 + 16)) + 16 + 16);
     if ((int32_t)v >= 0 || (int32_t)(v - 0xFFFD6000u) >= 0) v -= 0xA800;
     wr32(P(0x18), v);
 }
 
 /* loc_16E8A, rightwards */
-static void accelerate_right_slow(uint16_t obj)
+static void accelerate_right_slow(uint16_t obj, int timed)
 {
+    /* timed, as leftwards (bmi.s, bpl.s, addi.l) */
     uint32_t v = rd32(P(0x18));
+    if (timed) cpu_charge_insn(16 + ((int32_t)v < 0 ? 10 + 16 : 8 + 14 + ((int32_t)(v - 0x2A000u) >= 0 ? 10 : 8 + 16)) + 16 + 16);
     if ((int32_t)v < 0 || (int32_t)(v - 0x2A000u) < 0) v += 0xA800;
     wr32(P(0x18), v);
 }
@@ -951,22 +1088,38 @@ static void accelerate_right_slow(uint16_t obj)
  * right against the facing accelerates slowly, with it walks, neither, standing still. */
 void PlayerWalkingFire(uint16_t obj)
 {
+    /* charged by instruction (the 68000's times, the routines it reaches charge their own, the
+     * walk's start, standing still and the slow accelerations run inline on the oracle are
+     * charged here), paid before each call, the fit was 18 on entry, 350 on leaving */
+    cpu_charge_insn(18);
     PlayerSides(obj);
+    cpu_charge_insn(4 + 18);
     PlayerFloor(obj);
-    if (!bit8(P(6), 0)) { PlayerFallOff(obj); return; }
-    if (PlayerWeaponChoice(obj)) return;
-    if (PlayerJumpCheck(obj)) return;
-    if (bit8(P(0x69), 1)) { PlayerCrouch(obj); return; }
-    if (!bit8(P(0x69), 4)) { walk_start(obj); return; }
+    if (!bit8(P(6), 0)) { cpu_charge_insn(16 + 10); PlayerFallOff(obj); return; }
+    cpu_charge_insn(16 + 12 + 18);
+    if (PlayerWeaponChoice(obj)) { cpu_charge_insn(10 + 16); return; }
+    cpu_charge_insn(8 + 18);
+    if (PlayerJumpCheck(obj)) { cpu_charge_insn(10 + 16); return; }
+    uint32_t c = 8 + 16;
+    if (bit8(P(0x69), 1)) { cpu_charge_insn(c + 10); PlayerCrouch(obj); return; }
+    c += 12 + 16;
+    if (!bit8(P(0x69), 4)) { cpu_charge_insn(c + 10 + 90); walk_start(obj); return; }
+    cpu_charge_insn(c + 12 + 18);
     LookFireBackwards(obj);
+    c = 16;
     if (bit8(P(0x69), 2)) {
-        if (!bit8(P(0xE), 3)) { walk_start(obj); return; }
-        accelerate_left_slow(obj);
+        c += 8 + 16;
+        if (!bit8(P(0xE), 3)) { cpu_charge_insn(c + 10 + 90); walk_start(obj); return; }
+        cpu_charge_insn(c + 12 + 10);
+        accelerate_left_slow(obj, 1);
         return;
     }
-    if (!bit8(P(0x69), 3)) { stand_still(obj); return; }
-    if (bit8(P(0xE), 3)) { walk_start(obj); return; }
-    accelerate_right_slow(obj);
+    c += 10 + 16;
+    if (!bit8(P(0x69), 3)) { cpu_charge_insn(c + 10 + 90); stand_still(obj); return; }
+    c += 12 + 16;
+    if (bit8(P(0xE), 3)) { cpu_charge_insn(c + 10 + 90); walk_start(obj); return; }
+    cpu_charge_insn(c + 12 + 10);
+    accelerate_right_slow(obj, 1);
 }
 
 /* ---- the jump and the fall ---- */
@@ -1469,28 +1622,41 @@ void PlayerRecover(uint16_t obj)
  * landing) or the ceiling going up. */
 void PlayerKnockedBack(uint16_t obj)
 {
+    /* charged by instruction (the two movea.l, the two moveq, bsr.w 18, subq.w #,d16 16, bpl.s,
+     * move.b #,abs.w 16, addi.l #,d16 32, tst.w d16 12, bmi.s, btst 16, beq.s, clr.b d16 16, jmp
+     * (d16,pc) 10, rts 16, landing run inline), paid before each call, the fit was 50 on entry,
+     * 158 on leaving */
+    cpu_charge_insn(12 + 12 + 4 + 4 + 18);
     uint32_t list = 0x0E8BAA, parts = 0x0E89C2;
     uint16_t out;
     PlayerSprites(obj, 0xFF, 0xFF, &list, &parts, &out);
     wr16(P(0x48), (uint16_t)(rd16(P(0x48)) - 1));
     if ((int16_t)rd16(P(0x48)) < 0) {
+        cpu_charge_insn(16 + 8 + 18);
         PlayerRecover(obj);
+        cpu_charge_insn(18);
         PlayerFallOff(obj);
         wr8(v_fallFlags, 1);
         wr8(v_fallFlags + 1, 1);
+        cpu_charge_insn(16 + 16 + 10);
         PlayerAirborne(obj);
         return;
     }
     wr32(P(0x1C), rd32(P(0x1C)) + 0x6000);
+    cpu_charge_insn(16 + 10 + 32 + 18);
     PlayerSidesTall(obj);
     if ((int16_t)rd16(P(0x1C)) >= 0) {
+        cpu_charge_insn(12 + 8 + 18);
         PlayerFloorFalling(obj);
-        if (!bit8(P(6), 0)) return;
+        if (!bit8(P(6), 0)) { cpu_charge_insn(16 + 10 + 16); return; }
+        cpu_charge_insn(16 + 8 + 18);
         PlayerRecover(obj);
-        land(obj);
+        cpu_charge_insn(10);
+        land_timed(obj, 1);
         return;
     }
     wr8(P(6), 0);
+    cpu_charge_insn(12 + 10 + 16 + 10);
     PlayerCeilingRising(obj);
 }
 
@@ -1659,12 +1825,12 @@ void PlayerWalkingFireCeiling(uint16_t obj)
     LookFireBackwardsCeiling(obj);
     if (bit8(P(0x69), 2)) {
         if (!bit8(P(0xE), 3)) { walk_start_ceiling(obj); return; }
-        accelerate_left_slow(obj);
+        accelerate_left_slow(obj, 0);
         return;
     }
     if (!bit8(P(0x69), 3)) { stand_still_ceiling(obj); return; }
     if (bit8(P(0xE), 3)) { walk_start_ceiling(obj); return; }
-    accelerate_right_slow(obj);
+    accelerate_right_slow(obj, 0);
 }
 
 /* $016902. State $48, upside down, facing the pad's left or right. */

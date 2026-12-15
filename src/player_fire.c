@@ -142,6 +142,10 @@ void FireBuster(uint16_t obj, uint16_t x, uint16_t y, uint16_t aim, uint16_t slo
  * tables at $1805C), then the slot $300 above it at its place scattered (ScatterPiece). */
 void BusterShotHit(uint16_t obj)
 {
+    /* charged by instruction (move.w #,(a5) 12, move.w #,d16 16, move.b #,d16 16, move.w d16 12,
+     * move.w (d8,pc,Xn) 14 and to d16 22, or.w abs.w 12, move.w d0,d16 12, bra.w, loc_18F46
+     * movea.w 4, adda.w # 12, move.w d16,d16 20), the median was 224 */
+    cpu_charge_insn(12 + 16 + 16 + 16 + 12 + 14 + 12 + 12 + 22 + 22 + 10 + 4 + 12 + 20 + 20);
     wr16(obj, 0x14);
     wr16(P(2), 0x8C80);
     wr8(P(0x21), 0x40);

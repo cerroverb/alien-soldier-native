@@ -49,6 +49,11 @@ void WeaponsFrame(uint16_t obj)
  * WEAPON_DATA (a2). */
 void WeaponState(uint16_t obj)
 {
+    /* charged by instruction (movea.w abs.w 12, adda.w # 12, lea (d16,pc) 8, nop, tst.w abs.w
+     * 12, bmi.s, subq.w #,abs.w 16, move.w abs.w 12, movea.w (d8,pc,Xn) 14, adda.l # 16, jmp
+     * (a0) 8), the median was 132 */
+    cpu_charge_insn(12 + 12 + 8 + 4 + 12 + ((int16_t)rd16(v_weaponTimer) < 0 ? 10 : 8 + 16)
+                    + 12 + ((int16_t)rd16(v_weaponCooldown) < 0 ? 10 : 8 + 16) + 12 + 14 + 16 + 8);
     if ((int16_t)rd16(v_weaponTimer) >= 0) wr16(v_weaponTimer, (uint16_t)(rd16(v_weaponTimer) - 1));
     if ((int16_t)rd16(v_weaponCooldown) >= 0) wr16(v_weaponCooldown, (uint16_t)(rd16(v_weaponCooldown) - 1));
     uint16_t slot = (uint16_t)(v_weaponSlots + rd16(v_weaponSlot));
