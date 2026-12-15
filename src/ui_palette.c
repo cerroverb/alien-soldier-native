@@ -118,14 +118,22 @@ void TintByLevel(void)
 {
     uint16_t level = (uint16_t)(((int16_t)rd16(v_tintLevel) >> 4) + 0xFFF2);
     uint16_t red = (uint16_t)-14, green = 0xFF20, blue = 0xF200;
-    if (bit8(v_tintFlags, 5)) red = level;
-    if (bit8(v_tintFlags, 6)) green = (uint16_t)(level << 4);
-    if (bit8(v_tintFlags, 7)) blue = (uint16_t)(level << 8);
+    /* charged by instruction (the 68000's times), paid before each call, the fit was 3124, all
+     * but 234 of it after the calls */
+    uint32_t c = 12 + 14 + 8 + 4 + 8 + 8 + 16 + 16 + 16 + 8 + 8 + 8 + 8;   /* the start, the three btst, the loop's setup */
+    if (bit8(v_tintFlags, 5)) { red = level; c += 8 + 4; } else c += 10;
+    if (bit8(v_tintFlags, 6)) { green = (uint16_t)(level << 4); c += 8 + 4 + 14; } else c += 10;
+    if (bit8(v_tintFlags, 7)) { blue = (uint16_t)(level << 8); c += 8 + 4 + 22; } else c += 10;
     reg_d2 = (reg_d2 & 0xFFFF0000u) | green;
-    for (int i = 0; i < 64; i++)
+    for (int i = 0; i < 64; i++) {
+        cpu_charge_insn(c + 8 + 18);                      /* move.w (a1)+, jsr (d16,pc) */
         wr16((uint16_t)(v_palette + 2 * i), TintColour(rd16((uint16_t)(v_palette + 0x80 + 2 * i)), 0xE000, red, green, blue));
+        c = 8 + 10;                                       /* move.w d6,(a0)+, dbf */
+    }
+    c += 4 + 4 + 12 + 16;                                 /* (dbf expired), moveq, move.b, sub.w d0,abs.w */
     wr16(v_tintLevel, (uint16_t)(rd16(v_tintLevel) - rd8(v_tintSpeed)));
-    if ((int16_t)rd16(v_tintLevel) < 0) wr16(v_tintLevel, 0);
+    if ((int16_t)rd16(v_tintLevel) < 0) { wr16(v_tintLevel, 0); c += 8 + 16; } else c += 10;
+    cpu_charge_insn(c + 16);
 }
 
 /* $00410A. No cycle. */
@@ -291,18 +299,26 @@ uint16_t PaletteCycle(uint16_t d0)
  * that, on even frames the timer counts down, the effect off below 0. */
 void EffectPulse(void)
 {
+    /* charged by instruction, paid before each call (movea.l abs.w 16, move.w abs.w 12, bsr.w,
+     * neg.w, btst #,abs.w 16, subq.w #,abs.w 16, clr.w abs.w 16), the fit was 126, 80 of it
+     * after the calls */
     uint32_t list = rd32(v_paletteList);
+    cpu_charge_insn(16 + 12 + 18);
     TintList(rd16(v_paletteTimer), &list);
+    cpu_charge_insn(12 + 4 + 18);
     TintList((uint16_t)-rd16(v_paletteTimer), &list);
-    if (rd8(FRAMES_LO) & 1) return;
+    if (rd8(FRAMES_LO) & 1) { cpu_charge_insn(16 + 10 + 16); return; }
     wr16(v_paletteTimer, (uint16_t)(rd16(v_paletteTimer) - 1));
-    if ((int16_t)rd16(v_paletteTimer) < 0) wr16(v_paletteEffect, 0);
+    if ((int16_t)rd16(v_paletteTimer) < 0) { wr16(v_paletteEffect, 0); cpu_charge_insn(16 + 8 + 16 + 8 + 16 + 16); }
+    else cpu_charge_insn(16 + 8 + 16 + 10 + 16);
 }
 
 /* $004360. TintByLevel, then CycleFlames. */
 void EffectDarken(void)
 {
+    cpu_charge_insn(18);                                  /* bsr.w, then bra.w (the fit was 28, its bra.w charged after CycleFlames) */
     TintByLevel();
+    cpu_charge_insn(10);
     CycleFlames();
 }
 
@@ -310,11 +326,17 @@ void EffectDarken(void)
  * reaches 0), then CycleFlames. */
 void EffectBrighten(void)
 {
+    /* charged by instruction, paid before each call (btst #,abs.w 16, addq.w #,abs.w 16, clr.w
+     * abs.w 16, move.w abs.w 12, jsr (d16,pc) 18, bra.w 10) */
+    uint32_t c = 16;
     if (!(rd8(FRAMES_LO) & 1)) {
         wr16(v_paletteLevel, (uint16_t)(rd16(v_paletteLevel) + 1));
-        if (!rd16(v_paletteLevel)) wr16(v_paletteEffect, 0);
-    }
+        c += 8 + 16;
+        if (!rd16(v_paletteLevel)) { wr16(v_paletteEffect, 0); c += 8 + 16; } else c += 10;
+    } else c += 10;
+    cpu_charge_insn(c + 12 + 18);
     TintPalette(rd16(v_paletteLevel));
+    cpu_charge_insn(10);
     CycleFlames();
 }
 
@@ -322,7 +344,10 @@ void EffectBrighten(void)
  * 7 of v_paletteOff. */
 void PaletteEffect(void)
 {
-    if ((int8_t)rd8(v_paletteOff) < 0) return;
+    /* charged by instruction (tst.b abs.w 12, bpl.s, rts 16, move.w abs.w 12, movea.w
+     * (d8,pc,Xn) 14, adda.l # 16, jmp (a0) 8), the median was 74 */
+    if ((int8_t)rd8(v_paletteOff) < 0) { cpu_charge_insn(12 + 8 + 16); return; }
+    cpu_charge_insn(12 + 10 + 12 + 14 + 16 + 8);
     uint16_t i = rd16(v_paletteEffect);
     uint32_t to = 0x004336 + (uint32_t)(int32_t)(int16_t)rom16(0x00432E + (uint32_t)(int32_t)(int16_t)i);
     switch (to) {

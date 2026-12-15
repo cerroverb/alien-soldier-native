@@ -642,26 +642,37 @@ void BugmaxFly(uint16_t obj)
  * $4DB2C by the bob's eighths, to $40), lighter below ($4DB3E). */
 void BugmaxTint(void)
 {
+    /* charged by instruction (the 68000's times), paid before each call, the fit was 538, 378
+     * of it after the calls */
     int16_t bob = (int16_t)rd16(BOB);
-    if (!bob) return;
+    if (!bob) { cpu_charge_insn(12 + 10 + 16); return; }
     uint32_t table = 0x04DB2C;
     uint16_t d0 = (uint16_t)bob;
+    uint32_t c = 12 + 8 + 4;                              /* move.w, beq.s, tst.w */
     if (bob < 0) {
         d0 = (uint16_t)-bob;
         table = 0x04DB3E;
-    }
-    if (d0 >= 0x40) d0 = 0x40;
+        c += 8 + 4 + 8 + 4 + 10;                          /* bpl.s, neg.w, lea, nop, bra.s */
+    } else c += 10 + 8 + 4;                               /* bpl.s, lea, nop */
+    c += 8;                                               /* cmpi.w */
+    if (d0 >= 0x40) { d0 = 0x40; c += 8 + 8; } else c += 10;
     uint16_t level = rom16(table + 2 * (d0 >> 3));
+    /* lsr.w, add.w, move.w (d8,a0,d0.w), move.w #, lea abs.l, jmp abs.l, move.w (a4)+, bsr.w */
+    cpu_charge_insn(c + 12 + 4 + 14 + 8 + 12 + 12 + 8 + 18);
     /* (loc_03B4C, in TintColours' routine) the list's colours from their copies, tinted */
     uint32_t list = TINT_LIST;
     uint16_t count = rom16(list), r, g, b;
     list += 2;
     TintLevels(level, &r, &g, &b);
+    c = 4;                                                /* move.w d7,d0 */
     do {
         uint16_t at = rom16(list);
         list += 2;
+        cpu_charge_insn(c + 8 + 12 + 18);                 /* movea.w (a4)+, move.w d16(a0), bsr.w */
         wr16(at, TintColour(rd16((uint16_t)(at + 0x80)), 0xE000, r, g, b));
+        c = 8 + (count ? 10 : 14);                        /* move.w d6,(a0), dbf */
     } while (count-- != 0);
+    cpu_charge_insn(c + 16);
 }
 
 /* $04DB50. Every 4 frames the head's picture the other of its two. */

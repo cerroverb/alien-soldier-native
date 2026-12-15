@@ -53,6 +53,7 @@ static void SpreadWords2(uint16_t from, uint16_t to, uint16_t blocks)
 /* $029E2E. The layout v_scrollLayout names (an index times 2). */
 void ScrollLayout(void)
 {
+    cpu_charge_insn(12 + 14 + 16 + 8);   /* by instruction (move.w abs.w, movea.w (d8,pc,Xn), adda.l #, jmp (a0)), the median was 50 */
     call68k(LAYOUT_BASE + (uint32_t)(int16_t)rom16(LAYOUTS + rd16(v_scrollLayout)));
 }
 
@@ -132,6 +133,7 @@ void ScrollLayout18(void)
  * $26BA6, state 0 is none). */
 void RasterEffect(void)
 {
+    cpu_charge_insn(12 + 14 + 16 + 8);   /* by instruction, as ScrollLayout, the median was 52 */
     call68k(0x026BA6 + (uint32_t)(int16_t)rom16(0x026B9C + rd16(0x807A)));
 }
 

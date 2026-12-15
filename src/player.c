@@ -163,19 +163,28 @@ void PlayerSparksOut(uint16_t obj)
  * (v_scriptStep cleared there). */
 void PlayerInput(uint16_t obj)
 {
+    /* charged by instruction (bsr.s 18, move.b d16 12, or.b d0,d16 16, subq.w #,abs.w 16, bpl.s,
+     * move.w #,abs.w 16, clr.w abs.w 16, rts 16), paid before the call, the fit was 18 on entry,
+     * 102 on leaving */
+    cpu_charge_insn(18);
     PlayerScript(obj);
     wr8((uint16_t)(obj + 0x69), rd8((uint16_t)(obj + 0x69)) | rd8((uint16_t)(obj + 0x6A)));
     wr16(v_scriptTimer, (uint16_t)(rd16(v_scriptTimer) - 1));
     if ((int16_t)rd16(v_scriptTimer) < 0) {
+        cpu_charge_insn(12 + 16 + 16 + 8 + 16 + 16 + 16);
         wr16(v_scriptTimer, 0xFFFF);
         wr16(v_scriptStep, 0);
-    }
+    } else cpu_charge_insn(12 + 16 + 16 + 10 + 16);
 }
 
 /* $019A10. The buttons cleared, the player's x in the map kept, then the input script's routine
  * (the table at $19A34 by v_inputScript). */
 void PlayerScript(uint16_t obj)
 {
+    /* charged by instruction (clr.b d16 16, move.w abs.w 12, add.w d16 12, move.w d0,abs.w 12,
+     * movea.w (d8,pc,Xn) 14, adda.l # 16, jmp (a0) 8), paid before the script's routine (a bare
+     * rts there charges its 16), the median was 120 */
+    cpu_charge_insn(16 + 16 + 12 + 12 + 12 + 12 + 14 + 16 + 8);
     wr8((uint16_t)(obj + 0x69), 0);
     wr8((uint16_t)(obj + 0x6A), 0);
     wr16(v_playerMapX, (uint16_t)(rd16(v_camX) + rd16((uint16_t)(obj + 0x10))));

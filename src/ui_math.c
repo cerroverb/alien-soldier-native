@@ -334,26 +334,40 @@ void TintPalette(uint16_t level)
  * ($FFE36C, $FFE3EC) kept as they were. */
 void FlashLine1(void)
 {
+    /* charged by instruction, paid before each call (bsr.s 18, move.w abs.w,abs.w 20), the fit
+     * was 146, all but 18 of it after the calls */
+    cpu_charge_insn(18);
     uint16_t which, level = FlashLevel(&which);
     wr16(0x8040, rd16((uint16_t)(v_palette + 0xEC)));
     wr16(0x8042, rd16((uint16_t)(v_palette + 0x6C)));
+    cpu_charge_insn(20 + 20 + 8 + 4 + 18);
     TintColours(level, 14, which, (uint16_t)(v_palette + 0x62));
     wr16((uint16_t)(v_palette + 0xEC), rd16(0x8040));
     wr16((uint16_t)(v_palette + 0x6C), rd16(0x8042));
+    cpu_charge_insn(20 + 20 + 16);
 }
 
 /* $003ADE. A flash on the colours a list names (a count less one, then their addresses). */
 void FlashList(uint32_t list)
 {
+    /* charged by instruction, paid before each call (bsr.s, bra.w, move.w (a4)+, bsr.w, a colour
+     * movea.w (a4)+ 8, move.w d16(a0) 12, bsr.w, move.w d6,(a0), dbf), the fit was 876, all but
+     * 18 of it after the calls */
+    cpu_charge_insn(18);
     uint16_t which, level = FlashLevel(&which);
     uint16_t count = bus_rd16(list), r, g, b;
     list += 2;
+    cpu_charge_insn(10 + 8 + 18);
     TintLevels(level, &r, &g, &b);
+    uint32_t c = 4;
     do {
         uint16_t at = bus_rd16(list);
         list += 2;
+        cpu_charge_insn(c + 8 + 12 + 18);
         wr16(at, TintColour(rd16((uint16_t)(at + 0x80)), which, r, g, b));
+        c = 8 + (count ? 10 : 14);
     } while (count-- != 0);
+    cpu_charge_insn(c + 16);
 }
 
 /* $003C0E. No flash, its timer and requests cleared. */
