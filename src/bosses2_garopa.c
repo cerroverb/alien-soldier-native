@@ -168,14 +168,24 @@ void GaropaPiece(uint16_t obj)
  * then the state. */
 void Garopa(uint16_t obj)
 {
-    if (w(obj, 4) && w(obj, 8)) {
-        if (!bit8(v_flashFlags, 2) && !bit8(v_flashFlags, 1) && !rd16(v_bossHealth)) {
+    if (!w(obj, 4)) cpu_charge_insn(12 + 10);
+    else if (!w(obj, 8)) cpu_charge_insn(12 + 12 + 12 + 10);
+    else {
+        uint32_t c = 12 + 12 + 12 + 8 + 16;
+        if (bit8(v_flashFlags, 2)) c += 10;
+        else if (c += 8 + 16, bit8(v_flashFlags, 1)) c += 10;
+        else if (c += 8 + 12, !rd16(v_bossHealth)) {
+            cpu_charge_insn(c + 10);
             GaropaDeathStart(obj);
             return;
         }
+        else c += 12;
+        cpu_charge_insn(c + 18);
         GaropaDying(obj);
+        cpu_charge_insn(20);
         FlashColoursDefault();
     }
+    cpu_charge_insn(12 + 14 + 16 + 8);   /* move.w, movea.w (d8,pc,Xn), adda.l, jmp (a0) */
     BossState(obj, STATES, 0x04F956);
 }
 
@@ -183,6 +193,7 @@ void Garopa(uint16_t obj)
  * random angle about $1A0, the cannon turned by 4 toward a random angle about $170. */
 static uint16_t aim_random(uint16_t obj)
 {
+    cpu_charge_insn(16 + (bit8(part(obj, SCRIPT_FLAGS), 2) ? 8 + 16 : 10) + 12 + 8 + 8 + 12 + 12 + 8 + 8 + 4 + 4 + 10);
     if (bit8(part(obj, SCRIPT_FLAGS), 2)) setw(obj, RECOIL, 0x1C);
     uint16_t a = (uint16_t)((rd8(v_random) & 0xE) + 0x1A0);
     d2_w(a);
@@ -194,6 +205,7 @@ static uint16_t aim_random(uint16_t obj)
 /* (loc_4FB82, in state 6) The attack cycle, a random time, $80 frames to the beam, state 8. */
 static void attack_start(uint16_t obj)
 {
+    cpu_charge_insn(12 + 8 + 8 + 12 + 16 + 16 + 16);
     setw(obj, TIMER, (uint16_t)((rd16(v_random) & 0x1C0) + 0x100));
     setw(obj, FIRE_WAIT, 0x80);
     setw(obj, 4, 8);
@@ -283,10 +295,15 @@ void GaropaState02(uint16_t obj)
  * phase, the random aim. */
 void GaropaState04(uint16_t obj)
 {
-    if (bit8(part(obj, WALK_FLAGS), 0) && bit8(part(obj, SCRIPT_FLAGS), 3)) {
+    if (!bit8(part(obj, WALK_FLAGS), 0)) cpu_charge_insn(16 + 10);
+    else if (!bit8(part(obj, SCRIPT_FLAGS), 3)) cpu_charge_insn(16 + 8 + 16 + 10);
+    else {
         next_state(obj);
+        cpu_charge_insn(16 + 8 + 16 + 8 + 16 + 4 + 20);
         MessageStart(0);
+        cpu_charge_insn(10);
     }
+    cpu_charge_insn(18);
     GaropaPhase(obj);
     aim_random(obj);
 }
@@ -296,10 +313,12 @@ void GaropaState04(uint16_t obj)
 void GaropaState06(uint16_t obj)
 {
     if (rd16(v_stageTimer)) {
+        cpu_charge_insn(12 + 10 + 18);
         GaropaPhase(obj);
         aim_random(obj);
         return;
     }
+    cpu_charge_insn(12 + 8 + 16 + 16 + 10);
     next_state(obj);
     wr8(v_flashFlags, 0);
     attack_start(obj);
@@ -308,6 +327,7 @@ void GaropaState06(uint16_t obj)
 /* (loc_4FC88, in state 8) The bite, state $14, the head facing right, the target x $12C. */
 static void bite_start(uint16_t obj)
 {
+    cpu_charge_insn(16 + 20 + 16);
     setw(obj, 4, 0x14);
     set8(part(obj, HEAD + 0xE), 3);
     setw(obj, TARGET_X, 0x12C);
@@ -323,61 +343,88 @@ static void bite_start(uint16_t obj)
  * $80 to $BF and $3F frames of smoke, while the wait is under $40, the beam's sparks. */
 void GaropaState08(uint16_t obj)
 {
-    if (rd16(v_bossHealth)) {
+    uint32_t c = 12;
+    if (!rd16(v_bossHealth)) c += 10;
+    else {
         addw(part(obj, TIMER), -1);
-        if ((int16_t)w(obj, TIMER) < 0 && (int16_t)w(obj, SHOTS_LEFT) < 0 && !w(obj, BEAM)) {
+        if (c += 8 + 16, !((int16_t)w(obj, TIMER) < 0)) c += 10;
+        else if (c += 8 + 12, !((int16_t)w(obj, SHOTS_LEFT) < 0)) c += 10;
+        else if (c += 8 + 12, w(obj, BEAM)) c += 10;
+        else {
             wr8(part(obj, BEAM_FLAGS), 0);
             setw(obj, BEAM, 0);
+            cpu_charge_insn(c + 8 + 16 + 16 + 10);
             bite_start(obj);
             return;
         }
     }
     addw(part(obj, TIMER2), -1);
+    c += 16;
     if ((int16_t)w(obj, TIMER2) < 0) {
         setw(obj, TIMER2, rd8(v_random) & 0x3F);
         setw(obj, TARGET_X, (uint16_t)((rd16(v_random) & 0x3F) + 0xC8));
-    }
+        c += 8 + 12 + 8 + 12 + 12 + 8 + 8 + 12;
+    } else c += 10;
+    cpu_charge_insn(c + 18);
     GaropaPhase(obj);
+    cpu_charge_insn(18);
     GaropaFacePlayer(obj);
     if (!rd16(v_bossHealth)) {
+        cpu_charge_insn(12 + 10);
         aim_random(obj);
         return;
     }
+    cpu_charge_insn(12 + 12 + 18);
     uint16_t aimed = GaropaAimPlayer(obj);
     setw(obj, HEAD_AIM, (uint16_t)((w(obj, CANNON + 0x56) + 0x100) & 0x1FE));
+    c = 12 + 8 + 8 + 12 + 12;
     if (!((int16_t)w(obj, FIRE_WAIT) < 0)) {
         addw(part(obj, FIRE_WAIT), -1);
+        c += 8 + 16;
         if ((int16_t)w(obj, FIRE_WAIT) < 0) {
             setw(obj, SHOTS_LEFT, 0x14);
+            cpu_charge_insn(c + 8 + 16 + 16);
             return;
         }
+        c += 10 + 16;
         if ((int16_t)w(obj, FIRE_WAIT) < 0x40) {
+            cpu_charge_insn(c + 10);
             GaropaBeamSparks(obj);
             return;
         }
-        if (w(obj, FIRE_WAIT) != 0x40) return;
+        c += 12;
+        if (w(obj, FIRE_WAIT) != 0x40) { cpu_charge_insn(c + 10 + 16); return; }
         setw(obj, TINT, 0x18);
         setw(obj, TINT_WHICH, 0x2000);
         wr8(part(obj, BEAM_FLAGS), 8);
+        cpu_charge_insn(c + 8 + 16 + 16 + 16 + 8 + 12);
         QueueSoundUnless2(0xED);
         return;
     }
+    c += 10 + 16;
     if (w(obj, SHOTS_LEFT) == 0x14) {
+        c += 8 + 4;
         if (!aimed) {
+            cpu_charge_insn(c + 10);
             GaropaBeamSparks(obj);
             return;
         }
         wr8(part(obj, BEAM_FLAGS), 0);
         setw(obj, BEAM, 0);
-    }
-    if (rd16(v_gameFrames) & 3) return;
+        c += 12 + 16 + 16;
+    } else c += 10;
+    c += 12 + 8;
+    if (rd16(v_gameFrames) & 3) { cpu_charge_insn(c + 10 + 16); return; }
     addw(part(obj, SHOTS_LEFT), -1);
+    c += 8 + 16;
     if (!((int16_t)w(obj, SHOTS_LEFT) < 0)) {
+        cpu_charge_insn(c + 10);
         GaropaFire(obj);
         return;
     }
     setw(obj, FIRE_WAIT, (uint16_t)((rd16(v_random) & 0x3F) + 0x80));
     setw(obj, SMOKE, 0x3F);
+    cpu_charge_insn(c + 12 + 12 + 8 + 8 + 12 + 16 + 16);
 }
 
 /* $04FC9A. State $14, the phase, the cannon turned by 8 to $140, there, $20 frames. */
@@ -1212,14 +1259,21 @@ void GaropaFire(uint16_t obj)
     wr16(v_shakeLevelA, 1);
     wr16(v_shakeLevelB, 1);
     uint16_t a0, type;
-    if (!FreeSlot28Down(&a0, &type)) return;
+    cpu_charge_insn(16 + 16 + 20);
+    if (!FreeSlot28Down(&a0, &type)) { cpu_charge_insn(10 + 16); return; }
+    cpu_charge_insn(12 + 12 + 20);
     SpawnEffect(a0, 0x02ADC8);
     wr8((uint16_t)(a0 + 0x20), 4);
     wr16((uint16_t)(a0 + 2), 0x8040);
     uint16_t a3 = a0;
     setw(obj, RECOIL, 0x1C);
-    if (!FreeSlot28Down(&a0, &type)) return;
+    cpu_charge_insn(16 + 16 + 4 + 16 + 20);
+    if (!FreeSlot28Down(&a0, &type)) { cpu_charge_insn(10 + 16); return; }
+    cpu_charge_insn(12 + 8 + 20);
     QueueSoundUnless2(0x36);
+    /* the stores 100, the sines 56, muls.w #$80 twice 46 each, the position 64, the jitter 56,
+     * the rest 108, the picture (loc_2B6B2, jumped to) 76 */
+    cpu_charge_insn(100 + 56 + 2 * 46 + 64 + 56 + 108 + 76);
     wr16(a0, 0x408);
     wr16((uint16_t)(a0 + 2), 0xCC00);
     wr8((uint16_t)(a0 + 0x21), 0x42);
@@ -1247,15 +1301,19 @@ void GaropaFire(uint16_t obj)
  * frame. */
 void GaropaBeamSparks(uint16_t obj)
 {
-    if (bit8(v_gameFrames + 1, 0)) return;
+    if (bit8(v_gameFrames + 1, 0)) { cpu_charge_insn(16 + 10 + 16); return; }
     uint16_t a0, type;
-    if (!FreeSlot28Down(&a0, &type)) return;
+    cpu_charge_insn(16 + 12 + 20);
+    if (!FreeSlot28Down(&a0, &type)) { cpu_charge_insn(10 + 16); return; }
+    cpu_charge_insn(12 + 12 + 20);
     SpawnEffect(a0, 0x02AF48);
     wr8((uint16_t)(a0 + 0x20), 4);
     wr16((uint16_t)(a0 + 2), 0x8C40);
     uint16_t d3, d4;
     uint32_t d5, d6;
+    cpu_charge_insn(16 + 16 + 18);
     GaropaMuzzle(obj, &d3, &d4, &d5, &d6);
+    cpu_charge_insn(12 + 8 + 28 + 8 + 8 + 40 + 8 + 8 + 24 + 12 + 24 + 32 + 16);
     uint16_t r = rd16(v_random) & 0x1FE;
     int32_t s1 = sine((int16_t)(r - 0x80)), s2 = sine((int16_t)r);
     uint32_t t = (uint32_t)(s2 << 6);

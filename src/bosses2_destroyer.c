@@ -62,20 +62,37 @@ static void jump_plain(uint32_t table, uint16_t i)
  * placed on the lines (while bit 3 of +$4C is set), the x from line $E6E0's, then the state. */
 void Destroyer(uint16_t obj)
 {
-    if (w(obj, 4)) {
+    if (!w(obj, 4)) cpu_charge_insn(12 + 10 + 44);
+    else {
+        cpu_charge_insn(12 + 12 + 18);
         DestroyerScrollTop();
+        uint32_t c = 16;
+        if (bit8((uint16_t)(obj + 0x4C), 1)) c += 10;
+        else if (c += 8 + 12 + 8, rd16(v_gameFrames) & 7) c += 10;
+        else if (c += 8 + 12, !w(obj, 0x50)) c += 10;
+        else c += 8 + 16;
         if (!bit8((uint16_t)(obj + 0x4C), 1) && !(rd16(v_gameFrames) & 7)) {
             uint16_t d = w(obj, 0x50);
             if (d) addw(v_bossCounter, (int16_t)-d);
         }
+        c += 16;
+        if (bit8(v_flashFlags, 2)) c += 10;
+        else if (c += 8 + 16, bit8(v_flashFlags, 1)) c += 10;
+        else if (c += 8 + 12, rd16(v_bossHealth)) c += 10;
+        else c += 8 + 16 + 20 + 16 + 20;
         if (!bit8(v_flashFlags, 2) && !bit8(v_flashFlags, 1) && !rd16(v_bossHealth)) {
             wr8(v_flashFlags, 2);
             set8((uint16_t)(obj + 0x4C), 0);
             setw(obj, 4, 0x2A);
             set8(v_timerStop, 0);
         }
+        cpu_charge_insn(c + 20);
         FlashColoursDefault();
+        cpu_charge_insn(18);
         DestroyerPalette();
+        /* the rows on the lines, the setup 76, 183 lines 36 each with dbf, else 26, then the x 72
+         * and the state's jump 44 */
+        cpu_charge_insn(bit8((uint16_t)(obj + 0x4C), 3) ? 76 + 183 * 36 + 182 * 10 + 14 + 72 + 44 : 16 + 10 + 72 + 44);
         /* d1 for the states, the last row's x when the rows are placed, otherwise FlashColours'
          * (not kept, bit 3 is only cleared in state $32, after the states that read d1) */
         if (bit8((uint16_t)(obj + 0x4C), 3)) {

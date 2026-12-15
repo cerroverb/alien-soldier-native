@@ -53,6 +53,7 @@ static void next_step(void) { wr16(v_stageStep, (uint16_t)(rd16(v_stageStep) + 2
  * apart) its high word. */
 void SpaceScroll(void)
 {
+    cpu_charge_insn(70 + 26 * 191 + 30 + 16);   /* by instruction (the 68000's times) */
     uint32_t d0 = rd32(SCROLL_PHASE) + rd32(SCROLL_X);
     wr32(SCROLL_PHASE, d0);
     uint16_t w = (uint16_t)(d0 >> 16);
@@ -81,6 +82,9 @@ void FloorScroll(void)
         wr16(a0, w2); a0 += 2;
         wr16(a0, w3); a0 += 2;
     }
+    /* charged by instruction (the 68000's times), 412, the halving's 10 or 40, 3,604, the camera's
+     * 10 or 18, 32 */
+    cpu_charge_insn(412 + (bit8(0xA001, 0) ? 40 : 10) + 3604 + (bit8(0xA001, 0) ? 10 : 18) + 32);
     uint16_t i = (uint16_t)((rd16(SPRITE_Y + 2) & 3) << 1);
     a0 = (uint16_t)(FLOOR_TABLE + i);
     uint16_t d0w = rd16(a0), d1 = rd16((uint16_t)(a0 + 2)), d2 = rd16((uint16_t)(a0 + 4)), d3 = rd16((uint16_t)(a0 + 6));
@@ -107,6 +111,9 @@ void FloorScroll(void)
  * at least -$0.7F80, the sideways one likewise to -$0.8000, then the floor's words. */
 void FloorEase(void)
 {
+    /* charged by instruction (the 68000's times), 54 or 84 each speed, it runs on into FloorScroll */
+    cpu_charge_insn(((int16_t)rd16(FLOOR_SPEED_Y) < 0 && (int32_t)(rd32(FLOOR_SPEED_Y) - 0xFFFF8080u) >= 0 ? 84 : 54)
+                    + ((int16_t)rd16(FLOOR_SPEED_X) < 0 && (int32_t)(rd32(FLOOR_SPEED_X) - 0xFFFF8000u) >= 0 ? 84 : 54));
     if ((int16_t)rd16(FLOOR_SPEED_Y) >= 0 || (int32_t)(rd32(FLOOR_SPEED_Y) - 0xFFFF8080u) >= 0)
         wr32(FLOOR_SPEED_Y, rd32(FLOOR_SPEED_Y) - 0x40);
     if ((int16_t)rd16(FLOOR_SPEED_X) >= 0 || (int32_t)(rd32(FLOOR_SPEED_X) - 0xFFFF8000u) >= 0)
@@ -129,9 +136,11 @@ void DriftY(void)
 }
 
 /* ($00FB24, inside FlowD04's routine) The drift, then plane A's row at (0, y - $F8). */
-static void drift_row(void)
+static void drift_row(uint32_t c)
 {
+    cpu_charge_insn(c + 18);                     /* the caller's, bsr.s */
     DriftY();
+    cpu_charge_insn(4 + 12 + 8 + 12 + 10);
     DrawRow(0, (uint16_t)(rd16(v_camY) - 0xF8), PLANE_A);
 }
 
@@ -141,16 +150,21 @@ static void drift_row(void)
 void FlowD02(uint16_t obj)
 {
     (void)obj;
+    /* charged by instruction (the 68000's times), paid before each call */
+    cpu_charge_insn(18);
     SpaceScroll();
+    cpu_charge_insn(18);
     FloorEase();
     wr32(SCROLL_X, rd32(SCROLL_X) - 0x100);
     wr32(DRIFT_Y, rd32(DRIFT_Y) - 0x80);
     if ((int16_t)(rd16(DRIFT_Y) - 0xFFFC) >= 0) {
+        cpu_charge_insn(32 + 32 + 16 + 10);
         DriftY();
         return;
     }
     next_step();
     wr8(STAGE_SIGNAL, 0);
+    cpu_charge_insn(32 + 32 + 16 + 12 + 16 + 16 + 16);
 }
 
 /* $00F19A. Step 0, the next step, the signal $80, the drift's sum and band cleared, the scroll
@@ -181,16 +195,19 @@ void FlowD00(uint16_t obj)
 void FlowD04(uint16_t obj)
 {
     (void)obj;
+    cpu_charge_insn(18);
     SpaceScroll();
+    cpu_charge_insn(18);
     FloorEase();
     if (!rd8(DRIFT_CROSSED)) {
+        cpu_charge_insn(12 + 10);
         DriftY();
         return;
     }
     next_step();
     wr8(STAGE_SIGNAL, 0x40);
     wr16(v_camY, (uint16_t)((rd16(v_camY) & 0xFF) + 0xF700));
-    drift_row();
+    drift_row(12 + 12 + 16 + 16 + 20 + 20 + 10);
 }
 
 /* $00F242. Step 6, the scroll and the floor's words, the drift and the row until the camera's
@@ -198,15 +215,18 @@ void FlowD04(uint16_t obj)
 void FlowD06(uint16_t obj)
 {
     (void)obj;
+    cpu_charge_insn(18);
     SpaceScroll();
+    cpu_charge_insn(18);
     FloorEase();
     if ((int16_t)(rd16(v_camY) - 0xF600) >= 0) {
-        drift_row();
+        drift_row(16 + 10);
         return;
     }
     wr16(v_shotPriority, 0x8000);
     wr8(STAGE_SIGNAL, 0x80);
     wr16(FLOW_TIMER, 0x80);
+    cpu_charge_insn(16 + 12 + 16 + 16 + 16 + 12);
     BossApproach();
 }
 
@@ -431,13 +451,20 @@ void FlowD0C(uint16_t obj)
 {
     (void)obj;
     wr32(FLOOR_DEPTH, 0x02000000u);
+    /* charged by instruction (the 68000's times), paid before each call */
+    cpu_charge_insn(24 + 18);
     FloorTintDown();
+    cpu_charge_insn(18);
     FloorScroll();
+    cpu_charge_insn(18);
     FloorNearRows();
     if ((int16_t)rd16(v_rowCount) >= 0) {
+        cpu_charge_insn(12 + 8 + 20);
         DrawNextRow();
+        cpu_charge_insn(10 + 16);
         return;
     }
+    cpu_charge_insn(12 + 10 + 16 + 16 + 16 + 16 + 16);
     next_step();
     wr8(STAGE_SIGNAL, 0);
     wr16(0x820C, 0);
@@ -452,21 +479,30 @@ void FlowD0C(uint16_t obj)
 void FlowD0E(uint16_t obj)
 {
     (void)obj;
+    /* charged by instruction (the 68000's times), paid before each call */
+    cpu_charge_insn(18);
     FloorTintDown();
+    cpu_charge_insn(18);
     FloorScroll();
+    cpu_charge_insn(18);
     FloorNearRows();
     wr16(FLOOR_TOP, (uint16_t)(rd16(FLOOR_DEPTH) + 0x60));
+    uint32_t c = 12 + 8 + 12 + 12;
     if (!rd8(STAGE_SIGNAL)) {
         int easing = 0;
+        c += 8 + 4 + 4 + 24 + 24;   /* bne.s, moveq, tst.w d7, the cmpi.l's */
         if (rd32(FLOOR_SPEED_X) != 0xFFFF8000u) {
             wr32(FLOOR_SPEED_X, rd32(FLOOR_SPEED_X) - 0x80);
             easing++;
-        }
+            c += 8 + 32 + 4;
+        } else c += 10;
         if (rd32(FLOOR_SPEED_Y) != 0xFFFF8000u) {
             wr32(FLOOR_SPEED_Y, rd32(FLOOR_SPEED_Y) - 0x80);
             easing++;
-        }
-        if (easing) return;
+            c += 8 + 32 + 4;
+        } else c += 10;
+        if (easing) { cpu_charge_insn(c + 10 + 16); return; }
+        c += 8 + 16 + 16 + 16 + 16 + 24 + 16;
         wr8(STAGE_SIGNAL, 1);
         wr16(v_stageTimer, 0x50);
         wr16(v_stage, 0x2A);
@@ -474,8 +510,11 @@ void FlowD0E(uint16_t obj)
         wr32(FLOOR_DEPTH, 0x02000000u);
         wr16(PLATFORM_A, 0x3C8);
     }
+    else c += 10;
     wr32(FLOOR_SPEED_Y, rd32(FLOOR_SPEED_Y) + 0x10);
-    if (rd16(FLOOR_DEPTH)) return;
+    c += 32 + 12;
+    if (rd16(FLOOR_DEPTH)) { cpu_charge_insn(c + 10 + 16); return; }
+    cpu_charge_insn(c + 8 + 16 + 24 + 16 + 16);
     next_step();
     wr32(FLOOR_SPEED_Y, 0);
     wr16(v_camY, 0xE0);
@@ -486,9 +525,12 @@ void FlowD0E(uint16_t obj)
 void FlowD10(uint16_t obj)
 {
     (void)obj;
+    cpu_charge_insn(18);
     FloorScroll();
+    cpu_charge_insn(18);
     FloorNearRows();
-    if ((int16_t)(rd16(FLOOR_SHIFT) - 0xFF80) >= 0) return;
+    if ((int16_t)(rd16(FLOOR_SHIFT) - 0xFF80) >= 0) { cpu_charge_insn(16 + 10 + 16); return; }
+    cpu_charge_insn(16 + 8 + 16 + 48 + 16);
     next_step();
     wr16(v_hintEffect, 0);
     wr16(v_hintState, 0);

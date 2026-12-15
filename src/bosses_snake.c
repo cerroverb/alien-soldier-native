@@ -28,13 +28,22 @@
  * cycle. Then the state's routine (the table at $40844). */
 void Snake(uint16_t obj)
 {
+    /* charged by instruction (the 68000's times), paid before each call */
     if (rd16(obj + 4)) {
         wr16(obj + 0x4E, (uint16_t)(rd16(obj + 0x10) + rd16(v_camX)));
+        uint32_t c = 12 + 12 + 12 + 12 + 12 + 16;
+        if (bit8(obj + 0x4C, 1)) c += 10;
+        else if (c += 8 + 16, bit8(v_flashFlags, 1)) c += 10;
+        else if (c += 8 + 12, rd16(v_bossHealth)) c += 10;
+        else c += 8 + 16 + 16;
         if (!bit8(obj + 0x4C, 1) && !bit8(v_flashFlags, 1) && !rd16(v_bossHealth)) {
             wr8(v_flashFlags, 2);
             wr16(obj + 4, 0xA);
         }
+        cpu_charge_insn(c + 20);
         FlashColoursDefault();
+        c = 56 + 44 + 18 + (uint32_t)SNAKE_PARTS * (16 + 38 * ((uint32_t)rd16(SNAKE_SPACING) - 1) + 42 + 10) + 4
+            + (uint32_t)SNAKE_PARTS * 82 + 4;
         uint32_t place = (uint32_t)(uint16_t)(rd16(obj + 0x10) + rd16(v_camX)) << 16 | rd16(obj + 0x14);
         uint16_t at = SNAKE_TRAIL;
         for (int part = 0; part < SNAKE_PARTS; part++) {
@@ -55,7 +64,11 @@ void Snake(uint16_t obj)
             wr16(p + 0x14, rd16(from + 2));
             p += 0x60;
         }
+        cpu_charge_insn(c);
         SnakeMapping(obj);
+        cpu_charge_insn(44);
+    } else {
+        cpu_charge_insn(12 + 10 + 44);
     }
     BossStateRel(obj, SNAKE_STATES);
 }

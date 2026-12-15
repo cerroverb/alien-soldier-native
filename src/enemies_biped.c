@@ -1005,41 +1005,60 @@ void BipedPose(uint16_t obj, uint32_t seq)
     static const uint16_t l4a[] = { 0x7D6, 0x836, 0x896, 0 }, l4b[] = { 0x8F6, 0x956, 0 }, l4c[] = { 0x9B6, 0 };
     wr16(O(obj, POSE_NEW), 0);
     int step_angles = 1;
+    /* charged by instruction (the 68000's times), paid before each call */
+    uint32_t c = 16 + 12;
     if ((int16_t)rd16(O(obj, 0xC)) < 0) {
+        c += 8;
         for (;;) {
             uint16_t d0 = rd16(O(obj, 0x58));
-            if ((int16_t)d0 < 0) { step_angles = 0; break; }
+            c += 12;
+            if ((int16_t)d0 < 0) { step_angles = 0; c += 10; break; }
+            c += 12 + 18;
             if (rom8(seq + d0) == 0x80) {
+                cpu_charge_insn(c + 8 + 14 + 20);
                 QueueSoundUnless2(rom8(seq + d0 + 1));
                 wr16(O(obj, 0x58), (uint16_t)(rd16(O(obj, 0x58)) + 2));
                 d0 = rd16(O(obj, 0x58));
-            }
+                c = 16 + 12;
+            } else c += 10;
             uint16_t d3 = rom16(seq + d0);
+            c += 14 + 8;
             if (d3 == 0xFFFE) {
                 wr16(O(obj, 0x58), d3);
+                cpu_charge_insn(c + 8 + 12 + 16);
                 return;
             }
+            c += 10 + 8;
             if (d3 == 0xFFFF) {
                 wr16(O(obj, 0x58), 0);
                 wr16(O(obj, POSE_COUNT), 0);
+                c += 8 + 16 + 16 + 10;
                 continue;
             }
             wr16(v_scratch, d3);
             d3 &= 0xFF;
             uint32_t a0 = POSES + (uint32_t)(int32_t)(int16_t)rom16(seq + d0 + 2);
+            cpu_charge_insn(c + 10 + 12 + 8 + 14 + 4 + 16 + 4 + 18);
             BipedTween(obj, a0, d3);
             wr16(O(obj, 0xC), rd8(v_scratch));
             wr16(O(obj, 0x58), (uint16_t)(rd16(O(obj, 0x58)) + 4));
             wr16(O(obj, POSE_COUNT), (uint16_t)(rd16(O(obj, POSE_COUNT)) + 1));
             wr16(O(obj, POSE_NEW), (uint16_t)(rd16(O(obj, POSE_NEW)) + 1));
-            if ((int16_t)rd16(O(obj, 0xC)) < 0) step_angles = 0;
+            c = 4 + 12 + 12 + 48 + 12;
+            if ((int16_t)rd16(O(obj, 0xC)) < 0) { step_angles = 0; c += 10; }
+            else c += 8;
             break;
         }
-    }
+    } else c += 10;
     if (step_angles) {
         wr16(O(obj, 0xC), (uint16_t)(rd16(O(obj, 0xC)) - 1));
+        cpu_charge_insn(c + 16 + 8 + 4 + 20);
         AnglesStep(ANGLES, 14);
+        c = 0;
     }
+    /* the angles (loc_381AC), 16, the first three 32, 40, 36, the movea.w's 32, tst.w and beq.s
+     * or the exg's, the legs 140, 140, 152, 152, rts */
+    cpu_charge_insn(c + 16 + 32 + 40 + 36 + 32 + 12 + (rd16(O(obj, 6)) ? 8 + 12 : 10) + 140 + 140 + 152 + 152 + 16);
     uint16_t d0 = (uint16_t)(rd8(ANGLES) << 1) & 0x1FE;
     wr16(O(obj, 0xB6), d0);
     uint16_t d1 = (uint16_t)((uint16_t)(rd8(ANGLES + 4) << 1) + d0) & 0x1FE;

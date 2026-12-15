@@ -618,6 +618,9 @@ void JokerPlace(uint16_t obj)
         uint16_t t = a0; a0 = a1; a1 = t;
         t = a2; a2 = a3; a3 = t;
     }
+    /* the movea.w's 32, tst.w 12, beq.s or the exg's, the positions 24, the feet 64, the knees'
+     * height 36 and the knees 56, moveq and jsr 24 */
+    cpu_charge_insn(32 + 12 + (rd16(O(obj, 0x54)) ? 8 + 12 : 10) + 24 + 64 + 36 + 56 + 24);
     wr16(O(a0, 0x40), 0xFFE4);
     wr16(O(a0, 0x44), 0x10);
     wr16(O(a1, 0x40), 0x1C);
@@ -628,10 +631,15 @@ void JokerPlace(uint16_t obj)
     wr16(O(a3, 0x40), 0x1D);
     wr16(O(a3, 0x44), d5);
     MetaUpdate(obj, 21);
+    uint32_t c;
+    if ((int16_t)(rd16(O(obj, 0x10)) - 0x60) < 0) c = 16 + 10 + 16 + 10;
+    else if ((int16_t)(rd16(O(obj, 0x10)) - 0x1E0) >= 0) c = 16 + 8 + 16 + 8 + 16 + 10;
+    else c = 16 + 8 + 16 + 10 + 8 + 12 + 12;
     if ((int16_t)(rd16(O(obj, 0x10)) - 0x60) < 0 || (int16_t)(rd16(O(obj, 0x10)) - 0x1E0) >= 0)
         wr16(v_camBX, 0xFE72);
     else
         wr16(v_camBX, (uint16_t)(0xC0 - rd16(O(obj, 0x10))));
+    c += 8 + 8 + 8 + 96 * 12 + 95 * 10 + 14;   /* the raster's 96 words */
     uint16_t d0 = 0x80;
     a0 = RASTER;
     for (int i = 0; i < 0x60; i++) {
@@ -641,6 +649,11 @@ void JokerPlace(uint16_t obj)
     }
     uint32_t step = 0;
     uint16_t over = (uint16_t)(rd16(O(obj, 0x1DC)) - 0x40);
+    c += 4 + 12 + 8;
+    if (!over) c += 10;
+    else c += 8 + 4 + 24 + divs_cycles((int32_t)(int16_t)over << 8, (int16_t)rd16(O(obj, 0x1DC)), 8) + 4 + 8 + 24 + 10;
+    /* the fan's setup 80, its 31 lines 48 each with dbf, the ground's tiles 232 */
+    c += 80 + 31 * 48 + 30 * 10 + 14 + 232;
     if (over) {
         step = (uint32_t)((int32_t)(int16_t)over << 8);
         step = divs_l(step, (int16_t)rd16(O(obj, 0x1DC)));
@@ -678,17 +691,25 @@ void JokerPlace(uint16_t obj)
     d4 = (uint16_t)(d4 + 0x800);
     wr16(O(a1, 4), (uint16_t)d4);
     wr16(O(a1, 6), (uint16_t)d3);
+    c += 12 + 8 + ((rd16(v_gameFrames) & 0xF) ? 10 : 8 + 20);
     if (!(rd16(v_gameFrames) & 0xF)) wr16(O(obj, 0x29E), rd16(O(obj, 0x29E)) ^ 1);
     d0 = rd16(O(obj, 0x29C));
-    if (!bit8(v_gameFrames + 1, 0)) {
+    c += 12 + 16;
+    if (bit8(v_gameFrames + 1, 0)) c += 10;
+    else {
+        c += 8 + 12;
         if (!rd16(O(obj, 0x29E))) {
             d0 = (uint16_t)(d0 - 4);
+            c += 12 + 4 + ((int16_t)d0 < 0 ? 8 + 4 + 10 : 10);
             if ((int16_t)d0 < 0) d0 = 0;
         } else {
             d0 = (uint16_t)(d0 + 4);
+            c += 10 + 4 + 8 + ((int16_t)(d0 - 0x10) >= 0 ? 8 + 4 : 10);
             if ((int16_t)(d0 - 0x10) >= 0) d0 = 12;
         }
     }
+    /* the edge's tiles 200, the two DMA entries pushed (the 68k's own, inline) 208 */
+    cpu_charge_insn(c + 200 + 208);
     wr16(O(obj, 0x29C), d0);
     d1 = rom16(EDGE_TILES + d0);
     d2 = rom16(EDGE_TILES + d0 + 2);

@@ -292,3 +292,30 @@
 00D2B6 0    FlowA6A          in the C by instruction, paid before each call (the fit was 398, all but 110 of it after the calls)
 00D286 0    FlowA68          as FlowA6A (the fit was 524)
 00D140 0    FlowA64          in the C by instruction, paid before each call, its last loop by the sky's count (the fit was 1484)
+001782 0    HintPlanes       in the C by instruction, each port write's instruction before it, the first frame's RunCommands from it (the fit was 422)
+04079E 0    Snake            in the C by instruction, paid before each call, the trail by its spacing (the fit was 6488, all but 152 of it after the calls)
+0332D0 0    Asteroid         in the C by instruction (152 or 170 drifting, 94 to 290 flying, the fit was 244)
+00FB72 0    SpaceScroll      in the C by instruction (5,082, the fit was 5,160)
+00FBA8 0    FloorEase        in the C by instruction (108 to 168, the fit was 110), running on into FloorScroll
+00FBD8 0    FloorScroll      in the C by instruction (4,066 to 4,104, the fit was 4,160)
+00F1EC 0    FlowD02          in the C by instruction, paid before each call (the fit was 128, all but 18 of it after the calls)
+00F218 0    FlowD04          as FlowD02, with the drift's row (loc_FB24) in it
+00F242 0    FlowD06          as FlowD04
+043FEA 0    ViblackColumns   in the C by instruction, the copy by the columns on the screen (the fit was 1840)
+043FE4 0    ViblackScene     in the C by instruction, the lift's place (loc_440D0) in it (the fit was 174, all but 18 of it after the call)
+04398C 0    Viblack          in the C by instruction, paid before each call (the fit was 240, all but 72 of it after the state's routine)
+018A66 0    Spark            in the C by instruction (288 or 318 in the box, the fit was 322)
+04F8F0 0    Garopa           in the C by instruction, paid before each call (the fit was 206, 70 of it after the calls)
+04FB1C 0    GaropaState04    as Garopa, the random aim (loc_4FB50) with it
+04FB3A 0    GaropaState06    as Garopa
+04FBA2 0    GaropaState08    as Garopa, the shot (loc_50A14) and the beam's sparks (loc_50B7E) with it (the fit was 310)
+03BA1A 0    JokerPlace       in the C by instruction, paid before MetaUpdate (the fit was 5742, all but 262 of it after the call)
+04A84E 0    Destroyer        in the C by instruction, paid before each call (the fit was 8954, all but 42 of it after the calls, the rows on the lines)
+04BEF0 0    BugmaxWalk       in the C by instruction, paid before each call, the phases' end (loc_4C392) with it (the fit was 2786, all but 136 of it after the calls)
+00F31C 0    FlowD0C          as FlowD02 (the fit was 146, all but 42 of it after the calls)
+00F350 0    FlowD0E          as FlowD02 (the fit was 180, all but 18 of it after the calls)
+00F3E0 0    FlowD10          as FlowD02
+03A9F2 0    BarbarPlace      in the C by instruction, paid before each call (the fit was 1382, all but 18 of it after the calls)
+052A80 0    ZLeoScript       in the C by instruction, paid before each call, as GaropaScript (the fit was 1066, all but 88 of it after the calls)
+00E830 0    FlowC72          in the C by instruction, paid before the call, the bands (loc_EC06) with it (the fit was 774, all but 40 of it after the call)
+03811A 0    BipedPose        in the C by instruction, paid before each call (the fit was 888, all but 88 of it after the calls)
