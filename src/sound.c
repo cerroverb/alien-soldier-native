@@ -237,10 +237,12 @@ void SoundYm(uint8_t reg, uint8_t value) { SoundYm1(reg, value); }
 /* $0835A4. A register of the track's channel, in the part it belongs to. */
 void SoundYmChannel(uint16_t t, uint8_t reg, uint8_t value)
 {
+    /* by instruction (move.b d16(a5) 12, bclr #2,d2 12, bne.s, add.b 4, falls into SoundYm1, or
+     * the add.b at $83616 before SoundYm2) */
     uint8_t ch = channel(t);
     d2_b(ch & ~4);
-    if (ch & 4) SoundYm2((uint8_t)(reg + (ch & ~4)), value);
-    else SoundYm1((uint8_t)(reg + ch), value);
+    if (ch & 4) { cpu_charge_insn(12 + 12 + 10 + 4); SoundYm2((uint8_t)(reg + (ch & ~4)), value); }
+    else { cpu_charge_insn(12 + 12 + 8 + 4); SoundYm1((uint8_t)(reg + ch), value); }
 }
 
 /* $083596. The same, unless an effect has the channel. */
@@ -434,27 +436,36 @@ void UpdateSound(void)
  * free), 0 when the four are taken. */
 int QueueSound(uint8_t id)
 {
+    /* by instruction, a taken slot tst.b and cmp.b abs.w 12 each, bpl.w 12, bne.w 10 (46), a
+     * free one tst.b 12, bpl.w 10, move.b 12, rts 16 (50), the same sound 76, none clr.b 4 and
+     * rts 16 */
     for (int i = 0; i < 4; i++) {
         uint8_t slot = rd8((uint16_t)(v_soundQueue + i));
         if (!(slot & 0x80) || slot == id) {
+            cpu_charge_insn(46 * i + (slot & 0x80 ? 76 : 50));
             wr8((uint16_t)(v_soundQueue + i), id);
             return id != 0;
         }
     }
+    cpu_charge_insn(46 * 4 + 4 + 16);
     return 0;
 }
 
 /* $0034DA. QueueSound, unless bit 1 of $FFFF39 is set (then Z clear, as btst left it). */
 int QueueSoundUnless1(uint8_t id)
 {
-    if (rd8(0xFF39) & 0x02) return 1;
+    /* by instruction (btst #,abs.w 16, beq.s 10 into QueueSound, or 8 and rts 16) */
+    if (rd8(0xFF39) & 0x02) { cpu_charge_insn(16 + 8 + 16); return 1; }
+    cpu_charge_insn(16 + 10);
     return QueueSound(id);
 }
 
 /* $0034E4. QueueSound, unless bit 2 of $FFFF39 is set. */
 int QueueSoundUnless2(uint8_t id)
 {
-    if (rd8(0xFF39) & 0x04) return 1;
+    /* by instruction, as QueueSoundUnless1 */
+    if (rd8(0xFF39) & 0x04) { cpu_charge_insn(16 + 8 + 16); return 1; }
+    cpu_charge_insn(16 + 10);
     return QueueSound(id);
 }
 
@@ -601,21 +612,23 @@ void SoundFadeOut(void)
     uint32_t c = 4 + 12 + 8 + 12 + 10 + 16 + 12 + 16 + 8 + 4;
     uint16_t t = T_FM1;
     for (int i = 0; i < 6; i++, t += TRACK_SIZE) {
-        c += 8 + 12 + (i < 5 ? 10 : 14);                  /* tst.b, adda.w, dbf */
-        if (!playing(t)) { c += 10; continue; }
+        uint32_t next = 12 + (i < 5 ? 10 : 14);           /* adda.w, dbf (after the call) */
+        c += 8;                                           /* tst.b */
+        if (!playing(t)) { c += 10 + next; continue; }
         tr8w(t, TR_VOLUME, (uint8_t)(tr8(t, TR_VOLUME) + 1));
         c += 8 + 16;
-        if (tr8(t, TR_VOLUME) & 0x80) { c += 8 + 16 + 10; clr8(t, TB_PLAYING); }
-        else { cpu_charge_insn(c + 10 + 18); c = 0; SoundFmVolume(t); }
+        if (tr8(t, TR_VOLUME) & 0x80) { c += 8 + 16 + 10 + next; clr8(t, TB_PLAYING); }
+        else { cpu_charge_insn(c + 10 + 18); c = next; SoundFmVolume(t); }
     }
     c += 4;
     for (int i = 0; i < 3; i++, t += TRACK_SIZE) {
-        c += 8 + 12 + (i < 2 ? 10 : 14);
-        if (!playing(t)) { c += 10; continue; }
+        uint32_t next = 12 + (i < 2 ? 10 : 14);
+        c += 8;
+        if (!playing(t)) { c += 10 + next; continue; }
         tr8w(t, TR_VOLUME, (uint8_t)(tr8(t, TR_VOLUME) + 1));
         c += 8 + 16 + 16;
-        if (tr8(t, TR_VOLUME) >= 0x10) { c += 8 + 16 + 10; clr8(t, TB_PLAYING); }
-        else { cpu_charge_insn(c + 10 + 12 + 18); c = 0; SoundPsgSetVolume(t, tr8(t, TR_VOLUME)); }
+        if (tr8(t, TR_VOLUME) >= 0x10) { c += 8 + 16 + 10 + next; clr8(t, TB_PLAYING); }
+        else { cpu_charge_insn(c + 10 + 12 + 18); c = next; SoundPsgSetVolume(t, tr8(t, TR_VOLUME)); }
     }
     cpu_charge_insn(c + 16);
 }
@@ -714,34 +727,52 @@ void SoundDuck(void)
  * slots after it holding another such left for later. */
 void SoundTakeRequests(void)
 {
+    /* by instruction, lea 8 twice, move.b abs.w 12, moveq 4, a slot move.b -(a1) 10, move.b 4,
+     * clr.b (a1) 12, subq.b 4, bcs.s, a sound andi.w 8, move.b (d8,a0,d0.w) 14, cmpi.b 8,
+     * beq.w, the priorities' moves and ands 28, bcs.s, move.b 4 and move.b abs.w 12, dbf 10,
+     * the last 14, tst.b 4, bmi.s, move.b abs.w 12, rts 16 */
+    uint32_t c = 8 + 8 + 12 + 4;
     uint8_t best = rd8(v_sndPriority);
     uint16_t slot = (uint16_t)(v_soundQueue + 4);
     for (int i = 3; i >= 0; i--) {
         slot--;
         uint8_t id = rd8(slot);
         wr8(slot, 0);
-        if (!id) continue;
+        c += 10 + 4 + 12 + 4 + (i ? 10 : 14);
+        if (!id) { c += 10; continue; }
+        c += 8 + 8 + 14 + 8;
         uint8_t prio = rom8(PRIORITIES + (uint8_t)(id - 1));
         d2_b(prio);
         if (prio == 0xFF) {
+            c += 10 + 12 + 10;                   /* beq.w, move.b, bra.s (to the same dbf) */
             wr8(v_sndRequest, id);
             while (i-- > 0) {
                 slot--;
                 uint8_t other = rd8(slot);
+                c += 10 + 4 + (i ? 10 : 14);
                 if (other) {
                     uint8_t p = rom8(PRIORITIES + (uint8_t)(other - 1));
                     d2_b(p);
-                    if (p == 0xFF) continue;
-                }
+                    c += 8 + 8 + 14 + 8;
+                    if (p == 0xFF) { c += 10; continue; }
+                    c += 12;
+                } else c += 10;
+                c += 12;
                 wr8(slot, 0);
             }
+            cpu_charge_insn(c + 16);
             return;
         }
-        if ((prio & 0x7F) < (best & 0x7F)) continue;
+        c += 12 + 28;
+        if ((prio & 0x7F) < (best & 0x7F)) { c += 10; continue; }
+        c += 8 + 4 + 12;
         best = prio;
         wr8(v_sndRequest, id);
     }
-    if (!(best & 0x80)) wr8(v_sndPriority, best);
+    c += 4;
+    if (!(best & 0x80)) { c += 8 + 12; wr8(v_sndPriority, best); }
+    else c += 10;
+    cpu_charge_insn(c + 16);
 }
 
 /* $082A82, $082A86, requests 2 and 3 */
@@ -1656,13 +1687,14 @@ void SoundFmVolume(uint16_t t)
         uint8_t reg = rom8(TL_REGS + (uint32_t)i), tl = bus_rd8(v + (uint32_t)i);
         int carrier = carriers & 1;
         carriers >>= 1;
-        c += 8 + 8 + 8 + (i < 3 ? 10 : 14);
-        if (!carrier) { c += 10; continue; }
+        uint32_t dbf = i < 3 ? 10 : 14;
+        c += 8 + 8 + 8;
+        if (!carrier) { c += 10 + dbf; continue; }
         c += 8 + 4;
-        if (tl + volume >= 0x100) { c += 10; continue; }
+        if (tl + volume >= 0x100) { c += 10 + dbf; continue; }
         cpu_charge_insn(c + 8 + 18);
-        c = 0;
         SoundYmChannel(t, reg, (uint8_t)(tl + volume));
+        c = dbf;                                          /* (the dbf after the call) */
     }
     cpu_charge_insn(c + 16);
 }

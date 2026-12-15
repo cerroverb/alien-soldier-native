@@ -176,6 +176,9 @@ uint16_t TableWord5A43E(uint16_t i)
 /* $01B410. The player's place from the object, dx (and its size), dy, d3 1. */
 uint16_t PlayerDistance(uint16_t obj, uint16_t *dx, uint16_t *dy, uint32_t *one)
 {
+    /* charged by instruction (movea.w #, two move.w and sub.w d16 12 each, bpl.s, moveq, rts),
+     * the fit was 94 */
+    cpu_charge_insn(8 + 12 + 12 + 4 + ((int16_t)(rd16(PLAYER_OBJ + 0x10) - rd16((uint16_t)(obj + 0x10))) < 0 ? 8 + 4 : 10) + 12 + 12 + 4 + 16);
     *dx = (uint16_t)(rd16(PLAYER_OBJ + 0x10) - rd16((uint16_t)(obj + 0x10)));
     uint16_t size = (int16_t)*dx < 0 ? (uint16_t)(0 - *dx) : *dx;
     *dy = (uint16_t)(rd16(PLAYER_OBJ + 0x14) - rd16((uint16_t)(obj + 0x14)));

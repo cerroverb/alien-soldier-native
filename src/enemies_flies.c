@@ -62,10 +62,20 @@ static void fly_art(uint16_t obj)
     wr16(O(obj, 0xC), 0);
 }
 
+/* fly_art's time by its instructions, the rts in (move.w d16 12, beq.s, move.w #,d16 16,
+ * subq.w, move.l (d8,pc,Xn),d16 30, clr.w d16 16) */
+static uint32_t fly_art_cycles(uint16_t obj)
+{
+    return rd16(O(obj, 0x5C)) ? 12 + 8 + 16 + 4 + 30 + 16 + 16 : 12 + 10 + 16;
+}
+
 /* $02D2F0. The art and the flips of the heading +$4C (16 headings, the tables at $2D326 and
  * $2D366). */
 void FlyHeading(uint16_t obj)
 {
+    /* charged by instruction (lsr.w #3 12, move.l (d8,pc,Xn),d16 30, or.w (d8,pc,Xn) 14), the
+     * fit was 186 */
+    cpu_charge_insn(12 + 8 + 8 + 12 + 30 + 16 + 8 + 12 + 8 + 12 + 14 + 12 + 16 + 16);
     uint16_t i = (uint16_t)((uint16_t)(rd16(O(obj, 0x4C)) + 0x10) & 0x1E0) >> 3;
     wr32(O(obj, 8), rom32(0x02D326u + i));
     wr16(O(obj, 0xC), 0);
@@ -79,23 +89,31 @@ void FlyHeading(uint16_t obj)
  * its slot) a shot at the player (sub_2B206) when it is $20 or more away. */
 void FlyMove(uint16_t obj, uint16_t rx, uint16_t ry)
 {
+    /* charged by instruction (lea abs.l 12, move.w (d8,a1,Xn) 14, muls.w by d2 and d3, move.l
+     * d0,d16 16, jsr abs.l 20), paid before each call, the fit was 230 */
     reg_d2 = (reg_d2 & 0xFFFF0000u) | rx;   /* rx is d2.w (the callers' move.w) */
+    cpu_charge_insn(12 + 8 + 12 + 14 + 14 + muls_cycles(rx) + muls_cycles(ry) + 16 + 16 + 12 + 4 + 8);
     uint16_t a = rd16(O(obj, 0x4C)) & 0x1FE;
     int16_t sy = (int16_t)rom16(SINE_TABLE - 0x80 + a);
     int16_t sx = (int16_t)rom16(SINE_TABLE + a);
     wr32(O(obj, 0x18), (uint32_t)(sx * (int16_t)rx));
     wr32(O(obj, 0x1C), (uint32_t)(sy * (int16_t)ry));
-    if ((uint16_t)(rd16(v_gameFrames) + obj) & 0x7F) return;
+    if ((uint16_t)(rd16(v_gameFrames) + obj) & 0x7F) { cpu_charge_insn(10 + 16); return; }
     uint16_t dx, dy;
     uint32_t one;
-    if (PlayerDistance(obj, &dx, &dy, &one) < 0x20) return;
+    cpu_charge_insn(8 + 20);
+    if (PlayerDistance(obj, &dx, &dy, &one) < 0x20) { cpu_charge_insn(8 + 10 + 16); return; }
     uint16_t slot, type;
-    if (!FreeSlot28(&slot, &type)) return;
+    cpu_charge_insn(8 + 8 + 20);
+    if (!FreeSlot28(&slot, &type)) { cpu_charge_insn(10 + 16); return; }
     wr16(O(obj, 0x56), slot);
     uint32_t d1, a0;
+    cpu_charge_insn(8 + 12 + 20);
     uint16_t angle = AngleToPlayer(obj, &d1, &a0);
     reg_d2 = (reg_d2 & 0xFFFF0000u) | 0x8004;
+    cpu_charge_insn(4 + 4 + 4 + 8 + 12 + 20);
     AimedShotDefault(rd16(O(obj, 0x56)), obj, 0, 0, 0x8004, angle);
+    cpu_charge_insn(16);
 }
 
 /* loc_2D61C. Shot down (or the spawns stopped), type $2A4, harmless, still. */
@@ -127,18 +145,35 @@ static int fly_done(uint16_t obj)
 /* $02D3E8. Type $2A0, its end (fly_hit), or its state (the table at $2D428) and its art. */
 void FlyCircler(uint16_t obj)
 {
+    /* charged by instruction (tst.w d16 12, bclr #7,d16 20, tst.w abs.w 12, jsr abs.l 20, clr.w
+     * d16 16, fly_hit 156 to its rts), paid before each call, the fit was 122 on entry, 84 on
+     * leaving */
+    uint32_t c = 12;
     if (rd16(O(obj, 4))) {
-        if (fly_done(obj)) { fly_hit(obj); return; }
+        c += 8 + 12;
+        if ((int16_t)rd16(O(obj, 0x24)) < 0) { cpu_charge_insn(c + 10 + 156); fly_hit(obj); return; }
+        c += 12 + 20;
+        int hit = bit8(O(obj, 0x22), 7);
+        if (hit || (int16_t)rd16(v_spawnDelay) >= 0) {
+            cpu_charge_insn(c + (hit ? 10 : 12 + 12 + 10) + 156);
+            fly_done(obj);
+            fly_hit(obj);
+            return;
+        }
+        cpu_charge_insn(c + 12 + 12 + 12 + 20);
         Random();
-        wr16(O(obj, 6), 0);
-    }
+        c = 16;
+    } else c += 10;
+    cpu_charge_insn(c + 18);
     FlyCirclerState(obj);
+    cpu_charge_insn(10 + fly_art_cycles(obj));
     fly_art(obj);
 }
 
 /* $02D418. No new pose, the state (the table at $2D428). */
 void FlyCirclerState(uint16_t obj)
 {
+    cpu_charge_insn(16 + 12 + 12 + 12 + 8);   /* by instruction, to the jmp (the fit was 60) */
     wr16(O(obj, 0x5C), 0);
     jump_rel(0x02D428u, rd16(O(obj, 4)), obj);
 }
@@ -187,7 +222,7 @@ void FlyHome(uint16_t obj)
 }
 
 /* the speed $4000 a frame toward the target, within -$20000..$20000, returns the 68000's cycles
- * from beq.s on (subi.l/addi.l #,d16(a5) 28, cmpi.l #,d16(a5) 20, move.l #,d16(a5) 24), to the
+ * from beq.s on (subi.l/addi.l #,d16(a5) 32, cmpi.l #,d16(a5) 24, move.l #,d16(a5) 24), to the
  * next part (`last`, to the rts, 16, with no bra.s) */
 static uint32_t drift_toward(uint16_t obj, uint16_t off, int16_t d, int last)
 {
@@ -195,7 +230,7 @@ static uint32_t drift_toward(uint16_t obj, uint16_t off, int16_t d, int last)
     uint32_t c = 8 + 4;
     if (d < 0) {
         wr32(O(obj, off), rd32(O(obj, off)) - 0x4000);
-        c += 8 + 28 + 20;
+        c += 8 + 32 + 24;
         if ((int32_t)rd32(O(obj, off)) < (int32_t)0xFFFE0000) {
             wr32(O(obj, off), 0xFFFE0000);
             return c + 8 + 24 + (last ? 16 : 10);
@@ -203,7 +238,7 @@ static uint32_t drift_toward(uint16_t obj, uint16_t off, int16_t d, int last)
         return c + 10 + (last ? 16 : 0);
     }
     wr32(O(obj, off), rd32(O(obj, off)) + 0x4000);
-    c += 10 + 28 + 20;
+    c += 10 + 32 + 24;
     if ((int32_t)rd32(O(obj, off)) > 0x20000) { wr32(O(obj, off), 0x20000); return c + 8 + 24 + (last ? 16 : 0); }
     return c + 10 + (last ? 16 : 0);
 }
@@ -226,26 +261,41 @@ static uint32_t fly_drift(uint16_t obj)
  * rounded to $10). */
 void FlyCirclerCircle(uint16_t obj)
 {
+    /* charged by instruction (add.w d0,d16 16, andi.w #,d16 20, bsr.w 18, subq.w/addq.w d16 16,
+     * cmpi.w #,d16 16), paid before each call, the fit was 68 on entry, 126 on leaving */
+    uint32_t c;
+    cpu_charge_insn(12 + 16 + 20 + 18);
     wr16(O(obj, 0x4C), (uint16_t)(rd16(O(obj, 0x4C)) + rd16(O(obj, 0x4A))));
     wr16(O(obj, 0x4C), rd16(O(obj, 0x4C)) & 0x1FF);
     FlyHeading(obj);
+    cpu_charge_insn(8 + 8 + 18);
     FlyMove(obj, 0x10, 0x10);
+    c = 16;
     wr16(O(obj, 0x48), (uint16_t)(rd16(O(obj, 0x48)) - 1));
     if ((int16_t)rd16(O(obj, 0x48)) < 0) {
+        c += 8 + 16 + 12 + 8;
         wr16(O(obj, 0x4E), (uint16_t)(rd16(O(obj, 0x4E)) + 1));
         if (!(rd16(O(obj, 0x4E)) & 3)) {
+            c += 8 + 16 + 16 + 10;
             wr16(O(obj, 0x4A), 0x10);
             wr16(O(obj, 0x48), 0x10);
         } else {
+            cpu_charge_insn(c + 10 + 12 + 8 + 12 + 20);
             wr16(O(obj, 0x48), rd8(v_random) & 0x1F);
             uint32_t d1, a0;
             uint16_t angle = AngleToPlayer(obj, &d1, &a0);
-            if (((uint16_t)(rd16(O(obj, 0x4C)) - angle) & 0x1FF) >= 0x100) wr16(O(obj, 0x4A), 8);
-            else wr16(O(obj, 0x4A), 0xFFF8);
+            c = 12 + 4 + 8 + 8;
+            if (((uint16_t)(rd16(O(obj, 0x4C)) - angle) & 0x1FF) >= 0x100) { c += 8 + 16 + 10; wr16(O(obj, 0x4A), 8); }
+            else { c += 10 + 16; wr16(O(obj, 0x4A), 0xFFF8); }
         }
-    }
+    } else c += 10;
+    c += 16;
     wr16(O(obj, 0x50), (uint16_t)(rd16(O(obj, 0x50)) - 1));
-    if (rd16(O(obj, 0x50)) && rd16(O(obj, 0x14)) < 0x140) return;
+    if (rd16(O(obj, 0x50))) {
+        c += 8 + 16;
+        if (rd16(O(obj, 0x14)) < 0x140) { cpu_charge_insn(c + 8 + 16); return; }
+    }
+    cpu_charge_insn(c + 10 + 16 + 20 + 16 + 16);
     wr16(O(obj, 2), 0xCF00);
     wr16(O(obj, 0x4C), rd16(O(obj, 0x4C)) & 0x1F0);
     wr16(O(obj, 4), (uint16_t)(rd16(O(obj, 4)) + 2));

@@ -66,10 +66,57 @@ static uint32_t hint_count;             /* the H-interrupts so far (the marks) *
 static void run_to(uint64_t t);
 static uint32_t bank_charged;           /* the Z80's bank accesses charged to the 68k so far (the marks) */
 static uint64_t next_sync;              /* the next periodic sync of the Z80 (BlastEm's, a line after the last) */
+/* The bus refresh, the 68k loses 2 cycles every 128 of its own, and BlastEm adds them only when
+ * it syncs (genesis.c refresh_advance, gen_update_refresh), at the periodic sync a line after the
+ * last, at a VDP access, a write to the SR or an rte (sync_components, m68k_core_x86.c do_sync)
+ * and before an interrupt, at an I/O access the delays before it (the refresh during the access
+ * itself free, gen_update_refresh_free_access). A DMA starts the count again. The count runs on
+ * the instructions' time (cpu_charge_insn, a fitted cost less its refresh, cpu_charge_fit), on
+ * the Z80's bank accesses and on the delays themselves. */
+static uint32_t rf_counter;             /* master clocks into the refresh's period (refresh_counter) */
+static uint32_t rf_elapsed;             /* the counted master clocks since the last sync */
+static int rf_insn;                     /* inside cpu_charge_insn, the time counted */
+static uint32_t refresh_advance(uint32_t elapsed)
+{
+    uint32_t delay = 0;
+    rf_counter += elapsed;
+    while (rf_counter >= 128 * 7) { rf_counter -= 128 * 7; rf_counter += 2 * 7; delay += 2 * 7; }
+    return delay;
+}
+static uint32_t refresh_take(void)       /* the delays owed at a sync, in master clocks */
+{
+    uint32_t d = refresh_advance(rf_elapsed);
+    rf_elapsed = 0;
+    return d;
+}
+static void cpu_charge_now(uint32_t cycles);
+static void charge_uncounted(uint32_t cycles)
+{
+    int s = rf_insn;
+    rf_insn = 0;
+    cpu_charge_now(cycles);
+    rf_insn = s;
+}
+/* at a VDP access (sync, the sync after it too) or an I/O access, the instruction's time charged
+ * the delays before the access's 4 cycles, those counted without one */
+static void refresh_access(int sync)
+{
+    if (hint_running) return;                             /* (the handler's time is its own, hint_step) */
+    uint32_t d;
+    if (rf_elapsed >= 4 * 7) {
+        d = refresh_advance(rf_elapsed - 4 * 7);
+        rf_counter = (rf_counter + 4 * 7) % (128 * 7);
+    } else if (sync) d = refresh_advance(rf_elapsed);
+    else { d = 0; rf_counter = (rf_counter + rf_elapsed) % (128 * 7); }
+    rf_elapsed = 0;
+    if (d) charge_uncounted(d / 7);
+}
 static void hint(void *user)
 {
     (void)user;
     hint_count++;
+    hint_debt += refresh_take();                          /* (BlastEm syncs before the interrupt, the refresh owed) */
+    next_sync = frame_base + mdrt_now(native_m) + 3420;
     if (native_slowdown) {                                /* (BlastEm syncs the Z80 at the interrupt, its bank accesses so far hold the 68k there) */
         run_to(frame_base + mdrt_now(native_m));
         hint_debt += z80_player_bank_accesses * 8 * 7, bank_charged += z80_player_bank_accesses;
@@ -156,7 +203,6 @@ long native_handshakes(void) { return handshakes; }
 static int vblank_pending;              /* the frame ended while level 6 was masked */
 static int vblank_depth;                /* vertical blanks being served (one inside another, a lag frame) */
 static uint64_t ym_busy_until;          /* the YM2612 busy to this master clock (ym_write8) */
-static uint64_t refresh_next;           /* the player's master clock of the next bus refresh (cpu_charge_insn) */
 static uint32_t mclk_carry;             /* master clocks charged below a cycle, kept for the next (cpu_charge_mclk) */
 static uint32_t fifo[4];                /* the VDP's FIFO, when each entry is read out, master clocks into the frame (cpu_vdp_wait) */
 static uint8_t fifo_idx;                /* the oldest entry */
@@ -182,7 +228,8 @@ size_t native_hal_save(uint8_t *out)
         uint32_t ns = next_sync > frame_base ? (uint32_t)(next_sync - frame_base) : 0;
         memcpy(out + 18, &ns, 4);                         /* (the Z80's next periodic sync, from the frame's start) */
         memcpy(out + 22, &ym_busy_until, 8);
-        memcpy(out + 30, &refresh_next, 8);
+        memcpy(out + 30, &rf_counter, 4);
+        memcpy(out + 34, &rf_elapsed, 4);
         memcpy(out + 38, &mclk_carry, 4);
         memcpy(out + 42, fifo, 16);
         memcpy(out + 58, &ctrl_first, 2);
@@ -208,7 +255,8 @@ int native_hal_load(const uint8_t *in, size_t size)
     memcpy(&ns, in + 18, 4);
     next_sync = frame_base + ns;
     memcpy(&ym_busy_until, in + 22, 8);
-    memcpy(&refresh_next, in + 30, 8);
+    memcpy(&rf_counter, in + 30, 4);
+    memcpy(&rf_elapsed, in + 34, 4);
     memcpy(&mclk_carry, in + 38, 4);
     memcpy(fifo, in + 42, 16);
     memcpy(&ctrl_first, in + 58, 2);
@@ -242,13 +290,17 @@ static void z80_bill(void)
     if (!n || !native_slowdown) return;
     z80_player_bank_accesses = 0;
     bank_charged += n;
+    rf_elapsed += n * 8 * 7;                              /* (the refresh counts the wait) */
+    int s = rf_insn;
+    rf_insn = 0;
     cpu_charge(n * 8);
+    rf_insn = s;
 }
-static void z80_sync(void) { z80_now(); z80_bill(); }
+static void z80_sync(void) { refresh_access(0); z80_now(); z80_bill(); }
 static void vdp_sync(void)
 {
-    if (!native_slowdown) return;
-    z80_sync();
+    refresh_access(1);
+    if (native_slowdown) { z80_now(); z80_bill(); }
     next_sync = frame_base + mdrt_now(native_m) + 3420;
 }
 
@@ -344,7 +396,8 @@ static void dma_command(uint32_t cmd, uint32_t words)
         z80_player_dma(frame_base + end, 0);
         uint32_t stall = (end - t0 + 6) / 7;
         /* and after a DMA the refresh counts from zero (vdp_port_write, did_dma) */
-        refresh_next = frame_base + t0 + (uint64_t)(stall + 128) * 7;
+        rf_counter = 0;
+        rf_elapsed = 0;
         cpu_charge(stall);
         return;
     }
@@ -360,6 +413,8 @@ static void dma_command(uint32_t cmd, uint32_t words)
      * player runs to the DMA's start first) */
     z80_now();
     z80_player_dma(frame_base + t, 0);
+    rf_counter = 0;
+    rf_elapsed = 0;
     cpu_charge((t - t0) / 7);
 }
 
@@ -420,19 +475,20 @@ void z80_ram_write32(uint16_t off, uint32_t v)
     z80_sync();
     for (int i = 0; i < 4; i++) z80_mem[(off + i) & 0x1FFF] = (uint8_t)(v >> (24 - 8 * i));
 }
-void z80_busreq(uint16_t v) { z80_now(); bus_log(0x40A11100u); z80_player_busreq(v); z80_bill(); }
+void z80_busreq(uint16_t v) { refresh_access(0); z80_now(); bus_log(0x40A11100u); z80_player_busreq(v); z80_bill(); }
 uint8_t z80_busack(void) { z80_sync(); bus_log(0x80A11100u); return zp.bus_taken ? 0 : 1; }    /* granted at once */
-uint8_t z80_busreq_bset(void) { z80_now(); bus_log(0x80A11100u); bus_log(0x40A11100u); z80_player_busreq(0x100); z80_bill(); return 0; }   /* granted at once */
-uint8_t z80_busreq_bclr(void) { z80_now(); bus_log(0x80A11100u); bus_log(0x40A11100u); z80_player_busreq(0); z80_bill(); return 1; }
+uint8_t z80_busreq_bset(void) { refresh_access(0); z80_now(); bus_log(0x80A11100u); bus_log(0x40A11100u); z80_player_busreq(0x100); z80_bill(); return 0; }   /* granted at once */
+uint8_t z80_busreq_bclr(void) { refresh_access(0); z80_now(); bus_log(0x80A11100u); bus_log(0x40A11100u); z80_player_busreq(0); z80_bill(); return 1; }
 void z80_reset(uint16_t v)
 {
+    refresh_access(0);
     z80_now();
     if (!(v & 0x100)) mdrt_ym_reset(native_m, now());
     z80_player_reset(v);
 }
 
-uint8_t io_read8(uint32_t addr) { return mdrt_pad_read(mdrt_get_pads(native_m), addr | 1); }
-void io_write8(uint32_t addr, uint8_t v) { mdrt_pad_write(mdrt_get_pads(native_m), addr | 1, v); }
+uint8_t io_read8(uint32_t addr) { refresh_access(0); return mdrt_pad_read(mdrt_get_pads(native_m), addr | 1); }
+void io_write8(uint32_t addr, uint8_t v) { refresh_access(0); mdrt_pad_write(mdrt_get_pads(native_m), addr | 1, v); }
 static uint16_t io16(uint32_t addr) { uint8_t b = io_read8(addr); return (uint16_t)(b << 8 | b); }
 uint16_t io_read16(uint32_t addr) { return io16(addr); }
 uint32_t io_read32(uint32_t addr) { return (uint32_t)io16(addr) << 16 | io16(addr + 2); }
@@ -486,8 +542,10 @@ uint16_t cpu_get_sr(void) { return sr; }
 static void vblank_serve(void);
 /* the mask, a held vertical blank interrupt (level 6) served as it drops below 6, then a held
  * H-interrupt (level 4, the runtime holds it, mdrt_set_hint_masked) taken as it drops below 4 */
+static void full_sync(void);
 void cpu_set_sr(uint16_t v)
 {
+    full_sync();                                          /* (BlastEm syncs at a write to the SR, and at an rte) */
     sr = v;
     if (vblank_pending && (sr & 0x700) < 0x600) { vblank_pending = 0; vblank_depth++; vblank_serve(); vblank_depth--; }
     if ((sr & 0x700) >= 0x400) { mdrt_set_hint_masked(native_m, 1); return; }
@@ -521,18 +579,20 @@ void cpu_mark(uint32_t pc)
     if (f) fprintf(f, "%u %ld %X %u %u %u\n", rd16(v_vblankCount) + 1u, native_frames(), (unsigned)pc, (unsigned)mdrt_now(native_m), bank_charged, hint_count);
 }
 
-/* The Mega Drive's 68k loses 2 cycles to the bus refresh every 128, the oracle adds them to the
- * first instruction starting at or past the refresh's time, and sets the next 128 cycles on. A
- * cost measured on the oracle has them, one counted from the instructions' times gets them here,
- * from the clock. After time charged otherwise (a measured cost, a DMA) the next refresh is taken
- * half a period on, the expectation. */
+/* time counted from the instructions' times, the bus refresh's count runs on it, its delays come
+ * at the syncs (rf_counter) */
 void cpu_charge_insn(uint32_t cycles)
 {
-    uint64_t t = frame_base + mdrt_now(native_m), end = t + (uint64_t)cycles * 7;
-    uint32_t extra = 0;
-    if (refresh_next < t) refresh_next = t + 64 * 7;
-    while (refresh_next < end) { extra += 2; end += 2 * 7; refresh_next += 128 * 7; }
-    cpu_charge(cycles + extra);
+    int s = rf_insn;
+    rf_insn = 1;
+    cpu_charge(cycles);
+    rf_insn = s;
+}
+
+/* a cost fitted on BlastEm's times, its refresh in it, the instructions' share (128 of 130) */
+void cpu_charge_fit(uint32_t cycles)
+{
+    cpu_charge_insn(cycles - cycles / 65);
 }
 
 void cpu_charge_mclk(uint32_t mclk)
@@ -548,16 +608,30 @@ static uint64_t charged;                /* the cycles charged since the last ver
 static void cpu_charge_now(uint32_t cycles);
 static void periodic_sync(void)
 {
-    z80_now();
-    uint32_t n = z80_player_bank_accesses;
-    z80_player_bank_accesses = 0;
-    bank_charged += n;
-    if (n) cpu_charge_now(n * 8);
+    uint32_t d = refresh_take();
+    if (d) charge_uncounted(d / 7);
+    if (native_slowdown) {
+        z80_now();
+        uint32_t n = z80_player_bank_accesses;
+        z80_player_bank_accesses = 0;
+        bank_charged += n;
+        rf_elapsed += n * 8 * 7;
+        if (n) charge_uncounted(n * 8);
+    }
+    next_sync = frame_base + mdrt_now(native_m) + 3420;
+}
+/* BlastEm's sync_components outside the periodic one (a write to the SR, an rte) */
+static void full_sync(void)
+{
+    if (hint_running) return;
+    uint32_t d = refresh_take();
+    if (d) charge_uncounted(d / 7);
+    if (native_slowdown) { z80_now(); z80_bill(); }
     next_sync = frame_base + mdrt_now(native_m) + 3420;
 }
 void cpu_charge(uint32_t cycles)
 {
-    if (native_slowdown && !hint_running && cycles) {      /* (the periodic syncs inside the charge) */
+    if (!hint_running && cycles) {                        /* (the periodic syncs inside the charge) */
         uint64_t t = frame_base + mdrt_now(native_m);
         if (t >= next_sync) { periodic_sync(); t = frame_base + mdrt_now(native_m); }
         while (cycles && t + (uint64_t)cycles * 7 > next_sync) {
@@ -575,6 +649,7 @@ static void cpu_charge_now(uint32_t cycles)
 {
     static int trace = -1;
     if (hint_running) return;                             /* (the H-interrupt handler's, cpu_charge_hint) */
+    if (rf_insn) rf_elapsed += cycles * 7;
     if (trace < 0) trace = getenv("ALIENSOLDIER_TRACE_CHARGES") != NULL;
     if (trace) fprintf(stderr, "charge %u @%06X t=%u\n", cycles, cpu_charge_owner, (unsigned)mdrt_now(native_m));
     for (;;) {
@@ -614,6 +689,7 @@ static void vblank_interrupt(void)
     z80_player_bank_accesses = 0;                         /* (those while the 68k idles only slow its wait) */
     idle_wait = 0;
     frame_base += len;
+    next_sync = frame_base + 3420;                        /* (BlastEm syncs at the interrupt, the next a line on) */
     memset(fifo, 0, sizeof fifo);
     z80_player_frame();
     native_frame_done(native_frames());
@@ -689,6 +765,8 @@ void hal_wait_vblank(void)
     at_main = 0;
     z80_now();
     z80_bill();                                           /* (the work's own accesses charged first) */
+    rf_counter = (rf_counter + rf_elapsed) % (128 * 7);   /* (the refresh owed delays only the wait) */
+    rf_elapsed = 0;
     if (main_wait) cpu_mark(0x462);                       /* (MainLoop's pass, the work done) */
     idle_wait = 1;
     vblank_interrupt();

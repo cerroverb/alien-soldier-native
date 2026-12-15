@@ -78,56 +78,93 @@ void TitleBlink(void)
  * too), the choices drawn, the one taken lit. */
 void Title(void)
 {
+    /* by instruction, paid before each call (tst.w abs.w 12, bne.w 10 or 12, btst #,abs.w 16,
+     * cmpi.w #,abs.w 16, the writes to abs.w 12 to 24, jsr abs.l 20, bsr.w 18, rts 16) */
+    uint32_t c = 12;
     if (!rd16(v_fadeLevel)) {
-        if (rd8(v_padPressed) & 0x0C) QueueSound(0xDB);
+        c += 12 + 12 + 8;
+        if (rd8(v_padPressed) & 0x0C) {
+            cpu_charge_insn(c + 8 + 8 + 20);
+            c = 0;
+            QueueSound(0xDB);
+        } else c += 10;
+        c += 12 + 16;
         uint16_t choice = rd16(CHOICE);
         if (rd8(v_padPressed) & 0x04) {
+            c += 8 + 4;
             choice = (uint16_t)(choice - 2);
-            if ((int16_t)choice >= 0) goto chosen;
+            if ((int16_t)choice >= 0) { c += 10; goto chosen; }
             choice = 0;
-        }
+            c += 8 + 4;
+        } else c += 10;
+        c += 16;
         if (rd8(v_padPressed) & 0x08) {
+            c += 8 + 4 + 8;
             choice = (uint16_t)(choice + 2);
-            if ((int16_t)(uint16_t)(choice - 6) < 0) goto chosen;
+            if ((int16_t)(uint16_t)(choice - 6) < 0) { c += 10; goto chosen; }
             choice = 4;
-        }
+            c += 8 + 4;
+        } else c += 10;
     chosen:
         wr16(CHOICE, choice & 6);
+        c += 8 + 12 + 16 + 16;
         if (rd16(v_gameFrames) == 0x700) {
             wr16(v_demoMode, 1);
             wr16(0xFF5C, 0);
+            cpu_charge_insn(c + 8 + 16 + 16 + 16);
             return;
         }
+        c += 10 + 16;
         if (rd8(v_padPressed) & 0x80) {
             wr8(v_soundCountdown, 2);
+            cpu_charge_insn(c + 8 + 16 + 8 + 20);
             QueueSound(0xC4);
             wr16(v_modeState, 0);
             if (rd16(v_demoMode)) {
                 wr16(v_mode, 0x70);
+                cpu_charge_insn(16 + 12 + 8 + 16 + 20);
                 NewGame();
                 wr16(v_stage, rd16(0xFF64));
+                cpu_charge_insn(24 + 16);
                 return;
             }
+            c = 16 + 12 + 10 + 12;
             choice = rd16(CHOICE);
             if (!choice) {
                 wr16(v_mode, 0x44);
+                cpu_charge_insn(c + 10 + 16 + 16);
                 return;
             }
+            c += 8 + 8 + 4;
             if (!(uint16_t)(choice - 2)) {
                 wr16(v_mode, 0x70);
+                cpu_charge_insn(c + 10 + 16 + 12);
                 NewGame();
                 return;
             }
             wr16(v_mode, 0x1C);
+            cpu_charge_insn(c + 8 + 16 + 16);
             return;
         }
-    }
+        c += 10;
+    } else c += 10;
     wr16(v_gameFrames, (uint16_t)(rd16(v_gameFrames) + 1));
-    if (rd16(v_gameFrames) == 0x200) QueueSound(0x10);
+    c += 16 + 16;
+    if (rd16(v_gameFrames) == 0x200) {
+        cpu_charge_insn(c + 8 + 8 + 20);
+        c = 0;
+        QueueSound(0x10);
+    } else c += 10;
+    cpu_charge_insn(c + 8 + 16 + (rd16(CHOICE) == 2 ? 10 : 16) + 18);
     TitleItem1(rd16(CHOICE) == 2 ? 0xA300 : 0xC300);
+    cpu_charge_insn(8 + 16 + (rd16(CHOICE) == 4 ? 10 : 16) + 18);
     TitleItem2(rd16(CHOICE) == 4 ? 0xA300 : 0xC300);
+    cpu_charge_insn(8 + 12 + (rd16(CHOICE) == 0 ? 10 : 16) + 18);
     TitleItem3(rd16(CHOICE) == 0 ? 0xA300 : 0xC300);
+    cpu_charge_insn(18);
     TitleBlink();
+    cpu_charge_insn(4 + 20);
     FadeStep();
+    cpu_charge_insn(12);
     ScrollTables();
 }

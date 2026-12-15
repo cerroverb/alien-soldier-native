@@ -63,7 +63,8 @@ void cpu_spin(uint32_t loops);
 void cpu_nops(uint32_t n);                 /* a run of n nops (4 cycles each), the H-interrupt handlers' waits */
 void cpu_charge(uint32_t cycles);          /* a routine's 68k cycles onto the clock (the native game, native/cycles.c) */
 void cpu_charge_mclk(uint32_t mclk);       /* the same in master clocks (7 a cycle), the remainder kept */
-void cpu_charge_insn(uint32_t cycles);     /* cycles counted from the instructions' times, the bus refresh's 2 every 128 added (a measured time has them) */
+void cpu_charge_fit(uint32_t cycles);      /* a cost measured on BlastEm (its refresh in it), as instruction time without the refresh's share */
+void cpu_charge_insn(uint32_t cycles);     /* cycles counted from the instructions' times, the bus refresh's 2 every 128 added at the syncs */
 extern uint32_t cpu_charge_owner;          /* the routine (its 68k address) the charges belong to, for the trace */
 void cpu_mark(uint32_t pc);                /* a timing mark, the 68k reaching pc now (the native game logs it with ALIENSOLDIER_MARKS) */
 
@@ -79,6 +80,15 @@ static inline uint32_t divu_cycles(uint32_t dst, uint16_t divisor)
         if ((int32_t)dst < 0) { dst <<= 1; dst -= src; }
         else { dst <<= 1; c += 4; if (dst >= src) { dst -= src; c -= 2; } }
     }
+    return c;
+}
+
+/* the 68000's time of muls.w <Dn>,Dn (the oracle's UseMulsCycles, BlastEm's muls_cycles), 38 and
+ * 2 for each 01 or 10 in the source's bits (with a 0 below them) */
+static inline uint32_t muls_cycles(uint16_t src)
+{
+    uint32_t c = 38;
+    for (uint16_t t = (uint16_t)((src << 1) ^ src); t; t >>= 1) if (t & 1) c += 2;
     return c;
 }
 

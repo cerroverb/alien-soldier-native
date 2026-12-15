@@ -238,9 +238,17 @@ void DrawSetupTitle(void)
 /* (from $01F69A, in $01F696's routine) The controls' line in the tiles `tile`, and the chosen
  * layout ($FF812C, its byte from the table at $1F33A into v_controls, its name from $1F2D2),
  * lit while the state is 2. */
-static void DrawControlsLineIn(uint16_t tile)
+static void DrawControlsLineIn(uint16_t tile, int timed)
 {
+    /* timed (from $01F68A, by instruction), lea (d16,pc) 8, nop 4, move.w #,d4 8, jsr abs.l
+     * 20, then bra.s 10, move.w abs.w 12, lea 8, move.b (d8,a0,d1.w),abs.w 22, asl.w #2 10,
+     * lea 8, movea.l (d8,a0,d1.w) 18, move.w # 8, cmpi.w #,abs.w 16, beq.s 10 or 8 and
+     * move.w # 8, move.w #,d4 8, jmp abs.l 12 */
+    if (timed) cpu_charge_insn(8 + 4 + 8 + 20);
     DrawText(tile, 0x680E, 0x01FA74);
+    if (timed)
+        cpu_charge_insn(10 + 12 + 8 + 22 + 10 + 8 + 18 + 8 + 16 + (rd16(0xA29C) == 2 ? 10 : 16)
+                        + 8 + 12);
     uint16_t i = rd16(0x812C);
     wr8(v_controls, rom8(0x01F33A + (uint32_t)(int16_t)i));
     uint32_t name = rom32(0x01F2D2 + (uint32_t)(int16_t)(uint16_t)(i << 2));
@@ -250,13 +258,15 @@ static void DrawControlsLineIn(uint16_t tile)
 /* (the code at $01F68A) The controls' line, lit while the state is 2. */
 void DrawControlsLineLit(void)
 {
-    DrawControlsLineIn(rd16(0xA29C) == 2 ? 0xE100 : 0x8100);
+    /* by instruction (move.w # 8, cmpi.w #,abs.w 16, beq.s 10 or 8 and move.w # 8) */
+    cpu_charge_insn(8 + 16 + (rd16(0xA29C) == 2 ? 10 : 16));
+    DrawControlsLineIn(rd16(0xA29C) == 2 ? 0xE100 : 0x8100, 1);
 }
 
 /* $01F696. The controls' line, not lit. */
 void DrawControlsLine(void)
 {
-    DrawControlsLineIn(0x8100);
+    DrawControlsLineIn(0x8100, 0);
 }
 
 /* $01F6AC. The controls' layout (v_controls) found in the table at $1F33A, its place into
@@ -283,16 +293,26 @@ void DrawSetupLine3(void)
 /* (the code at $01F700) The setup's third line, lit while the state is 4. */
 void DrawSetupLine3Lit(void)
 {
+    /* by instruction (move.w # 8, cmpi.w #,abs.w 16, beq.s 10 or 8 and move.w # 8, lea 8,
+     * nop 4, move.w # 8, jmp abs.l 12) */
+    cpu_charge_insn(8 + 16 + (rd16(0xA29C) == 4 ? 10 : 16) + 8 + 4 + 8 + 12);
     DrawText(rd16(0xA29C) == 4 ? 0xE100 : 0x8100, 0x690E, 0x01FB52);
 }
 
 /* $01F720. Plane B's y ($FFA90C) 4 nearer $FF812A, returns whether it moved. */
 int ScrollToward(void)
 {
+    /* by instruction (move.w and cmp.w abs.w 12 each, beq.s, bmi.s, addq or subq.w abs.w 16,
+     * moveq 4, rts 16) */
     uint16_t y = rd16(0xA90C);
-    if (y == rd16(0x812A)) return 0;
-    if ((int16_t)(y - rd16(0x812A)) < 0) wr16(0xA90C, (uint16_t)(rd16(0xA90C) + 4));
-    else wr16(0xA90C, (uint16_t)(rd16(0xA90C) - 4));
+    if (y == rd16(0x812A)) { cpu_charge_insn(12 + 12 + 10 + 16); return 0; }
+    if ((int16_t)(y - rd16(0x812A)) < 0) {
+        wr16(0xA90C, (uint16_t)(rd16(0xA90C) + 4));
+        cpu_charge_insn(12 + 12 + 8 + 10 + 16 + 4 + 16);
+    } else {
+        wr16(0xA90C, (uint16_t)(rd16(0xA90C) - 4));
+        cpu_charge_insn(12 + 12 + 8 + 8 + 16 + 4 + 16);
+    }
     return 1;
 }
 
@@ -309,7 +329,10 @@ static uint16_t ReadySprite(uint16_t at, uint16_t size, uint16_t tile, uint16_t 
 /* $01F73C. Three arrows' sprites, on the frames with bit 3 of $FFA001. */
 void SetupArrows3(void)
 {
-    if (!bit8(0xA001, 3)) return;
+    /* by instruction (btst #,abs.w 16, bne.s, rts 16, movea.w # 8, movea.w 4, move.w # 8, the
+     * sprites' move.w to (a1)+ 8 or 12, jmp abs.l 12) */
+    if (!bit8(0xA001, 3)) { cpu_charge_insn(16 + 8 + 16); return; }
+    cpu_charge_insn(16 + 10 + 8 + 4 + 8 + 3 * (8 + 12 + 12 + 12) + 12 + 12);
     uint16_t at = 0xA100;
     at = ReadySprite(at, 0xC00, 0xC2D4, 0x158);
     at = ReadySprite(at, 0xC00, 0xC2D8, 0x178);
@@ -321,7 +344,9 @@ void SetupArrows3(void)
 /* $01F784. Two arrows' sprites, on the frames with bit 3 of $FFA001. */
 void SetupArrows2(void)
 {
-    if (!bit8(0xA001, 3)) return;
+    /* by instruction, as SetupArrows3 */
+    if (!bit8(0xA001, 3)) { cpu_charge_insn(16 + 8 + 16); return; }
+    cpu_charge_insn(16 + 10 + 8 + 4 + 8 + 2 * (8 + 12 + 12 + 12) + 12 + 12);
     uint16_t at = 0xA100;
     at = ReadySprite(at, 0xC00, 0xC2DE, 0x164);
     at = ReadySprite(at, 0xC00, 0xC2E2, 0x184);
@@ -333,12 +358,20 @@ void SetupArrows2(void)
  * $1F7F6 by $FF8134 (2 less each frame), then blinking with the frames. */
 void SetupFlash(void)
 {
+    /* by instruction (move.w abs.w 12, bne.s, subq.w abs.w 16 or btst #,abs.w 16, bne.s,
+     * addq 4 and bra.s 10, andi.w 8, move.w (d8,pc,d0.w),abs.w 22 twice, rts 16) */
     uint16_t i = rd16(0x8134);
+    uint32_t c = 12 + 8 + 44 + 16;
     if (i) {
         wr16(0x8134, (uint16_t)(rd16(0x8134) - 2));
+        c += 10 + 16;
     } else if (!bit8(0xA281, 0)) {
         i = 2;
+        c += 8 + 16 + 8 + 4 + 10;
+    } else {
+        c += 8 + 16 + 10;
     }
+    cpu_charge_insn(c);
     i &= 0xE;
     wr16(0xE362, rom16(0x01F7E6 + i));
     wr16(0xE364, rom16(0x01F7F6 + i));
@@ -377,7 +410,7 @@ void SetupFloor(void)
         if ((int32_t)(rd32(0x8130) - 0xB00000) < 0) { wr32(0x8130, 0x1500000); cy += 8 + 24 + 10; }
         else cy += 10;
     }
-    cy += 104 + 97 * 22 + 4 + 70;
+    cy += 104 + 97 * 22 + 4 + 66;
     uint16_t c = (uint16_t)((uint16_t)((int16_t)rd16(0x8130) >> 3) - 0x16) & 0x1E;
     wr16(0xE37C, rom16(0x01F81A + c));
     wr16(0xE37E, rom16(0x01F806 + c));
@@ -432,10 +465,11 @@ void SetupFloor(void)
             a = 0xF0;
             b = 0xFF;
         }
-        cy += 58 + (h & 1 ? 34 : 26) + 10;
+        cy += 4 + 10 + (h & 1 ? 34 : 26) + 18;  /* swap, btst, the colours, bsr.s */
         cpu_charge_insn(cy);
         cy = 0;
         FloorCell(h, a, b);
+        cy += 4 + 8 + 14 + 10;                      /* swap, add.l, cmpi.l, bmi.s */
         d0 += d1;
     } while ((int32_t)(d0 - 0xA00000) < 0);
     cy += -2 + 42;
@@ -454,13 +488,16 @@ void SetupFloor(void)
             a = 0xE0;
             b = 0xEF;
         }
-        cy += 58 + (h & 1 ? 34 : 26) + 10;
+        cy += 4 + 10 + (h & 1 ? 34 : 26) + 18;  /* swap, btst, the colours, bsr.s */
         cpu_charge_insn(cy);
         cy = 0;
         FloorCell(h, a, b);
+        cy += 4 + 8 + 14 + 10;                      /* swap, add.l, cmpi.l, bmi.s */
         d0 += d1;
     } while ((int32_t)(d0 - 0xA00000) < 0);
-    cpu_charge_insn(-2 + 48);
+    /* the setup's tail (movea.w, move.w, move.w, move.l, jmp abs.l 48) and the code at $01B78C
+     * by its listing (262 with its rts) */
+    cpu_charge_insn(cy - 2 + 48 + 262);
     QueueVramDma(0x7000, 0xFFFF9400, 0x8F02, 0x94019340);
 }
 
@@ -592,28 +629,57 @@ void SetupWeapons(void)
  * next state, up or B the one before, the line drawn. */
 void SetupControls(void)
 {
+    /* by instruction, paid before each call (bsr.w 18, bne.w 10 or 12 (to an rts 16), jsr
+     * abs.l 20, btst #,abs.w 16, btst #,d0 10, cmpi.w and cmp.w 8 and 12, the writes to abs.w
+     * 12 to 20, bra.w 10) */
+    cpu_charge_insn(18);
     SetupArrows3();
+    cpu_charge_insn(18);
     SetupFlash();
-    if (ScrollToward()) return;
+    cpu_charge_insn(18);
+    if (ScrollToward()) { cpu_charge_insn(10 + 16); return; }
+    cpu_charge_insn(12 + 18);
     FillAmmo();
+    uint32_t c = 12;
     uint16_t i = rd16(0x812C);
-    if (i && (rd8(v_padPressed) & 4)) i--;
-    if ((int16_t)(i - 0x19) < 0 && (rd8(v_padPressed) & 8)) i++;
+    if (!i) c += 10;
+    else if (!(rd8(v_padPressed) & 4)) c += 8 + 16 + 10;
+    else { i--; c += 8 + 16 + 8 + 4; }
+    c += 8;
+    if ((int16_t)(i - 0x19) >= 0) c += 10;
+    else if (!(rd8(v_padPressed) & 8)) c += 8 + 16 + 10;
+    else { i++; c += 8 + 16 + 8 + 4; }
+    c += 12;
     if (i != rd16(0x812C)) {
         wr16(0x812C, i);
+        cpu_charge_insn(c + 8 + 12 + 8 + 20);
+        c = 0;
         QueueSoundUnless2(0xDB);
-    }
+    } else c += 10;
     uint8_t p = rd8(v_padPressed);
+    c += 12 + 10;
     if ((p & 2) || (p & 0xE0)) {
+        c += (p & 2) ? 10 : 8 + 8 + 8;
         wr16(0x8134, 0xE);
         wr16(0xA29C, (uint16_t)(rd16(0xA29C) + 2));
         wr16(0x812A, (uint16_t)(rd16(0x812A) - 0x10));
+        cpu_charge_insn(c + 16 + 16 + 20 + 8 + 20);
+        c = 0;
         QueueSoundUnless2(0xAD);
-    } else if ((rd8(v_padPressed) & 1) || (rd8(v_padPressed) & 0x10)) {
-        wr16(0x8134, 0xE);
-        wr16(0xA29C, (uint16_t)(rd16(0xA29C) - 2));
-        wr16(0x812A, 0);
+        c += 10;
+    } else {
+        c += 8 + 8 + 10 + 16;
+        if (rd8(v_padPressed) & 1) c += 10;
+        else if (rd8(v_padPressed) & 0x10) c += 8 + 16 + 12;
+        else c += 8 + 16 + 10;
+        if ((rd8(v_padPressed) & 1) || (rd8(v_padPressed) & 0x10)) {
+            wr16(0x8134, 0xE);
+            wr16(0xA29C, (uint16_t)(rd16(0xA29C) - 2));
+            wr16(0x812A, 0);
+            c += 16 + 16 + 16 + 10;
+        }
     }
+    cpu_charge_insn(c);
     DrawControlsLineLit();
 }
 
@@ -621,21 +687,36 @@ void SetupControls(void)
  * start), up or B the one before, the line drawn. */
 void SetupMore(void)
 {
+    /* by instruction, paid before each call (as SetupControls) */
+    cpu_charge_insn(18);
     SetupArrows3();
+    cpu_charge_insn(18);
     SetupFlash();
-    if (ScrollToward()) return;
+    cpu_charge_insn(18);
+    if (ScrollToward()) { cpu_charge_insn(10 + 16); return; }
+    cpu_charge_insn(12 + 18);
     FillAmmo();
+    uint32_t c = 12 + 8;
     if (rd8(v_padPressed) & 0xE0) {
         wr16(0x8134, 0xE);
         wr16(0xA29C, (uint16_t)(rd16(0xA29C) + 2));
         wr16(0xA940, 0x6000);
         wr16(0xA944, 0x1F);
         wr16(0xA946, 0);
-    } else if ((rd8(v_padPressed) & 1) || (rd8(v_padPressed) & 0x10)) {
-        wr16(0x8134, 0xE);
-        wr16(0xA29C, (uint16_t)(rd16(0xA29C) - 2));
-        wr16(0x812A, (uint16_t)(rd16(0x812A) + 0x10));
+        c += 8 + 16 + 16 + 16 + 16 + 16 + 10;
+    } else {
+        c += 10 + 16;
+        if (rd8(v_padPressed) & 1) c += 10;
+        else if (rd8(v_padPressed) & 0x10) c += 8 + 16 + 12;
+        else c += 8 + 16 + 10;
+        if ((rd8(v_padPressed) & 1) || (rd8(v_padPressed) & 0x10)) {
+            wr16(0x8134, 0xE);
+            wr16(0xA29C, (uint16_t)(rd16(0xA29C) - 2));
+            wr16(0x812A, (uint16_t)(rd16(0x812A) + 0x10));
+            c += 16 + 16 + 20 + 10;
+        }
     }
+    cpu_charge_insn(c);
     DrawSetupLine3Lit();
 }
 
@@ -668,13 +749,18 @@ void SetupConfirm(void)
 /* $01F464. State $A, Start begins the game (a fade to white, a sound). */
 void SetupStart(void)
 {
+    /* by instruction, paid before each call (bsr.w 18, btst #,abs.w 16, bne.s, rts 16, the
+     * writes to abs.w 16, move.b # 8, jsr abs.l 20, bra.w 10 into FillAmmo) */
+    cpu_charge_insn(18);
     SetupArrows2();
-    if (!(rd8(v_padPressed) & 0x80)) return;
+    if (!(rd8(v_padPressed) & 0x80)) { cpu_charge_insn(16 + 8 + 16); return; }
     wr16(0xA29C, (uint16_t)(rd16(0xA29C) + 2));
     wr16(v_fadeMode, 2);
     wr16(v_fadeLevel, 0);
     wr16(v_fadeComponents, 0xE000);
+    cpu_charge_insn(16 + 10 + 16 + 16 + 16 + 16 + 8 + 20);
     QueueSound(1);
+    cpu_charge_insn(10);
     FillAmmo();
 }
 
