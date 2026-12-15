@@ -39,7 +39,7 @@ static unsigned depth;
 
 /* ALIENSOLDIER_MARK_FNS=ADDR,... (hex), a timing mark (cpu_mark, ALIENSOLDIER_MARKS) as each of
  * these routines is entered, before its cost, where a breakpoint on the cartridge's routine fires */
-static uint32_t mark_fns[64];
+static uint32_t mark_fns[256];
 static int mark_n = -1;
 __attribute__((no_instrument_function))
 static int marked(uint32_t addr)
@@ -47,7 +47,7 @@ static int marked(uint32_t addr)
     if (mark_n < 0) {
         mark_n = 0;
         const char *e = getenv("ALIENSOLDIER_MARK_FNS");
-        for (char *end; e && *e && mark_n < 64; e = *end ? end + 1 : end) {
+        for (char *end; e && *e && mark_n < 256; e = *end ? end + 1 : end) {
             mark_fns[mark_n] = (uint32_t)strtoul(e, &end, 16);
             if (end == e) break;
             mark_n++;
