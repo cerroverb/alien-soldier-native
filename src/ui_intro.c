@@ -61,13 +61,18 @@ void IntroInit(void)
 /* the opening's end ($005102), a fade to white, a sound, then state $18 */
 void IntroEnd(void)
 {
+    /* charged by instruction (bclr 20, the moves to abs.w 16, jsr abs.l 20), paid before each
+     * call, Intro's time */
+    cpu_charge_insn(20 + 16 + 16 + 16 + 20);
     clr8(v_fadeComponents, 0);
     wr16(v_fadeMode, 2);
     wr16(v_fadeLevel, 0);
     wr16(v_fadeComponents, 0xE000);
     FadeStep();
+    cpu_charge_insn(8 + 20);
     QueueSound(1);
     wr16(v_modeState, 0x18);
+    cpu_charge_insn(16 + 16);
 }
 
 /* a letter's 64 bytes from the font (4 bits a pixel) as 128 (8 bits, each nibble twice) */
@@ -618,23 +623,42 @@ void IntroCredits(void)
  * ends it. */
 void Intro(void)
 {
-    if (bit8(v_fadeComponents, 0) && !rd16(v_introLevel) && (int16_t)rd16(v_jobKind) >= 0
-        && (rd8(v_padPressed) & 0x80)) {
+    /* charged by instruction (btst #,abs.w 16, tst.w abs.l 16, tst.w abs.w 12, the branches,
+     * jsr abs.l 20, bsr.w 18, addq.w #,abs.w 16), paid before each call, the fit was 346 on
+     * entry, 118 on leaving */
+    uint32_t c = 16;
+    if (!bit8(v_fadeComponents, 0)) c += 10;
+    else if (c += 8 + 16, rd16(v_introLevel)) c += 10;
+    else if (c += 8 + 12, (int16_t)rd16(v_jobKind) < 0) c += 10;
+    else if (c += 8 + 16, rd8(v_padPressed) & 0x80) {
+        cpu_charge_insn(c + 10);                          /* bne.w to the end's code */
         IntroEnd();
         return;
-    }
+    } else c += 12;
+    cpu_charge_insn(c + 20);
     MoveObjects();
+    cpu_charge_insn(20);
     SpritesStart();
+    cpu_charge_insn(20);
     DrawListStart();
+    cpu_charge_insn(20);
     RunObjects();
+    cpu_charge_insn(18);
     IntroState();
+    cpu_charge_insn(18);
     StoryText();
+    cpu_charge_insn(18);
     IntroCredits();
+    cpu_charge_insn(20);
     DrawListEnd();
+    cpu_charge_insn(20);
     BuildSprites();
+    cpu_charge_insn(20);
     FadeStep();
+    cpu_charge_insn(20);
     ScrollTables();
     wr16(v_gameFrames, (uint16_t)(rd16(v_gameFrames) + 1));
+    cpu_charge_insn(16 + 16);                             /* addq.w, rts */
 }
 
 /* $00BA00. Colours from a list (a byte offset into the palette, a count less one, the colours)

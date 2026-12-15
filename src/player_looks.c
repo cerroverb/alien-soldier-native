@@ -220,21 +220,33 @@ void LookDashStart(uint16_t obj)
  * doubled 0-3 times, at a random x within 16 of the player's, 16 above its y (up to 15 down). */
 void PlayerDust(uint16_t obj)
 {
-    if (bit8(P(0x69), 4)) return;
-    if (rd16((uint16_t)(v_random + 2)) & 0xE000) return;
+    /* charged by instruction (btst #,d16(a5) 16, bne.w 10 or 12, rts 16), paid before each call */
+    if (bit8(P(0x69), 4)) { cpu_charge_insn(16 + 10 + 16); return; }
+    if (rd16((uint16_t)(v_random + 2)) & 0xE000) { cpu_charge_insn(16 + 12 + 12 + 8 + 10 + 16); return; }
+    cpu_charge_insn(16 + 12 + 12 + 8 + 12 + 18);         /* the tests, bsr.w */
     uint16_t piece;
-    if (!FindPieceSlot(&piece)) return;
+    if (!FindPieceSlot(&piece)) { cpu_charge_insn(10 + 16); return; }
+    cpu_charge_insn(12 + 12 + 20);                        /* bne.w, lea, jsr */
     SpawnEffect(piece, 0x02AE58);
     uint16_t a = rd16(v_random) & 0x1FE;
     int32_t vy = (int16_t)rom16(SINE_TABLE - 0x80 + a), vx = (int16_t)rom16(SINE_TABLE + a);
-    vy = (int32_t)((uint32_t)vy << (rd16(v_random) & 3));
-    vx = (int32_t)((uint32_t)vx << (((int16_t)rd16(v_random) >> 1) & 3));
+    unsigned ny = rd16(v_random) & 3, nx = ((int16_t)rd16(v_random) >> 1) & 3;
+    vy = (int32_t)((uint32_t)vy << ny);
+    vx = (int32_t)((uint32_t)vx << nx);
     wr32((uint16_t)(piece + 0x1C), (uint32_t)vy);
     wr32((uint16_t)(piece + 0x18), (uint32_t)vx);
     reg_d2 = (uint32_t)vx;
+    /* lea, move.w, andi.w, the two move.w (d8,a1,d0.w) 14, the two ext.l, move.w, andi.w, asl.l
+     * 8+2n, move.w, asr.w #1, andi.w, asl.l, the two move.l to d16(a0) 16, movem.l 16, jsr */
+    cpu_charge_insn(12 + 12 + 8 + 14 + 14 + 4 + 4 + 12 + 8 + 8 + 2 * ny + 12 + 8 + 8 + 8 + 2 * nx
+                    + 16 + 16 + 16 + 20);
     Random();
     wr16((uint16_t)(piece + 0x10), (uint16_t)((rd8(v_random) & 0x1F) - 0x10 + rd16(P(0x10))));
     wr16((uint16_t)(piece + 0x14), (uint16_t)((rd8((uint16_t)(v_random + 1)) & 0x1F) - 16 + rd16(P(0x14))));
+    /* movem.l 20, move.b, andi.w, subi.w, add.w, move.w, moveq, btst, beq.s (moveq), move.b,
+     * andi.w, sub.w, add.w, move.w, rts */
+    cpu_charge_insn(20 + 12 + 8 + 8 + 12 + 12 + 4 + 16 + (bit8(P(0xE), 4) ? 10 : 12) + 12 + 8 + 4 + 12 + 12
+                    + 16);
 }
 
 /* $0176A0. A spark of the spin in slot `slot`, Spark88, the player's bucket, the speeds from

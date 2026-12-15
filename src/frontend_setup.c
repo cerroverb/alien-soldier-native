@@ -137,7 +137,11 @@ void WeaponSetupInit(void)
 /* $01F12C. The setup's state routine, after sub_1F82E. */
 void WeaponSetupState(void)
 {
+    /* charged by instruction (bsr.w 18, move.w, movea.w (d8,pc,d0.w) 14, adda.l # 16, jmp (a0)
+     * 8), paid before each call, the state's rts returns to WeaponSetup */
+    cpu_charge_insn(18);
     SetupFloor();
+    cpu_charge_insn(12 + 14 + 16 + 8);
     call68k(0x01F14E + (uint32_t)(int16_t)rom16(0x01F140 + rd16(SETUP_STATE)));
 }
 
@@ -146,37 +150,58 @@ void WeaponSetupState(void)
  * the stage's ready screen (mode $3C). */
 void WeaponSetup(void)
 {
+    /* charged by instruction (jsr abs.l 20, bsr.w 18, addq.w and bclr on abs.w 16 and 20), paid
+     * before each call, the fit was 396 on entry */
+    cpu_charge_insn(20);
     MoveObjects();
+    cpu_charge_insn(20);
     CollideFrame();
+    cpu_charge_insn(20);
     SpritesStart();
+    cpu_charge_insn(20);
     DrawListStart();
+    cpu_charge_insn(20);
     HudSprites(rd16(0xBE02));   /* (d0 as SpritesStart left it, the table's next sprite) */
+    cpu_charge_insn(20);
     UpdateHud();
+    cpu_charge_insn(20);
     PlayerFrame(0);
+    cpu_charge_insn(20);
     WeaponsFrame(0xA400);    /* (a5 as PlayerFrame left it, the player) */
+    cpu_charge_insn(20);
     RunShots();
+    cpu_charge_insn(20);
     RunObjects();
     WeaponSetupState();
+    cpu_charge_insn(20);
     DrawListEnd();
+    cpu_charge_insn(20);
     BuildSprites();
+    cpu_charge_insn(20);
     FadeStep();
+    cpu_charge_insn(20);
     ScrollTables();
     wr16(v_gameFrames, (uint16_t)(rd16(v_gameFrames) + 1));
     if (bit8(v_fadeComponents, 0)) {
+        cpu_charge_insn(16 + 20 + 8 + 16 + 16);           /* addq.w, bclr, beq.s, addq.w, rts */
         clr8(v_fadeComponents, 0);
         wr16(v_modeState, (uint16_t)(rd16(v_modeState) + 2));
         return;
     }
-    if (!bit8(v_fadeComponents, 1)) return;
+    if (!bit8(v_fadeComponents, 1)) { cpu_charge_insn(16 + 20 + 10 + 20 + 8 + 16); return; }
     clr8(v_fadeComponents, 1);
     if (!rd16(v_stage)) {
+        /* bne.s, tst.w, bne.s, move.l #,abs.w 24, move.w #,abs.w, clr.w, jsr */
+        cpu_charge_insn(16 + 20 + 10 + 20 + 10 + 12 + 8 + 24 + 16 + 16 + 20);
         wr32(0xA22C, 0x01E444);
         wr16(v_mode, 0x34);
         wr16(v_modeState, 0);
         PlayStageMusic();
+        cpu_charge_insn(12);                              /* jmp abs.l */
         NewGame();
         return;
     }
+    cpu_charge_insn(16 + 20 + 10 + 20 + 10 + 12 + 10 + 16 + 16 + 12);
     wr16(v_mode, 0x3C);
     wr16(v_modeState, 0);
     PaletteBlack();
@@ -444,66 +469,116 @@ void SetupFloor(void)
  * the 3x2 grid. The six weapons' names drawn, the chosen one lit in state 0. */
 void SetupChoose(void)
 {
+    /* charged by instruction (the 68000's times, jsr abs.l 20, addq/subq.w and cmpi.w on abs.w
+     * 16, move.w abs.w,abs.w 24, btst #,abs.w 16, move.w (d8,a1,d1.w) 14, movea.l (d8,a1,d1.w)
+     * 18), paid before each call, the fit was 1,578 on entry, 322 on leaving */
+    uint32_t c = 12 + 8;
     if (rd8(v_padPressed) & 0xE0) {
+        cpu_charge_insn(c + 8 + 16 + 8 + 20);
         wr16(0x8134, 0xE);
         QueueSoundUnless2(0xDF);
         wr16(0xA24E, (uint16_t)(rd16(0xA24E) + 2));
+        c = 16 + 16;
         if ((int16_t)(rd16(0xA24E) - 8) >= 0) {
+            c += 8 + 16 + 16 + 16 + 16;
             wr16(0xA24E, 6);
             wr16(0xA29C, (uint16_t)(rd16(0xA29C) + 2));
             wr16(0x812A, 0xFFE0);
             wr16(0xA02A, 0x14);
-        }
-    }
-    if (rd16(0xA24E) && (rd8(v_padPressed) & 0x10)) {
+        } else c += 10;
+    } else c += 10;
+    c += 12;
+    int back = 0;
+    if (!rd16(0xA24E)) c += 10;
+    else if (c += 8 + 16, !(rd8(v_padPressed) & 0x10)) c += 10;
+    else { c += 8; back = 1; }
+    if (back) {
+        cpu_charge_insn(c + 16 + 8 + 20);
         wr16(0x8134, 0xE);
         QueueSoundUnless2(0xDE);
         wr16(0xA24E, (uint16_t)(rd16(0xA24E) - 2));
-        if ((int16_t)rd16(0xA24E) < 0) wr16(0xA24E, 0);
+        c = 16;
+        if ((int16_t)rd16(0xA24E) < 0) { wr16(0xA24E, 0); c += 8 + 16; } else c += 10;
         wr16(0x8128, rd16((uint16_t)(0xA250 + rd16(0xA24E))));
         wr16(0x803C, rd16(0xA24E));
         wr16(0x8238, 0);
+        cpu_charge_insn(c + 12 + 12 + 16 + 24 + 16 + 20);
         WeaponTake();
+        c = 10;                                           /* bra.w */
     } else {
         wr16(0x803C, rd16(0xA24E));
+        c += 24 + 12 + 8 + 12 + 8 + 4;
         uint16_t row = rd16(0x8128) & 0xC, col = rd16(0x8128) & 2, moved = 0;
         uint8_t p = rd8(v_padPressed);
-        if (row && (p & 1)) { row = (uint16_t)(row - 4); moved++; }
-        if (row != 8 && (p & 2)) { row = (uint16_t)(row + 4); moved++; }
-        if (!col && (p & 8)) { col = (uint16_t)(col + 2); moved++; }
-        if (col && (p & 4)) { col = (uint16_t)(col - 2); moved++; }
+        c += 4;
+        if (!row) c += 10;
+        else if (c += 8 + 16, !(p & 1)) c += 10;
+        else { c += 8 + 4 + 4; row = (uint16_t)(row - 4); moved++; }
+        c += 8;
+        if (row == 8) c += 10;
+        else if (c += 8 + 16, !(p & 2)) c += 10;
+        else { c += 8 + 4 + 4; row = (uint16_t)(row + 4); moved++; }
+        c += 4;
+        if (col) c += 10;
+        else if (c += 8 + 16, !(p & 8)) c += 10;
+        else { c += 8 + 4 + 4; col = (uint16_t)(col + 2); moved++; }
+        c += 4;
+        if (!col) c += 10;
+        else if (c += 8 + 16, !(p & 4)) c += 10;
+        else { c += 8 + 4 + 4; col = (uint16_t)(col - 2); moved++; }
         wr16(0x8128, (uint16_t)(col + row));
         wr16((uint16_t)(0xA250 + rd16(0xA24E)), rd16(0x8128));
         wr16(0x8040, moved);
+        cpu_charge_insn(c + 4 + 12 + 12 + 12 + 12 + 8 + 12 + 20);
         DrawWeaponIcon();
+        c = 12 + 4;
         if (rd16(0x8040)) {
+            cpu_charge_insn(c + 8 + 8 + 20);
             QueueSoundUnless2(0xDB);
             wr16(0x8238, 0);
+            cpu_charge_insn(16 + 20);
             WeaponTake();
-        }
+            c = 0;
+        } else c += 10;
     }
     wr16(0x8040, 0);
+    c += 16;
     do {
         uint16_t i = rd16(0x8040);
         uint16_t tile = 0x8100;
-        if (!rd16(0xA29C) && i == rd16(0x8128)) tile = 0xE100;
+        c += 12 + 8 + 12;
+        if (rd16(0xA29C)) c += 10;
+        else if (c += 8 + 12, i != rd16(0x8128)) c += 10;
+        else { c += 8 + 8; tile = 0xE100; }
         uint16_t vram = rom16(0x01F5EE + i);
+        cpu_charge_insn(c + 8 + 4 + 14 + 8 + 18 + 20);
         DrawText(tile, vram, rom32(0x01F5EE + 0xC + (uint16_t)(i << 1)));
         wr16(0x8040, (uint16_t)(rd16(0x8040) + 2));
+        c = 16 + 16 + (rd16(0x8040) != 0xC ? 10 : 8);
     } while (rd16(0x8040) != 0xC);
+    cpu_charge_insn(c + 16);
 }
 
 /* $01F14E. State 0, the weapons, once the plane is in place, the choice, the cursor's sprite
  * (its place from the tables at $1F1A6 and $1F19A) on odd frames. */
 void SetupWeapons(void)
 {
+    /* charged by instruction (bsr.w 18, bne.w 10 or 12 (to an rts), move.w #,abs.w 16, btst
+     * #,abs.w 16, move.w (d8,pc,d0.w),(a1)+ 18, jmp abs.l 12), paid before each call, the fit
+     * was 214 on entry, 18 on leaving */
+    cpu_charge_insn(18);
     SetupArrows3();
+    cpu_charge_insn(18);
     SetupFlash();
-    if (ScrollToward()) return;
+    cpu_charge_insn(18);
+    if (ScrollToward()) { cpu_charge_insn(10 + 16); return; }
+    cpu_charge_insn(12 + 16 + 18);
     wr16(0xA02A, 0x12);
     FillAmmo();
+    cpu_charge_insn(18);
     SetupChoose();
-    if (!bit8(0xA281, 0)) return;
+    if (!bit8(0xA281, 0)) { cpu_charge_insn(16 + 8 + 16); return; }
+    cpu_charge_insn(16 + 10 + 8 + 4 + 12 + 18 + 12 + 12 + 18 + 12 + 12);
     uint16_t i = rd16(0x8128);
     wr16(0xA100, rom16(0x01F1A6 + i));
     wr16(0xA102, 0xB00);

@@ -139,7 +139,7 @@ def compare(a):
     # (points hit a different number of times on the two in more than 5% of the passes, code run
     # into without a call on the cartridge, as RemapButtons into CopyBit, or a loop's start the
     # native does not see, left out)
-    common = set(nat) & set(bla)
+    common = {n for n in set(nat) & set(bla) if n >= a.start and (a.end is None or n <= a.end)}
     odd = {}
     for n in common:
         cx, cy = {}, {}

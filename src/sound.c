@@ -1562,8 +1562,18 @@ static uint32_t pan_step_cycles(uint16_t t)
     return tr8(t, TR_PAN_MODE) == 2 ? 116 : 302;
 }
 
-void SoundPan2Step(uint16_t t) { cpu_charge_insn(pan_step_cycles(t)); pan_step(t); }
-void SoundPan3Step(uint16_t t) { cpu_charge_insn(pan_step_cycles(t)); pan_step(t); }
+/* paid as the cartridge runs, all but the addq.b and rts after SoundWritePan before it */
+static void pan_step_timed(uint16_t t)
+{
+    uint32_t c = pan_step_cycles(t);
+    if (c == 116) { cpu_charge_insn(c); pan_step(t); return; }
+    cpu_charge_insn(c - 16 - 16);
+    pan_step(t);
+    cpu_charge_insn(16 + 16);
+}
+
+void SoundPan2Step(uint16_t t) { pan_step_timed(t); }
+void SoundPan3Step(uint16_t t) { pan_step_timed(t); }
 
 /* The voice table the track's voice numbers index, the song's, an effect's own, or the special
  * effects'. */
@@ -1716,11 +1726,14 @@ void SoundPsgTrack(uint16_t t)
         else {
             c += 8 + 12;
             if (f & TF_TAKEN) c += 10 + 16;
-            else c += 8 + 18 + 12 + 8 + (channel(t) == 0xE0 ? 8 + 8 : 10) + 4 + 8 + 4 + 14 + 8 + 32 + 16;
+            else {
+                cpu_charge_insn(c + 8 + 18);              /* bne.s, jsr SoundFreq */
+                psg_write_freq(t);
+                return;
+            }
         }
     }
     cpu_charge_insn(c);
-    if (tr8(t, TR_ENVELOPE)) psg_write_freq(t);
 }
 
 /* $084A96. As SoundFmNextNote, with PSG notes (and no key off). */
@@ -1764,12 +1777,16 @@ void SoundPsgNote(uint16_t t, uint8_t note, uint32_t data)
  * rest, not when resting or taken */
 static void psg_write_freq(uint16_t t)
 {
-    if (flags(t) & (TF_REST | TF_TAKEN)) return;
+    /* (charged from SoundFreq's return as the instructions run, move.b, cmpi.b, bne.s (move.b),
+       move.w, andi.b, or.b, lsr.w #4, andi.b, the two move.b's to the port, rts) */
     uint16_t f = SoundFreq(t);
     uint8_t ch = channel(t);
+    cpu_charge_insn(12 + 8 + (ch == 0xE0 ? 8 + 8 : 10) + 4 + 8 + 4 + 14 + 8 + 16);
     if (ch == 0xE0) ch = 0xC0;
     psg_write(ch | (f & 0x0F));
+    cpu_charge_insn(16);
     psg_write((uint8_t)(f >> 4) & 0x3F);
+    cpu_charge_insn(16);
 }
 
 /* $084AFA. The new note's period, negative ($FFFF) is a rest. */
@@ -1782,9 +1799,9 @@ void SoundPsgNoteFreq(uint16_t t)
         return;
     }
     uint8_t f = flags(t);
-    if (f & TF_REST) cpu_charge_insn(12 + 10 + 12 + 10 + 16);
-    else if (f & TF_TAKEN) cpu_charge_insn(12 + 10 + 12 + 8 + 12 + 10 + 16);
-    else cpu_charge_insn(12 + 10 + 12 + 8 + 12 + 8 + 18 + 12 + 8 + (channel(t) == 0xE0 ? 8 + 8 : 10) + 4 + 8 + 4 + 14 + 8 + 16 + 16 + 16);
+    if (f & TF_REST) { cpu_charge_insn(12 + 10 + 12 + 10 + 16); return; }
+    if (f & TF_TAKEN) { cpu_charge_insn(12 + 10 + 12 + 8 + 12 + 10 + 16); return; }
+    cpu_charge_insn(12 + 10 + 12 + 8 + 12 + 8 + 18);      /* move.w, bpl.s, btst, bne.s x2, jsr SoundFreq */
     psg_write_freq(t);
 }
 

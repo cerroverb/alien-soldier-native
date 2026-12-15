@@ -318,7 +318,7 @@ void ShotHoming(uint16_t obj)
                 c += 8 + 12 + 10;
                 want = rd16(v_random);
             } else {
-                c += 10 + 14 + 4 + 12 + 12 + 12 + 12 + 20 + 8 + 12 + 12;   /* (bclr #0,d0, 14) */
+                c += 10 + 12 + 4 + 12 + 12 + 12 + 12 + 20 + 8 + 12 + 12;   /* (bclr #0,d0, 12) */
                 uint16_t t = target & (uint16_t)~1;
                 uint32_t dy = (uint16_t)(rd16((uint16_t)(t + 0x14)) - rd16((uint16_t)(obj + 0x14))), a0;
                 uint16_t angle = Atan2((uint16_t)(rd16((uint16_t)(t + 0x10)) - rd16((uint16_t)(obj + 0x10))), &dy, &a0);

@@ -137,6 +137,9 @@ void CycleNone(void)
  * 1 clear), returns the colour (d0). */
 uint16_t CycleLight(void)
 {
+    /* charged by instruction (move.w abs.w 12, asr.w #2 10, andi.w, move.w (d8,pc,d0.w) 14,
+     * btst #,abs.w 16, bne.s 10 or 8 and subq.w, movea.w, the two move.w, rts) */
+    cpu_charge_insn(12 + 10 + 8 + 14 + 16 + (rd8(FRAMES_LO) & 2 ? 10 : 8 + 4) + 8 + 8 + 12 + 16);
     uint16_t c = rom16(0x00410C + (uint16_t)(((int16_t)rd16(v_gameFrames) >> 2) & 0xE));
     if (!(rd8(FRAMES_LO) & 2)) c = (uint16_t)(c - 2);
     wr16((uint16_t)(v_palette + 0x3E), c);
@@ -147,6 +150,9 @@ uint16_t CycleLight(void)
 /* $0040C0. Colours 14 and 15 of line 0, brighter on odd frames, then CycleLight. */
 uint16_t CycleBlink(void)
 {
+    /* charged by instruction (the two move.w #, btst #,abs.w, bne.s (the two move.w #), movea.w,
+     * the four moves), on into CycleLight, which charges its own */
+    cpu_charge_insn(8 + 8 + 16 + (rd8(FRAMES_LO) & 1 ? 10 : 8 + 8 + 8) + 8 + 12 + 8 + 12 + 8);
     uint16_t c0 = 0x8CE, c1 = 0x6AE;
     if (!(rd8(FRAMES_LO) & 1)) {
         c0 = 0x08E;
@@ -259,7 +265,10 @@ uint16_t CycleGreen(void)
  * or what the cycle left in it. */
 uint16_t PaletteCycle(uint16_t d0)
 {
-    if ((int8_t)rd8(v_paletteOff) < 0) return d0;
+    /* charged by instruction (tst.b abs.w 12, bpl.s, move.w, movea.w (d8,pc,d0.w) 14, adda.l #
+     * 16, jmp (a0) 8), paid before the cycle, which charges its own */
+    if ((int8_t)rd8(v_paletteOff) < 0) { cpu_charge_insn(12 + 8 + 16); return d0; }
+    cpu_charge_insn(12 + 10 + 12 + 14 + 16 + 8);
     uint16_t i = rd16(v_paletteCycle);
     uint32_t to = 0x0040C0 + (uint32_t)(int32_t)(int16_t)rom16(0x0040AC + (uint32_t)(int32_t)(int16_t)i);
     switch (to) {
