@@ -376,9 +376,15 @@ static void screen_row(uint16_t x, uint16_t y, uint32_t desc, uint16_t buffer)
  * (the screen is done, the callers test the 68k's N flag). */
 int DrawNextRow(void)
 {
+    /* charged by instruction, movea.l abs.w 16, two move.w abs.w 12, neg.w, moveq, the chunks
+     * (screen_row's, DrawScreen's loop), the last dbf 4 more, then the queue's entry to the rts
+     * 270 (move.w/move.l #,-(a1) 12/20, addi.w #,abs.w 20, subq.w #,abs.w 16), the fit was 366
+     * and the chunks */
+    cpu_charge_insn(16 + 12 + 12 + 4 + 4);
     uint32_t desc = rd32(v_rowPlane);
     uint16_t y = (uint16_t)-rd16(v_rowY);
     screen_row(rd16(v_rowX), y, desc, rd16(v_tileStage));
+    cpu_charge_insn(4 + 270);
     uint16_t cmd = (uint16_t)(((y << 4) & 0xF80) + vram_of(desc));
     reg_d2 = (reg_d2 & 0xFFFF0000u) | cmd;    /* its low byte the source's (queue_staged) */
     queue_stage(cmd, 0x8F02977Fu, 0x94009340u, 0x80);

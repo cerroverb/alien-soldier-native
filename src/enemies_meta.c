@@ -123,15 +123,6 @@ static void part_place(uint16_t part, uint16_t parent, uint16_t angle, uint16_t 
 /* The n+1 parts from `first` placed around their parents (+$4A), the angle the part's +$56
  * plus the root's, its rotated art (8 frames, from -$10), the radius its +$54 plus the root's
  * +$50 (d5), the mirror `flip` (d3). d2, the last radius. */
-/* muls.w's time as the oracle's core counts it (m68kops.h UseMulsCycles), 38 and 2 for each 01
- * or 10 in the source's bits */
-static uint32_t muls_cycles(uint16_t src)
-{
-    uint32_t c = 38;
-    for (uint16_t t = (uint16_t)((src << 1) ^ src); t; t >>= 1) if (t & 1) c += 2;
-    return c;
-}
-
 static void meta_place_from(uint16_t root, uint16_t first, uint16_t n, uint16_t flip)
 {
     /* charged by instruction (the 68000's times, muls as the oracle counts it), 72 and each part

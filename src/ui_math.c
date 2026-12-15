@@ -51,11 +51,52 @@ static uint16_t atan2_angle(uint16_t dx, uint32_t *d1, uint32_t *a0)
     return (uint16_t)(0xC000 - slope_angle(dx, dy, &d0));
 }
 
+/* Atan2's time by its instructions, the rts in (lea (d16,pc) 8, nop 4, tst.w 4, a bcc.w 10
+ * taken, 12 not, beq.s 10 or 8, a divided path swap, clr.w, divu.w, lsr.w #8 22, add.w, then
+ * add.w or sub.w (d8,a0,Dn) 14, its constant clr.w 4 or move.w #imm 8) */
+static uint32_t atan2_cycles(uint16_t dx, uint16_t dy)
+{
+    uint32_t c = 16;
+    if ((int16_t)dx >= 0) {
+        c += 12;
+        if (dx == 0) {
+            c += 12 + 4;
+            if ((int16_t)dy < 0) return c + 10 + 8 + 16;
+            if (dy != 0) return c + 12 + 10 + 8 + 16;
+            return c + 12 + 12 + 4 + 16;
+        }
+        c += 10 + 4;
+        if (dy == 0) return c + 10 + 4 + 16;
+        c += 8;
+        if ((int16_t)dy >= 0) {
+            c += 12 + 4;
+            if (dy < dx) return c + 10 + 4 + 4 + 4 + divu_cycles((uint32_t)dy << 16, dx) + 22 + 4 + 14 + 16;
+            if (dy == dx) return c + 12 + 12 + 8 + 16;
+            return c + 12 + 10 + 8 + 4 + 4 + divu_cycles((uint32_t)dx << 16, dy) + 22 + 4 + 14 + 16;
+        }
+        dy = (uint16_t)-dy;
+        c += 10 + 4 + 4;
+        if (dy < dx) return c + 10 + 4 + 4 + 4 + divu_cycles((uint32_t)dy << 16, dx) + 22 + 4 + 14 + 16;
+        if (dy == dx) return c + 12 + 12 + 8 + 16;
+        return c + 12 + 10 + 8 + 4 + 4 + divu_cycles((uint32_t)dx << 16, dy) + 22 + 4 + 14 + 16;
+    }
+    dx = (uint16_t)-dx;
+    c += 10 + 4 + 4;
+    if (dy == 0) return c + 10 + 8 + 16;
+    c += 12;
+    if ((int16_t)dy >= 0) c += 12 + 4;
+    else { dy = (uint16_t)-dy; c += 10 + 4 + 4; }
+    if (dy < dx) return c + 10 + 8 + 4 + 4 + divu_cycles((uint32_t)dy << 16, dx) + 22 + 4 + 14 + 16;
+    if (dy == dx) return c + 12 + 12 + 8 + 16;
+    return c + 12 + 10 + 8 + 4 + 4 + divu_cycles((uint32_t)dx << 16, dy) + 22 + 4 + 14 + 16;
+}
+
 /* $003580. The angle of (dx, dy) (dy the low word of *d1), 0 along +x, $4000 along +y, a turn
  * $10000 (d2.w). *d1 is left as the 68k leaves its d1 (negated when dy < 0, the divided register
  * when dy is the smaller), *a0 the table's address. */
 uint16_t Atan2(uint16_t dx, uint32_t *d1, uint32_t *a0)
 {
+    cpu_charge_insn(atan2_cycles(dx, (uint16_t)*d1));
     uint16_t angle = atan2_angle(dx, d1, a0);
     reg_d2 = (reg_d2 & 0xFFFF0000u) | angle;
     return angle;
@@ -64,7 +105,10 @@ uint16_t Atan2(uint16_t dx, uint32_t *d1, uint32_t *a0)
 /* $00355A. The angle of (dx, dy) as one of 256 directions, times 2. */
 uint16_t AngleIndex(uint16_t dx, uint32_t *d1, uint32_t *a0)
 {
+    /* charged by instruction, bsr.s 18, then asr.w #7 20, andi.w #, rts (the fit was 18, 44) */
+    cpu_charge_insn(18);
     uint16_t index = (uint16_t)((int16_t)Atan2(dx, d1, a0) >> 7) & 0x1FE;
+    cpu_charge_insn(20 + 8 + 16);
     reg_d2 = (reg_d2 & 0xFFFF0000u) | index;
     return index;
 }
@@ -72,6 +116,7 @@ uint16_t AngleIndex(uint16_t dx, uint32_t *d1, uint32_t *a0)
 /* $00354A. The direction from the object to the player's centre, as AngleIndex. */
 uint16_t AngleToPlayer(uint16_t obj, uint32_t *d1, uint32_t *a0)
 {
+    cpu_charge_insn(12 + 12 + 12 + 12);   /* by instruction, on into AngleIndex (the fit was 48) */
     uint16_t dx = (uint16_t)(rd16(v_playerX) - rd16((uint16_t)(obj + 0x10)));
     *d1 = (*d1 & 0xFFFF0000u) | (uint16_t)(rd16(v_playerY) - rd16((uint16_t)(obj + 0x14)));
     return AngleIndex(dx, d1, a0);

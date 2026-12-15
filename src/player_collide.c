@@ -336,7 +336,7 @@ void PlayerHitHostiles(void)
     if ((int8_t)rd8(v_grabTimer) < 0) { c += 8 + 16; wr8(v_grabTimer, 0xFF); } else c += 10;
     wr32(v_knockSpeed, 0);
     uint16_t p = PLAYER_OBJ;
-    c += 20 + 8 + 12;
+    c += 24 + 8 + 12;                                     /* clr.l abs.w 24, movea.w #, tst.b d16 */
     if (!rd8((uint16_t)(p + 0x21))) { cpu_charge_insn(c + 10 + 16); return; }
     c += 12 + 4 * (12 + 4 + 12) + 8 + 12;
     uint16_t x0 = (uint16_t)((int8_t)rd8((uint16_t)(p + 0x2A)) + rd16((uint16_t)(p + 0x10)));
@@ -363,7 +363,7 @@ void PlayerHitHostiles(void)
         if (obit(h, 0x23, 5)) { c += 8 + 20 + 10; obset(h, 0x22, 7); goto next; }
         c += 10 + 16;
         if (obit(p, 0x23, 4)) { c += 10; goto next; }
-        c += 8 + 20 + 12 + 6;
+        c += 8 + 20 + 12 + 10;                            /* bne.s, bset #,d16, move.b d16, btst #,d6 10 */
         obset(h, 0x22, 7);
         uint8_t kind = rd8((uint16_t)(h + 0x21));
         if (kind & 0x40) {
@@ -393,7 +393,7 @@ void PlayerHitHostiles(void)
             hurt(h, damage);
             return;
         }
-        c += 10 + 6;
+        c += 10 + 10;
         if (!(kind & 2)) { c += 10; goto next; }
         c += 8 + 12;
         if ((int8_t)rd8(v_grabTimer) >= 0) { c += 10; goto next; }

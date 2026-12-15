@@ -9,10 +9,10 @@
 /* $029F36. Copies `blocks` + 1 blocks of 64 bytes from `from` to `to`. */
 void CopyBlocks(uint16_t from, uint16_t to, uint16_t blocks)
 {
-    /* (its loop branches back to its entry, its cost, 336, is a pass's, the rest charged here) */
-    int pass = 0;
+    /* by instruction, a pass 16 move.l (a2)+,(a3)+ 20 each and dbf 10, the last dbf 14 and rts
+     * 16 */
     do {
-        if (pass++) cpu_charge(336);
+        cpu_charge_insn(16 * 20 + 10 + (blocks ? 0 : 4 + 16));
         for (int i = 0; i < 16; i++) {
             wr32(to, rd32(from));
             from += 4;

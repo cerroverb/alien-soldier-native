@@ -31,26 +31,6 @@ static void DebugColoursEnd(void)
     vdp_ctrl16(rd16((uint16_t)(v_vdpRegs + 0x0E)));
 }
 
-/* (in $01C3FA, $01C546) Plane A drawn, its next strips, returns whether the plane is done. */
-static int DrawPlaneA(uint16_t kind)
-{
-    if (!kind) {
-        wr16(STRIP_X, 0);
-        wr16(STRIPS, 0x4000);
-        FillNextRow();
-        return FillNextRow();
-    }
-    if ((int16_t)kind < 0) {
-        kind &= 0x7FFF;
-        wr32(STRIPS, rom32(PLANE_A_LISTS - 4 + (uint32_t)(int16_t)kind));
-        DrawNextRowTall();
-        return DrawNextRowTall();
-    }
-    wr32(STRIPS, rom32(PLANE_A_LISTS - 4 + (uint32_t)(int16_t)kind));
-    DrawNextRow();
-    return DrawNextRow();
-}
-
 /* (in $01C3FA, $01C546) Plane A done, plane B's strips from the camera's second position. */
 static void PlaneBNext(void)
 {
@@ -79,13 +59,41 @@ static int DrawPlaneB(uint16_t kind)
  * frame, then a fade from white and the stage (mode $10), the display on. */
 void StageEnter(void)
 {
-    if ((int8_t)rd8(v_jobKind) < 0) return;
-    if (rd16(v_modeState) == 4) {
-        if (!DrawPlaneB(rd16(0x80AC))) return;
+    /* charged by instruction (tst.b abs.w 12, cmpi.w #,abs.w 16, move.w abs.w 12, jsr abs.l 20,
+     * move.l (d8,a0,d0.w),abs.w 30, addq.w and clr.w and move.w #,abs.w 16, move.w abs.w,abs.w
+     * 24, bclr/bset #,abs.w 20, jmp abs.l 12), paid before each call, the fit was 132 on entry,
+     * 46 on leaving */
+    if ((int8_t)rd8(v_jobKind) < 0) { cpu_charge_insn(12 + 10 + 16); return; }
+    uint32_t c = 12 + 8 + 16;
+    uint16_t state = rd16(v_modeState), kind;
+    int done;
+    if (state == 4) {
+        kind = rd16(0x80AC);
+        c += 10 + 12;
+        if (!kind) {
+            cpu_charge_insn(c + 8 + 16 + 16 + 20);
+            wr16(STRIP_X, 0);
+            wr16(STRIPS, 0x6000);
+            FillNextRow();
+            cpu_charge_insn(20);
+            done = FillNextRow();
+            if (!done) { cpu_charge_insn(8 + 16); return; }
+            c = 10;
+        } else {
+            cpu_charge_insn(c + 10 + 8 + 4 + 30 + 20);
+            wr32(STRIPS, rom32(PLANE_B_LISTS - 4 + (uint32_t)(int16_t)kind));
+            DrawNextRow();
+            cpu_charge_insn(20);
+            done = DrawNextRow();
+            if (!done) { cpu_charge_insn(10 + 16); return; }
+            c = 12;
+        }
+        cpu_charge_insn(c + 16 + 16 + 16 + 20);
         wr16(v_fadeMode, 4);
         wr16(v_fadeLevel, 0xFFF4);
         wr16(v_fadeComponents, 0xE000);
         FadeStep();
+        cpu_charge_insn(16 + 16 + 16 + 20 + 16 + 12);
         wr16(v_mode, 0x10);
         wr16(v_modeState, 0);
         wr8(v_pauseFlags, 0);
@@ -94,20 +102,56 @@ void StageEnter(void)
         StageProcess();
         return;
     }
-    if (!rd16(v_modeState)) {
+    c += 12 + 12;
+    if (!state) {
+        cpu_charge_insn(c + 8 + 20 + 16 + 20);
         clr8((uint16_t)(v_vdpRegs + 3), 6);
         wr8(v_displayOn, 0);
         ClearObjects();
+        cpu_charge_insn(20);
         VdpShadowRegs();
+        cpu_charge_insn(20);
         LoadStageArt();
+        cpu_charge_insn(20);
         StageStart();
+        cpu_charge_insn(16 + 16 + 24 + 24 + 16);
         wr16(v_modeState, (uint16_t)(rd16(v_modeState) + 2));
         wr16(STRIP_COUNT, 0x1F);
         wr16(STRIP_X, rd16(0xA900));
         wr16(STRIP_Y, rd16(0xA904));
         return;
     }
-    if (DrawPlaneA(rd16(0x80AA))) PlaneBNext();
+    c += 10 + 12;
+    kind = rd16(0x80AA);
+    if (!kind) {
+        cpu_charge_insn(c + 8 + 16 + 16 + 20);
+        wr16(STRIP_X, 0);
+        wr16(STRIPS, 0x4000);
+        FillNextRow();
+        cpu_charge_insn(20);
+        done = FillNextRow();
+        if (!done) { cpu_charge_insn(8 + 16); return; }
+        c = 10;
+    } else if ((int16_t)kind < 0) {
+        cpu_charge_insn(c + 10 + 8 + 8 + 8 + 4 + 30 + 20);
+        kind &= 0x7FFF;
+        wr32(STRIPS, rom32(PLANE_A_LISTS - 4 + (uint32_t)(int16_t)kind));
+        DrawNextRowTall();
+        cpu_charge_insn(20);
+        done = DrawNextRowTall();
+        if (!done) { cpu_charge_insn(10 + 16); return; }
+        c = 12 + 10;
+    } else {
+        cpu_charge_insn(c + 10 + 10 + 8 + 4 + 30 + 20);
+        wr32(STRIPS, rom32(PLANE_A_LISTS - 4 + (uint32_t)(int16_t)kind));
+        DrawNextRow();
+        cpu_charge_insn(20);
+        done = DrawNextRow();
+        if (!done) { cpu_charge_insn(10 + 16); return; }
+        c = 12;
+    }
+    cpu_charge_insn(c + 16 + 16 + 24 + 24 + 16);
+    PlaneBNext();
 }
 
 /* $01C546. Mode $80, a stage's entry with the display on, state 0 the objects, the registers,

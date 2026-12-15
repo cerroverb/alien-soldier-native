@@ -91,8 +91,9 @@ static void fire_empty_timed(uint16_t obj, uint16_t x, uint16_t y, uint16_t aim,
     wr32((uint16_t)(a + 0x18), (uint32_t)((int32_t)rom32(WEAK_SPEEDS + 0x20 + i) >> 1) + rd32(v_scriptEndSpeed));
     c += 12 + 24 + 16 + 16 + 16 + 20 + 16 + 12 + 14 + 8 + 12 + 18 + 18 + 10 + 10 + 16 + 18 + 16 + 16;
     if (bit8(v_gameFrames + 1, 1)) { if (timed) cpu_charge_insn(c + 10 + 16); return; }
-    if (timed) cpu_charge_insn(c + 8 + 8 + 20 + 16);
+    if (timed) cpu_charge_insn(c + 8 + 8 + 20);
     QueueSoundUnless2(0xD3);
+    if (timed) cpu_charge_insn(16);              /* rts */
 }
 
 /* $017F42. The Buster's shot (state 2), every 3 frames (v_weaponTimer 2) a free slot, the
@@ -116,7 +117,7 @@ void FireBuster(uint16_t obj, uint16_t x, uint16_t y, uint16_t aim, uint16_t slo
         c += (int16_t)g < 0 ? 8 + 16 : 10;
     }
     c += 12 + 12 + 12 + 24 + 24 + 16 + 16 + 12 + (rd16(v_difficulty) ? 10 : 8 + 16)
-       + 20 + 16 + 20 + 12 + 14 + 8 + 12 + 18 + 18 + 16 + 16 + 12 + 8 + 16 + 4 + 8 + 12 + 12 + 8 + 20 + 16;
+       + 20 + 16 + 20 + 12 + 14 + 8 + 12 + 18 + 18 + 16 + 16 + 12 + 8 + 16 + 4 + 8 + 12 + 12 + 8 + 20;
     cpu_charge_insn(c);
     tint(0x80, 0xE0, 4);
     spend(slot, 2, 2, 1);
@@ -134,6 +135,7 @@ void FireBuster(uint16_t obj, uint16_t x, uint16_t y, uint16_t aim, uint16_t slo
     wr32((uint16_t)(a + 0x50), rom32(0x019832u + i) + (rd32(v_scriptEndSpeed) << 2));
     wr16((uint16_t)(a + 0x5C), (uint16_t)(((i + 8) & 0x70) >> 3));
     QueueSoundUnless2(0xB5);
+    cpu_charge_insn(16);                         /* rts */
 }
 
 /* $018026. The Buster's shot hit (its +$48), type $14 (ShotKnock), the look by +$5C (the

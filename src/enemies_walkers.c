@@ -239,36 +239,47 @@ void WalkerInit(uint16_t obj, uint16_t kind)
 /* $02C564. Faster the way it faces, $2000 a frame up to $20000. */
 void WalkerAccelerate(uint16_t obj)
 {
+    /* charged by instruction (btst #,d16 16, move.l d16,d0 16, cmpi.l #,d0 14, move.l #,d16 24,
+     * addi.l/subi.l #,d0 16, move.l d0,d16 16), the fit was 122 */
     int32_t v = (int32_t)rd32(O(obj, 0x18));
     if (!bit8(O(obj, 0xE), 3)) {
         if (v >= 0 && (int32_t)((uint32_t)v - 0x20000) >= 0) {
+            cpu_charge_insn(16 + 8 + 16 + 8 + 14 + 8 + 24 + 16);
             wr32(O(obj, 0x18), 0x20000);
             return;
         }
+        cpu_charge_insn(16 + 8 + 16 + (v < 0 ? 10 : 8 + 14 + 10) + 16 + 16 + 16);
         wr32(O(obj, 0x18), (uint32_t)v + 0x2000);
         return;
     }
     if (v < 0 && (int32_t)((uint32_t)v - 0xFFFE0000u) < 0) {
+        cpu_charge_insn(16 + 10 + 16 + 8 + 14 + 8 + 24 + 16);
         wr32(O(obj, 0x18), 0xFFFE0000);
         return;
     }
+    cpu_charge_insn(16 + 10 + 16 + (v >= 0 ? 10 : 8 + 14 + 10) + 16 + 16 + 16);
     wr32(O(obj, 0x18), (uint32_t)v - 0x2000);
 }
 
 /* $02C5B4. Slowing, $3800 a frame toward 0. */
 void WalkerSlow(uint16_t obj)
 {
+    /* charged by instruction (move.l d16,d0 16, cmpi.l #,d0 14, subi.l/addi.l #,d0 16, move.l
+     * d0,d16 16, clr.l d16 24), the fit was 44 */
     int32_t v = (int32_t)rd32(O(obj, 0x18));
-    if (!v) return;
+    if (!v) { cpu_charge_insn(16 + 10 + 16); return; }
     if (v > 0) {
         if ((int32_t)((uint32_t)v - 0x3800) >= 0) {
+            cpu_charge_insn(16 + 8 + 8 + 14 + 8 + 16 + 16 + 16);
             wr32(O(obj, 0x18), (uint32_t)v - 0x3800);
             return;
         }
+        cpu_charge_insn(16 + 8 + 8 + 14 + 10 + 24 + 16);
     } else if ((int32_t)((uint32_t)v - 0xFFFFC800u) < 0) {
+        cpu_charge_insn(16 + 8 + 10 + 14 + 8 + 16 + 16 + 16);
         wr32(O(obj, 0x18), (uint32_t)v + 0x3800);
         return;
-    }
+    } else cpu_charge_insn(16 + 8 + 10 + 14 + 10 + 24 + 16);
     wr32(O(obj, 0x18), 0);
 }
 
@@ -276,8 +287,13 @@ void WalkerSlow(uint16_t obj)
  * more on the harder settings. */
 static void walker_shoot(uint16_t obj)
 {
+    /* by instruction, jsr abs.l 20, beq.s, moveq, moveq, move.w abs.w 12, move.b d16 12, subq.w,
+     * move.w #, btst #,d16 16, bne.s (moveq, neg.w), move.w abs.w 12, asr.w #1 8, addi.w #, jmp
+     * abs.l 12 */
     uint16_t slot, type;
-    if (!FreeSlot28(&slot, &type)) return;
+    cpu_charge_insn(20);
+    if (!FreeSlot28(&slot, &type)) { cpu_charge_insn(8 + 16); return; }
+    cpu_charge_insn(10 + 4 + 4 + 12 + 12 + 4 + 8 + 16 + (bit8(O(obj, 0xE), 3) ? 10 : 8 + 4 + 4) + 12 + 8 + 8 + 12);
     uint16_t dx = (uint16_t)-24, dy = (uint16_t)-6;
     uint16_t look = (uint16_t)(((rd16(v_shotPriority) & 0xFF00) | rd8(O(obj, 0x20))) - 4);
     uint16_t angle = 0x100;
@@ -331,21 +347,40 @@ void WalkerFall(uint16_t obj)
  * Then its state (WalkerState) and its pose's art. */
 void Walker(uint16_t obj)
 {
+    /* charged by instruction (tst.w d16 12, tst.w abs.w 12, btst #,d16 16, cmpi.w #,d16 16,
+     * subq.w/addq.w d16 16, jsr abs.l 20, clr.w d16 16, bsr 18, the art 38, or 86 with a pose),
+     * paid before each call, the fit was 170 on entry, 84 on leaving */
+    uint32_t c = 12;
     if (rd16(O(obj, 4))) {
-        if ((int16_t)rd16(O(obj, 0x24)) < 0) { WalkerHit(obj); return; }
-        if ((int16_t)rd16(v_spawnDelay) >= 0) { WalkerHit(obj); return; }
-        if (bit8(O(obj, 0x22), 7) && !bit8(O(obj, 0x22), 4)) {
-            WalkerHit(obj);
-            wr16(O(obj, 0x4A), (uint16_t)(rd16(O(obj, 0x4A)) + 1));
-            return;
+        c += 8 + 12;
+        if ((int16_t)rd16(O(obj, 0x24)) < 0) { cpu_charge_insn(c + 10); WalkerHit(obj); return; }
+        c += 12 + 12;
+        if ((int16_t)rd16(v_spawnDelay) >= 0) { cpu_charge_insn(c + 10); WalkerHit(obj); return; }
+        c += 12 + 16;
+        if (bit8(O(obj, 0x22), 7)) {
+            c += 8 + 16;
+            if (!bit8(O(obj, 0x22), 4)) {
+                cpu_charge_insn(c + 8 + 18);
+                WalkerHit(obj);
+                cpu_charge_insn(16 + 16);
+                wr16(O(obj, 0x4A), (uint16_t)(rd16(O(obj, 0x4A)) + 1));
+                return;
+            }
         }
-        if ((int16_t)(rd16(O(obj, 0x5A)) - 0xFF00) < 0) { WalkerHit(obj); return; }
+        c += 10 + 16;
+        if ((int16_t)(rd16(O(obj, 0x5A)) - 0xFF00) < 0) { cpu_charge_insn(c + 10); WalkerHit(obj); return; }
+        c += 12 + 16;
         wr16(O(obj, 0x5A), (uint16_t)(rd16(O(obj, 0x5A)) - 1));
-        if ((int16_t)rd16(O(obj, 0x5A)) < 0) wr16(O(obj, 0x5E), 0x13);
+        if ((int16_t)rd16(O(obj, 0x5A)) < 0) { c += 8 + 16; wr16(O(obj, 0x5E), 0x13); }
+        else c += 10;
+        cpu_charge_insn(c + 20);
         Random();
+        c = 16;
         wr16(O(obj, 6), 0);
-    }
+    } else c += 10;
+    cpu_charge_insn(c + 18);
     WalkerState(obj);
+    cpu_charge_insn(10 + (rd16(O(obj, 0x5C)) ? 12 + 8 + 4 + 30 + 16 + 16 : 12 + 10 + 16));
     WalkerArt(obj);
 }
 
@@ -358,6 +393,7 @@ void WalkerArt(uint16_t obj)
 /* $02C6FE. No new pose, the state's routine (the table at $2C712 from $2C71E by +4). */
 void WalkerState(uint16_t obj)
 {
+    cpu_charge_insn(16 + 12 + 14 + 16 + 8);   /* by instruction, to the jmp (adda.l #, 16, the fit was 68) */
     wr16(O(obj, 0x5C), 0);
     jump_from(0x02C71Eu, 0x02C712u, rd16(O(obj, 4)), obj);
 }
@@ -373,6 +409,7 @@ static void walker_air(uint16_t obj);
 /* $02C71E. State 0, set up, then walking. */
 void WalkerStart(uint16_t obj)
 {
+    cpu_charge_insn(4 + 18);   /* by instruction, moveq, bsr.w (the fit was 22 on entry) */
     WalkerInit(obj, 0);
     walker_walk(obj);
 }
@@ -380,7 +417,8 @@ void WalkerStart(uint16_t obj)
 /* loc_2C724. To walking (state 2, pose 4) for 8 to $47 frames, with +$5F bit 0, turning. */
 static void walker_walk(uint16_t obj)
 {
-    if (bit8(O(obj, 0x5F), 0)) { walker_turn(obj); return; }
+    if (bit8(O(obj, 0x5F), 0)) { cpu_charge_insn(16 + 10); walker_turn(obj); return; }
+    cpu_charge_insn(16 + 12 + 16 + 16 + 12 + 8 + 8 + 12);
     wr16(O(obj, 4), 2);
     wr16(O(obj, 0x5C), 4);
     wr16(O(obj, 0x48), (uint16_t)((rd16(v_random) & 0x3F) + 8));
@@ -390,10 +428,14 @@ static void walker_walk(uint16_t obj)
 /* $02C74A. State 2, slowing on the ground, until it turns, in the air, it falls. */
 void WalkerWalk(uint16_t obj)
 {
+    /* charged by instruction (subq.w d16 16, bmi.w, bsr.w 18, btst #,d16 16, beq.w), paid before
+     * each call, the fit was 46 on entry, 120 on leaving */
     wr16(O(obj, 0x48), (uint16_t)(rd16(O(obj, 0x48)) - 1));
-    if ((int16_t)rd16(O(obj, 0x48)) < 0) { walker_turn(obj); return; }
+    if ((int16_t)rd16(O(obj, 0x48)) < 0) { cpu_charge_insn(16 + 10); walker_turn(obj); return; }
+    cpu_charge_insn(16 + 12 + 18);
     TerrainSidesDown(obj);
-    if (!bit8(O(obj, 6), 0)) { walker_fall(obj); return; }
+    if (!bit8(O(obj, 6), 0)) { cpu_charge_insn(16 + 10); walker_fall(obj); return; }
+    cpu_charge_insn(16 + 12 + 18);
     WalkerSlow(obj);
     walker_check_player(obj);
 }
@@ -403,22 +445,43 @@ static void walker_check_player(uint16_t obj)
 {
     uint16_t dx, dy;
     uint32_t one;
+    /* by instruction, jsr abs.l 20, cmpi.w #,d0, bpl.s, btst #,d16 16, bne.w, rts */
+    cpu_charge_insn(20);
     uint16_t d = PlayerDistance(obj, &dx, &dy, &one);
-    if ((int16_t)(d - 0x78) < 0 && bit8(O(obj, 0x5F), 2)) { WalkerFireStart(obj); return; }
-    if ((int16_t)(d - 0x50) < 0 && bit8(O(obj, 0x5F), 3)) { walker_jump(obj); return; }
+    uint32_t c = 8;
+    if ((int16_t)(d - 0x78) < 0) {
+        c += 8 + 16;
+        if (bit8(O(obj, 0x5F), 2)) { cpu_charge_insn(c + 10); WalkerFireStart(obj); return; }
+        c += 12;
+    } else c += 10;
+    c += 8;
+    if ((int16_t)(d - 0x50) < 0) {
+        c += 8 + 16;
+        if (bit8(O(obj, 0x5F), 3)) { cpu_charge_insn(c + 10); walker_jump(obj); return; }
+        c += 12;
+    } else c += 10;
+    cpu_charge_insn(c + 16);
 }
 
 /* loc_2C78C. To running (state 4, pose 8) for $80 to $FF frames, facing the player (not with
  * +$5F bit 4), its time out, facing left. */
 static void walker_turn(uint16_t obj)
 {
-    if (!bit8(O(obj, 0x5F), 4)) FacePlayer(obj);
+    /* by instruction, btst #,d16 16, bne.w, bsr.w 18, bra.w */
+    if (!bit8(O(obj, 0x5F), 4)) {
+        cpu_charge_insn(16 + 12 + 18);
+        FacePlayer(obj);
+        cpu_charge_insn(10);
+    } else cpu_charge_insn(16 + 10);
     walker_turn_set(obj);
 }
 
 /* loc_2C79E */
 static void walker_turn_set(uint16_t obj)
 {
+    /* by instruction, move.w #,d16 16 twice, move.w abs.w 12, andi.w, addi.w, move.w d1,d16 12,
+     * tst.w d16 12, bpl.s, bset #,d16 20 */
+    cpu_charge_insn(16 + 16 + 12 + 8 + 8 + 12 + 12 + ((int16_t)rd16(O(obj, 0x5A)) < 0 ? 8 + 20 : 10));
     wr16(O(obj, 4), 4);
     wr16(O(obj, 0x5C), 8);
     wr16(O(obj, 0x48), (uint16_t)((rd16(v_random) & 0x7F) + 0x80));
@@ -430,25 +493,39 @@ static void walker_turn_set(uint16_t obj)
  * A wall ahead turns it about (stopped), or it jumps (+$5F bit 1), in the air, it falls. */
 void WalkerRun(uint16_t obj)
 {
+    /* charged by instruction (btst #,d16 16, subq.w d16 16, bsr.w 18, eori.w #,d16 20, clr.l d16
+     * 24), paid before each call, the fit was 44 on entry, 208 on leaving */
+    uint32_t c = 16;
     if (!bit8(O(obj, 0x5F), 0)) {
+        c += 12 + 16;
         wr16(O(obj, 0x48), (uint16_t)(rd16(O(obj, 0x48)) - 1));
-        if ((int16_t)rd16(O(obj, 0x48)) < 0) { walker_walk(obj); return; }
-    }
+        if ((int16_t)rd16(O(obj, 0x48)) < 0) { cpu_charge_insn(c + 10); walker_walk(obj); return; }
+        c += 12;
+    } else c += 10;
+    cpu_charge_insn(c + 18);
     TerrainSidesDown(obj);
-    if (!bit8(O(obj, 6), 0)) { walker_fall(obj); return; }
-    int wall = bit8(O(obj, 0xE), 3) ? bit8(O(obj, 7), 0) : bit8(O(obj, 7), 1);
+    if (!bit8(O(obj, 6), 0)) { cpu_charge_insn(16 + 10); walker_fall(obj); return; }
+    c = 16 + 12 + 16;
+    int wall;
+    if (bit8(O(obj, 0xE), 3)) { wall = bit8(O(obj, 7), 0); c += 10 + 16; }
+    else { wall = bit8(O(obj, 7), 1); c += 8 + 16 + (wall ? 10 : 0); }
     if (wall) {
-        if (bit8(O(obj, 0x5F), 1)) { walker_jump(obj); return; }
+        c += 8 + 16;
+        if (bit8(O(obj, 0x5F), 1)) { cpu_charge_insn(c + 10); walker_jump(obj); return; }
+        c += 12 + 20 + 24;
         wr16(O(obj, 0xE), rd16(O(obj, 0xE)) ^ 0x800);
         wr32(O(obj, 0x18), 0);
-    }
+    } else c += 10;
+    cpu_charge_insn(c + 18);
     WalkerAccelerate(obj);
+    cpu_charge_insn(10);
     walker_check_player(obj);
 }
 
 /* loc_2C81C. Off the ground, up $12000, half its speed across. */
 static void walker_fall(uint16_t obj)
 {
+    cpu_charge_insn(24 + 16 + 10 + 16 + 10);   /* by instruction, move.l #,d16, move.l d16,d0, asr.l #1, move.l d0,d16, bra.s */
     wr32(O(obj, 0x1C), 0xFFFEE000);
     wr32(O(obj, 0x18), (uint32_t)((int32_t)rd32(O(obj, 0x18)) >> 1));
     walker_air(obj);
@@ -457,6 +534,7 @@ static void walker_fall(uint16_t obj)
 /* loc_2C830. A jump, up $58000, $18000 the way it faces. */
 static void walker_jump(uint16_t obj)
 {
+    cpu_charge_insn(24 + 24 + 18);   /* by instruction, two move.l #,d16, bsr.w */
     wr32(O(obj, 0x1C), 0xFFFA8000);
     wr32(O(obj, 0x18), 0xFFFE8000);
     SpeedFacing(obj);
@@ -466,6 +544,7 @@ static void walker_jump(uint16_t obj)
 /* loc_2C844. To the air (state 6, pose $14). */
 static void walker_air(uint16_t obj)
 {
+    cpu_charge_insn(16 + 16);   /* by instruction, two move.w #,d16 */
     wr16(O(obj, 4), 6);
     wr16(O(obj, 0x5C), 0x14);
     WalkerAir(obj);
@@ -474,13 +553,20 @@ static void walker_air(uint16_t obj)
 /* $02C850. State 6, in the air, falling, landed, it crouches $15 frames (state 8, pose $C). */
 void WalkerAir(uint16_t obj)
 {
+    /* charged by instruction (jsr abs.l 20, bsr.w 18, jmp abs.l 12, btst #,d16 16, three move.w
+     * #,d16 16), paid before each call, the fit was 20 on entry, 90 on leaving */
+    cpu_charge_insn(20);
     TerrainSidesTall(obj);
+    cpu_charge_insn(18);
     if (FallGravity(obj)) {
+        cpu_charge_insn(10 + 12);
         TerrainUpRising(obj);
         return;
     }
+    cpu_charge_insn(8 + 20);
     TerrainDownFalling(obj);
-    if (!bit8(O(obj, 6), 0)) return;
+    if (!bit8(O(obj, 6), 0)) { cpu_charge_insn(16 + 12 + 16); return; }
+    cpu_charge_insn(16 + 10 + 16 + 16 + 16);
     wr16(O(obj, 4), 8);
     wr16(O(obj, 0x5C), 0xC);
     wr16(O(obj, 0x48), 0x14);
@@ -490,16 +576,21 @@ void WalkerAir(uint16_t obj)
 /* $02C886. State 8, crouched, slowing, then turning (to running). */
 void WalkerLand(uint16_t obj)
 {
+    /* charged by instruction (subq.w d16 16, bsr.w 18, btst #,d16 16, bra.w), paid before each
+     * call, the fit was 46 on entry, 38 on leaving */
     wr16(O(obj, 0x48), (uint16_t)(rd16(O(obj, 0x48)) - 1));
-    if ((int16_t)rd16(O(obj, 0x48)) < 0) { walker_turn(obj); return; }
+    if ((int16_t)rd16(O(obj, 0x48)) < 0) { cpu_charge_insn(16 + 10); walker_turn(obj); return; }
+    cpu_charge_insn(16 + 12 + 18);
     TerrainSidesDown(obj);
-    if (!bit8(O(obj, 6), 0)) { walker_fall(obj); return; }
+    if (!bit8(O(obj, 6), 0)) { cpu_charge_insn(16 + 10); walker_fall(obj); return; }
+    cpu_charge_insn(16 + 12 + 10);
     WalkerSlow(obj);
 }
 
 /* loc_2C8A0. To firing (state $A, pose $10) for $37 frames. */
 void WalkerFireStart(uint16_t obj)
 {
+    cpu_charge_insn(16 + 16 + 16);   /* by instruction, three move.w #,d16 */
     wr16(O(obj, 4), 0xA);
     wr16(O(obj, 0x5C), 0x10);
     wr16(O(obj, 0x48), 0x36);
@@ -510,13 +601,19 @@ void WalkerFireStart(uint16_t obj)
  * $10, then walking. */
 void WalkerFire(uint16_t obj)
 {
+    /* charged by instruction (subq.w d16 16, bsr.w 18, btst #,d16 16, cmpi.w #,d16 16, bra.w and
+     * bpl.w into the next routine), paid before each call, the fit was 46 on entry, 102 on
+     * leaving */
     wr16(O(obj, 0x48), (uint16_t)(rd16(O(obj, 0x48)) - 1));
-    if ((int16_t)rd16(O(obj, 0x48)) < 0) { walker_walk(obj); return; }
+    if ((int16_t)rd16(O(obj, 0x48)) < 0) { cpu_charge_insn(16 + 10); walker_walk(obj); return; }
+    cpu_charge_insn(16 + 12 + 18);
     TerrainSidesDown(obj);
-    if (!bit8(O(obj, 6), 0)) { walker_fall(obj); return; }
+    if (!bit8(O(obj, 6), 0)) { cpu_charge_insn(16 + 10); walker_fall(obj); return; }
+    cpu_charge_insn(16 + 12 + 18);
     WalkerSlow(obj);
-    if (rd16(O(obj, 0x48)) == 0x1E) { walker_shoot(obj); return; }
-    if ((int16_t)(rd16(O(obj, 0x48)) - 0x10) >= 0) FacePlayer(obj);
+    if (rd16(O(obj, 0x48)) == 0x1E) { cpu_charge_insn(16 + 8 + 10); walker_shoot(obj); return; }
+    if ((int16_t)(rd16(O(obj, 0x48)) - 0x10) >= 0) { cpu_charge_insn(16 + 10 + 16 + 10); FacePlayer(obj); return; }
+    cpu_charge_insn(16 + 10 + 16 + 12 + 16);
 }
 
 /* ---- the soldier jumping into view (type $2B0) ---- */
@@ -720,9 +817,13 @@ uint16_t TrooperAim(uint16_t obj, uint16_t *dx, uint16_t *dy)
 /* $02CF18. Facing the player (+$E bit 3, left), PlayerDistance's d0. */
 uint16_t FacePlayer(uint16_t obj)
 {
+    /* by instruction, jsr abs.l 20, tst.w d1, bpl.s, bset/bclr #,d16 20, rts (the fit was 20 on
+     * entry, 50 on leaving) */
     uint16_t dx, dy;
     uint32_t one;
+    cpu_charge_insn(20);
     uint16_t d = PlayerDistance(obj, &dx, &dy, &one);
+    cpu_charge_insn(4 + ((int16_t)dx < 0 ? 8 : 10) + 20 + 16);
     if ((int16_t)dx < 0) {
         set8(O(obj, 0xE), 3);
         return d;
@@ -734,17 +835,22 @@ uint16_t FacePlayer(uint16_t obj)
 /* $02CF32. The speed across the way it faces (negated when facing right). */
 void SpeedFacing(uint16_t obj)
 {
+    cpu_charge_insn(16 + (bit8(O(obj, 0xE), 3) ? 10 : 8 + 24) + 16);   /* by instruction, btst #,d16, bne.s, neg.l d16 24, rts (the fit was 64) */
     if (!bit8(O(obj, 0xE), 3)) wr32(O(obj, 0x18), 0 - rd32(O(obj, 0x18)));
 }
 
 /* $02CF40. Falling, $6000 a frame, up to $7C000. 1 (N) while it still rises. */
 int FallGravity(uint16_t obj)
 {
+    /* by instruction, tst.l d16 16, bmi.s, cmpi.l #,d16 24, bmi.s, move.l #,d16 24 or addi.l
+     * #,d16 32, rts (the fit was 98) */
     int32_t v = (int32_t)rd32(O(obj, 0x1C));
     if (v >= 0 && (int32_t)((uint32_t)v - 0x7C000) >= 0) {
+        cpu_charge_insn(16 + 8 + 24 + 8 + 24 + 16);
         wr32(O(obj, 0x1C), 0x7C000);
         return 0;
     }
+    cpu_charge_insn(16 + (v < 0 ? 10 : 8 + 24 + 10) + 32 + 16);
     v = (int32_t)((uint32_t)v + 0x6000);
     wr32(O(obj, 0x1C), (uint32_t)v);
     return v < 0;
@@ -753,6 +859,8 @@ int FallGravity(uint16_t obj)
 /* $02CF64. The walls, then the ground. */
 void TerrainSidesDown(uint16_t obj)
 {
+    cpu_charge_insn(20);   /* by instruction, jsr abs.l, then jmp abs.l 12 (the fit was 20 on entry, 12 on leaving) */
     TerrainSides(obj);
+    cpu_charge_insn(12);
     TerrainDown(obj);
 }

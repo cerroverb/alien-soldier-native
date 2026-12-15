@@ -65,9 +65,15 @@ void RunShots(void)
  * way). */
 void ObjectsFrame(void)
 {
-    if ((int8_t)rd8(v_paletteOff) < 0) return;
-    if ((int16_t)rd16(v_spawnDelay) >= 0) wr16(v_spawnDelay, (uint16_t)(rd16(v_spawnDelay) - 1));
+    /* charged by instruction, tst.b abs.w 12, bpl.w, move.w abs.w 12, bmi.w, subq.w #,abs.w 16,
+     * jsr (d16,pc) 18, nop, on into RunObjects (the fit was 62 on entry, 4 on leaving) */
+    if ((int8_t)rd8(v_paletteOff) < 0) { cpu_charge_insn(12 + 12 + 16); return; }
+    if ((int16_t)rd16(v_spawnDelay) >= 0) {
+        cpu_charge_insn(12 + 10 + 12 + 12 + 16 + 18);
+        wr16(v_spawnDelay, (uint16_t)(rd16(v_spawnDelay) - 1));
+    } else cpu_charge_insn(12 + 10 + 12 + 10 + 18);
     SpawnObjects();
+    cpu_charge_insn(4);
     RunObjects();
 }
 

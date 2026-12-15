@@ -78,7 +78,7 @@ void __cyg_profile_func_enter(void *fn, void *site)
     if (found >= 0) {
         if (mark_n && marked(costs[found].addr)) cpu_mark(costs[found].addr);
         cpu_charge_owner = costs[found].addr;
-        cpu_charge(costs[found].enter);
+        cpu_charge_fit(costs[found].enter);
     }
 }
 
@@ -94,7 +94,7 @@ void __cyg_profile_func_exit(void *fn, void *site)
     int32_t k = stack[depth];
     if (k >= 0) {
         cpu_charge_owner = costs[k].addr;
-        cpu_charge(costs[k].leave);
+        cpu_charge_fit(costs[k].leave);
         if (mark_n > 0 && marked(costs[k].addr)) cpu_mark(costs[k].addr | 0x1000000u);   /* (its return, all its time charged) */
     }
     for (unsigned d = depth; d-- > 0;)                  /* the caller's attribution back */
