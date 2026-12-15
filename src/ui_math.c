@@ -221,9 +221,13 @@ void FadeStep(void)
     g = (uint16_t)(g << 4);
     b = (uint16_t)(b << 8);
     reg_d2 = (reg_d2 & 0xFFFF0000u) | g;
-    cpu_charge_insn(c + 12 + 14 + 22 + 8 + 4 + 64 * (8 + 18 + 8 + 10) + 4 + 16);
-    for (int i = 0; i < 64; i++)
+    c += 12 + 14 + 22 + 8 + 4;
+    for (int i = 0; i < 64; i++) {                        /* (paid before each bsr.w, as the cartridge runs) */
+        cpu_charge_insn(c + 8 + 18);
+        c = 8 + 10;                                       /* move.w, dbf (the median's 10 on the last too) */
         wr16((uint16_t)(v_palette + 2 * i), TintColour(rd16((uint16_t)(v_palette + 0x80 + 2 * i)), 0xE000, r, g, b));
+    }
+    cpu_charge_insn(c + 4 + 16);
     return;
 back:
     cpu_charge_insn(c + 16 + 16 + 20 + 16);

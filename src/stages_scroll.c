@@ -748,13 +748,18 @@ void HScrollPlane(uint16_t v, uint16_t shake, uint8_t mode, uint8_t flags, uint1
  * v_vscrollColumns (bit 5), or the one value unless bit 1. */
 void VScrollPlane(uint16_t v, uint8_t flags, uint16_t at)
 {
+    /* charged by instruction (the 68000's times, the fit was 87 and 9 a column filled or 30 a
+       column copied) */
     if (flags & 8) {
-        for (int k = 0; k < 20; k++) { cpu_charge(9); wr16((uint16_t)(at + 4 * k), v); }   /* (the oracle, 612 + 1,320 master clocks the 20) */
+        cpu_charge_insn(10 + 10 + 8 + 19 * 12 + 16);
+        for (int k = 0; k < 20; k++) wr16((uint16_t)(at + 4 * k), v);
     } else if (flags & 0x20) {
-        for (int k = 0; k < 20; k++) { cpu_charge(30); wr16((uint16_t)(at + 4 * k), rd16((uint16_t)(v_vscrollColumns + 2 * k))); }   /* (612 + 4,225) */
+        cpu_charge_insn(10 + 12 + 10 + 10 + 8 + 8 + 20 * (12 + 8) + 19 * 10 + 14 + 16);
+        for (int k = 0; k < 20; k++) wr16((uint16_t)(at + 4 * k), rd16((uint16_t)(v_vscrollColumns + 2 * k)));
     } else if (!(flags & 2)) {
+        cpu_charge_insn(10 + 12 + 10 + 12 + 10 + 8 + 8 + 16);
         wr16(at, v);
-    }
+    } else cpu_charge_insn(10 + 12 + 10 + 12 + 10 + 10 + 16);
 }
 
 /* $0103FA. Registers 2 and 4 (plane A at $C000 and B at $E000, or with v_scrollShift A at $E000
@@ -762,18 +767,28 @@ void VScrollPlane(uint16_t v, uint8_t flags, uint16_t at)
  * v_scrollShift the tables' words swapped (plane A's at +2). */
 void ScrollTables(void)
 {
+    /* charged by instruction (the 68000's times, the planes' routines' time theirs), paid before
+       each call as the cartridge runs */
     wr16(REG(2), 0x8230);
     wr16(REG(4), 0x8407);
+    uint32_t c = 16 + 16 + 12 + 10;                       /* move.w x2, tst.w, beq.s */
     if (rd16(v_scrollShift)) {
+        c += 16 + 16 - 2;
         wr16(REG(2), 0x8238);
         wr16(REG(4), 0x8406);
     }
     uint8_t mode = rd8(SCROLL_MODE) & 3;
     uint16_t shift = rd16(v_scrollShift);
+    /* move.b, move.b, andi.w x2, move.b, movea.w x2, adda.w x2, move.w, neg.w, move.w, bsr.w */
+    cpu_charge_insn(c + 12 + 4 + 8 + 8 + 12 + 8 + 8 + 16 + 16 + 12 + 4 + 12 + 18);
     HScrollPlane((uint16_t)-rd16(v_camX), rd16(v_shakeA), mode, rd8(v_scrollModeA),
                  (uint16_t)(0xE400 + shift), (uint16_t)(0xE480 + shift));
+    cpu_charge_insn(8 + 16 + 12 + 4 + 12 + 18);           /* movea.w, adda.w, move.w, neg.w, add.w, bsr.w */
     VScrollPlane((uint16_t)(-rd16(v_camY) + rd16(v_shakeA)), rd8(v_scrollModeA), (uint16_t)(0xEC00 + shift));
+    /* move.b, movea.w x2, suba.w x2, move.w, neg.w, move.w, bsr.w */
+    cpu_charge_insn(12 + 8 + 8 + 16 + 16 + 12 + 4 + 12 + 18);
     HScrollPlane((uint16_t)-rd16(v_camBX), rd16(v_shakeB), mode, rd8(v_scrollModeB),
                  (uint16_t)(0xE402 - shift), (uint16_t)(0xE482 - shift));
+    cpu_charge_insn(8 + 16 + 12 + 4 + 12 + 10);           /* movea.w, suba.w, move.w, neg.w, add.w, bra.w */
     VScrollPlane((uint16_t)(-rd16(v_camBY) + rd16(v_shakeB)), rd8(v_scrollModeB), (uint16_t)(0xEC02 - shift));
 }

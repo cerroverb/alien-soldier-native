@@ -80,8 +80,12 @@ void BossApproach(void)
 /* $00FF16. The stage's process, unless $FF813E bit 7, the scroll tables, then the state. */
 void StageProcess(void)
 {
-    if ((int8_t)rd8(0x813E) < 0) return;
+    /* charged by instruction (the 68000's times), paid before each call as the cartridge runs
+       the median was 104 */
+    if ((int8_t)rd8(0x813E) < 0) { cpu_charge_insn(12 + 10 + 16); return; }
+    cpu_charge_insn(12 + 8 + 18);                         /* tst.b, bpl.s, jsr */
     ScrollTables();
+    cpu_charge_insn(4 + 8 + 12 + 12 + 18 + 8);            /* nop, movea.w, move.w x2, movea.l, jmp (a0) */
     uint16_t step = rd16(v_stageStep);
     switch (rom32(0xFF36 + rd16(v_stageGroup))) {
     case 0xC83E: StageFlowA(step, PLAYER); return;
