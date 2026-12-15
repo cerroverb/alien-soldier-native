@@ -34,12 +34,17 @@ static uint16_t vram_of(uint32_t desc) { return bus_rd16(desc + 14); }
  * pixels a frame at most (not while v_playerAction bit 5, or with no player). */
 void CameraFollowRight(uint16_t obj)
 {
-    if (bit8(v_playerAction, 5) || !rd16(obj)) return;
+    /* charged by instruction (the 68000's times), the median was 160, the camera moving */
+    if (bit8(v_playerAction, 5)) { cpu_charge_insn(16 + 10 + 16); return; }
+    if (!rd16(obj)) { cpu_charge_insn(16 + 12 + 8 + 10 + 16); return; }
     uint16_t d = (uint16_t)(rd16((uint16_t)(obj + 0x10)) - 0xF0);
-    if ((int16_t)d < 0) return;
+    uint32_t c = 16 + 12 + 8 + 8 + 4 + 12 + 8;            /* btst, bne.w, tst.w, beq.s, moveq, move.w, subi.w */
+    if ((int16_t)d < 0) { cpu_charge_insn(c + 10 + 16); return; }
     uint32_t step = (uint32_t)((int32_t)((uint32_t)d << 16) >> 3);
-    if ((int32_t)(step - 0x60000) >= 0) step = 0x60000;
+    c += 8 + 4 + 14 + 14;                                 /* bmi.s, swap, asr.l #3, cmpi.l */
+    if ((int32_t)(step - 0x60000) >= 0) { c += 8 + 12; step = 0x60000; } else c += 10;
     wr32(v_camX, rd32(v_camX) + step);
+    cpu_charge_insn(c + 24 + 16);                         /* add.l, rts */
 }
 
 /* the camera moved by -d (a word) << 16 >> shift, 6 pixels at most, kept to the right of
@@ -224,7 +229,10 @@ void DrawColumnRightLow(void)
 /* $010060. The camera after the player, then the column coming into view. */
 void ScrollRight(uint16_t obj)
 {
+    /* charged by instruction, bsr.w, then bra.w (the fit was 28) */
+    cpu_charge_insn(18);
     CameraFollowRight(obj);
+    cpu_charge_insn(10);
     DrawColumnRight();
 }
 

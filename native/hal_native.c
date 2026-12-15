@@ -274,18 +274,62 @@ uint16_t vdp_status(void)
 uint16_t vdp_read(void) { vdp_sync(); return mdrt_vdp_read16(vdp()); }
 /* A DMA from the 68k's bus holds the 68k, a command long with CD5 set, while register 1 enables
  * DMA and register 23 names the bus, costs by the length in registers 19 and 20, charged when the
- * command is written (one written as two words completes on the second). The oracle's VBlankDma
- * time is the transfer's, line by line (dma_command). */
+ * command is written (one written as two words completes on the second). In H40 outside the
+ * display the time is BlastEm's, slot by slot (dma_slots), otherwise line by line (dma_command). */
 
 /* the length registers as they stand before the command (the transfer counts them down) */
 static uint32_t dma_words(void) { return mdrt_vdp_reg(vdp(), 19) | (uint32_t)mdrt_vdp_reg(vdp(), 20) << 8; }
+
+/* BlastEm's slots on a line outside the display in H40 (vdp.c, vdp_inactive), 0 to 182 and 229
+ * to 255, 16 master clocks each but the horizontal sync's 230 to 246, slot 0 is the vertical
+ * interrupt's, the frame's start. The refresh slots (is_refresh) take no access. */
+static const uint8_t hsync_mclk[17] = { 19, 20, 20, 20, 18, 20, 20, 20, 18, 20, 20, 20, 18, 20, 20, 20, 19 };
+static uint8_t slot_of(unsigned i) { return (uint8_t)(i < 183 ? i : i + 46); }
+static uint32_t slot_mclk(unsigned i) { unsigned s = slot_of(i); return s >= 230 && s < 247 ? hsync_mclk[s - 230] : 16; }
+static int slot_refresh(uint8_t s) { return s == 250 || s == 26 || s == 59 || s == 90 || s == 122 || s == 154; }
+
+/* A DMA from the 68k's bus outside the display in H40, slot by slot as BlastEm runs it, the VDP
+ * stands at its first slot boundary from the write, starts reading 48 master clocks on (the 4
+ * slots' delay, vdp_control_port_write), then reads a word a slot into the 4-entry FIFO but on a
+ * refresh slot and the one after (run_dma_src), an entry is written 48 master clocks after its
+ * read, in an access slot, a word to CRAM or VSRAM in one, to VRAM a byte a slot (external_slot).
+ * The 68k is held to the slot boundary where vdp_run_dma_done stops, it runs the VDP in steps of
+ * the length left times 16 (32 to VRAM) and looks at the DMA after each. Returns the end, or 0
+ * when the transfer reaches the display (line 0 starts at slot 165 of the frame's 38th line). */
+static uint32_t dma_slots(uint32_t t, uint32_t words, int vram, int on)
+{
+    uint32_t c = t - t % 3420, ready[4] = { 0 };
+    unsigned i = 0, head = 0, count = 0, half = 0;
+    while (c < t) c += slot_mclk(i), i = (i + 1) % 210;
+    for (uint32_t start = c + 48; c < start; ) c += slot_mclk(i), i = (i + 1) % 210;
+    while (words) {
+        uint32_t target = c + words * (vram ? 32 : 16);
+        while (c < target) {
+            uint8_t s = slot_of(i);
+            if (!slot_refresh(s)) {
+                if (count && ready[head] <= c) {
+                    if (vram && !half) half = 1;
+                    else { half = 0; head = (head + 1) & 3; count--; }
+                }
+                if (words && !slot_refresh(slot_of((i + 209) % 210)) && count < 4) {
+                    ready[(head + count) & 3] = c + 48; count++;
+                    words--;
+                }
+            }
+            c += slot_mclk(i); i = (i + 1) % 210;
+        }
+        if (on && c > 37 * 3420 + 165 * 16) return 0;
+    }
+    return c;
+}
 
 static void dma_command(uint32_t cmd, uint32_t words)
 {
     if (!(cmd & 0x80) || !(mdrt_vdp_reg(vdp(), 1) & 0x10) || (mdrt_vdp_reg(vdp(), 23) & 0x80)) return;
     if (!words) words = 0x10000;
     unsigned cd = (cmd >> 30 & 3) | (cmd >> 2 & 0x3C);
-    /* As the oracle's core times it (ref/gpgx/core/vdp_ctrl.c, vdp_dma_update), the transfer goes
+    /* Otherwise (H32, or into the display) as the earlier oracle's core timed it
+     * (ref/gpgx/core/vdp_ctrl.c, vdp_dma_update), the transfer goes
      * on line by line at the line's rate, and the 68k is held to its end. Words a line, H40 (H32)
      * to VRAM 102 (83) in the blank or with the display off, 9 (8) while the display runs, to CRAM
      * or VSRAM 198 (161) and 18 (16). The blank, lines 224-260, the frame starts 788 (770) master
@@ -293,6 +337,17 @@ static void dma_command(uint32_t cmd, uint32_t words)
     int h40 = mdrt_vdp_reg(vdp(), 12) & 1, on = mdrt_vdp_reg(vdp(), 1) & 0x40, vram = (cd & 7) == 1;
     uint32_t vint = h40 ? 788 : 770;
     uint32_t t0 = mdrt_now(native_m), t = t0;
+    uint32_t end = h40 ? dma_slots(t0, words, vram, on) : 0;
+    if (end) {
+        /* the 68k waits whole cycles of its own (vdp_port_write rounds the stall up) */
+        z80_now();
+        z80_player_dma(frame_base + end, 0);
+        uint32_t stall = (end - t0 + 6) / 7;
+        /* and after a DMA the refresh counts from zero (vdp_port_write, did_dma) */
+        refresh_next = frame_base + t0 + (uint64_t)(stall + 128) * 7;
+        cpu_charge(stall);
+        return;
+    }
     while (words) {
         uint32_t line = (t + vint) / 3420, start = line * 3420 - vint;
         int blank = !on || line % 262 < 37;
