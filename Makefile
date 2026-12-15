@@ -117,7 +117,7 @@ release:
 	tools/package_release.sh
 mdrt:
 	@test -f $(MDRT)/Makefile || { echo "no pulseman at $(MDRT): git submodule update --init"; exit 1; }
-	$(MAKE) -C $(MDRT) MODE=release B=$(MDRTB) $(if $(filter 2,$(SDL)),sdl,sdl3)
+	$(MAKE) -C $(MDRT) MODE=release B=$(MDRTB) $(MDRTB)/libmdrt.a $(if $(filter 2,$(SDL)),sdl,sdl3)
 
 test: build/captest
 	@test -n "$(CAPS)" || { echo "no captures in out/captures (tools/hybrid/capture_all.sh records them)"; exit 1; }
