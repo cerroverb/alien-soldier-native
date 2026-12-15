@@ -333,9 +333,13 @@ void IntroStart(void)
 /* $004998. State 1, a sound at $18C0. */
 void IntroSound(void)
 {
-    if (rd16(v_introTimer) != 0x18C0) return;
+    /* charged by instruction (cmpi.w #,abs.l 20, bne.w, move.b # 8, jsr abs.l 20, addq.w #,abs.w
+     * 16, rts 16), the median was 46 */
+    if (rd16(v_introTimer) != 0x18C0) { cpu_charge_insn(20 + 10 + 16); return; }
+    cpu_charge_insn(20 + 12 + 8 + 20);
     QueueSound(1);
     wr16(v_modeState, (uint16_t)(rd16(v_modeState) + 2));
+    cpu_charge_insn(16 + 16);
 }
 
 /* $0049B4. State 2, at $1880, the level 0. */
@@ -467,6 +471,7 @@ void IntroLeave(void)
 /* $00495E. The opening's timer down one, then its state's routine (the table at $4970). */
 void IntroState(void)
 {
+    cpu_charge_insn(20 + 12 + 12 + 12 + 8);   /* by instruction (subq.w #,abs.l, move.w abs.w, lea, adda.w, jmp), the median was 66 */
     wr16(v_introTimer, (uint16_t)(rd16(v_introTimer) - 1));
     uint16_t i = rd16(v_modeState);
     uint32_t at = 0x004970 + (uint32_t)(int32_t)(int16_t)i;
@@ -510,6 +515,9 @@ void StoryTextStart(void)
 /* $005904. The story's text colours, the second flickering on odd frames. */
 void StoryTextColours(void)
 {
+    /* charged by instruction (move.w #,abs.w 16, move.w abs.w 12, andi.w 8, the bne.s, rts 16),
+     * the median was 110 */
+    cpu_charge_insn(16 + 16 + 12 + 8 + (rd16(v_vblankCount) & 1 ? 10 : 8) + 16 + 16 + 16);
     wr16((uint16_t)(v_palette + 0x42), 0x200);
     wr16((uint16_t)(v_palette + 0x62), 2);
     if (rd16(v_vblankCount) & 1) {
@@ -525,42 +533,61 @@ void StoryTextColours(void)
  * a blank one), with the second layer's (its leading blanks skipped), and a blank line under. */
 void StoryTextScroll(void)
 {
+    /* charged by instruction, paid before each call (bsr.w 18, move.w abs.w 12, andi.w 8, the
+     * branches, subq.w #,abs.w 16 and abs.l 20, move.w #,abs.l 20, move.w abs.l 16, movea.l abs.l
+     * 20, cmpi.b #,(a0) 12, jsr abs.l 20, a blank of the second layer 38, addi.l #,abs.l 32,
+     * addi.w #,abs.l 24, cmpi.w #,abs.l 20, rts 16), the fit was 18 on entry, 46 on leaving,
+     * also on the frames it draws */
+    cpu_charge_insn(18);
     StoryTextColours();
-    if (rd16(v_vblankCount) & 3) return;
+    if (rd16(v_vblankCount) & 3) { cpu_charge_insn(12 + 8 + 10 + 16); return; }
     wr16(0xA904, (uint16_t)(rd16(0xA904) - 1));
     wr16(TEXT_DELAY, (uint16_t)(rd16(TEXT_DELAY) - 1));
-    if (rd16(TEXT_DELAY)) return;
+    if (rd16(TEXT_DELAY)) { cpu_charge_insn(12 + 8 + 12 + 16 + 20 + 10 + 16); return; }
+    cpu_charge_insn(12 + 8 + 12 + 16 + 20 + 12 + 20 + 8 + 16 + 20 + 12);
     wr16(TEXT_DELAY, 0x18);
     uint32_t line = rd32(TEXT_LINE);
     if (bus_rd8(line) == 0xFE) {
+        cpu_charge_insn(8 + 12 + 20);
         DrawText(0xC300, rd16(TEXT_VRAM), 0x005A14);
+        cpu_charge_insn(10);
     } else {
+        cpu_charge_insn(10 + 8 + 16 + 20 + 8);
         uint16_t vram = rd16(TEXT_VRAM), n = 0x1F;
         uint32_t line2 = rd32(TEXT_LINE2);
         do {
             if (bus_rd8(line2)) {
+                cpu_charge_insn(8 + 10 + 20);
                 DrawText(0xE300, vram, line2);
                 break;
             }
+            cpu_charge_insn(38 + (n ? 0 : 4 + 10));
             line2++;
             vram = (uint16_t)(vram + 2);
         } while (n-- != 0);
         wr32(TEXT_LINE2, rd32(TEXT_LINE2) + 0x22);
+        cpu_charge_insn(32 + 8 + 16 + 20 + 20);
         DrawText(0xC300, rd16(TEXT_VRAM), rd32(TEXT_LINE));
         wr32(TEXT_LINE, rd32(TEXT_LINE) + 0x22);
+        cpu_charge_insn(32);
     }
     uint16_t vram = (uint16_t)(rd16(TEXT_VRAM) + 0x80);
+    cpu_charge_insn(8 + 16 + 8 + 8 + (vram >= 0x5000 ? 8 + 8 : 10) + 12 + 20);
     if (vram >= 0x5000) vram = (uint16_t)(vram - 0x1000);
     DrawText(0xC300, vram, 0x005A14);
     wr16(TEXT_VRAM, (uint16_t)(rd16(TEXT_VRAM) + 0x180));
-    if (rd16(TEXT_VRAM) < 0x5000) return;
+    if (rd16(TEXT_VRAM) < 0x5000) { cpu_charge_insn(24 + 20 + 10 + 16); return; }
     wr16(TEXT_VRAM, (uint16_t)(rd16(TEXT_VRAM) - 0x1000));
+    cpu_charge_insn(24 + 20 + 12 + 24 + 16);
 }
 
 /* $00588C. The story's text (TEXT_STATE, the table at $58A4), but in state $18. */
 void StoryText(void)
 {
-    if (rd16(v_modeState) == 0x18) return;
+    /* charged by instruction (cmpi.w #,abs.w 16, beq.w, move.w abs.l 16, lea 12, adda.w 12, jmp
+     * 8, or the rts 16), the median was 78 */
+    if (rd16(v_modeState) == 0x18) { cpu_charge_insn(16 + 10 + 16); return; }
+    cpu_charge_insn(16 + 12 + 16 + 12 + 12 + 8);
     uint16_t i = rd16(TEXT_STATE);
     uint32_t at = 0x0058A4 + (uint32_t)(int32_t)(int16_t)i;
     uint32_t to = at + (uint32_t)(int32_t)(int16_t)rom16(at);
@@ -586,16 +613,24 @@ void CreditsStart(void)
  * at $1412B6, the character less $20) by DMA, until a negative word. */
 void CreditsType(void)
 {
-    if ((uint16_t)(rd16(CREDIT_DONE) - rd16(CREDIT_TIME)) < 0x10) return;
+    /* charged by instruction, paid before the call (move.w abs.l 16, sub.w abs.l 16, cmpi.w # 8,
+     * the bcs.w, subi.w #,abs.l 24, movea.l abs.l 20, move.w (a0) 8, subi.w # 8, ext.l 4, lsl.l
+     * #7 22, addi.l # 16, jsr (d16,pc) 18, nop 4, addi.w # 8, cmpi.w # 8, the bne.s, move.w
+     * d0,abs.l 16, addq.l #,abs.l 24, tst.w (a0) 8, bpl.w, addq.w #,abs.l 20, rts 16), the median
+     * was 68 */
+    if ((uint16_t)(rd16(CREDIT_DONE) - rd16(CREDIT_TIME)) < 0x10) { cpu_charge_insn(16 + 16 + 8 + 10 + 16); return; }
+    cpu_charge_insn(16 + 16 + 8 + 12 + 24 + 20 + 8 + 8 + 4 + 22 + 16 + 16 + 18);
     wr16(CREDIT_DONE, (uint16_t)(rd16(CREDIT_DONE) - 0x10));
     uint16_t c = (uint16_t)(bus_rd16(rd32(CREDIT_LIST)) - 0x20);
     QueueDmaFrom(((uint32_t)(int32_t)(int16_t)c << 7) + 0x1412B6, rd16(CREDIT_VRAM));
     uint16_t vram = (uint16_t)(rd16(CREDIT_VRAM) + 0x80);
+    cpu_charge_insn(4 + 16 + 8 + 8 + (vram == 0x8000 ? 8 + 8 : 10) + 16 + 24 + 20 + 8);
     if (vram == 0x8000) vram = 0x7000;
     wr16(CREDIT_VRAM, vram);
     wr32(CREDIT_LIST, rd32(CREDIT_LIST) + 2);
-    if ((int16_t)bus_rd16(rd32(CREDIT_LIST)) >= 0) return;
+    if ((int16_t)bus_rd16(rd32(CREDIT_LIST)) >= 0) { cpu_charge_insn(10 + 16); return; }
     wr16(CREDIT_STATE, (uint16_t)(rd16(CREDIT_STATE) + 2));
+    cpu_charge_insn(12 + 20 + 16);
 }
 
 /* $007558. The credits' line done. */
@@ -606,6 +641,9 @@ void CreditsDone(void)
 /* $007484. The opening's credits line (CREDIT_STATE, the table at $74A6). */
 void IntroCredits(void)
 {
+    /* charged by instruction (subq.w #,abs.l 20, btst #,abs.w 16, the bne.s, move.w abs.l 16, lea
+     * 12, adda.w 12, jmp 8), the median was 96 */
+    cpu_charge_insn(20 + 16 + (rd8((uint16_t)(v_gameFrames + 1)) & 1 ? 10 : 8 + 20) + 16 + 12 + 12 + 8);
     wr16(CREDIT_TIME, (uint16_t)(rd16(CREDIT_TIME) - 1));
     if (!(rd8((uint16_t)(v_gameFrames + 1)) & 1)) wr16(CREDIT_TIME, (uint16_t)(rd16(CREDIT_TIME) - 1));
     uint16_t i = rd16(CREDIT_STATE);

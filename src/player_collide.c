@@ -202,7 +202,8 @@ static int boss_damage(uint16_t part, uint16_t hit)
 void ShotsHitTargets(uint16_t shots)
 {
     /* charged by instruction (the 68000's times, mulu 38 + 2 a set bit of its source, the jsrs'
-     * 20 and bsr.w's 18 here, the callees' time theirs), the fixed part was 261 and 63 a target */
+     * 20 and bsr.w's 18 here, the callees' time theirs), paid before each call, the fixed part
+     * was 261 and 63 a target */
     if ((int16_t)rd16(v_targetCount) < 0) { cpu_charge_insn(12 + 8 + 16); return; }
     uint32_t c = 12 + 10 + 4 + 4 + 4;
     uint16_t s = shots;
@@ -257,7 +258,8 @@ void ShotsHitTargets(uint16_t shots)
                 if (!blocked) {
                     c += 16;
                     if (obit(t, 0x23, 7)) {
-                        c += 8 + 8 + 20 + 20;
+                        cpu_charge_insn(c + 8 + 8 + 20);
+                        c = 20;
                         QueueSoundUnless2(0xAE);
                         set8(v_flashFlags, 3);
                     } else c += 10;
@@ -265,11 +267,11 @@ void ShotsHitTargets(uint16_t shots)
                     set8(v_flashFlags, 0);
                     obset(s, 0x22, 7);
                     obset(t, 0x22, 6);
-                    if (!obit(s, 0x23, 7)) { c += 8 + 4 + 20; AddScore(17); } else c += 10;
+                    if (!obit(s, 0x23, 7)) { cpu_charge_insn(c + 8 + 4 + 20); c = 0; AddScore(17); } else c += 10;
                     uint16_t power = rd16((uint16_t)(s + 0x26));
                     obj_wr16(s, 0x26, 0xFFFF);
                     c += 12 + 16 + 20 + 16 + 38 + 8 + 2 * __builtin_popcount(rd16((uint16_t)(t + 0x24))) + 16;
-                    if (boss_damage(t, power)) { c += 12 + 16 * 6 + 18 + 10; boss_down(); } else c += 10;
+                    if (boss_damage(t, power)) { cpu_charge_insn(c + 12 + 16 * 6 + 18); c = 10; boss_down(); } else c += 10;
                     break;
                 }
             } else {
@@ -283,7 +285,8 @@ void ShotsHitTargets(uint16_t shots)
                     c += blocked ? 10 : 8;
                 }
                 if (!blocked) {
-                    c += 20 + 20 + 8 + 20 + 12 + 16 + 16;
+                    cpu_charge_insn(c + 20 + 20 + 8 + 20);
+                    c = 12 + 16 + 16;
                     obset(s, 0x22, 7);
                     obset(t, 0x22, 6);
                     QueueSoundUnless2(0xAE);
@@ -292,7 +295,7 @@ void ShotsHitTargets(uint16_t shots)
                     obj_wr16(t, 0x24, (uint16_t)(rd16((uint16_t)(t + 0x24)) - power));
                     if (ow(t, 0x24) >= 0) {
                         c += 10 + 16;
-                        if (!obit(s, 0x23, 7)) { c += 12 + 4 + 20 + 10; AddScore(33); } else c += 10;
+                        if (!obit(s, 0x23, 7)) { cpu_charge_insn(c + 12 + 4 + 20); c = 10; AddScore(33); } else c += 10;
                         break;
                     }
                     c += 8 + 12 + 4 + 12 + 16;
@@ -303,7 +306,7 @@ void ShotsHitTargets(uint16_t shots)
                         if ((int16_t)rd16(v_targets) < 0) { c += 8 + 16; wr16(v_targets, 0); } else c += 10;
                     } else c += 10;
                     c += 16;
-                    if (!obit(t, 0x23, 7)) { c += 12 + 18 + 10; CountKill(); } else c += 10;
+                    if (!obit(t, 0x23, 7)) { cpu_charge_insn(c + 12 + 18); c = 10; CountKill(); } else c += 10;
                     break;
                 }
             }
