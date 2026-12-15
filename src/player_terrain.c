@@ -92,142 +92,159 @@ static void wall_left(uint16_t obj, uint16_t x)
 
 /* the slopes' code reached through the tables (a word per kind / 2, from the table's base), the
  * targets, by address. Many are past the disassembly's code (it shows them as data), each is a
- * bsr to one of the slopes above, then a step of y. */
-static void slope_target(uint32_t base, uint32_t table, uint16_t i, uint16_t obj, uint16_t x, uint16_t y)
+ * bsr to one of the slopes above, then a step of y. Returns the target's 68000 cycles to its
+ * rts (bsr 18, bra 10, rts 16, the slopes' own as counted from their instructions). */
+static uint32_t slope_target(uint32_t base, uint32_t table, uint16_t i, uint16_t obj, uint16_t x, uint16_t y)
 {
     uint32_t at = base + (uint32_t)(int32_t)(int16_t)rom16(table + i);
     switch (at) {
-    case 0x014C68: return;
-    case 0x014C72: snap_down(obj, y); return;
-    case 0x014C86: snap_up(obj, y); return;
-    case 0x014C9E: slope_half(obj, x, y, 8); add_y(obj, -12); return;
-    case 0x014CAA: slope_half(obj, x, y, 8); add_y(obj, -4); return;
-    case 0x014CB2: slope_half(obj, x, y, 8); add_y(obj, 4); return;
-    case 0x014CBA: slope_half(obj, x, y, 8); add_y(obj, 12); return;
-    case 0x014CC4: slope_half(obj, x, y, 4); add_y(obj, -12); return;
-    case 0x014CCE: slope_half(obj, x, y, 4); add_y(obj, -4); return;
-    case 0x014CD6: slope_half(obj, x, y, 4); add_y(obj, 4); return;
-    case 0x014CDE: slope_half(obj, x, y, 4); add_y(obj, 12); return;
-    case 0x014CE8: slope_half(obj, x, y, 8); return;
-    case 0x014CEC: slope_half(obj, x, y, 4); return;
-    case 0x014D08: slope_even(obj, x, y, 4); add_y(obj, 4); return;
-    case 0x014D10: slope_even(obj, x, y, 4); add_y(obj, -12); return;
-    case 0x014D1A: slope_even(obj, x, y, 4); add_y(obj, -4); return;
-    case 0x014D22: slope_even(obj, x, y, 4); add_y(obj, 12); return;
-    case 0x014D2C: slope_even(obj, x, y, 0); add_y(obj, 4); return;
-    case 0x014D34: slope_even(obj, x, y, 0); add_y(obj, -12); return;
-    case 0x014D3E: slope_even(obj, x, y, 0); add_y(obj, -4); return;
-    case 0x014D46: slope_even(obj, x, y, 0); add_y(obj, 12); return;
-    case 0x014D50: slope_even(obj, x, y, 4); return;
-    case 0x014D54: slope_even(obj, x, y, 0); return;
-    case 0x014D6E: slope_quarter(obj, x, y, 8); add_y(obj, -10); return;
-    case 0x014D7A: slope_quarter(obj, x, y, 8); add_y(obj, -6); return;
-    case 0x014D82: slope_quarter(obj, x, y, 8); add_y(obj, -2); return;
-    case 0x014D8A: slope_quarter(obj, x, y, 8); add_y(obj, 2); return;
-    case 0x014D92: slope_quarter(obj, x, y, 6); add_y(obj, -10); return;
-    case 0x014D9C: slope_quarter(obj, x, y, 6); add_y(obj, -6); return;
-    case 0x014DA4: slope_quarter(obj, x, y, 6); add_y(obj, -2); return;
-    case 0x014DAC: slope_quarter(obj, x, y, 6); add_y(obj, 2); return;
-    case 0x014DB4: slope_quarter(obj, x, y, 4); add_y(obj, -10); return;
-    case 0x014DBE: slope_quarter(obj, x, y, 4); add_y(obj, -6); return;
-    case 0x014DC6: slope_quarter(obj, x, y, 4); add_y(obj, -2); return;
-    case 0x014DCE: slope_quarter(obj, x, y, 4); add_y(obj, 2); return;
-    case 0x014DD6: slope_quarter(obj, x, y, 2); add_y(obj, -10); return;
-    case 0x014DE0: slope_quarter(obj, x, y, 2); add_y(obj, -6); return;
-    case 0x014DE8: slope_quarter(obj, x, y, 2); add_y(obj, -2); return;
-    case 0x014DF0: slope_quarter(obj, x, y, 2); add_y(obj, 2); return;
-    case 0x014DF8: slope_quarter(obj, x, y, 8); return;
-    case 0x014DFC: slope_quarter(obj, x, y, 6); return;
-    case 0x014E00: slope_quarter(obj, x, y, 4); return;
-    case 0x014E04: slope_quarter(obj, x, y, 2); return;
-    case 0x014E20: slope_quarter_up(obj, x, y, 5); add_y(obj, -6); return;
-    case 0x014E2A: slope_quarter_up(obj, x, y, 5); add_y(obj, -10); return;
-    case 0x014E34: slope_quarter_up(obj, x, y, 5); add_y(obj, 2); return;
-    case 0x014E3C: slope_quarter_up(obj, x, y, 5); add_y(obj, -2); return;
-    case 0x014E44: slope_quarter_up(obj, x, y, 3); add_y(obj, -6); return;
-    case 0x014E4C: slope_quarter_up(obj, x, y, 3); add_y(obj, -10); return;
-    case 0x014E56: slope_quarter_up(obj, x, y, 3); add_y(obj, 2); return;
-    case 0x014E5E: slope_quarter_up(obj, x, y, 3); add_y(obj, -2); return;
-    case 0x014E66: slope_quarter_up(obj, x, y, 1); add_y(obj, -6); return;
-    case 0x014E6E: slope_quarter_up(obj, x, y, 1); add_y(obj, -10); return;
-    case 0x014E78: slope_quarter_up(obj, x, y, 1); add_y(obj, 2); return;
-    case 0x014E80: slope_quarter_up(obj, x, y, 1); add_y(obj, -2); return;
-    case 0x014E88: slope_quarter_up(obj, x, y, -1); add_y(obj, -6); return;
-    case 0x014E90: slope_quarter_up(obj, x, y, -1); add_y(obj, -10); return;
-    case 0x014E9A: slope_quarter_up(obj, x, y, -1); add_y(obj, 2); return;
-    case 0x014EA2: slope_quarter_up(obj, x, y, -1); add_y(obj, -2); return;
-    case 0x014EAA: slope_quarter_up(obj, x, y, 5); return;
-    case 0x014EAE: slope_quarter_up(obj, x, y, 3); return;
-    case 0x014EB2: slope_quarter_up(obj, x, y, 1); return;
-    case 0x014EB6: slope_quarter_up(obj, x, y, -1); return;
-    case 0x014ED2: wall_right(obj, x); return;
-    case 0x014EEA: wall_left(obj, x); return;
+    case 0x014C68: return 16;
+    case 0x014C72: snap_down(obj, y); return 80;
+    case 0x014C86: snap_up(obj, y); return 88;
+    case 0x014C9E: slope_half(obj, x, y, 8); add_y(obj, -12); return 238;
+    case 0x014CAA: slope_half(obj, x, y, 8); add_y(obj, -4); return 234;
+    case 0x014CB2: slope_half(obj, x, y, 8); add_y(obj, 4); return 234;
+    case 0x014CBA: slope_half(obj, x, y, 8); add_y(obj, 12); return 238;
+    case 0x014CC4: slope_half(obj, x, y, 4); add_y(obj, -12); return 228;
+    case 0x014CCE: slope_half(obj, x, y, 4); add_y(obj, -4); return 224;
+    case 0x014CD6: slope_half(obj, x, y, 4); add_y(obj, 4); return 224;
+    case 0x014CDE: slope_half(obj, x, y, 4); add_y(obj, 12); return 228;
+    case 0x014CE8: slope_half(obj, x, y, 8); return 184;
+    case 0x014CEC: slope_half(obj, x, y, 4); return 174;
+    case 0x014D08: slope_even(obj, x, y, 4); add_y(obj, 4); return 230;
+    case 0x014D10: slope_even(obj, x, y, 4); add_y(obj, -12); return 234;
+    case 0x014D1A: slope_even(obj, x, y, 4); add_y(obj, -4); return 230;
+    case 0x014D22: slope_even(obj, x, y, 4); add_y(obj, 12); return 234;
+    case 0x014D2C: slope_even(obj, x, y, 0); add_y(obj, 4); return 220;
+    case 0x014D34: slope_even(obj, x, y, 0); add_y(obj, -12); return 224;
+    case 0x014D3E: slope_even(obj, x, y, 0); add_y(obj, -4); return 220;
+    case 0x014D46: slope_even(obj, x, y, 0); add_y(obj, 12); return 224;
+    case 0x014D50: slope_even(obj, x, y, 4); return 180;
+    case 0x014D54: slope_even(obj, x, y, 0); return 170;
+    case 0x014D6E: slope_quarter(obj, x, y, 8); add_y(obj, -10); return 240;
+    case 0x014D7A: slope_quarter(obj, x, y, 8); add_y(obj, -6); return 236;
+    case 0x014D82: slope_quarter(obj, x, y, 8); add_y(obj, -2); return 236;
+    case 0x014D8A: slope_quarter(obj, x, y, 8); add_y(obj, 2); return 236;
+    case 0x014D92: slope_quarter(obj, x, y, 6); add_y(obj, -10); return 240;
+    case 0x014D9C: slope_quarter(obj, x, y, 6); add_y(obj, -6); return 236;
+    case 0x014DA4: slope_quarter(obj, x, y, 6); add_y(obj, -2); return 236;
+    case 0x014DAC: slope_quarter(obj, x, y, 6); add_y(obj, 2); return 236;
+    case 0x014DB4: slope_quarter(obj, x, y, 4); add_y(obj, -10); return 240;
+    case 0x014DBE: slope_quarter(obj, x, y, 4); add_y(obj, -6); return 236;
+    case 0x014DC6: slope_quarter(obj, x, y, 4); add_y(obj, -2); return 236;
+    case 0x014DCE: slope_quarter(obj, x, y, 4); add_y(obj, 2); return 236;
+    case 0x014DD6: slope_quarter(obj, x, y, 2); add_y(obj, -10); return 230;
+    case 0x014DE0: slope_quarter(obj, x, y, 2); add_y(obj, -6); return 226;
+    case 0x014DE8: slope_quarter(obj, x, y, 2); add_y(obj, -2); return 226;
+    case 0x014DF0: slope_quarter(obj, x, y, 2); add_y(obj, 2); return 226;
+    case 0x014DF8: slope_quarter(obj, x, y, 8); return 186;
+    case 0x014DFC: slope_quarter(obj, x, y, 6); return 186;
+    case 0x014E00: slope_quarter(obj, x, y, 4); return 186;
+    case 0x014E04: slope_quarter(obj, x, y, 2); return 176;
+    case 0x014E20: slope_quarter_up(obj, x, y, 5); add_y(obj, -6); return 236;
+    case 0x014E2A: slope_quarter_up(obj, x, y, 5); add_y(obj, -10); return 240;
+    case 0x014E34: slope_quarter_up(obj, x, y, 5); add_y(obj, 2); return 236;
+    case 0x014E3C: slope_quarter_up(obj, x, y, 5); add_y(obj, -2); return 236;
+    case 0x014E44: slope_quarter_up(obj, x, y, 3); add_y(obj, -6); return 236;
+    case 0x014E4C: slope_quarter_up(obj, x, y, 3); add_y(obj, -10); return 240;
+    case 0x014E56: slope_quarter_up(obj, x, y, 3); add_y(obj, 2); return 236;
+    case 0x014E5E: slope_quarter_up(obj, x, y, 3); add_y(obj, -2); return 236;
+    case 0x014E66: slope_quarter_up(obj, x, y, 1); add_y(obj, -6); return 236;
+    case 0x014E6E: slope_quarter_up(obj, x, y, 1); add_y(obj, -10); return 240;
+    case 0x014E78: slope_quarter_up(obj, x, y, 1); add_y(obj, 2); return 236;
+    case 0x014E80: slope_quarter_up(obj, x, y, 1); add_y(obj, -2); return 236;
+    case 0x014E88: slope_quarter_up(obj, x, y, -1); add_y(obj, -6); return 226;
+    case 0x014E90: slope_quarter_up(obj, x, y, -1); add_y(obj, -10); return 230;
+    case 0x014E9A: slope_quarter_up(obj, x, y, -1); add_y(obj, 2); return 226;
+    case 0x014EA2: slope_quarter_up(obj, x, y, -1); add_y(obj, -2); return 226;
+    case 0x014EAA: slope_quarter_up(obj, x, y, 5); return 186;
+    case 0x014EAE: slope_quarter_up(obj, x, y, 3); return 186;
+    case 0x014EB2: slope_quarter_up(obj, x, y, 1); return 186;
+    case 0x014EB6: slope_quarter_up(obj, x, y, -1); return 176;
+    case 0x014ED2: wall_right(obj, x); return 80;
+    case 0x014EEA: wall_left(obj, x); return 88;
     default: break;
     }
+    return 0;
 }
 
-/* bset #0 (and #2 when the kind is below $80) on +6 */
-static void floor_met(uint16_t obj, uint16_t kind)
+/* the jump through a slope table, movea.w (d8,pc,d2.w), adda.l #, jmp (a4) */
+#define JUMP_CYCLES (14 + 16 + 8)
+
+/* loc_148B0, loc_149EE, loc_14A48, the floor under the middle, the left or the right (bset #0,
+ * and #2 when the kind is below $80, on +6), returns its cycles to the rts */
+static uint32_t floor_under(uint16_t obj, uint16_t x, uint16_t y, uint16_t kind, uint32_t base, uint32_t table)
 {
+    uint32_t c = 20 + 8;                                  /* bset, cmpi.w */
     set8((uint16_t)(obj + 6), 0);
-    if ((int16_t)(kind - 0x80) < 0) set8((uint16_t)(obj + 6), 2);
-}
-
-/* loc_148B0, loc_149EE, loc_14A48, the floor under the middle, the left or the right */
-static void floor_under(uint16_t obj, uint16_t x, uint16_t y, uint16_t kind, uint32_t base, uint32_t table)
-{
-    floor_met(obj, kind);
+    if ((int16_t)(kind - 0x80) < 0) { c += 8 + 20; set8((uint16_t)(obj + 6), 2); } else c += 10;
     kind &= 0x7E;
     d2_word(kind);
-    if ((int16_t)(kind - 0x40) >= 0) { snap_down(obj, y); return; }
-    slope_target(base, table, kind, obj, x, y);
+    c += 8 + 8;                                           /* andi.w, cmpi.w */
+    if ((int16_t)(kind - 0x40) >= 0) { snap_down(obj, y); return c + 10 + 80; }
+    return c + 12 + JUMP_CYCLES + slope_target(base, table, kind, obj, x, y);
 }
 
 /* loc_14AA2, loc_14BBC, loc_14C12, the ceiling over the middle, the left or the right */
-static void ceiling_over(uint16_t obj, uint16_t x, uint16_t y, uint16_t kind, uint32_t base, uint32_t table)
+static uint32_t ceiling_over(uint16_t obj, uint16_t x, uint16_t y, uint16_t kind, uint32_t base, uint32_t table)
 {
-    if ((int16_t)(kind - 0x80) < 0) { set8((uint16_t)(obj + 6), 2); return; }
+    if ((int16_t)(kind - 0x80) < 0) { set8((uint16_t)(obj + 6), 2); return 8 + 10 + 20 + 16; }
     set8((uint16_t)(obj + 6), 1);
     kind = (uint16_t)((kind & 0x7E) - 0x40);
     d2_word(kind);
-    if ((int16_t)kind < 0) { snap_up(obj, y); return; }
-    slope_target(base, table, kind, obj, x, y);
+    uint32_t c = 8 + 12 + 20 + 8 + 8;                     /* cmpi.w, bmi.w, bset, andi.w, subi.w */
+    if ((int16_t)kind < 0) { snap_up(obj, y); return c + 10 + 88; }
+    return c + 12 + JUMP_CYCLES + slope_target(base, table, kind, obj, x, y);
 }
 
 /* $01490A, $01497C, the floor at the feet, left or right, a wall ($C0 and up) put out of,
  * a slope's own part ($10-$3F) met */
-static void feet(uint16_t obj, uint16_t x, uint16_t y, uint16_t kind, int right)
+static uint32_t feet(uint16_t obj, uint16_t x, uint16_t y, uint16_t kind, int right)
 {
-    if ((int16_t)(kind - 0x10) < 0) return;
+    if ((int16_t)(kind - 0x10) < 0) return 8 + 10 + 16;
     if ((int16_t)(kind - 0xC0) >= 0) {
-        if (right) wall_right(obj, x); else wall_left(obj, x);
-        return;
+        if (right) { wall_right(obj, x); return 8 + 12 + 8 + 10 + 80; }
+        wall_left(obj, x);
+        return 8 + 12 + 8 + 10 + 88;
     }
+    uint32_t c = 8 + 12 + 8 + 12 + 4 + 8 + 8;            /* cmpi.w, bmi.w, cmpi.w, bpl.w, move.w, andi.w, cmpi.w */
     uint16_t full = kind;
     kind &= 0x7E;
     d2_word(kind);
-    if ((int16_t)(kind - 0x40) >= 0) return;
+    if ((int16_t)(kind - 0x40) >= 0) return c + 10 + 16;
+    c += 12 + 8;                                          /* bpl.w, cmpi.w */
     if ((int16_t)(kind - 0x10) >= 0) {
+        c += 8 + 20 + 8;
         set8((uint16_t)(obj + 6), 0);
-        if ((int16_t)(full - 0x80) < 0) set8((uint16_t)(obj + 6), 2);
-    }
-    if (right) slope_target(0x0149EE, 0x0149BE, kind, obj, x, y);
-    else slope_target(0x01497C, 0x01494C, kind, obj, x, y);
+        if ((int16_t)(full - 0x80) < 0) { c += 8 + 20; set8((uint16_t)(obj + 6), 2); } else c += 10;
+    } else c += 10;
+    c += JUMP_CYCLES;
+    if (right) return c + slope_target(0x0149EE, 0x0149BE, kind, obj, x, y);
+    return c + slope_target(0x01497C, 0x01494C, kind, obj, x, y);
 }
 
 /* $014AF8, $014B5A, the head's, left or right */
-static void head(uint16_t obj, uint16_t x, uint16_t y, uint16_t kind, int right)
+static uint32_t head(uint16_t obj, uint16_t x, uint16_t y, uint16_t kind, int right)
 {
-    if ((int16_t)(kind - 0x80) >= 0 && (int16_t)(kind - 0xC0) < 0) {
-        if (right) wall_right(obj, x); else wall_left(obj, x);
-        return;
-    }
+    uint32_t c = 8;                                       /* cmpi.w #$80 */
+    if ((int16_t)(kind - 0x80) >= 0) {
+        c += 8 + 8;                                       /* bmi.s, cmpi.w #$C0 */
+        if ((int16_t)(kind - 0xC0) < 0) {
+            if (right) { wall_right(obj, x); return c + 10 + 80; }
+            wall_left(obj, x);
+            return c + 10 + 88;
+        }
+        c += 12;
+    } else c += 10;
     kind = (uint16_t)((kind & 0x7E) - 0x40);
     d2_word(kind);
-    if ((int16_t)kind < 0) return;
-    if ((int16_t)(kind - 0x10) >= 0) set8((uint16_t)(obj + 6), 1);
-    if (right) slope_target(0x014BBC, 0x014B8C, kind, obj, x, y);
-    else slope_target(0x014B5A, 0x014B2A, kind, obj, x, y);
+    c += 8 + 8;                                           /* andi.w, subi.w */
+    if ((int16_t)kind < 0) return c + 10 + 16;
+    c += 12 + 8;                                          /* bmi.w, cmpi.w */
+    if ((int16_t)(kind - 0x10) >= 0) { c += 8 + 20; set8((uint16_t)(obj + 6), 1); } else c += 10;
+    c += JUMP_CYCLES;
+    if (right) return c + slope_target(0x014BBC, 0x014B8C, kind, obj, x, y);
+    return c + slope_target(0x014B5A, 0x014B2A, kind, obj, x, y);
 }
 
 /* $01459A. The kind of the tile at the object's place plus (*x, *y) (*x, *y made the place,
@@ -259,109 +276,208 @@ uint16_t TerrainAtFrom(uint16_t obj, uint16_t *x, uint16_t *y, uint16_t *word)
     return TerrainAt(obj, 0x80, x, y, word);
 }
 
-static uint16_t probe(uint16_t obj, int16_t dx, int16_t dy, uint16_t *x, uint16_t *y)
+/* the routines' time, paid before each probe as the cartridge runs (`on`), or not at all where
+ * a caller's fitted cost holds it (TerrainUp, TerrainSidesFar, never timed on their own) */
+typedef struct { int on; uint32_t c; } Pay;
+
+static void pay(Pay *p)
+{
+    if (p->on) cpu_charge_insn(p->c);
+    p->c = 0;
+}
+
+static void pay_end(Pay *p, uint32_t c)
+{
+    p->c += c;
+    pay(p);
+}
+
+/* moveq, moveq (or move.w), bsr.w TerrainAt, paid, then the probe */
+static uint16_t probe(Pay *p, uint16_t obj, int16_t dx, int16_t dy, uint16_t *x, uint16_t *y)
 {
     uint16_t word;
+    p->c += 4 + 4 + 18;
+    pay(p);
     *x = (uint16_t)dx;
     *y = (uint16_t)dy;
     return TerrainAt(obj, 0x80, x, y, &word);
+}
+
+/* lea, lea, move.w #$80,d7 */
+#define SETUP_CYCLES (12 + 12 + 8)
+
+/* the floor below, the feet's two sides (24 below), then under the middle, left or right (32
+ * below), `falling` only while not going up (the speed y, +$1C, not negative) */
+static void terrain_down(Pay *p, uint16_t obj, int falling)
+{
+    static const struct { int16_t dx; uint32_t base, table; } under[3] = {
+        { 0, 0x01490A, 0x0148DA }, { -8, 0x014A48, 0x014A18 }, { 8, 0x014AA2, 0x014A72 } };
+    uint16_t x, y, k;
+    p->c += SETUP_CYCLES;
+    if ((k = probe(p, obj, -8, 24, &x, &y))) {
+        p->c += 4 + 8 + 18;                               /* move.w d2,d2, beq.s, bsr.w */
+        p->c += feet(obj, x, y, k, 0) + 10;               /* bra.s */
+    } else {
+        p->c += 4 + 10;
+        if ((k = probe(p, obj, 8, 24, &x, &y))) { p->c += 4 + 8 + 18; p->c += feet(obj, x, y, k, 1); }
+        else p->c += 4 + 10;
+    }
+    for (int n = 0; n < 3; n++) {
+        if ((k = probe(p, obj, under[n].dx, 32, &x, &y))) {
+            p->c += 4 + 8;
+            if (falling) {
+                p->c += 12;                               /* tst.w $1C(a5) */
+                if ((int16_t)rd16((uint16_t)(obj + 0x1C)) < 0) { pay_end(p, 10 + 16); return; }
+                p->c += 8;
+            }
+            pay_end(p, 10 + floor_under(obj, x, y, k, under[n].base, under[n].table));   /* bra.w */
+            return;
+        }
+        p->c += 4 + 10;
+    }
+    pay_end(p, 16);
+}
+
+/* the ceiling above, the head's two sides (24 above), then over the middle, left or right (32
+ * above), `rising` only while going up */
+static void terrain_up(Pay *p, uint16_t obj, int rising)
+{
+    static const struct { int16_t dx; uint32_t base, table; } over[3] = {
+        { 0, 0x014AF8, 0x014AC8 }, { -8, 0x014C12, 0x014BE2 }, { 8, 0x014C68, 0x014C38 } };
+    uint16_t x, y, k;
+    p->c += SETUP_CYCLES;
+    if ((k = probe(p, obj, -8, -24, &x, &y))) {
+        p->c += 4 + 8 + 18;
+        p->c += head(obj, x, y, k, 0) + 10;
+    } else {
+        p->c += 4 + 10;
+        if ((k = probe(p, obj, 8, -24, &x, &y))) { p->c += 4 + 8 + 18; p->c += head(obj, x, y, k, 1); }
+        else p->c += 4 + 10;
+    }
+    for (int n = 0; n < 3; n++) {
+        if ((k = probe(p, obj, over[n].dx, -32, &x, &y))) {
+            p->c += 4 + 8;
+            if (rising) {
+                p->c += 12;
+                if ((int16_t)rd16((uint16_t)(obj + 0x1C)) >= 0) { pay_end(p, 10 + 16); return; }
+                p->c += 8;
+            }
+            pay_end(p, 10 + ceiling_over(obj, x, y, k, over[n].base, over[n].table));
+            return;
+        }
+        p->c += 4 + 10;
+    }
+    pay_end(p, 16);
 }
 
 /* $0146FC. Down, the feet's two sides (24 below), then under the middle, left or right (32
  * below), the first met. */
 void TerrainDown(uint16_t obj)
 {
-    uint16_t x, y, k;
-    if ((k = probe(obj, -8, 24, &x, &y))) feet(obj, x, y, k, 0);
-    else if ((k = probe(obj, 8, 24, &x, &y))) feet(obj, x, y, k, 1);
-    if ((k = probe(obj, 0, 32, &x, &y))) { floor_under(obj, x, y, k, 0x01490A, 0x0148DA); return; }
-    if ((k = probe(obj, -8, 32, &x, &y))) { floor_under(obj, x, y, k, 0x014A48, 0x014A18); return; }
-    if ((k = probe(obj, 8, 32, &x, &y))) floor_under(obj, x, y, k, 0x014AA2, 0x014A72);
+    /* charged by instruction (the 68000's times, TerrainAt's its own), paid before each probe
+     * as the cartridge runs, the median was 350 */
+    Pay p = { 1, 0 };
+    terrain_down(&p, obj, 0);
 }
 
 /* $014760. The same, the floor only while not going up (the speed y, +$1C, not negative). */
 void TerrainDownFalling(uint16_t obj)
 {
-    uint16_t x, y, k;
-    if ((k = probe(obj, -8, 24, &x, &y))) feet(obj, x, y, k, 0);
-    else if ((k = probe(obj, 8, 24, &x, &y))) feet(obj, x, y, k, 1);
-    if ((k = probe(obj, 0, 32, &x, &y))) {
-        if ((int16_t)rd16((uint16_t)(obj + 0x1C)) >= 0) floor_under(obj, x, y, k, 0x01490A, 0x0148DA);
-        return;
-    }
-    if ((k = probe(obj, -8, 32, &x, &y))) {
-        if ((int16_t)rd16((uint16_t)(obj + 0x1C)) >= 0) floor_under(obj, x, y, k, 0x014A48, 0x014A18);
-        return;
-    }
-    if ((k = probe(obj, 8, 32, &x, &y)) && (int16_t)rd16((uint16_t)(obj + 0x1C)) >= 0)
-        floor_under(obj, x, y, k, 0x014AA2, 0x014A72);
+    /* charged by instruction, as TerrainDown, the median was 252 */
+    Pay p = { 1, 0 };
+    terrain_down(&p, obj, 1);
 }
 
 /* (loc_147D6) Up, the head's two sides (24 above), then over the middle, left or right. */
 void TerrainUp(uint16_t obj)
 {
-    uint16_t x, y, k;
-    if ((k = probe(obj, -8, -24, &x, &y))) head(obj, x, y, k, 0);
-    else if ((k = probe(obj, 8, -24, &x, &y))) head(obj, x, y, k, 1);
-    if ((k = probe(obj, 0, -32, &x, &y))) { ceiling_over(obj, x, y, k, 0x014AF8, 0x014AC8); return; }
-    if ((k = probe(obj, -8, -32, &x, &y))) { ceiling_over(obj, x, y, k, 0x014C12, 0x014BE2); return; }
-    if ((k = probe(obj, 8, -32, &x, &y))) ceiling_over(obj, x, y, k, 0x014C68, 0x014C38);
+    Pay p = { 0, 0 };
+    terrain_up(&p, obj, 0);
 }
 
 /* $01483A. The same, the ceiling only while going up. */
 void TerrainUpRising(uint16_t obj)
 {
-    uint16_t x, y, k;
-    if ((k = probe(obj, -8, -24, &x, &y))) head(obj, x, y, k, 0);
-    else if ((k = probe(obj, 8, -24, &x, &y))) head(obj, x, y, k, 1);
-    if ((k = probe(obj, 0, -32, &x, &y))) {
-        if ((int16_t)rd16((uint16_t)(obj + 0x1C)) < 0) ceiling_over(obj, x, y, k, 0x014AF8, 0x014AC8);
-        return;
-    }
-    if ((k = probe(obj, -8, -32, &x, &y))) {
-        if ((int16_t)rd16((uint16_t)(obj + 0x1C)) < 0) ceiling_over(obj, x, y, k, 0x014C12, 0x014BE2);
-        return;
-    }
-    if ((k = probe(obj, 8, -32, &x, &y)) && (int16_t)rd16((uint16_t)(obj + 0x1C)) < 0)
-        ceiling_over(obj, x, y, k, 0x014C68, 0x014C38);
+    /* charged by instruction, as TerrainDown, the median was 252 */
+    Pay p = { 1, 0 };
+    terrain_up(&p, obj, 1);
 }
 
 /* $014648. The walls 8 left and right of the middle (+7 bits 2, 3 met). */
 void TerrainSides(uint16_t obj)
 {
-    uint16_t x, y;
-    if ((int16_t)(probe(obj, -8, 0, &x, &y) - 0x80) >= 0) {
+    /* charged by instruction, as TerrainDown, the median was 138 */
+    Pay p = { 1, SETUP_CYCLES };
+    uint16_t x, y, k;
+    k = probe(&p, obj, -8, 0, &x, &y);
+    p.c += 8;                                             /* cmpi.w */
+    if ((int16_t)(k - 0x80) >= 0) {
+        p.c += 8 + 20 + 18 + 88;                          /* bmi.s, bset, bsr.w, WallLeft */
         set8((uint16_t)(obj + 7), 2);
         wall_left(obj, x);
-    }
-    if ((int16_t)(probe(obj, 8, 0, &x, &y) - 0x80) >= 0) {
+    } else p.c += 10;
+    k = probe(&p, obj, 8, 0, &x, &y);
+    p.c += 8;
+    if ((int16_t)(k - 0x80) >= 0) {
+        p.c += 8 + 20 + 18 + 80;
         set8((uint16_t)(obj + 7), 3);
         wall_right(obj, x);
-    }
+    } else p.c += 10;
+    pay_end(&p, 16);
 }
 
 /* loc_14694, the walls 8 left and right of the middle, and at `far` from it */
-void TerrainSidesFar(uint16_t obj, int16_t far)
+static void sides_far(Pay *p, uint16_t obj, int16_t far)
 {
-    uint16_t x, y;
-    if ((int16_t)(probe(obj, -8, 0, &x, &y) - 0x80) >= 0) {
+    uint16_t x, y, k;
+    p->c += SETUP_CYCLES;
+    k = probe(p, obj, -8, 0, &x, &y);
+    p->c += 8;                                            /* cmpi.w */
+    if ((int16_t)(k - 0x80) >= 0) {
+        p->c += 8 + 20 + 18 + 88 + 10;                    /* bmi.s, bset, bsr.w, WallLeft, bra.s */
         set8((uint16_t)(obj + 7), 2);
         wall_left(obj, x);
-    } else if ((int16_t)(probe(obj, -8, far, &x, &y) - 0x80) >= 0) {
-        wall_left(obj, x);
+    } else {
+        p->c += 10;
+        k = probe(p, obj, -8, far, &x, &y);
+        p->c += 8;
+        if ((int16_t)(k - 0x80) >= 0) {
+            p->c += 8 + 18 + 88;
+            wall_left(obj, x);
+        } else p->c += 10;
     }
-    if ((int16_t)(probe(obj, 8, 0, &x, &y) - 0x80) >= 0) {
+    k = probe(p, obj, 8, 0, &x, &y);
+    p->c += 8;
+    if ((int16_t)(k - 0x80) >= 0) {
         set8((uint16_t)(obj + 7), 3);
         wall_right(obj, x);
+        pay_end(p, 8 + 20 + 10 + 80);                     /* bmi.s, bset, bra.w WallRight */
         return;
     }
-    if ((int16_t)(probe(obj, 8, far, &x, &y) - 0x80) >= 0) wall_right(obj, x);
+    p->c += 10;
+    k = probe(p, obj, 8, far, &x, &y);
+    p->c += 8;
+    if ((int16_t)(k - 0x80) >= 0) {
+        wall_right(obj, x);
+        pay_end(p, 8 + 10 + 80);
+        return;
+    }
+    pay_end(p, 10 + 16);
+}
+
+void TerrainSidesFar(uint16_t obj, int16_t far)
+{
+    Pay p = { 0, 0 };
+    sides_far(&p, obj, far);
 }
 
 /* $01468A. The same, and 24 toward where it goes (above when going down, below when going up). */
 void TerrainSidesTall(uint16_t obj)
 {
-    TerrainSidesFar(obj, (int16_t)rd16((uint16_t)(obj + 0x1C)) < 0 ? 24 : -24);
+    /* charged by instruction, as TerrainDown, the median was 286 */
+    int up = (int16_t)rd16((uint16_t)(obj + 0x1C)) < 0;
+    Pay p = { 1, 4 + 12 + (up ? 10 : 8 + 4) };           /* moveq, tst.w, bmi.s (moveq) */
+    sides_far(&p, obj, up ? 24 : -24);
 }
 
 /* $0144F2. The kind of the tile at (x, y) on the screen (its flips not counted), *word the

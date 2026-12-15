@@ -15,9 +15,11 @@ BlastEm cannot stop at some instructions, those are left out and listed (give th
 list printed, as --points, for the same segments).
 A run's output, a line a mark (pass, frame, address, master clocks into the frame). compare
 prints each routine's whole time (its entry to the first mark after its return, which the
-native marks) and each segment, how many, the native's mean error (master clocks), the mean of
-its size, BlastEm's mean time, the error's sum, the largest sum first (a bias, the error that
-is not the H-interrupts' and the Z80's placement, which comes out near 0 over many calls). BlastEm is BLASTEM (default
+native marks) and each segment, how many, the native's median error (master clocks), its mean,
+the mean of its size, BlastEm's mean time, the error's sum, the largest median times the count
+first. An interrupt that falls in a segment on one run and in the next on the other adds its
+handler's time (3,700-5,100 master clocks for stage 1's) to a few calls each side, the median
+leaves those out, the mean does not. BlastEm is BLASTEM (default
 /home/user/refs/blastem/libblastem.so, built by tools/patches/blastem-hooks.sh), the native
 build/aliensoldier (BIN) with --slowdown on."""
 import argparse, os, struct, subprocess, sys, tempfile
@@ -156,8 +158,8 @@ def compare(a):
     seg, whole = {}, {}
     same = parted = 0
     def add(st, ad, e, b):
-        s = st.setdefault(ad, [0, 0, 0, 0])
-        s[0] += 1; s[1] += e; s[2] += abs(e); s[3] += b
+        s = st.setdefault(ad, [0, 0, 0, 0, []])
+        s[0] += 1; s[1] += e; s[2] += abs(e); s[3] += b; s[4].append(e)
     for n in sorted(set(nat) & set(bla)):
         if n < a.start or (a.end is not None and n > a.end): continue
         x, y = [m for m in nat[n] if not m[0] & EXIT], bla[n]
@@ -178,9 +180,10 @@ def compare(a):
     print('passes with the same marks %d, parted %d' % (same, parted))
     for title, st in (('whole routines (entry to the first mark after the return)', whole), ('segments (entry to the next mark)', seg)):
         print(title)
-        print('%-8s %-28s %7s %9s %9s %9s %12s' % ('address', 'routine', 'count', 'mean err', 'mean |e|', 'blastem', 'sum err'))
-        for ad, s in sorted(st.items(), key=lambda kv: -abs(kv[1][1]))[:a.show]:
-            print('%06X   %-28s %7d %9.1f %9.1f %9.1f %12d' % (ad, names.get(ad, '?'), s[0], s[1] / s[0], s[2] / s[0], s[3] / s[0], s[1]))
+        print('%-8s %-28s %7s %9s %9s %9s %9s %12s' % ('address', 'routine', 'count', 'median', 'mean err', 'mean |e|', 'blastem', 'sum err'))
+        for s in st.values(): s[4] = sorted(s[4])[len(s[4]) // 2]
+        for ad, s in sorted(st.items(), key=lambda kv: -abs(kv[1][4] * kv[1][0]))[:a.show]:
+            print('%06X   %-28s %7d %9d %9.1f %9.1f %9.1f %12d' % (ad, names.get(ad, '?'), s[0], s[4], s[1] / s[0], s[2] / s[0], s[3] / s[0], s[1]))
 
 
 ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)

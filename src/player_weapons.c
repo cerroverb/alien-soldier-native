@@ -15,23 +15,33 @@
  * GAUGE_STEPS frames of their weapon, to their most (+$18). */
 void WeaponsFrame(uint16_t obj)
 {
-    if ((int8_t)rd8(v_paletteOff) < 0) return;
+    /* charged by instruction (the 68000's times, WeaponState's time its own), paid before the
+       call as the cartridge runs, the median was 596 */
+    if ((int8_t)rd8(v_paletteOff) < 0) { cpu_charge_insn(12 + 10 + 16); return; }
+    cpu_charge_insn(12 + 12 + 18);                        /* tst.b, bmi.w, bsr.w */
     WeaponState(obj);
     uint16_t skip = rd16(v_weaponSlot);
-    if ((int16_t)(rd16(v_weaponState) - 0x12) >= 0) skip = 8;
+    uint32_t c = 12 + 16;                                 /* move.w, cmpi.w */
+    if ((int16_t)(rd16(v_weaponState) - 0x12) >= 0) { c += 8 + 4; skip = 8; } else c += 10;
+    c += 8 + 8 + 4 + 4;                                   /* movea.w, lea, moveq x2 */
     uint16_t s = v_weaponSlots;
     for (uint16_t i = 0; i < 8; i = (uint16_t)(i + 2), s = (uint16_t)(s + 2)) {
-        if (i == skip) continue;
+        c += 4 + 8 + 4 + (i < 6 ? 10 : 14);               /* cmp.w, addq.w x2, dbf */
+        if (i == skip) { c += 10; continue; }
+        c += 8 + 8 + 16;                                  /* beq.s, move.w, subq.w */
         uint16_t weapon = rd16(s);
         reg_d2 = (reg_d2 & 0xFFFF0000u) | weapon;
         wr16((uint16_t)(s + 8), (uint16_t)(rd16((uint16_t)(s + 8)) - 1));
-        if ((int16_t)rd16((uint16_t)(s + 8)) >= 0) continue;
+        if ((int16_t)rd16((uint16_t)(s + 8)) >= 0) { c += 10; continue; }
+        c += 8 + 22 + 16 + 12 + 12;                       /* bpl.s, move.w, addq.w, move.w, cmp.w */
         wr16((uint16_t)(s + 8), rom16(GAUGE_STEPS + (uint32_t)(int32_t)(int16_t)weapon));
         wr16((uint16_t)(s + 0x10), (uint16_t)(rd16((uint16_t)(s + 0x10)) + 2));
         uint16_t most = rd16((uint16_t)(s + 0x18));
         reg_d2 = (reg_d2 & 0xFFFF0000u) | most;
-        if ((int16_t)(most - rd16((uint16_t)(s + 0x10))) < 0) wr16((uint16_t)(s + 0x10), most);
+        if ((int16_t)(most - rd16((uint16_t)(s + 0x10))) < 0) { c += 8 + 12; wr16((uint16_t)(s + 0x10), most); }
+        else c += 10;
     }
+    cpu_charge_insn(c + 16);
 }
 
 /* $017952. The timers v_weaponTimer and v_weaponCooldown down (to -1), then the state's routine

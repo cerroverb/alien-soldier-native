@@ -108,6 +108,7 @@
 016B74 0    PlayerBox        all of it in the C by instruction (the 68000's times, the median was 38, the box unchanged)
 016D80 0    PlayerAim        all of it in the C by instruction (the 68000's times, the median was 100)
 0174A8 0    PlayerSprites    all of it in the C by instruction (the 68000's times, the list's entries and the parts, the median was 932)
+0178FE 0    WeaponsFrame     all of it in the C by instruction, paid before each call (the 68000's times, the median was 596)
 02BDB0 0    HealthPickup     all of it in the C by instruction (the 68000's times, the median was 270)
 082820 0    SoundPan2Step    all of it in the C by instruction (the 68000's times, pan_step_cycles, the median was 118)
 082822 0    SoundPan3Step    as SoundPan2Step (the median was 202)
@@ -131,6 +132,11 @@
 01898E 0    ShotKnock        all of it in the C by instruction (the 68000's times, the median was 102)
 01521E 0    PlayerStanding   all of it in the C by instruction (the 68000's times, its inline looks, dash start and walks with it, the fixed cost was 748)
 01459A 0    TerrainAt        all of it in the C by instruction (the 68000's times, the median was 204)
+014648 0    TerrainSides     all of it in the C by instruction, paid before each probe (the 68000's times, the median was 138)
+01468A 0    TerrainSidesTall all of it in the C by instruction, paid before each probe (the 68000's times, the median was 286)
+0146FC 0    TerrainDown      all of it in the C by instruction, paid before each probe (the 68000's times, the slopes' from their instructions, the median was 350)
+014760 0    TerrainDownFalling all of it in the C by instruction, as TerrainDown (the median was 252)
+01483A 0    TerrainUpRising  all of it in the C by instruction, as TerrainDown (the median was 252)
 016C6E 0    PlayerPalette    all of it in the C by instruction (the 68000's times, the median was 210)
 0125EE 18092 ResampleStage20Tiles the median's part before ResampleTiles (18,048) and the four instructions after it (44), its last, jmp DmaRamNow, put the DMA in the oracle's median (22,652 after the call), which DmaRamNow charges itself
 01C65C 0    StageMode        all of it in the C by instruction (the 68000's times), the median was 970 a call, all charged at the return
