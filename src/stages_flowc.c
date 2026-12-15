@@ -358,8 +358,11 @@ static void shaft_scroll(void)
 /* $00E830. Step $72, the next step on the signal (cleared), the camera follows, the bands. */
 void FlowC72(uint16_t obj)
 {
-    signalled();
+    /* charged by instruction (the 68000's times), paid before the call, then bra.w, the bands
+     * (loc_EC06, 52, 7, 8 and 9 words 16 each with the moveq's and dbf's) and rts */
+    cpu_charge_insn(signalled() ? 12 + 8 + 16 + 16 + 18 : 12 + 10 + 18);
     CameraFollowX(obj);
+    cpu_charge_insn(10 + 52 + 7 * 16 + 6 * 10 + 14 + 4 + 8 * 16 + 7 * 10 + 14 + 4 + 9 * 16 + 8 * 10 + 14 + 16);
     shaft_bands();
 }
 

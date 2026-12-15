@@ -1102,36 +1102,52 @@ static uint16_t angle_of(uint32_t v) { return (uint16_t)(v >> 16) & 0x1FE; }
 void ZLeoScript(uint32_t a1, uint16_t obj)
 {
     wr8(part(obj, SCRIPT_FLAGS), 0);
+    /* charged by instruction (the 68000's times, as GaropaScript's), paid before each call */
+    uint32_t c = 16 + 12;
     if ((int16_t)w(obj, 0xC) < 0) {
+        c += 8;
         for (;;) {
             int16_t d0 = (int16_t)w(obj, 0x58);
-            if (d0 < 0) goto angles;
+            c += 12;
+            if (d0 < 0) { cpu_charge_insn(c + 10); goto angles; }
+            c += 12 + 18;
             uint32_t at = a1 + (uint32_t)(int32_t)d0;
             if (rom8(at) == 0x80) {
                 wr8(part(obj, SCRIPT_FLAGS), rom8(at + 1));
                 addw(part(obj, 0x58), 2);
+                c += 8 + 22 + 16 + 10;
                 continue;
             }
             uint16_t d3 = rom16(at);
+            c += 10 + 14 + 8;
             if (d3 == 0xFFFE) {
                 setw(obj, 0x58, d3);
+                cpu_charge_insn(c + 8 + 12 + 16);
                 return;
             }
+            c += 10 + 8;
             if (d3 == 0xFFFF) {
                 setw(obj, 0x58, 0);
                 setw(obj, SCRIPT_STEPS, 0);
+                c += 8 + 16 + 16 + 10;
                 continue;
             }
             wr16(v_scratch, d3);
+            cpu_charge_insn(c + 10 + 12 + 8 + 14 + 4 + 16 + 4 + 18);
             ZLeoFrame(FRAMES + (uint32_t)(int32_t)(int16_t)rom16(at + 2), d3 & 0xFF, obj);
             setw(obj, 0xC, rd8(v_scratch));
             addw(part(obj, 0x58), 4);
             addw(part(obj, SCRIPT_STEPS), 1);
-            if ((int16_t)w(obj, 0xC) < 0) goto angles;
+            c = 4 + 12 + 12 + 16 + 16 + 12;
+            if ((int16_t)w(obj, 0xC) < 0) { cpu_charge_insn(c + 10); goto angles; }
+            c += 8;
             break;
         }
+    } else {
+        c += 10;
     }
     addw(part(obj, 0xC), -1);
+    cpu_charge_insn(c + 16 + 8 + 4 + 20);
     AnglesStep(ANIM, 13);
 angles:;
     setw(obj, 0xB6, (uint16_t)((rd8(ANIM) << 1) & 0x1FE));
@@ -1171,6 +1187,9 @@ angles:;
     wr16(v_camBX, (uint16_t)((v >> 2) + 0x20));
     v = (int8_t)rd8(ANIM + 0x30);
     setw(obj, 0x14, (uint16_t)(v + w(obj, BASE_Y)));
+    /* the angles, the setup 20, the first two 32 and 36, the limbs' nine longs 690, x 74, y 56,
+     * then rts or plane B's y */
+    cpu_charge_insn(20 + 32 + 36 + 690 + 74 + 56 + (rd8(part(obj, RISING)) ? 10 + 16 : 8 + 10 + 8 + 4 + 12 + 16));
     if (rd8(part(obj, RISING))) return;
     wr16(v_camBY, (uint16_t)(0x20 - (v >> 2)));
 }

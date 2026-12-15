@@ -361,7 +361,7 @@ static void barbar_bite_start(uint16_t obj)
     BarbarBite(obj);
 }
 
-static void barbar_place(uint16_t obj);
+static void barbar_place(uint16_t obj, int timed);
 
 /* $03A908. State $14, a grabber maybe, at the script's end the rest (stamina gone) or the idle
  * state at once. On entry $C, once, $52 of stamina spent, sound $B2. The teeth's attribute
@@ -403,7 +403,7 @@ void BarbarBite(uint16_t obj)
     wr16(O(obj, 0x1DE), d2);
     reg_d2 = (reg_d2 & 0xFFFF0000u) | d2;
     BarbarScript(obj, SCRIPT_BITE);
-    barbar_place(obj);
+    barbar_place(obj, 0);
 }
 
 /* loc_3A9A0, state $16, the script from its start, the hold-on objects, 7 to 22 scripts to
@@ -435,10 +435,16 @@ void BarbarSpawn(uint16_t obj)
 
 /* loc_3A9F6, the 28 parts placed (sub_34502), the first 24 from $C680 shifted in groups (6 by
  * (36, 10), 6 by (-36, 10), 3 by (-40, -20), 3 by (-40, -20), 3 by (40, -20), 3 by (40,
- * -20)), the boss and its parts on screen (sub_3483E), plane B's camera, the wobble */
-static void barbar_place(uint16_t obj)
+ * -20)), the boss and its parts on screen (sub_3483E), plane B's camera, the wobble, `timed`,
+ * its instructions charged before each call (BarbarPlace's, the bite's fit has them) */
+static void barbar_place(uint16_t obj, int timed)
 {
+    if (timed) cpu_charge_insn(4 + 20);
     MetaPlace(obj, 27);
+    /* movea.w and the moveq's 20, two groups of 6 (16 + 16 + 8 a part, the dbf's), 4 for the
+     * second's moveq, 16 for the next moveq's, four groups of 3 (4 for each moveq after the
+     * first), movea.w, moveq, jsr 28 */
+    if (timed) cpu_charge_insn(8 + 12 + 2 * (4 + 6 * 40 + 5 * 10 + 14) - 4 + 16 + 4 * (3 * 40 + 2 * 10 + 14) + 3 * 4 + 4 + 4 + 20);
     uint16_t a0 = 0xC680;
     for (int i = 0; i < 6; i++, a0 = O(a0, 0x60)) {
         wr16(O(a0, 0x40), (uint16_t)(rd16(O(a0, 0x40)) + 36));
@@ -466,6 +472,7 @@ static void barbar_place(uint16_t obj)
     }
     reg_d2 = 20;   /* moveq #20,d2 (the shift) */
     MetaScreen(obj, obj, 28);
+    if (timed) cpu_charge_insn(18);
     BarbarCamera(obj);
     BarbarWobble(obj);
 }
@@ -473,8 +480,9 @@ static void barbar_place(uint16_t obj)
 /* $03A9F2. The jaws, then the parts placed and the rest (loc_3A9F6). */
 void BarbarPlace(uint16_t obj)
 {
+    cpu_charge_insn(18);
     BarbarJaws(obj);
-    barbar_place(obj);
+    barbar_place(obj, 1);
 }
 
 /* $03AA86. The angle words at $9804 and $980A, $24EA and $240E, their high bytes less a

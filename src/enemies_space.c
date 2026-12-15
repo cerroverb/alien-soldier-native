@@ -431,22 +431,39 @@ void AsteroidNone(uint16_t obj)
  * $33352). */
 void Asteroid(uint16_t obj)
 {
+    /* charged by instruction (the 68000's times), the state's routine after */
     if (bit8(O(obj, 0x5F), 0)) {
         wr32(O(obj, 0x18), (uint32_t)((int32_t)rd32(SCROLL_DX) >> 1));
         wr32(O(obj, 0x1C), (uint32_t)((int32_t)rd32(SCROLL_DY) >> 1));
         wr16(O(obj, 0x48), (uint16_t)(rd16(O(obj, 0x48)) - 1));
-        if (!rd16(O(obj, 0x48))) wr16(O(obj, 2), rd16(O(obj, 2)) | 0x200);
+        if (!rd16(O(obj, 0x48))) { wr16(O(obj, 2), rd16(O(obj, 2)) | 0x200); cpu_charge_insn(126 + 8 + 20 + 16); }
+        else cpu_charge_insn(126 + 10 + 16);
         return;
     }
     if (rd16(O(obj, 4))) {
+        uint32_t c = 16 + 12 + 12 + 8 + 16;
         if (!bit8(O(obj, 0x5E), 0)) {
-            if ((int32_t)rd32(O(obj, 0x18)) > (int32_t)0xFFFD8000) wr32(O(obj, 0x18), rd32(O(obj, 0x18)) - 0x2000);
-            if ((int32_t)rd32(O(obj, 0x1C)) > (int32_t)0xFFFEC000) wr32(O(obj, 0x1C), rd32(O(obj, 0x1C)) - 0x2000);
+            c += 8 + 24;
+            if ((int32_t)rd32(O(obj, 0x18)) > (int32_t)0xFFFD8000) { wr32(O(obj, 0x18), rd32(O(obj, 0x18)) - 0x2000); c += 8 + 32; }
+            else c += 10;
+            c += 24;
+            if ((int32_t)rd32(O(obj, 0x1C)) > (int32_t)0xFFFEC000) { wr32(O(obj, 0x1C), rd32(O(obj, 0x1C)) - 0x2000); c += 8 + 32 + 10; }
+            else c += 10;
         } else {
-            if ((int32_t)rd32(O(obj, 0x18)) > (int32_t)0xFFFE0000) wr32(O(obj, 0x18), rd32(O(obj, 0x18)) - 0x2000);
-            if ((int32_t)rd32(O(obj, 0x1C)) > (int32_t)0xFFFF0000) wr32(O(obj, 0x1C), rd32(O(obj, 0x1C)) - 0x2000);
+            c += 10 + 24;
+            if ((int32_t)rd32(O(obj, 0x18)) > (int32_t)0xFFFE0000) { wr32(O(obj, 0x18), rd32(O(obj, 0x18)) - 0x2000); c += 8 + 32; }
+            else c += 10;
+            c += 24;
+            if ((int32_t)rd32(O(obj, 0x1C)) > (int32_t)0xFFFF0000) { wr32(O(obj, 0x1C), rd32(O(obj, 0x1C)) - 0x2000); c += 8 + 32; }
+            else c += 10;
         }
-        if ((int16_t)rd16(O(obj, 0x10)) < 0x60 || (int16_t)rd16(O(obj, 0x14)) < 0x60) { DONE(obj); return; }
+        c += 16;
+        if ((int16_t)rd16(O(obj, 0x10)) < 0x60) { cpu_charge_insn(c + 10 + 16 + 16); DONE(obj); return; }
+        c += 12 + 16;
+        if ((int16_t)rd16(O(obj, 0x14)) < 0x60) { cpu_charge_insn(c + 10 + 16 + 16); DONE(obj); return; }
+        cpu_charge_insn(c + 12 + 44);
+    } else {
+        cpu_charge_insn(16 + 12 + 12 + 10 + 44);
     }
     BossStateRel(obj, 0x033352);
 }

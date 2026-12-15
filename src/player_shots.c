@@ -164,6 +164,18 @@ void Spark(uint16_t obj)
     wr16((uint16_t)(obj + 0xE), bus_rd16(t + f) | rd16(v_shotPriority));
     wr16((uint16_t)(obj + 8), bus_rd16(t + 0x10 + f));
     wr16((uint16_t)(obj + 0xA), bus_rd16(t + 0x20 + f));
+    /* charged by instruction (the 68000's times), 134, 28 a test of the box, 46 off it, 16 and
+     * 26 or 56 in it */
+    {
+        uint16_t x = rd16((uint16_t)(obj + 0x10)), y = rd16((uint16_t)(obj + 0x14));
+        uint32_t c = 134 + 16;
+        if ((int16_t)(x - 0x80) < 0) c += 10;
+        else if (c += 12 + 16, (int16_t)(x - 0x1C0) >= 0) c += 10;
+        else if (c += 12 + 16, (int16_t)(y - 0xA0) < 0) c += 10;
+        else if (c += 12 + 16, (int16_t)(y - 0x160) >= 0) c += 10;
+        else c += 12 + 16 + (rd8(v_playerMode) & 1 ? 10 : 8 + 32) - 20;
+        cpu_charge_insn(c + 20 + 16);
+    }
     if (off_box(obj)) { free_me(obj); return; }
     if (!(rd8(v_playerMode) & 1)) add32((uint16_t)(obj + 0x1C), 0x4000);
 }

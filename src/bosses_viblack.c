@@ -364,6 +364,12 @@ uint16_t ViblackColumns(uint16_t obj)
     int16_t d7 = 19;
     d0 = (uint16_t)(rd16(v_camBX) + 0xF);
     int16_t d1 = (int16_t)((int16_t)d0 >> 4);
+    /* charged by instruction (the 68000's times), 1,386 to here, the copy 22 a word (26 the
+     * last), its setup 54 or 62, 40 or 38 with none, the rts */
+    uint32_t c = 1386 + (d1 >= 0 ? 10 + 4 : 8 + 4);
+    int16_t n = d1 >= 0 ? (int16_t)(d7 - d1) : (int16_t)(d7 + d1);
+    if (n < 0) cpu_charge_insn(c + 10 + 16);
+    else cpu_charge_insn(c + (d1 >= 0 ? 8 + 4 + 12 + 8 + 8 : 8 + 4 + 12 + 8 + 8 + 10) + 22 * (uint32_t)n + 26 + 16);
     if (d1 >= 0) {
         d7 = (int16_t)(d7 - d1);
         if (d7 < 0) return (uint16_t)d1;
@@ -387,10 +393,12 @@ uint16_t ViblackColumns(uint16_t obj)
  * $1BF), on the height under the player, $168 up. */
 static void ViblackLiftPlace(uint16_t obj)
 {
+    /* charged by instruction (the 68000's times), 66, 82 or 144 */
     wr16(LIFT + 0x10, rd16(obj + 0x10));
     uint16_t d0 = (uint16_t)(rd16(PLAYER_OBJ + 0x10) - 0x80);
-    if ((int16_t)d0 < 0) return;
-    if ((int16_t)(d0 - 0x140) >= 0) return;
+    if ((int16_t)d0 < 0) { cpu_charge_insn(66); return; }
+    if ((int16_t)(d0 - 0x140) >= 0) { cpu_charge_insn(82); return; }
+    cpu_charge_insn(144);
     d0 = (uint16_t)(((int16_t)d0 >> 3) & 0xFFFE);
     wr16(LIFT + 0x14, (uint16_t)(-rd16(HEIGHTS_B + d0) - 0x168));
 }
@@ -398,7 +406,9 @@ static void ViblackLiftPlace(uint16_t obj)
 /* $043FE4. The columns, then the lift. d1 as the columns leave it. */
 uint16_t ViblackScene(uint16_t obj)
 {
+    cpu_charge_insn(18);
     uint16_t d1 = ViblackColumns(obj);
+    cpu_charge_insn(10);
     ViblackLiftPlace(obj);
     return d1;
 }
@@ -847,14 +857,24 @@ void ViblackGone(uint16_t obj)
  * defeat starts. Then its state (the table at $439DC). */
 void Viblack(uint16_t obj)
 {
+    /* charged by instruction (the 68000's times), paid before each call */
     if (rd16(obj + 4)) {
         wr16(obj + 0x4E, rd16(obj + 0x4E) + 1);
+        cpu_charge_insn(12 + 12 + 16 + 8 + 4 + 20);
         FlashColours(VIBLACK_FLASH);
         wr16(obj + 0x5E, rd16(v_camX) + rd16(obj + 0x10));
-        if (!bit8(v_flashFlags, 2) && !bit8(v_flashFlags, 1) && !rd16(v_bossHealth)) {
+        uint32_t c = 12 + 12 + 12 + 8 + 16;
+        if (bit8(v_flashFlags, 2)) c += 10;
+        else if (c += 8 + 16, bit8(v_flashFlags, 1)) c += 10;
+        else if (c += 8 + 12, rd16(v_bossHealth)) c += 12;
+        else {
+            cpu_charge_insn(c + 10);
             ViblackDefeatStart(obj);
             return;
         }
+        cpu_charge_insn(c + 12 + 14 + 16 + 8);
+    } else {
+        cpu_charge_insn(12 + 10 + 12 + 14 + 16 + 8);
     }
     BossState(obj, VIBLACK_STATES, 0x0439FC);
 }

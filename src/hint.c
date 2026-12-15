@@ -192,21 +192,47 @@ void HintRows1(void)
  * $30). */
 void HintPlanes(void)
 {
-    if (first()) start(0xC8, HANDLER_183C);
+    /* charged by instruction (the 68000's times), each port write's instruction before it, the
+     * first frame's 112 before RunCommands and 44 after it, move.w abs.w,abs.l 24, move.l
+     * #,abs.l 28 */
+    if (first()) {
+        wr8(REG(10) + 1, 0xC8);
+        cpu_charge_insn(12 + 12 + 16 + 16 + 24);
+        vdp_ctrl16(rd16(REG(10)));
+        cpu_charge_insn(8 + 4 + 20);
+        RunCommands(HANDLER_183C);
+        wr8(REG(0) + 1, rd8(REG(0) + 1) | HINT_ENABLE);
+        cpu_charge_insn(20 + 24);
+        vdp_ctrl16(rd16(REG(0)));
+        cpu_charge_insn(24);
+    } else {
+        cpu_charge_insn(12 + 10 + 24);
+    }
     vdp_ctrl16(rd16(REG(2)));
+    cpu_charge_insn(24);
     vdp_ctrl16(rd16(REG(4)));
+    cpu_charge_insn(24);
     vdp_ctrl16(rd16(REG(7)));
+    cpu_charge_insn(28);
     vdp_ctrl(0x70020003);                                    /* VRAM $F002 */
+    cpu_charge_insn(24);
     vdp_data(rd16(0xE402));
+    cpu_charge_insn(28);
     vdp_ctrl(0x70000003);                                    /* VRAM $F000 */
+    cpu_charge_insn(24);
     vdp_data(rd16(0xE400));
+    cpu_charge_insn(28);
     vdp_ctrl(0x40020010);                                    /* VSRAM 2 */
+    cpu_charge_insn(24);
     vdp_data(rd16(0xEC02));
+    cpu_charge_insn(28);
     vdp_ctrl(0x40000010);                                    /* VSRAM 0 */
+    cpu_charge_insn(24);
     vdp_data(rd16(0xEC00));
     wr16(0x9FF8, rd16(0xEC00));
     wr16(0x9FFA, rd16(0xEC02));
     wr16(0x9FFC, rd16(v_hintEffect) == 0x30 ? (uint16_t)-rd16(0xA928) : rd16(0xE400));
+    cpu_charge_insn(8 + 16 + 16 + 12 + 4 + 16 + (rd16(v_hintEffect) == 0x30 ? 10 : 8 + 12) + 8 + 8 + 16);
     reg_a6 = 0xFFFF9FF8;
 }
 

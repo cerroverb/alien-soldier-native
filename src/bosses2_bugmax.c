@@ -392,13 +392,18 @@ static void place_polar_at(uint16_t a0, uint16_t angle, uint16_t radius, uint32_
     wr32((uint16_t)(a0 + 0x14), py);
 }
 
-/* the head, then each leg hung from the piece before it (the body first) */
-static void hang_legs(uint16_t obj)
+/* the head, then each leg hung from the piece before it (the body first), `timed`, the
+ * instructions charged before each call (the walk's, loc_4BF0C) and the loop's end after */
+static void hang_legs(uint16_t obj, int timed)
 {
+    if (timed) cpu_charge_insn(8 + 16 + 16 + 18);
     place_polar(HEAD, rd32((uint16_t)(obj + 0x10)), rd32((uint16_t)(obj + 0x14)));
+    if (timed) cpu_charge_insn(32 + 8 + 8 + 4);
     uint16_t from = obj;
     for (uint16_t a0 = LEGS; a0 <= LEGS + 4 * 0x60; a0 += 0x60) {
+        if (timed) cpu_charge_insn(32 + 18);
         place_polar(a0, rd32((uint16_t)(from + 0x10)), rd32((uint16_t)(from + 0x14)));
+        if (timed) cpu_charge_insn(32 + 4 + 8 + (a0 == LEGS + 4 * 0x60 ? 14 : 10));
         from = a0;
     }
 }
@@ -441,6 +446,8 @@ static uint16_t angle_within(uint16_t dx, uint16_t dy, uint16_t lo, uint16_t hi)
 {
     uint32_t d1 = dy, a0 = 0;
     uint16_t angle = AngleIndex(dx, &d1, &a0);
+    /* cmpi.w, bcs.s, cmpi.w, bhi.s, the move.w's and bra.s (paid by the caller's next charge) */
+    cpu_charge_insn(angle >= hi ? 8 + 8 + 8 + 10 : angle <= lo ? 8 + 10 + 8 + 8 + 8 : 8 + 10 + 8 + 10);
     if (angle >= hi) angle = hi;
     else if (angle <= lo) angle = lo;
     d2_w(angle);
@@ -487,14 +494,26 @@ void BugmaxWalk(uint16_t obj)
 {
     plane_b_x(obj);
     wr16(v_camBY, (uint16_t)(w(obj, 0x14) + 0x128));
-    hang_legs(obj);
+    cpu_charge_insn(44 + 32);
+    hang_legs(obj, 1);
     push_word(TRAIL, 8, w(obj, 0x10));
     uint16_t x3 = rd16(TRAIL + 4), x8 = rd16(TRAIL + 0xE);
+    /* the trail's push 28 and 8 words 20 each with dbf, the first angle's setup and jsr */
+    cpu_charge_insn(28 + 8 * 20 + 7 * 10 + 14 + 12 + 12 + 4 + 12 + 24 + 20);
     wr16(HEAD + 0x4C, angle_within((uint16_t)(x3 - w(obj, 0x10)), (uint16_t)(rd16(HEAD + 0x14) - w(obj, 0x14)), 0x140, 0x1C0));
+    cpu_charge_insn(12 + 4 + 12 + 24 + 20);
     uint16_t angle = angle_within((uint16_t)(x8 - w(obj, 0x10)), (uint16_t)(rd16(LEGS + 0x14) - w(obj, 0x14)), 0x40, 0xC0);
     wr16(LEGS + 0x4C, angle);
     push_word(ANGLE_TRAIL, 32, angle);
     legs_from_trail();
+    /* the store and the angles' push (8 rows of 4 words, 20 each, the dbf's), the legs from the
+     * trail (32, 4 of 40, the dbf's), bra.w, then loc_4C392's tests and the state's jump */
+    uint32_t c = 12 + 4 + 8 + 8 + 8 + 8 * (4 * 20 + 3 * 10 + 14) + 7 * 10 + 14 + 32 + 4 * 40 + 3 * 10 + 14 + 10;
+    if (bit8(v_flashFlags, 2)) c += 16 + 10;
+    else if (bit8(v_flashFlags, 1)) c += 16 + 8 + 16 + 10;
+    else if (rd16(v_bossHealth)) c += 16 + 8 + 16 + 12 + 12 + 10;
+    else c += 16 + 8 + 16 + 12 + 12 + 8 + 16 + 20 + 16 + 16 + 20 + 10;
+    cpu_charge_insn(c + 12 + 12 + 12 + 8);
     states(obj);
 }
 
@@ -634,7 +653,7 @@ void BugmaxFly(uint16_t obj)
         states(obj);
         return;
     }
-    hang_legs(obj);
+    hang_legs(obj, 0);
     fly_tail(obj);
 }
 
