@@ -151,6 +151,12 @@ static void column_map(uint32_t tiles, uint16_t y, int rows)
  * into the staging buffer when `staged`, into the RAM copy when not staged or the plane has one */
 static void column(uint16_t x, uint16_t y, uint32_t desc, int staged)
 {
+    /* charged by instruction, a pass at a time (the 68000's times, $10704-$1081C staged,
+     * $108A4-$109A6 not), the start 162 (12 more for the lea and nop of $108A4), a pass 180 and
+     * its bne.w, then 4 rows each */
+    static const uint8_t map_rows[4] = { 14, 44, 78, 98 };  /* subq, bmi.s and the moves to the RAM copy */
+    int keep = staged && copied(desc);
+    cpu_charge_insn(staged ? 162 : 12 + 162);
     y = (uint16_t)-y;
     column_start(x);
     for (int16_t n = 8;; n--) {
@@ -159,6 +165,11 @@ static void column(uint16_t x, uint16_t y, uint32_t desc, int staged)
         if (n == 0) {
             y = (uint16_t)(y - 0x100);
             int rows = (y & 0x18) >> 3;
+            if (staged)                  /* the moves to the stage, tst.w, beq.s, the RAM copy's */
+                cpu_charge_insn(180 + 12 + 94 + (rows < 3 ? 30 * rows + 14 : 90) + 8
+                                + (keep ? 8 + 50 + map_rows[rows] : 10));
+            else                         /* then rts */
+                cpu_charge_insn(180 + 12 + 94 + 8 + 50 + map_rows[rows] + 16);
             if (staged) {
                 uint16_t at = (uint16_t)(rd16(v_tileStage) + ((y >> 2) & 0x38));
                 for (int r = 0; r < rows; r++) wr16((uint16_t)(at + 2 * r), bus_rd16(tiles + 8 * r));
@@ -170,6 +181,8 @@ static void column(uint16_t x, uint16_t y, uint32_t desc, int staged)
             uint16_t at = (uint16_t)(rd16(v_tileStage) + ((y >> 2) & 0x38));
             for (int r = 0; r < 4; r++) wr16((uint16_t)(at + 2 * r), bus_rd16(tiles + 8 * r));
         }
+        /* bne.w, 4 moves (to the stage, beq.w, the RAM copy), suba.l, addi.w, dbf */
+        cpu_charge_insn(180 + 10 + (!staged ? 204 : keep ? 330 : 194));
         if (!staged || copied(desc)) column_map(tiles, y, 4);
         y = (uint16_t)(y + 0x20);
     }
@@ -209,6 +222,7 @@ void DrawColumn(uint16_t x, uint16_t y, uint32_t desc)
     uint16_t cmd = (uint16_t)(((x >> 2) & 0x7E) + vram_of(desc));
     reg_d2 = 0xFFFF0000u | cmd;          /* its low byte the source's (queue_staged) */
     queue_stage(cmd, 0x8F80977Fu, 0x94009320u, 0x40);
+    cpu_charge_insn(230);                /* the queue's instructions, $107DA-$1081C, rts */
 }
 
 /* $0106FE. Plane A's column at (x, y). */
@@ -239,7 +253,12 @@ void ScrollRight(uint16_t obj)
 /* the camera's pixel to the right, unless the player is left of x $91 with +7 bit 1 */
 static int step_right(void)
 {
-    if ((int16_t)(rd16(PLAYER + 0x10) - 0x91) < 0 && bit8(PLAYER + 7, 1)) return 0;
+    /* charged by instruction, cmpi.w #,abs.w 16, bpl.s, btst #,abs.w 16, beq.s, then rts or
+     * addi.l #,abs.w 32 (the branch after it the caller's) */
+    if ((int16_t)(rd16(PLAYER + 0x10) - 0x91) < 0) {
+        if (bit8(PLAYER + 7, 1)) { cpu_charge_insn(16 + 8 + 16 + 8 + 16); return 0; }
+        cpu_charge_insn(16 + 8 + 16 + 10 + 32);
+    } else cpu_charge_insn(16 + 10 + 32);
     wr32(v_camX, rd32(v_camX) + 0x10000);
     return 1;
 }
@@ -247,19 +266,25 @@ static int step_right(void)
 /* $010068. The camera a pixel to the right (see step_right), then the column coming into view. */
 void ScrollStep(void)
 {
-    if (step_right()) DrawColumnRight();
+    if (!step_right()) return;
+    cpu_charge_insn(10);                                  /* bra.w (the fit was 70) */
+    DrawColumnRight();
 }
 
 /* both columns of a plane twice as tall, the low one in the RAM copy, then the one in view */
 static void columns_tall(void)
 {
+    /* charged by instruction, paid before each call, bsr.w, move.w, addi.w, move.w, lea, nop, bra.w */
+    cpu_charge_insn(18);
     DrawColumnRightLow();
+    cpu_charge_insn(12 + 8 + 12 + 8 + 4 + 10);
     DrawColumn((uint16_t)(rd16(v_camX) + 0x158), rd16(v_camY), PLANE_A_ONLY);
 }
 
 /* $010026. ScrollRight on a plane twice as tall. */
 void ScrollRightTall(uint16_t obj)
 {
+    cpu_charge_insn(18);                                  /* bsr.w (the fit was 92, 74 of it after the calls) */
     CameraFollowRight(obj);
     columns_tall();
 }
@@ -267,12 +292,16 @@ void ScrollRightTall(uint16_t obj)
 /* $010044. ScrollStep on a plane twice as tall. */
 void ScrollStepTall(void)
 {
-    if (step_right()) columns_tall();
+    if (!step_right()) return;
+    cpu_charge_insn(10);                                  /* bra.s (the fit was 142) */
+    columns_tall();
 }
 
 /* plane B kept at the camera, and plane A's column coming into view drawn on it (at y $F700) */
 static void columns_on_b(void)
 {
+    /* charged by instruction, move.w abs.w,abs.w 20 twice, move.w, addi.w, move.w #, lea, nop, jmp (d16,pc) */
+    cpu_charge_insn(20 + 20 + 12 + 8 + 8 + 8 + 4 + 10);
     wr16(v_camBX, rd16(v_camX));
     wr16(v_camBY, rd16(v_camY));
     DrawColumn((uint16_t)(rd16(v_camX) + 0x158), 0xF700, PLANE_A_ON_B);
@@ -281,6 +310,7 @@ static void columns_on_b(void)
 /* $010286. ScrollRight with the map on plane B. */
 void ScrollRightOnB(uint16_t obj)
 {
+    cpu_charge_insn(18);                                  /* bsr.w (the fit was 110, 92 of it after the call) */
     CameraFollowRight(obj);
     columns_on_b();
 }
@@ -288,6 +318,7 @@ void ScrollRightOnB(uint16_t obj)
 /* $0102AE. The camera a pixel to the right, the map on plane B. */
 void ScrollStepOnB(void)
 {
+    cpu_charge_insn(32 + 10);                             /* addi.l #,abs.w, bra.s (the fit was 134) */
     wr32(v_camX, rd32(v_camX) + 0x10000);
     columns_on_b();
 }
@@ -297,8 +328,14 @@ void ScrollStepOnB(void)
 /* ($0109E0, inside DrawRowA) The row at (negated) y of 16 chunks from x (64 cells, 2 tile
  * rows of the chunk) into the staging buffer, into the RAM copy too when the plane has one,
  * and queued for VRAM. */
-void DrawRow(uint16_t x, uint16_t y, uint32_t desc)
+static void row(uint16_t x, uint16_t y, uint32_t desc, int timed)
 {
+    /* timed (from DrawRowA, its own hook) charged by instruction, a pass at a time (the 68000's
+     * times, $109E0-$10ADA), the start 148, a pass 334 and its beq.w, the RAM copy's 96, then
+     * suba.l, addi.w, dbf 34 (38 the last), the queue's 238 with the rts. From elsewhere its time
+     * is in the caller's fit. */
+    int keep = timed && copied(desc);
+    if (timed) cpu_charge_insn(148);
     y = (uint16_t)-y;
     wr16(DRAW_A, (uint16_t)((y >> 3) & 0x3E0));
     wr16(DRAW_B, (uint16_t)((y >> 2) & 0x38));
@@ -311,6 +348,7 @@ void DrawRow(uint16_t x, uint16_t y, uint32_t desc)
         uint16_t cell = (uint16_t)((x >> 2) & 0x78);
         uint32_t tiles = chunks_of(desc) + (uint16_t)(rd16(DRAW_C) + chunk);
         uint16_t to = (uint16_t)(rd16(v_tileStage) + cell);
+        if (timed) cpu_charge_insn(334 + (keep ? 12 + 96 : 10) + 34 + (n == 15 ? 4 : 0));
         for (int k = 0; k < 4; k++) wr16((uint16_t)(to + 2 * k), bus_rd16(tiles + 2 * k));
         if (copied(desc)) {
             to = (uint16_t)(cell + (uint16_t)rd32(DRAW_MAP));
@@ -321,21 +359,31 @@ void DrawRow(uint16_t x, uint16_t y, uint32_t desc)
     uint16_t cmd = (uint16_t)(((y << 4) & 0xF80) + vram_of(desc));
     reg_d2 = 0xFFFF0000u | cmd;          /* its low byte the source's (queue_staged) */
     queue_stage(cmd, 0x8F02977Fu, 0x94009340u, 0x80);
+    if (timed) cpu_charge_insn(238);
 }
 
+void DrawRow(uint16_t x, uint16_t y, uint32_t desc) { row(x, y, desc, 0); }
+
 /* $0109CE. Plane A's row at the camera's y, from $60 left of it. */
-void DrawRowA(void) { DrawRow((uint16_t)(rd16(v_camX) - 0x60), rd16(v_camY), PLANE_A); }
+void DrawRowA(void)
+{
+    cpu_charge_insn(12 + 8 + 12 + 8 + 4);                 /* by instruction, move.w, subi.w, move.w, lea, nop */
+    row((uint16_t)(rd16(v_camX) - 0x60), rd16(v_camY), PLANE_A, 1);
+}
 
 /* $010352. The camera after the player going up, then plane A's row. */
 void ScrollUp(uint16_t obj)
 {
+    cpu_charge_insn(18);                                  /* bsr.w, then bra.w (the fit was 28, 10 of it after the calls) */
     CameraFollowUp(obj);
+    cpu_charge_insn(10);
     DrawRowA();
 }
 
 /* $01035A. The camera half a pixel up, then plane A's row. */
 void ScrollStepUp(void)
 {
+    cpu_charge_insn(32 + 10);                             /* addi.l #,abs.w, bra.w (the fit was 43) */
     wr32(v_camY, rd32(v_camY) + 0x8000);
     DrawRowA();
 }

@@ -88,7 +88,7 @@ uint8_t RemapButtons(uint8_t buttons, uint16_t map)
     buttons = CopyBit(buttons, raw, BUT_B, rd8((uint16_t)(map + 2)));
     reg_d2 = (reg_d2 & ~0xFFu) | BUT_C;
     uint8_t from = rd8((uint16_t)(map + 4));
-    cpu_charge_insn(16 + 12 + 4 + 8 + 8 + 18 + 8 + 12 + 18 + 8 + 12 + 6 + ((raw >> (from & 31)) & 1 ? 12 + 8 : 10 + 10) + 16);
+    cpu_charge_insn(16 + 12 + 4 + 8 + 8 + 18 + 8 + 12 + 18 + 8 + 12 + 6 + ((raw >> (from & 31)) & 1 ? 12 + 6 : 10 + 8) + 16);   /* beq.w, bset or bclr d2,d0 (6 or 8), rts */
     if ((raw >> (from & 31)) & 1) return (uint8_t)(buttons | 1u << BUT_C);
     return (uint8_t)(buttons & ~(1u << BUT_C));
 }

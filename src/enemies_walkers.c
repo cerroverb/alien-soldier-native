@@ -109,7 +109,10 @@ void DebrisPuffWait(uint16_t obj)
  * $8114, nothing, the start, the wait). */
 void WalkerSpawner(void)
 {
-    if ((int8_t)rd8(v_pauseFlags) < 0) return;
+    /* charged by instruction (tst.b abs.w 12, bmi.s, rts 16, movea.w # 8, move.w abs.w 12,
+     * movea.w (d8,pc,Xn) 14, adda.l # 16, jmp (a0) 8), the median was 80 */
+    if ((int8_t)rd8(v_pauseFlags) < 0) { cpu_charge_insn(12 + 10 + 16); return; }
+    cpu_charge_insn(12 + 8 + 8 + 12 + 14 + 16 + 8);
     call68k(0x02C35Au + (uint32_t)(int32_t)(int16_t)rom16(0x02C354u + (uint32_t)(int32_t)(int16_t)rd16(SPAWN_STEP)));
 }
 
