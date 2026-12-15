@@ -296,8 +296,8 @@ void HintHalf(void)
 /* ---- the handlers, the code the effects copy to v_hintCode ($FFEE00), which the 68k runs at
  * each H-interrupt. Natively the runtime calls HintHandler (native/hal_native.c), which runs the
  * one whose bytes are there (by the ROM they were copied from), the tests replay the 68k's (an
- * interrupt is a recorded block). Their runs of nops (to reach the line's blank) are cpu_spin,
- * 4 cycles a nop (10 a spin loop turn). ---- */
+ * interrupt is a recorded block). Their runs of nops (to reach the line's blank) are cpu_nops,
+ * 4 cycles a nop. ---- */
 
 /* $001424 (HintLines0, HintLines1Regs, HintLines7, HintLines7b, HintLines1, HintLines1c)
  * plane A's vertical scroll for this line, from the table at a6 */
@@ -360,7 +360,7 @@ static void handler_planes(void)
     reg_a6 += 6;
     vdp_ctrl(0x70000003);
     vdp_data(0);
-    cpu_spin(48 * 4 / 10);
+    cpu_nops(48);
     vdp_ctrl16(0x8238);
     vdp_ctrl16(0x8406);
     vdp_ctrl16(0x8718);
@@ -379,7 +379,7 @@ static void handler_water(void)
 {
     vdp_ctrl(0x40020010);
     vdp_data(rd16(0x8134));
-    cpu_spin(73 * 4 / 10);
+    cpu_nops(73);
     vdp_ctrl16(0x8B00);
     vdp_ctrl16(0x8402);
 }
@@ -392,14 +392,14 @@ static void handler_register(void)
 }
 
 /* $001B7A (HintRows0), a register write, plane A's vertical scroll and a register write from the
- * table at a6, 67 nops, one more register write */
+ * table at a6, 64 nops, one more register write */
 static void handler_rows(void)
 {
     vdp_ctrl16(rd16((uint16_t)reg_a6));
     vdp_ctrl(0x40000010);
     vdp_data(rd16((uint16_t)(reg_a6 + 2)));
     vdp_ctrl16(rd16((uint16_t)(reg_a6 + 4)));
-    cpu_spin(67 * 4 / 10);
+    cpu_nops(64);
     vdp_ctrl16(rd16((uint16_t)(reg_a6 + 6)));
     reg_a6 += 8;
 }
@@ -407,7 +407,7 @@ static void handler_rows(void)
 /* $001C78 (HintHalf), 64 nops, then the window's registers 17 and 18 */
 static void handler_half(void)
 {
-    cpu_spin(64 * 4 / 10);
+    cpu_nops(64);
     vdp_ctrl16(0x910A);
     vdp_ctrl16(0x9200);
 }

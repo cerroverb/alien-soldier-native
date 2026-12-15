@@ -60,6 +60,7 @@ void hal_wait_vblank_main(void);
 /* a busy loop that only takes time, `loops` turns of a dbf (about 10 cycles each). With the
  * interrupts masked, the vertical blanks it spans are lost but one (stage 5's ~21 frames) */
 void cpu_spin(uint32_t loops);
+void cpu_nops(uint32_t n);                 /* a run of n nops (4 cycles each), the H-interrupt handlers' waits */
 void cpu_charge(uint32_t cycles);          /* a routine's 68k cycles onto the clock (the native game, native/cycles.c) */
 void cpu_charge_mclk(uint32_t mclk);       /* the same in master clocks (7 a cycle), the remainder kept */
 void cpu_charge_insn(uint32_t cycles);     /* cycles counted from the instructions' times, the bus refresh's 2 every 128 added (a measured time has them) */

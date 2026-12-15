@@ -59,6 +59,7 @@ void cpu_spin(uint32_t loops)
 {
     (void)loops;                     /* nothing to replay, no access, only time */
 }
+void cpu_nops(uint32_t n) { (void)n; }
 
 void hal_wait_vblank(void)
 {
