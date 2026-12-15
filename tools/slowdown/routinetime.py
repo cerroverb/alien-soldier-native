@@ -14,8 +14,10 @@ time (the median a call times the calls), the vertical blank handler's entry alw
 BlastEm cannot stop at some instructions, those are left out and listed (give the native the
 list printed, as --points, for the same segments).
 A run's output, a line a mark (pass, frame, address, master clocks into the frame). compare
-prints each routine's segments, how many, the native's mean error (master clocks), the mean of
-its size, BlastEm's mean time, most error first. BlastEm is BLASTEM (default
+prints each routine's whole time (its entry to the first mark after its return, which the
+native marks) and each segment, how many, the native's mean error (master clocks), the mean of
+its size, BlastEm's mean time, the error's sum, the largest sum first (a bias, the error that
+is not the H-interrupts' and the Z80's placement, which comes out near 0 over many calls). BlastEm is BLASTEM (default
 /home/user/refs/blastem/libblastem.so, built by tools/patches/blastem-hooks.sh), the native
 build/aliensoldier (BIN) with --slowdown on."""
 import argparse, os, struct, subprocess, sys, tempfile
@@ -104,38 +106,81 @@ def load(path):
         frames.setdefault(int(f), [int(n)]).append((int(pc, 16), int(t)))
     out = {}
     for f in sorted(frames):
-        m = frames[f][1:]
-        # (a routine whose entry is also a loop's start, as ReadPads' wait for the Z80's bus, the
-        # loop's passes hit it again on BlastEm, the first is the entry)
-        m = [x for i, x in enumerate(m) if not i or x[0] != m[i - 1][0]]
-        out.setdefault(frames[f][0], m)
+        out.setdefault(frames[f][0], frames[f][1:])
     return out
+
+
+EXIT = 0x1000000
 
 
 def compare(a):
     nat, bla = load(a.a), load(a.b)
     # (the addresses both runs mark, the native's own marks in vblank.c are not hooked on BlastEm,
-    # and a point the native has no cost for is never marked there)
+    # and a point the native has no cost for is never marked there, the native's returns are kept
+    # for the routines' whole times)
     both = {p for v in nat.values() for p, _ in v} & {p for v in bla.values() for p, _ in v}
-    nat = {n: [m for m in v if m[0] in both] for n, v in nat.items()}
+    nat = {n: [m for m in v if m[0] & ~EXIT in both] for n, v in nat.items()}
     bla = {n: [m for m in v if m[0] in both] for n, v in bla.items()}
+    # (a routine whose entry is also a loop's start, as ReadPads' wait for the Z80's bus, BlastEm
+    # hits it again each pass of the loop, far more often than the native enters it, there the
+    # first of hits in a row is the entry)
+    cn, cb = {}, {}
+    for v in nat.values():
+        for p, _ in v: cn[p] = cn.get(p, 0) + 1
+    for v in bla.values():
+        for p, _ in v: cb[p] = cb.get(p, 0) + 1
+    loops = {p for p in cb if cb[p] > 1.2 * cn.get(p, 0)}
+    bla = {n: [m for i, m in enumerate(v) if not (i and m[0] in loops and v[i - 1][0] == m[0])] for n, v in bla.items()}
+    if loops: print('loop starts:', ' '.join('%X' % p for p in sorted(loops)))
+    # (a mark made twice at once, a routine the native marks in vblank.c and as a point)
+    nat = {n: [m for i, m in enumerate(v) if not (i and v[i - 1] == m)] for n, v in nat.items()}
+    # (points hit a different number of times on the two in more than 5% of the passes, code run
+    # into without a call on the cartridge, as RemapButtons into CopyBit, or a loop's start the
+    # native does not see, left out)
+    common = set(nat) & set(bla)
+    odd = {}
+    for n in common:
+        cx, cy = {}, {}
+        for p, _ in nat[n]:
+            if not p & EXIT: cx[p] = cx.get(p, 0) + 1
+        for p, _ in bla[n]: cy[p] = cy.get(p, 0) + 1
+        for p in set(cx) | set(cy):
+            if cx.get(p, 0) != cy.get(p, 0): odd[p] = odd.get(p, 0) + 1
+    drop = {p for p, k in odd.items() if k > 0.05 * len(common)}
+    if drop:
+        print('left out (hit unlike on the two):', ' '.join('%X' % p for p in sorted(drop)))
+        nat = {n: [m for m in v if m[0] & ~EXIT not in drop] for n, v in nat.items()}
+        bla = {n: [m for m in v if m[0] not in drop] for n, v in bla.items()}
     names = {ad: nm for ad, (nm, _) in costs().items()}
     names[VBLANK] = 'VBlank'
-    st = {}
+    seg, whole = {}, {}
     same = parted = 0
+    def add(st, ad, e, b):
+        s = st.setdefault(ad, [0, 0, 0, 0])
+        s[0] += 1; s[1] += e; s[2] += abs(e); s[3] += b
     for n in sorted(set(nat) & set(bla)):
         if n < a.start or (a.end is not None and n > a.end): continue
-        x, y = nat[n], bla[n]
+        x, y = [m for m in nat[n] if not m[0] & EXIT], bla[n]
         if [p for p, _ in x] != [p for p, _ in y]: parted += 1; continue
         same += 1
         for i in range(len(x) - 1):
-            e = (x[i + 1][1] - x[i][1]) - (y[i + 1][1] - y[i][1])
-            s = st.setdefault(x[i][0], [0, 0, 0, 0])
-            s[0] += 1; s[1] += e; s[2] += abs(e); s[3] += y[i + 1][1] - y[i][1]
+            add(seg, x[i][0], (x[i + 1][1] - x[i][1]) - (y[i + 1][1] - y[i][1]), y[i + 1][1] - y[i][1])
+        # a routine's whole time, from its entry to the first entry after its return (the
+        # native's return mark, the same entry on BlastEm)
+        stack, k = [], 0
+        for ad, _ in nat[n]:
+            if ad & EXIT:
+                if stack and stack[-1][0] == ad & ~EXIT:
+                    i = stack.pop()[1]
+                    if k < len(x): add(whole, x[i][0], (x[k][1] - x[i][1]) - (y[k][1] - y[i][1]), y[k][1] - y[i][1])
+            else:
+                stack.append((ad, k)); k += 1
     print('passes with the same marks %d, parted %d' % (same, parted))
-    print('%-8s %-28s %7s %9s %9s %9s %12s' % ('address', 'routine', 'count', 'mean err', 'mean |e|', 'blastem', 'sum |e|'))
-    for ad, s in sorted(st.items(), key=lambda kv: -kv[1][2])[:a.show]:
-        print('%06X   %-28s %7d %9.1f %9.1f %9.1f %12d' % (ad, names.get(ad, '?'), s[0], s[1] / s[0], s[2] / s[0], s[3] / s[0], s[2]))
+    for title, st in (('whole routines (entry to the first mark after the return)', whole), ('segments (entry to the next mark)', seg)):
+        print(title)
+        print('%-8s %-28s %7s %9s %9s %9s %12s' % ('address', 'routine', 'count', 'mean err', 'mean |e|', 'blastem', 'sum err'))
+        for ad, s in sorted(st.items(), key=lambda kv: -abs(kv[1][1]))[:a.show]:
+            print('%06X   %-28s %7d %9.1f %9.1f %9.1f %12d' % (ad, names.get(ad, '?'), s[0], s[1] / s[0], s[2] / s[0], s[3] / s[0], s[1]))
 
 
 ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)

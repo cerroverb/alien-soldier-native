@@ -30,6 +30,8 @@
 000B82 0    CheckPause       all of it in the C by instruction (the 68000's times, the median was 124, 48 outside a game)
 002866 0    RunJobs          all of it in the C by instruction (the 68000's times, the median was 94, 38 with no job)
 003462 0    RemapButtons     all of it in the C by instruction (the 68000's times, CopyBit's third copy run into, the median was 126, 42 outside a game)
+0033D8 0    ReadPad1         all of it in the C by instruction, paid as it runs (the 68000's times, the median was 258)
+0033FA 0    ReadPad2         all of it in the C by instruction, paid as it runs (ReadPad1's, the median was 258)
 0033BA 0    ReadPads         all of it in the C by instruction (the 68000's times, the bus request's spins counted, the median was 150)
 004840 0    IntroInit        all of it in the C by instruction, its two VRAM clears ($800 words) by the VDP's slots (the median, 186,211, was the display-off case)
 003C26 96   FlashColours     x = the list's colours when a flash runs (675 + 1,320 each), 189 cycles each

@@ -117,10 +117,12 @@ void MoveObjects(void)
     uint8_t flags = rd8(PLAYER + 2);
     reg_d2 = (reg_d2 & 0xFFFFFF00u) | flags;
     t += (camera ? 24 : 16) + 8 + 12;
-    if (flags) {
-        t += 8 + (camera ? 3 : 2) * 18;
+    if (flags) {                                          /* (paid before each bsr.w, as the cartridge runs) */
+        cpu_charge_insn(t + 8 + 18);
+        t = 0;
         MovePlayer(PLAYER, flags);
-        if (camera) MoveWithCamera(PLAYER, flags, dx, dy);
+        if (camera) { cpu_charge_insn(18); MoveWithCamera(PLAYER, flags, dx, dy); }
+        cpu_charge_insn(18);
         KeepPlayerOnScreen(PLAYER);
     } else t += 10;
     uint16_t n = rd16(v_drawCount);

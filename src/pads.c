@@ -44,9 +44,13 @@ void ReadPads(void)
  * pressed since the last frame and the ones released, anything else reads as no buttons. */
 static void read_pad(int pad, uint32_t port)
 {
+    /* charged by instruction as it runs (the 68000's times, three lea 28, the bsr.w 18), so the
+     * time between PadId and RemapButtons falls there as on BlastEm, the median was 258 */
+    cpu_charge_insn(8 + 12 + 8 + 18);
     uint8_t id = PadId(port);
     wr8(v_padId + pad, id);
-    if (id != PAD_3BUTTON) {
+    if (id != PAD_3BUTTON) {                                     /* (ReadPad1 branches to ReadPad2's clears) */
+        cpu_charge_insn(12 + 8 + 12 + (pad ? 0 : 10) + 12 + 16 + 16 + 16);
         wr8(v_padHeld + pad, 0);
         wr8(v_padPressed + pad, 0);
         wr8(v_padReleased + pad, 0);
@@ -56,12 +60,14 @@ static void read_pad(int pad, uint32_t port)
     uint8_t buttons = (uint8_t)(io_read8(port) << 2) & 0xC0;    /* Start and A */
     io_write8(port, TH);
     buttons |= io_read8(port) & 0x3F;                            /* C, B and the d-pad */
+    cpu_charge_insn(12 + 8 + 10 + 12 + 4 + 4 + 8 + 4 + 4 + 8 + 12 + 4 + 4 + 8 + 8 + 4 + 4 + 18);
     buttons = RemapButtons((uint8_t)~buttons, (uint16_t)(v_buttonMap + pad));
     uint8_t old = rd8(v_padHeld + pad), changed = old ^ buttons;
     reg_d2 = (reg_d2 & ~0xFFu) | changed;
     wr8(v_padHeld + pad, buttons);
     wr8(v_padReleased + pad, old & changed);
     wr8(v_padPressed + pad, buttons & changed);
+    cpu_charge_insn(8 + 4 + 4 + 8 + 4 + 12 + 4 + 12 + 16);
 }
 
 /* $0033D8 */
