@@ -46,12 +46,12 @@ void VBlank(void)
     z80_dma_flag(1);
     while (!(vdp_status() & 8)) {}
     if (rd8(v_consoleVersion) & 0x40) { c += 12 + 8 + 0x300 * 10 + 14; cpu_spin(0x300); } else c += 10;   /* (the wait, never ran, from the listing) */
-    c += 20;
+    cpu_charge_insn(c + 20);                              /* (paid before the calls, as the cartridge runs) */
     HintEffect();
-    c += 18;
+    cpu_charge_insn(18);
     VdpWriteReg0();
     uint8_t count = rd8(v_soundCountdown);
-    c += 12;
+    c = 12;
     if (count) {
         c += 8 + 16;
         wr8(v_soundCountdown, (uint8_t)(count - 1));
