@@ -306,16 +306,24 @@ static uint32_t hold_slots(uint16_t value)
  * gauge) in v_homingTable's high word, the mark. */
 void WeaponBuster(uint16_t slot)
 {
+    /* charged by instruction (moveq, move.w d16(a1) 12, cmpi.w # 8, bpl.s, subq.w, move.w
+     * d0,abs.w 12, bra.w 10, loc_19292's subq.w #,abs.w 16, bpl.s, rts) */
     uint16_t g = rd16((uint16_t)(slot + 0x10)), level = 0xE;
+    uint32_t c = 4 + 12 + 8;
     if ((int16_t)(g - 0x708) < 0) {
         level -= 2;
+        c += 8 + 4 + 8;
         if ((int16_t)(g - 0x3E8) < 0) {
             level -= 2;
-            if ((int16_t)(g - 0x320) < 0) level -= 2;
-        }
-    }
+            c += 8 + 4 + 8;
+            if ((int16_t)(g - 0x320) < 0) { level -= 2; c += 8 + 4; } else c += 10;
+        } else c += 10;
+    } else c += 10;
     wr16(v_homingTable, level);
-    mark_when_due();
+    c += 12 + 10 + 16;
+    wr16(v_markTimer, (uint16_t)(rd16(v_markTimer) - 1));
+    if ((int16_t)rd16(v_markTimer) < 0) mark_a_part(c + 8);
+    else cpu_charge_insn(c + 10 + 16);
 }
 
 /* $017C7C. The Lancer (state 4), the four slots held ($22C), the level 0, or 1 with the gauge

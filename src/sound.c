@@ -497,23 +497,24 @@ void SoundDriver(void)
     } else c += 10;
     wr8(v_sndDacPlayed, 0);
     c += 16 + 4;
-    for (int i = 0; i < 6; i++) { t += TRACK_SIZE; c += 12 + 8 + (i < 5 ? 10 : 14); if (playing(t)) { c += 8 + 18; PAY(); SoundFmTrack(t); } else c += 10; }
+    for (int i = 0; i < 6; i++) { t += TRACK_SIZE; c += 12 + 8; if (playing(t)) { c += 8 + 18; PAY(); SoundFmTrack(t); } else c += 10; c += i < 5 ? 10 : 14; }
     c += 4;
-    for (int i = 0; i < 3; i++) { t += TRACK_SIZE; c += 12 + 8 + (i < 2 ? 10 : 14); if (playing(t)) { c += 8 + 18; PAY(); SoundPsgTrack(t); } else c += 10; }
+    for (int i = 0; i < 3; i++) { t += TRACK_SIZE; c += 12 + 8; if (playing(t)) { c += 8 + 18; PAY(); SoundPsgTrack(t); } else c += 10; c += i < 2 ? 10 : 14; }
     wr8(v_sndGroup, 0x80);
     c += 16 + 4;
-    for (int i = 0; i < 3; i++) { t += TRACK_SIZE; c += 12 + 8 + (i < 2 ? 10 : 14); if (playing(t)) { c += 8 + 18; PAY(); SoundFmTrack(t); } else c += 10; }
+    for (int i = 0; i < 3; i++) { t += TRACK_SIZE; c += 12 + 8; if (playing(t)) { c += 8 + 18; PAY(); SoundFmTrack(t); } else c += 10; c += i < 2 ? 10 : 14; }
     c += 4;
-    for (int i = 0; i < 3; i++) { t += TRACK_SIZE; c += 12 + 8 + (i < 2 ? 10 : 14); if (playing(t)) { c += 8 + 18; PAY(); SoundPsgTrack(t); } else c += 10; }
+    for (int i = 0; i < 3; i++) { t += TRACK_SIZE; c += 12 + 8; if (playing(t)) { c += 8 + 18; PAY(); SoundPsgTrack(t); } else c += 10; c += i < 2 ? 10 : 14; }
     wr8(v_sndGroup, 0x40);
     c += 16 + 4;
     for (int i = 0; i < 2; i++) {
         t += TRACK_SIZE;
-        c += 12 + 8 + (i < 1 ? 10 : 14);
-        if (!playing(t)) { c += 10; continue; }
+        c += 12 + 8;
+        if (!playing(t)) { c += 10 + (i < 1 ? 10 : 14); continue; }
         c += 8 + 12;                                      /* (the two extra tracks, never ran, from the listing) */
         if (is_psg(t)) { c += 10 + 18; PAY(); SoundPsgTrack(t); }
-        else { c += 8 + 18 + 10; PAY(); SoundFmTrack(t); }
+        else { c += 8 + 18; PAY(); SoundFmTrack(t); c += 10; }   /* (bra.s after the return) */
+        c += i < 1 ? 10 : 14;
     }
     cpu_charge_insn(c + 16);
 #undef PAY
