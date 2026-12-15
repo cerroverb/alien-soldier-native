@@ -15,35 +15,50 @@ static void run_type(uint16_t obj, uint16_t type)
     call_object(bus_rd32((uint32_t)(int16_t)type + OBJECT_ROUTINES), obj);
 }
 
-/* after the routine, freed (bit 4), or freed off the screen (bit 1, x - left beyond width,
- * y - $40 beyond $130), or listed to be drawn */
-static void keep_or_free(uint16_t obj, uint16_t left, uint16_t width)
-{
-    if (!bit8((uint16_t)(obj + 2), 4)) {
-        if (!bit8((uint16_t)(obj + 2), 1)) goto draw;
-        if ((uint16_t)(rd16((uint16_t)(obj + 0x10)) - left) <= width
-            && (uint16_t)(rd16((uint16_t)(obj + 0x14)) - 0x40) <= 0x130) goto draw;
-    }
-    DeleteObject(obj);
-    return;
-draw:;
-    uint16_t at = rd16(v_drawCursor);
-    wr16(at, obj);
-    wr16(v_drawCursor, (uint16_t)(at + 2));
-}
-
 /* $019992. The shots' slots, $BFC0 to $C620 (none while v_paletteOff's bit 7 is set). */
 void RunShots(void)
 {
-    if ((int8_t)rd8(v_paletteOff) < 0) return;
-    cpu_charge(804);                                      /* a frame that runs (the oracle, 272 + 5,629 master clocks, 832 a shot) */
+    /* charged by instruction (the 68000's times, the routines' jsr (a0) 16, DeleteObject's jsr
+     * 20, their time theirs), paid before each call as the cartridge runs, the fit was 272 +
+     * 5,629 master clocks and 832 a shot */
+    if ((int8_t)rd8(v_paletteOff) < 0) { cpu_charge_insn(12 + 10 + 16); return; }
+    uint32_t c = 12 + 12 + 8;                             /* tst.b, bmi.w, lea */
     for (uint16_t obj = SHOTS; obj < OBJECTS; obj = (uint16_t)(obj + 0x60)) {
         uint16_t type = rd16(obj);
-        if (!type) continue;
-        cpu_charge(119);
+        uint32_t next = 8 + 10 + ((uint16_t)(obj + 0x60) < OBJECTS ? 10 : 8);   /* lea, cmpa.w, bcs.s */
+        c += 8;                                           /* move.w (a5),d0 */
+        if (!type) { c += 10 + next; continue; }
+        cpu_charge_insn(c + 8 + 4 + 16 + 16);             /* beq.s, movea.w, movea.l, jsr (a0) */
         run_type(obj, type);
-        keep_or_free(obj, 0x70, 0x160);
+        c = 16;                                           /* btst #4 */
+        int del;
+        if (bit8((uint16_t)(obj + 2), 4)) { c += 10; del = 1; }
+        else {
+            c += 8 + 16;                                  /* btst #1 */
+            if (!bit8((uint16_t)(obj + 2), 1)) { c += 10; del = 0; }
+            else {
+                c += 8 + 12 + 8 + 8;
+                if ((uint16_t)(rd16((uint16_t)(obj + 0x10)) - 0x70) > 0x160) { c += 10; del = 1; }
+                else {
+                    c += 8 + 12 + 8 + 8;
+                    if ((uint16_t)(rd16((uint16_t)(obj + 0x14)) - 0x40) <= 0x130) { c += 10; del = 0; }
+                    else { c += 8; del = 1; }
+                }
+            }
+        }
+        if (del) {
+            cpu_charge_insn(c + 20);
+            DeleteObject(obj);
+            c = 10;                                       /* bra.s */
+        } else {
+            uint16_t at = rd16(v_drawCursor);
+            wr16(at, obj);
+            wr16(v_drawCursor, (uint16_t)(at + 2));
+            c += 12 + 8 + 12;
+        }
+        c += next;
     }
+    cpu_charge_insn(c + 16);
 }
 
 /* $01A280. The spawns the camera reached, then the objects ($808C counts down to -1 on the
@@ -61,29 +76,47 @@ void ObjectsFrame(void)
 void RunObjects(void)
 {
     /* charged by instruction (the 68000's times, the routines' jsr (a0) 16, DeleteObject's bsr.w
-     * 18, their time theirs), the fit was 20,414 master clocks and 877 an object */
-    uint32_t c = 8;
+     * 18, their time theirs), paid before each call as the cartridge runs, the fit was 20,414
+     * master clocks and 877 an object */
+    uint32_t c = 8;                                       /* lea */
     for (uint16_t obj = OBJECTS; obj < OBJECTS_END; obj = (uint16_t)(obj + 0x60)) {
         uint16_t type = rd16(obj);
-        c += 8 + 8 + 10 + ((uint16_t)(obj + 0x60) < OBJECTS_END ? 10 : 8);   /* move.w, lea, cmpa.w, bcs.s */
-        if (!type) { c += 10; continue; }
-        c += 8 + 8;
-        if (type != 0x10) { c += 8 + 4 + 16 + 16; run_type(obj, type); } else c += 10;
-        c += 16;
-        if (bit8((uint16_t)(obj + 2), 4)) c += 10 + 18 + 10;
+        uint32_t next = 8 + 10 + ((uint16_t)(obj + 0x60) < OBJECTS_END ? 10 : 8);   /* lea, cmpa.w, bcs.s */
+        c += 8;                                           /* move.w (a5),d0 */
+        if (!type) { c += 10 + next; continue; }
+        c += 8 + 8;                                       /* beq.s, cmpi.w */
+        if (type != 0x10) {
+            cpu_charge_insn(c + 8 + 4 + 16 + 16);         /* beq.s, movea.w, movea.l, jsr (a0) */
+            run_type(obj, type);
+            c = 0;
+        } else c += 10;
+        c += 16;                                          /* btst #4 */
+        int del;
+        if (bit8((uint16_t)(obj + 2), 4)) { c += 10; del = 1; }
         else {
-            c += 8 + 16;
-            if (!bit8((uint16_t)(obj + 2), 1)) c += 10 + 12 + 8 + 12;
+            c += 8 + 16;                                  /* btst #1 */
+            if (!bit8((uint16_t)(obj + 2), 1)) { c += 10; del = 0; }
             else {
                 c += 8 + 12 + 8 + 8;
-                if ((uint16_t)(rd16((uint16_t)(obj + 0x10)) - 0x60) > 0x180) c += 10 + 18 + 10;
+                if ((uint16_t)(rd16((uint16_t)(obj + 0x10)) - 0x60) > 0x180) { c += 10; del = 1; }
                 else {
                     c += 8 + 12 + 8 + 8;
-                    c += (uint16_t)(rd16((uint16_t)(obj + 0x14)) - 0x40) <= 0x130 ? 10 + 12 + 8 + 12 : 8 + 18 + 10;
+                    if ((uint16_t)(rd16((uint16_t)(obj + 0x14)) - 0x40) <= 0x130) { c += 10; del = 0; }
+                    else { c += 8; del = 1; }
                 }
             }
         }
-        keep_or_free(obj, 0x60, 0x180);
+        if (del) {
+            cpu_charge_insn(c + 18);
+            DeleteObject(obj);
+            c = 10;                                       /* bra.s */
+        } else {
+            uint16_t at = rd16(v_drawCursor);
+            wr16(at, obj);
+            wr16(v_drawCursor, (uint16_t)(at + 2));
+            c += 12 + 8 + 12;
+        }
+        c += next;
     }
     cpu_charge_insn(c + 16);
 }
