@@ -100,9 +100,13 @@ void SegmentOnWave(uint16_t obj)
     wr16(obj + 0x10, (uint16_t)(rd16(obj + 0x58) - rd16(v_camBX)));
     set8(obj + 2, 7);
     wr8(obj + 0x21, rd8(obj + 0x4E));
+    /* charged by instruction (the 68000's times), 76, the range's 50, 62 or 84, 134 */
     if ((int16_t)(rd16(obj + 0x10) - 0x70) < 0 || (int16_t)(rd16(obj + 0x10) - 0x1E0) >= 0) {
+        cpu_charge_insn(76 + ((int16_t)(rd16(obj + 0x10) - 0x70) < 0 ? 16 + 10 : 16 + 8 + 16 + 8) + 20 + 16 + 134);
         clr8(obj + 2, 7);
         wr8(obj + 0x21, 0);
+    } else {
+        cpu_charge_insn(76 + 16 + 8 + 16 + 10 + 134);
     }
     uint16_t a = rd16((uint16_t)(WAVE + rd16(obj + 0x5A))) & 0x1FE;
     int32_t s = (int16_t)rom16(BOSS_SINES + a);

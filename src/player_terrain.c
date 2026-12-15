@@ -536,6 +536,19 @@ void AlignDown(uint16_t obj, uint16_t y)
 /* the platform's box against the object's, x within its +$28-+$2A (from its place +$48) and
  * the object's 8 either side, y its +$4A +-6 against the object's -$1A..+$26 (the last test
  * skipped when skip_top is set) */
+/* the 68000's time of PlatformLand's and PlatformStand's four tests (as BlastEm takes them)
+ * by the test that failed, or none */
+static uint32_t on_platform_cycles(uint16_t obj, uint16_t p)
+{
+    uint16_t px = rd16((uint16_t)(p + 0x48)), py = rd16((uint16_t)(p + 0x4A));
+    uint16_t x = rd16((uint16_t)(obj + 0x10)), y = rd16((uint16_t)(obj + 0x14));
+    if ((int16_t)((uint16_t)(rd16((uint16_t)(p + 0x28)) + px) - (uint16_t)(x + 8)) >= 0) return 54;
+    if ((int16_t)((uint16_t)(rd16((uint16_t)(p + 0x2A)) + px) - (uint16_t)(x - 8)) < 0) return 110;
+    if ((int16_t)((uint16_t)(py - 6) - (uint16_t)(y + 0x26)) >= 0) return 158;
+    if ((int16_t)((uint16_t)(py + 6) - (uint16_t)(y - 0x1A)) < 0) return 206;
+    return 204;
+}
+
 static int on_platform(uint16_t obj, uint16_t p, int skip_top)
 {
     uint16_t px = rd16((uint16_t)(p + 0x48)), py = rd16((uint16_t)(p + 0x4A));
@@ -557,7 +570,9 @@ static uint16_t platform_dx(uint16_t p)
  * it and the camera. */
 void PlatformLand(uint16_t obj, uint16_t p)
 {
-    if ((int16_t)rd16((uint16_t)(obj + 0x1C)) < 0) return;
+    /* charged by instruction (the 68000's times), 38 rising, 24, the tests, 16 off, 168 landing */
+    if ((int16_t)rd16((uint16_t)(obj + 0x1C)) < 0) { cpu_charge_insn(12 + 10 + 16); return; }
+    cpu_charge_insn(12 + 12 + on_platform_cycles(obj, p) + (on_platform(obj, p, 0) ? 152 + 16 : 16));
     if (!on_platform(obj, p, 0)) return;
     wr32((uint16_t)(obj + 0x1C), 0);
     set8((uint16_t)(obj + 6), 0);
@@ -570,13 +585,19 @@ void PlatformLand(uint16_t obj, uint16_t p)
 /* $014386. Standing on a platform, going up, kept under its top, else onto it, carried with it. */
 void PlatformStand(uint16_t obj, uint16_t p)
 {
-    if (!on_platform(obj, p, 0)) return;
+    /* charged by instruction (the 68000's times), the tests, 16 off, 12 and 166 standing, 66
+     * or 76 rising */
+    uint32_t c = on_platform_cycles(obj, p);
+    if (!on_platform(obj, p, 0)) { cpu_charge_insn(c + 16); return; }
+    c += 12;
     if ((int16_t)rd16((uint16_t)(obj + 0x1C)) < 0) {
         uint16_t top = (uint16_t)(rd16((uint16_t)(p + 0x4A)) - 0x20);
-        if ((int16_t)(top - rd16((uint16_t)(obj + 0x14))) >= 0) return;
+        if ((int16_t)(top - rd16((uint16_t)(obj + 0x14))) >= 0) { cpu_charge_insn(c + 8 + 12 + 8 + 12 + 10 + 16); return; }
+        cpu_charge_insn(c + 8 + 12 + 8 + 12 + 8 + 12 + 16);
         wr16((uint16_t)(obj + 0x14), top);
         return;
     }
+    cpu_charge_insn(c + 166);
     wr16((uint16_t)(obj + 0x14), (uint16_t)(rd16((uint16_t)(p + 0x4A)) - 0x20));
     wr32((uint16_t)(obj + 0x1C), 0);
     set8((uint16_t)(obj + 6), 0);
@@ -617,10 +638,16 @@ void PlatformsCheck(uint16_t obj)
 {
     uint16_t list = v_platformList;
     uint16_t k = rd16(v_platformCount);
-    if ((int16_t)k < 0) return;
+    /* charged by instruction (the 68000's times), 20, then 26 before each platform's bsr.s, the
+     * dbf after, the rts */
+    if ((int16_t)k < 0) { cpu_charge_insn(8 + 12 + 10 + 16); return; }
+    uint32_t c = 8 + 12 + 8;
     do {
         uint16_t p = rd16(list);
         list = (uint16_t)(list + 2);
+        cpu_charge_insn(c + 8 + 18);
         PlatformContact(obj, p);
+        c = 10;
     } while (k-- != 0);
+    cpu_charge_insn(14 + 16);
 }

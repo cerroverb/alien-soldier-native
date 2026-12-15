@@ -152,12 +152,18 @@ void EpsilonDraw(uint16_t obj)
  * $48 and $120, the heights at $942C and +$C. */
 void EpsilonArmsScroll(void)
 {
+    /* charged by instruction (the 68000's times), 24, 364 the 20 columns, 76, a column 22 left of
+     * the screen, 38 right, 70 on it, 18 more (22 the last), 56, an arm 80 or 96 off the screen,
+     * 94 and its four columns on it, 54 more (58 the last), the rts */
+    uint32_t cy = 24 + 18 * 19 + 22 + 76 + 56 + 4 + 4 + 16;
     for (int k = 0; k < 20; k++) wr16(v_vscrollColumns + 2 * k, 0x30);
     uint16_t cam = rd16(v_camBY);
     uint16_t x = rd16(CORE_X) - 0x40;
     for (int k = 0; k < 8; k++) {
         uint16_t c = x - 0x80;
-        if ((int16_t)c >= 0 && c <= 0x140) wr16(v_vscrollColumns + ((c & 0x1F0) >> 3), cam);
+        if ((int16_t)c >= 0 && c <= 0x140) { wr16(v_vscrollColumns + ((c & 0x1F0) >> 3), cam); cy += 70; }
+        else cy += (int16_t)c < 0 ? 22 : 38;
+        cy += 18;
         x += 0x10;
     }
     uint16_t h = cam - 8;
@@ -166,19 +172,28 @@ void EpsilonArmsScroll(void)
         int32_t c = (int16_t)rom16(BOSS_SINES - 0x80 + rd16(ARM_ANGLES + 2 * k));
         h += (uint16_t)((c << 6) >> 16);
         h += rd16(ARM_RISE + 2 * k);
+        cy += 54;
         if (!((int16_t)h > 0x120 || (int16_t)h < 0x48)) {
             uint16_t cols[4] = { left, (uint16_t)(left + 0x10), right, (uint16_t)(right + 0x10) };
+            cy += 94 + 8 + 8;
             for (int i = 0; i < 4; i++) {
                 uint16_t col = cols[i] - 0x80;
-                if ((int16_t)col >= 0 && (int16_t)col <= 0x140)
+                if ((int16_t)col >= 0 && (int16_t)col <= 0x140) {
                     wr16(v_vscrollColumns + ((col & 0x1F0) >> 3), h);
+                    cy += 70;
+                } else {
+                    cy += (int16_t)col < 0 ? 22 : 38;
+                }
             }
+        } else {
+            cy += (int16_t)h > 0x120 ? 80 : 96;
         }
         left -= 0x20;
         right += 0x20;
         wr16(ARM_Y + 2 * k, h);
         wr16(ARM_Y + 0xC + 2 * k, h);
     }
+    cpu_charge_insn(cy);
     reg_d2 = (reg_d2 & 0xFFFF0000u) | cam;
 }
 
@@ -1288,34 +1303,61 @@ void EpsilonState(uint16_t obj)
  * H-scroll's first word plane B's camera x negated. */
 void Epsilon(uint16_t obj)
 {
+    /* charged by instruction (the 68000's times, muls as BlastEm counts it), paid before each call */
     if (rd16(obj + 4) > 6) {
+        uint32_t c = 16 + 12 + 16;
         int near = 1;
         if (!bit8(v_playerAction, 6)) {
             uint16_t dx, dy;
             uint32_t one;
+            cpu_charge_insn(c + 8 + 20);
             near = PlayerDistance(obj, &dx, &dy, &one) <= 0xC;
+            c = 8 + (near ? 8 : 10);
+        } else {
+            c += 10;
         }
-        if (near && !rd16(STILL)) {
-            wr16(STILL_FRAMES, rd16(STILL_FRAMES) + 1);
-            uint16_t limit = rd16(v_difficulty) ? 0x40 : 0x80;
-            if (!(limit > rd16(STILL_FRAMES))) wr16(STILL, 1);
+        if (near) {
+            c += 12;
+            if (!rd16(STILL)) {
+                wr16(STILL_FRAMES, rd16(STILL_FRAMES) + 1);
+                uint16_t limit = rd16(v_difficulty) ? 0x40 : 0x80;
+                c += 8 + 16 + 12 + (rd16(v_difficulty) ? 10 + 8 : 8 + 8 + 10) + 12;
+                if (!(limit > rd16(STILL_FRAMES))) { wr16(STILL, 1); c += 8 + 16; }
+                else c += 10;
+            } else {
+                c += 10;
+            }
         }
+        c += 16;
+        if (bit8(obj + 0x4C, 1)) c += 10;
+        else if (c += 8 + 12 + 8, rd16(v_gameFrames) & 7) c += 10;
+        else if (c += 8 + 12, !rd16(obj + 0x50)) c += 10;
+        else c += 8 + 16;
         if (!bit8(obj + 0x4C, 1) && !(rd16(v_gameFrames) & 7) && rd16(obj + 0x50))
             wr16(v_bossCounter, rd16(v_bossCounter) - rd16(obj + 0x50));
+        cpu_charge_insn(c + 20);
         FlashColoursDefault();
         wr16(obj + 0x4E, rd16(CORE_X) + rd16(v_camX));
-        int32_t c = (int16_t)rom16(BOSS_SINES - 0x80 + (rd16(SWING) & 0x1FE));
-        wr16(DRAW_Y, (uint16_t)(((c << 5) >> 16) + rd16(CORE_Y)));
+        int32_t sn = (int16_t)rom16(BOSS_SINES - 0x80 + (rd16(SWING) & 0x1FE));
+        wr16(DRAW_Y, (uint16_t)(((sn << 5) >> 16) + rd16(CORE_Y)));
         wr16(DRAW_X, rd16(CORE_X));
         wr16(v_camBX, (uint16_t)(0x180 - rd16(DRAW_X)));
         wr16(v_camBY, (uint16_t)(0x1C8 - rd16(DRAW_Y)));
+        cpu_charge_insn(234);
         EpsilonArmsScroll();
+        cpu_charge_insn(18);
         EpsilonDraw(obj);
         int beaten = 0;
+        c = 16;
         if (!bit8(v_flashFlags, 2)) {
+            c += 8 + 16;
             if (bit8(v_flashFlags, 1)) {
                 beaten = 1;
-            } else if (!rd16(v_bossHealth)) {
+                c += 10;
+            } else if (c += 12 + 12, rd16(v_bossHealth)) {
+                c += 10;
+            } else {
+                c += 8 + 16 + 20 + 16 + 24 + 24 + 20 + 10;
                 wr8(v_flashFlags, 2);
                 set8(obj + 0x4C, 0);
                 wr16(obj + 4, 0x5C);
@@ -1324,6 +1366,8 @@ void Epsilon(uint16_t obj)
                 set8(v_timerStop, 0);
                 beaten = 1;
             }
+        } else {
+            c += 10;
         }
         if (!beaten) {
             wr16(obj + 0x10, rd16(DRAW_X));
@@ -1331,7 +1375,9 @@ void Epsilon(uint16_t obj)
             int32_t p = (int16_t)rom16(BOSS_SINES - 0x80 + rd16(obj + 0x56)) * (int16_t)rd16(obj + 0x54);
             wr16(obj + 0x10, rd16(obj + 0x10) + rd16(FACE_SHIFT));
             wr16(obj + 0x14, rd16(obj + 0x14) + (uint16_t)(p >> 16));
+            cpu_charge_insn(c + 86 + muls_cycles(rd16(obj + 0x54)) + 8 + 66);
             EpsilonFace(obj);
+            c = 36 + 47 * 30 + 34 + 24;
             uint16_t a = rd16(SWING) & 0x1FE;
             for (int k = 0; k < 48; k++) {
                 uint16_t old = rd16(SWING_RING + 2 * k);
@@ -1346,16 +1392,29 @@ void Epsilon(uint16_t obj)
                     at += 2;
                 }
                 wr16(ARM_ANGLES + 2 * k, v);
+                c += 12 + 18 * (uint32_t)rd16(SWING_STRIDE) + 22 + 8 + (k < 5 ? 10 : 14);
             }
             wr16(SWING, rd16(SWING) + rd16(SWING_SPEED));
-            if (rd16(obj + 4) >= 0x12) EpsilonPaletteCycle(obj);
+            c += 12 + 16 + 16;
+            if (rd16(obj + 4) >= 0x12) {
+                cpu_charge_insn(c + 8 + 18);
+                EpsilonPaletteCycle(obj);
+                c = 0;
+            } else {
+                c += 10;
+            }
             int special = bit8(v_specialHits, 2);
             clr8(v_specialHits, 2);
+            c += 20;
+            if (!special) c += 10;
+            else if (c += 8 + 16, bit8(obj + 0x4C, 2)) c += 10;
+            else c += 8 + 20 + 16;
             if (special && !bit8(obj + 0x4C, 2)) {
                 set8(obj + 0x4C, 2);
                 wr16(obj + 4, 0x4E);
             }
         }
+        c += 36;
         uint16_t bx = rd16(DRAW_X), by = rd16(DRAW_Y);
         uint16_t eyes[2] = { EYE1, EYE2 };
         for (int k = 0; k < 2; k++) {
@@ -1364,11 +1423,17 @@ void Epsilon(uint16_t obj)
             int32_t sy = (int16_t)rom16(BOSS_SINES - 0x80 + a) * (int16_t)rd16(eye + 0x50);
             wr16(eye + 0x10, (uint16_t)((sx >> 16) + bx + rd16(eye + 0x4C)));
             wr16(eye + 0x14, (uint16_t)((sy >> 16) + by + rd16(eye + 0x4E)));
+            cpu_charge_insn(c + 146 + 2 * muls_cycles(rd16(eye + 0x50)));
+            c = 0;
             EpsilonEye(eye, obj);
         }
         reg_d2 = (reg_d2 & 0xFFFF0000u) | bx;
+        cpu_charge_insn(18);
+    } else {
+        cpu_charge_insn(16 + 10 + 18);
     }
     EpsilonState(obj);
+    cpu_charge_insn(12 + 4 + 12 + 16);
     wr16(HSCROLL, (uint16_t)-rd16(v_camBX));
 }
 

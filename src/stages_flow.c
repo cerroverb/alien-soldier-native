@@ -809,6 +809,9 @@ void SkyScroll(void)
     wr32(0xA918, rd32(0xA918) + 0x8000);
     uint16_t v = (uint16_t)-(uint16_t)((rd32(v_camBX) + rd32(0xA918)) >> 16);
     uint16_t cam = (uint16_t)-rd16(v_camX);
+    /* charged by instruction (the 68000's times), 98, then 5,054 by line or 684 by cell */
+    cpu_charge_insn(rd8(v_vdpRegs + 0x17) == 3 ? 98 + 10 + 8 + 26 * 151 + 30 + 20 + 26 * 39 + 30 + 16
+                                               : 98 + 8 + 8 + 26 * 18 + 30 + 20 + 26 * 4 + 30 + 16);
     if (rd8(v_vdpRegs + 0x17) == 3) {
         for (int k = 0; k < 0x98; k++, at = (uint16_t)(at + 4)) wr16(at, v);
         for (int k = 0; k < 40; k++, at = (uint16_t)(at + 4)) wr16(at, cam);
@@ -1064,44 +1067,56 @@ void RainStop(void)
  * register $B 2, the scroll modes $10 and 3, plane B's y 0, every object cleared, the rows to
  * fill from tile $6000 (32 rows at x 0), the job list at $D39C, a type $460 object in slot
  * $C620 in state 0, $60 at $FF8128. */
-static void storm_end_frame(uint16_t obj)
+static void storm_end_frame(uint16_t obj, uint32_t c)
 {
+    /* charged by instruction (the 68000's times), paid before each call, `c` the caller's */
+    if ((int8_t)rd8(v_jobKind) < 0) c += 12 + 10;
+    else if ((int16_t)(rd16(v_hudStripX) - 0x20) >= 0) c += 12 + 8 + 16 + 10;
+    else c += 12 + 8 + 16 + 8 + 16;
     if ((int8_t)rd8(v_jobKind) >= 0 && (int16_t)(rd16(v_hudStripX) - 0x20) < 0)
         wr16(v_hudStripX, (uint16_t)(rd16(v_hudStripX) + 2));
     wr32(v_scratch, rd32(v_camX));
+    cpu_charge_insn(c + 28 + 18);
     CameraFollowX(obj);
     uint32_t d7 = rd32(v_camX) - rd32(v_scratch) + 0x12000;
     wr32(v_camBX, rd32(v_camBX) + d7);
     uint16_t x = (uint16_t)(rd16(v_camBX) + 0x158);
     if ((int32_t)d7 < 0) x = (uint16_t)(rd16(v_camBX) - 0x58);
+    cpu_charge_insn(16 + 18 + 16 + 24 + 12 + 8 + 4 + ((int32_t)d7 < 0 ? 8 + 12 + 8 : 10) + 12 + 8 + 4 + 20);
     DrawColumn(x, rd16(v_camBY), 0x00D38Cu);
     wr16(0x8048, rd16(v_camBX));
+    cpu_charge_insn(20 + 18);
     SkyFrame();
     wr16(v_camBX, rd16(0x8048));
     uint16_t d5 = (uint16_t)(rd16(v_camBX) + rd16(v_camX));
+    c = 20 + 12 + 12 + 8 + ((int16_t)(d5 - 0x9F0) >= 0 ? 8 + 16 : 10) + 8;
     if ((int16_t)(d5 - 0x9F0) >= 0) wr8(v_soundCountdown, 1);
-    if ((int16_t)(d5 - 0xA00) < 0) return;
+    if ((int16_t)(d5 - 0xA00) < 0) { cpu_charge_insn(c + 10 + 16); return; }
+    cpu_charge_insn(c + 8 + 18);
     BossApproach();
     wr8((uint16_t)(v_vdpRegs + 0x17), 2);
     wr8(v_scrollModeA, 0x10);
     wr8(v_scrollModeB, 3);
     wr16(v_camBY, 0);
+    cpu_charge_insn(16 + 16 + 16 + 16 + 4 + 4 + 20);
     ClearObjectsBut(0, 0);
     wr16(v_rowPlane, 0x6000);
     wr16(v_rowCount, 0x1F);
     wr16(v_rowX, 0);
     uint32_t list = 0x00D39Cu;
+    cpu_charge_insn(16 + 16 + 16 + 8 + 4 + 20);
     NextJob(&list);
     wr16(TRANSITION, 0x460);
     wr16(TRANSITION + 4, 0);
     wr16(0x8128, 0x60);
+    cpu_charge_insn(16 + 16 + 16 + 16);
 }
 
 /* $00D2B6. Step $6A, register $B 6, the storm's end frame. */
 void FlowA6A(uint16_t obj)
 {
     wr8((uint16_t)(v_vdpRegs + 0x17), 6);
-    storm_end_frame(obj);
+    storm_end_frame(obj, 16);
 }
 
 /* $00D286. Step $68, the next step, $FF821E and the camera's $FFA91C 0, the shots in front, a
@@ -1118,7 +1133,7 @@ void FlowA68(uint16_t obj)
     wr16(v_hudStripX, 0);
     wr8(v_scrollModeA, 9);
     wr8(v_scrollModeB, 0x24);
-    storm_end_frame(obj);
+    storm_end_frame(obj, 16 + 16 + 24 + 3 * 16 + 16 + 2 * 16 + 10);
 }
 
 /* $00D1DA. Step $66, plane B's camera at (the camera's x, $F900), then step $68. */
@@ -1136,23 +1151,37 @@ void FlowA66(uint16_t obj)
  * $D1D0, the next step, the H-interrupt effect and the scroll layout 0, then step $66. */
 void FlowA64(uint16_t obj)
 {
+    /* charged by instruction (the 68000's times), paid before each call */
     if ((int16_t)(rd16(SKY_COUNT) - 0xB0) >= 0) {
         uint32_t list = 0x00D1D0u;
+        cpu_charge_insn(16 + 8 + 8 + 4 + 20);
         NextJob(&list);
         next_step();
         wr16(v_hintEffect, 0);
         wr16(v_hintState, 0);
         wr16(v_scrollLayout, 0);
+        cpu_charge_insn(16 + 3 * 16 + 10);
         FlowA66(obj);
         return;
     }
     wr32(v_paletteList, 0x00D8B2u);
+    cpu_charge_insn(16 + 10 + 24 + 18);
     Lightning();
+    cpu_charge_insn(18);
     CameraFollowX(obj);
+    cpu_charge_insn(18);
     ParallaxQuarter();
+    cpu_charge_insn(18);
     SkyScroll();
+    cpu_charge_insn(18);
     RainColumns();
-    if ((int16_t)(rd16(SKY_COUNT) - 0x60) >= 0) RainStop();
+    if ((int16_t)(rd16(SKY_COUNT) - 0x60) >= 0) {
+        cpu_charge_insn(16 + 8 + 18);
+        RainStop();
+    } else {
+        cpu_charge_insn(16 + 10);
+    }
+    uint32_t c = 32 + 8 + 4 + 4 + 30 * 22 + 34 + 4 + 22 * 3 + 26 + 8 + 12 + 4 + 8 + 4 + 8 + 16;
     wr32(SKY_COUNT, rd32(SKY_COUNT) + 0x4000);
     uint16_t a0 = SKY_BANDS, d0 = 96;
     for (int k = 22; k >= 0; k--) {
@@ -1170,9 +1199,10 @@ void FlowA64(uint16_t obj)
     d0 += 0x50;
     for (;;) {
         d1 -= 8;
-        if ((int16_t)d1 < 0) return;
+        if ((int16_t)d1 < 0) { cpu_charge_insn(c); return; }
         wr16(a0, (uint16_t)(0 - d0));
         a0 += 2;
+        c += 40;
     }
 }
 

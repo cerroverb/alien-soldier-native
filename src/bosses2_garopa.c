@@ -273,7 +273,9 @@ void GaropaState02(uint16_t obj)
 {
     setw(obj, 0x48, obj);
     setw(obj, 0x4A, obj);
+    cpu_charge_insn(12 + 12 + 8 + 4 + 18);
     GaropaScript(0x050874, obj);
+    cpu_charge_insn(10);
     GaropaBody(obj);
 }
 
@@ -570,39 +572,56 @@ void GaropaPhaseInit(uint16_t obj)
 }
 
 /* (loc_4FF7A, the phases' feet) The foot a0 the anchor, on the ground (y $148), on a step a
- * sound, then the body. */
-static void foot_down(uint16_t obj, uint16_t a0)
+ * sound, then the body. `c` the cycles of the caller's instructions not yet charged (the
+ * instructions' times, as BlastEm takes them, each part charged before the call after it). */
+static void anchor_down(uint16_t obj, uint32_t c);
+static void foot_down(uint16_t obj, uint16_t a0, uint32_t c)
 {
     setw(obj, 0x4A, a0);
     wr16((uint16_t)(a0 + 0x14), 0x148);
-    if (bit8(part(obj, SCRIPT_FLAGS), 7)) QueueSoundUnless2(0xCF);
+    c += 12 + 16 + 16;
+    if (!bit8(part(obj, SCRIPT_FLAGS), 7)) {
+        anchor_down(obj, c + 10);   /* beq.s to loc_4FF9A, the anchor (the same foot) set again */
+        return;
+    }
+    cpu_charge_insn(c + 8 + 4 + 20);
+    QueueSoundUnless2(0xCF);
+    cpu_charge_insn(10);
     GaropaBody(obj);
 }
 
 /* (loc_4FF6C) The foot the script names (bits 0-1 of its flags) down. */
-static void script_foot_down(uint16_t obj)
+static void script_foot_down(uint16_t obj, uint32_t c)
 {
-    foot_down(obj, rom16(FEET + (uint16_t)((rd8(part(obj, SCRIPT_FLAGS)) & 3) * 2)));
+    foot_down(obj, rom16(FEET + (uint16_t)((rd8(part(obj, SCRIPT_FLAGS)) & 3) * 2)), c + 12 + 8 + 8 + 14);
 }
 
 /* (loc_4FF9A) The anchor foot kept on the ground, then the body. */
-static void anchor_down(uint16_t obj)
+static void anchor_down(uint16_t obj, uint32_t c)
 {
     uint16_t a0 = w(obj, 0x4A);
     wr16((uint16_t)(a0 + 0x14), 0x148);
+    cpu_charge_insn(c + 12 + 16 + 10);
     GaropaBody(obj);
 }
 
 /* (loc_4FF64) A foot down as the script says, else the anchor kept, then the body. */
-static void feet_then_body(uint16_t obj)
+static void feet_then_body(uint16_t obj, uint32_t c)
 {
-    if (bit8(part(obj, SCRIPT_FLAGS), 3)) script_foot_down(obj);
-    else anchor_down(obj);
+    if (bit8(part(obj, SCRIPT_FLAGS), 3)) script_foot_down(obj, c + 16 + 8);
+    else anchor_down(obj, c + 16 + 10);
+}
+
+/* (loc_500E8, phases 8 and $C) The same by btst, beq.w and bra.w. */
+static void feet_then_body_w(uint16_t obj, uint32_t c)
+{
+    if (bit8(part(obj, SCRIPT_FLAGS), 3)) script_foot_down(obj, c + 16 + 12 + 10);
+    else anchor_down(obj, c + 16 + 10);
 }
 
 /* the walk's speed toward the target x, `step` more a frame up to `limit` when the target is
- * 4 or more away (else `step` less, at the target), the script for the way */
-static void walk_speed(uint16_t obj, uint32_t *script)
+ * 4 or more away (else `step` less, at the target), the script for the way, its cycles */
+static uint32_t walk_speed(uint16_t obj, uint32_t *script)
 {
     uint16_t at = part(obj, 0x18);
     int16_t d0 = (int16_t)(w(obj, TARGET_X) - w(obj, 0x10));
@@ -610,22 +629,25 @@ static void walk_speed(uint16_t obj, uint32_t *script)
     if (d0 < 0) {
         if (d0 < -4) {
             *script = 0x050814;
-            if ((int32_t)rd32(at) >= 0 || !((int32_t)rd32(at) < (int32_t)0xFFFFA000)) addl(at, (uint32_t)-0x1000);
-            return;
+            if ((int32_t)rd32(at) >= 0) { addl(at, (uint32_t)-0x1000); return 150; }
+            if (!((int32_t)rd32(at) < (int32_t)0xFFFFA000)) { addl(at, (uint32_t)-0x1000); return 180; }
+            return 140;
         }
         set8(part(obj, WALK_FLAGS), 0);
         *script = 0x0507EA;
         addl(at, (uint32_t)-0x1000);
-        return;
+        return 152;
     }
     if (d0 >= 4) {
         *script = 0x0507EA;
-        if ((int32_t)rd32(at) < 0 || !((int32_t)rd32(at) >= 0x4000)) addl(at, 0x1000);
-        return;
+        if ((int32_t)rd32(at) < 0) { addl(at, 0x1000); return 142; }
+        if (!((int32_t)rd32(at) >= 0x4000)) { addl(at, 0x1000); return 172; }
+        return 142;
     }
     set8(part(obj, WALK_FLAGS), 0);
     *script = 0x0507EA;
     addl(at, (uint32_t)-0x1000);
+    return 154;
 }
 
 /* $04FE94. Phase 2, the walk, the speed toward the target x, the script for the way (walking
@@ -635,7 +657,7 @@ static void walk_speed(uint16_t obj, uint32_t *script)
 void GaropaPhase02(uint16_t obj)
 {
     uint32_t script;
-    walk_speed(obj, &script);
+    cpu_charge_insn(walk_speed(obj, &script) + 16 + 18);
     wr32(part(obj, SCRIPT), script);
     GaropaScript(script, obj);
     if (bit8(part(obj, SCRIPT_FLAGS), 2)) {
@@ -644,17 +666,19 @@ void GaropaPhase02(uint16_t obj)
             addw(part(obj, PHASE), 2);
             addl(part(obj, 0x18), 0xC000);
             wr32(part(obj, 0x1C), 0xFFFD0000);
+            cpu_charge_insn(16 + 12 + 12 + 16 + 8 + 16 + 32 + 24 + 10);
         } else {
             setw(obj, PHASE, 6);
             setw(obj, 0x58, 0);
             setw(obj, 0xC, 0xFFFF);
             addl(part(obj, 0x18), 0x10000);
             wr32(part(obj, 0x1C), 0xFFFFE800);
+            cpu_charge_insn(16 + 12 + 12 + 16 + 10 + 16 + 16 + 16 + 32 + 24 + 10);
         }
         GaropaBody(obj);
         return;
     }
-    feet_then_body(obj);
+    feet_then_body(obj, 16 + 10);
 }
 
 /* $04FFB0. Phase 4, the jump ahead, slowing by $800, falling faster by $3800, the script on,
@@ -664,26 +688,31 @@ void GaropaPhase04(uint16_t obj)
 {
     addl(part(obj, 0x18), (uint32_t)-0x800);
     addl(part(obj, 0x1C), 0x3800);
+    cpu_charge_insn(32 + 32 + 16 + 18);
     GaropaScript(rd32(part(obj, SCRIPT)), obj);
     if (!((int16_t)w(obj, 0x58) < 0)) {
+        cpu_charge_insn(12 + 10);
         GaropaBody(obj);
         return;
     }
     setw(obj, 0x58, 0);
     setw(obj, 0xC, 0xFFFF);
     set8(part(obj, SCRIPT_FLAGS), 7);
+    uint32_t c = 12 + 12 + 16 + 16 + 20 + 8 + 16;
     if (!bit8(part(obj, WALK_FLAGS), 2)) {
         setw(obj, PHASE, 2);
+        c += 8 + 16 + 10;
     } else {
         setw(obj, PHASE, 0xC);
         setw(obj, TIMER2, 0);
+        c += 10 + 16 + 16 + 10;
     }
-    foot_down(obj, 0xCF20);
+    foot_down(obj, 0xCF20, c);
 }
 
 /* $050004. Phase 6, the far jump's rise, slowing by $400, falling faster by $4000, the script
  * at $5083E (a roar with a sound), when it ends, phase 8, the third foot the anchor on the
- * ground, the planes shaking, phase 8 run at once. */
+ * ground, the planes shaking, phase 8 run at once (the code falls into it). */
 void GaropaPhase06(uint16_t obj)
 {
     addl(part(obj, 0x18), (uint32_t)-0x400);
@@ -691,8 +720,15 @@ void GaropaPhase06(uint16_t obj)
     if (!((int16_t)w(obj, 0x58) < 0)) {
         int roar = bit8(part(obj, SCRIPT_FLAGS), 6);
         clr8(part(obj, SCRIPT_FLAGS), 6);
-        if (roar) QueueSoundUnless2(0xEE);
+        if (roar) {
+            cpu_charge_insn(32 + 32 + 12 + 8 + 20 + 8 + 4 + 20);
+            QueueSoundUnless2(0xEE);
+            cpu_charge_insn(8 + 4 + 18);
+        } else {
+            cpu_charge_insn(32 + 32 + 12 + 8 + 20 + 10 + 8 + 4 + 18);
+        }
         GaropaScript(0x05083E, obj);
+        cpu_charge_insn(10);
         GaropaBody(obj);
         return;
     }
@@ -703,6 +739,7 @@ void GaropaPhase06(uint16_t obj)
     setw(obj, FOOT_Y, 0x148);
     wr16(v_shakeLevelA, 4);
     wr16(v_shakeLevelB, 4);
+    cpu_charge_insn(32 + 32 + 12 + 10 + 7 * 16);
     GaropaPhase08(obj);
 }
 
@@ -714,16 +751,30 @@ void GaropaPhase08(uint16_t obj)
 {
     uint16_t at = part(obj, 0x18);
     int16_t d0 = (int16_t)(w(obj, TARGET_X) - w(obj, 0x10));
+    uint32_t c;
     if (d0 < 0) {
-        if (d0 < -4 && ((int32_t)rd32(at) >= 0 || !((int32_t)rd32(at) < (int32_t)0xFFFF0000))) addl(at, (uint32_t)-0x1400);
-    } else if (d0 >= 4 && ((int32_t)rd32(at) < 0 || !((int32_t)rd32(at) >= 0xE000))) {
-        addl(at, 0x1400);
+        if (!(d0 < -4)) c = 50;
+        else if ((int32_t)rd32(at) >= 0) { addl(at, (uint32_t)-0x1400); c = 116; }
+        else if (!((int32_t)rd32(at) < (int32_t)0xFFFF0000)) { addl(at, (uint32_t)-0x1400); c = 146; }
+        else c = 106;
+    } else {
+        if (!(d0 >= 4)) c = 52;
+        else if ((int32_t)rd32(at) < 0) { addl(at, 0x1400); c = 108; }
+        else if (!((int32_t)rd32(at) >= 0xE000)) { addl(at, 0x1400); c = 138; }
+        else c = 108;
     }
+    cpu_charge_insn(c + 8 + 4 + 18);
     GaropaScript(0x050850, obj);
     if (bit8(part(obj, SCRIPT_FLAGS), 3)) {
         uint16_t foot = rd8(part(obj, SCRIPT_FLAGS)) & 3;
         addl(at, foot >= 2 ? 0x4000 : 0x2000);
-        if (foot == 2 && !bit8(part(obj, WALK_FLAGS), 1)) {
+        c = 16 + 12 + 12 + 8 + 12 + 8 + (foot >= 2 ? 10 : 8 + 12) + 24 + 8;
+        if (foot != 2) {
+            feet_then_body_w(obj, c + 10);
+            return;
+        }
+        c += 8 + 16;
+        if (!bit8(part(obj, WALK_FLAGS), 1)) {
             addw(part(obj, PHASE), 2);
             setw(obj, 0x58, 0);
             setw(obj, 0xC, 0xFFFF);
@@ -731,11 +782,14 @@ void GaropaPhase08(uint16_t obj)
             setw(obj, 0x4A, obj);
             addl(at, 0x10000);
             wr32(part(obj, 0x1C), 0xFFFA0000);
+            cpu_charge_insn(c + 10 + 16 + 16 + 16 + 12 + 12 + 32 + 24 + 10);
             GaropaBody(obj);
             return;
         }
+        feet_then_body_w(obj, c + 8);
+        return;
     }
-    feet_then_body(obj);
+    feet_then_body_w(obj, 16 + 10);
 }
 
 /* $050120. Phase $A, the leap, slowing by $800, falling faster by $3800, the script at $5086A,
@@ -744,8 +798,10 @@ void GaropaPhase0A(uint16_t obj)
 {
     addl(part(obj, 0x18), (uint32_t)-0x800);
     addl(part(obj, 0x1C), 0x3800);
+    cpu_charge_insn(32 + 32 + 8 + 4 + 18);
     GaropaScript(0x05086A, obj);
     if (!((int16_t)w(obj, 0x58) < 0)) {
+        cpu_charge_insn(12 + 10);
         GaropaBody(obj);
         return;
     }
@@ -753,23 +809,26 @@ void GaropaPhase0A(uint16_t obj)
     setw(obj, 0x58, 0);
     setw(obj, 0xC, 0xFFFF);
     set8(part(obj, SCRIPT_FLAGS), 7);
-    foot_down(obj, 0xCF20);
+    foot_down(obj, 0xCF20, 12 + 12 + 16 + 16 + 16 + 20 + 8 + 10);
 }
 
 /* $050160. Phase $C, the crouch after the far jump, the script at $50874, at its roar, phase
  * $E, the body its own anchor, at $14000, up at 8, a sound, else the feet. */
 void GaropaPhase0C(uint16_t obj)
 {
+    cpu_charge_insn(8 + 4 + 18);
     GaropaScript(0x050874, obj);
     if (!bit8(part(obj, SCRIPT_FLAGS), 6)) {
-        feet_then_body(obj);
+        feet_then_body_w(obj, 16 + 8);
         return;
     }
     addw(part(obj, PHASE), 2);
     setw(obj, 0x4A, obj);
     wr32(part(obj, 0x18), 0x14000);
     wr32(part(obj, 0x1C), 0xFFF80000);
+    cpu_charge_insn(16 + 10 + 16 + 12 + 24 + 24 + 4 + 20);
     QueueSoundUnless2(0x2A);
+    cpu_charge_insn(10);
     GaropaBody(obj);
 }
 
@@ -779,30 +838,42 @@ void GaropaPhase0C(uint16_t obj)
  * walk again with a step, the last foot the anchor. */
 void GaropaPhase0E(uint16_t obj)
 {
+    uint32_t c;
     if (!w(obj, TIMER2)) {
+        cpu_charge_insn(12 + 8 + 18);
         GaropaDoorLeft();
-        if (rd8(DOOR_OPEN)) addw(part(obj, TIMER2), 1);
+        c = 12;
+        if (rd8(DOOR_OPEN)) { addw(part(obj, TIMER2), 1); c += 8 + 16; }
+        else c += 10;
+    } else {
+        c = 12 + 10;
     }
     addl((uint16_t)(w(obj, 0x48) + 0x18), (uint32_t)-0x800);
     addl(part(obj, 0x1C), 0x6800);
+    cpu_charge_insn(c + 12 + 32 + 32 + 8 + 4 + 18);
     GaropaScript(0x050874, obj);
     if (!((int16_t)w(obj, 0x58) < 0)) {
+        cpu_charge_insn(12 + 10);
         GaropaBody(obj);
         return;
     }
     wr16(v_shakeLevelA, 4);
     wr16(v_shakeLevelB, 4);
+    c = 12 + 12 + 16 + 16 + 12;
     int over = 1;
     if (rd16(v_bossHealth)) {
         addw(part(obj, TIMER), -1);
         over = (int16_t)w(obj, TIMER) < 0;
+        c += over ? 8 + 16 + 8 + 20 : 8 + 16 + 10;
+    } else {
+        c += 10 + 20;
     }
     if (over) clr8(part(obj, WALK_FLAGS), 2);
     setw(obj, PHASE, 2);
     setw(obj, 0x58, 0);
     setw(obj, 0xC, 0xFFFF);
     set8(part(obj, SCRIPT_FLAGS), 7);
-    foot_down(obj, 0xCF20);
+    foot_down(obj, 0xCF20, c + 16 + 16 + 16 + 20 + 8 + 10);
 }
 
 /* (loc_50220, the phases' end) The 24 parts placed (the shared code at $343CE), the smoke, the
@@ -814,9 +885,13 @@ void GaropaPhase0E(uint16_t obj)
  * cannon, the stage's chunks by the frame. */
 void GaropaBody(uint16_t obj)
 {
+    cpu_charge_insn(4 + 20);
     MetaUpdate(obj, 24);
+    cpu_charge_insn(18);
     GaropaSmoke(obj);
+    cpu_charge_insn(18);
     GaropaTintLine1(obj);
+    uint32_t c = 140 + 88 + 326 + 36 + 72 + 18;
     setw(obj, BODY_X, w(obj, 0x10));
     setw(obj, BODY_Y, w(obj, 0x14));
     uint16_t bx = (uint16_t)(0x130 - w(obj, BODY_X)), by = (uint16_t)(w(obj, BODY_Y) + 0x10);
@@ -824,9 +899,13 @@ void GaropaBody(uint16_t obj)
     wr16(v_camBY, by);
     int16_t cx = (int16_t)rd16(v_camBX);
     if (cx < 0) {
-        if (cx < (int16_t)0xFEF6) wr16(v_camBX, 0xFEF6);
+        if (cx < (int16_t)0xFEF6) { wr16(v_camBX, 0xFEF6); c += 54; }
+        else c += 26;
     } else if (!(cx < 0x108)) {
         wr16(v_camBX, 0xFEF6);
+        c += 50;
+    } else {
+        c += 26;
     }
     setw(obj, SHOULDER + 0x10, (uint16_t)(w(obj, BODY_X) - 0xA));
     setw(obj, SHOULDER + 0x14, (uint16_t)(w(obj, BODY_Y) - 0x34));
@@ -834,14 +913,18 @@ void GaropaBody(uint16_t obj)
     d2_w((uint16_t)d2);
     if (d2 < 0) {
         if (d2 < -4) {
-            if (d2 < -0x100) addw(part(obj, HEAD + 0x56), 2);
-            else addw(part(obj, HEAD + 0x56), -2);
+            if (d2 < -0x100) { addw(part(obj, HEAD + 0x56), 2); c += 90; }
+            else { addw(part(obj, HEAD + 0x56), -2); c += 82; }
             setw(obj, HEAD + 0x56, w(obj, HEAD + 0x56) & 0x1FE);
+        } else {
+            c += 28;
         }
     } else if (d2 >= 4) {
-        if (d2 >= 0x100) addw(part(obj, HEAD + 0x56), -2);
-        else addw(part(obj, HEAD + 0x56), 2);
+        if (d2 >= 0x100) { addw(part(obj, HEAD + 0x56), -2); c += 82; }
+        else { addw(part(obj, HEAD + 0x56), 2); c += 94; }
         setw(obj, HEAD + 0x56, w(obj, HEAD + 0x56) & 0x1FE);
+    } else {
+        c += 30;
     }
     int16_t angle = (int16_t)w(obj, HEAD + 0x56);
     int32_t s1 = (int32_t)sine((int16_t)(angle - 0x80)) << 3, s2 = (int32_t)sine(angle) << 4;
@@ -856,6 +939,8 @@ void GaropaBody(uint16_t obj)
     uint16_t ny = (uint16_t)(w(obj, BODY_Y) - 0x1C + d6);
     setw(obj, NOSE + 0x14, ny);
     uint16_t open = rd8(ANIM + 0x38);
+    c += open < 0x30 ? 38 : 46;
+    c += open < 0x40 ? 20 : 10;
     if (open < 0x30) {
         wr32(part(obj, NOSE + 8), 0x0ED33A);
         nx += 0x1E;
@@ -870,8 +955,12 @@ void GaropaBody(uint16_t obj)
     setw(obj, JAW + 0x10, nx);
     reg_d2 = (uint32_t)(uint16_t)s2 << 16 | nx;
     setw(obj, JAW + 0x14, (uint16_t)(ny + d6));
-    if (rd16(v_bossHealth) && !(rd16(v_gameFrames) & 3)) wr16(NOSE_COLOUR, (uint16_t)((rd16(NOSE_COLOUR) + 0x20) & 0xEE));
+    if (!rd16(v_bossHealth)) c += 8 + 10;
+    else if (rd16(v_gameFrames) & 3) c += 10 + 12 + 8 + 10;
+    else { wr16(NOSE_COLOUR, (uint16_t)((rd16(NOSE_COLOUR) + 0x20) & 0xEE)); c += 10 + 12 + 8 + 8 + 20 + 20; }
+    cpu_charge_insn(c);
     GaropaCannon(obj);
+    cpu_charge_insn(10 + 12 + 8 + 8 + 18 + 12);   /* bra.w, then move.w, asl.w, andi.w, movea.l (d8,pc,Xn), jmp */
     DrawChunks(rom32(CHUNK_LISTS + ((rd16(v_gameFrames) << 1) & 0xC)));
 }
 
@@ -994,37 +1083,52 @@ void GaropaFrame(uint32_t a0, uint16_t length, uint16_t obj)
 void GaropaScript(uint32_t a1, uint16_t obj)
 {
     wr8(part(obj, SCRIPT_FLAGS), 0);
+    uint32_t c = 16 + 12;
     if ((int16_t)w(obj, 0xC) < 0) {
+        c += 8;
         for (;;) {
             int16_t d0 = (int16_t)w(obj, 0x58);
-            if (d0 < 0) goto angles;
+            c += 12;
+            if (d0 < 0) { cpu_charge_insn(c + 10); goto angles; }
+            c += 12 + 18;
             uint32_t at = a1 + (uint32_t)(int32_t)d0;
             if (rom8(at) == 0x80) {
                 wr8(part(obj, SCRIPT_FLAGS), rom8(at + 1));
                 addw(part(obj, 0x58), 2);
+                c += 8 + 22 + 16 + 10;
                 continue;
             }
             uint16_t d3 = rom16(at);
+            c += 10 + 14 + 8;
             if (d3 == 0xFFFE) {
                 setw(obj, 0x58, d3);
+                cpu_charge_insn(c + 8 + 12 + 16);
                 return;
             }
+            c += 10 + 8;
             if (d3 == 0xFFFF) {
                 setw(obj, 0x58, 0);
                 setw(obj, SCRIPT_STEPS, 0);
+                c += 8 + 16 + 16 + 10;
                 continue;
             }
             wr16(v_scratch, d3);
             uint32_t frame = 0x0508A2 + (uint32_t)(int32_t)(int16_t)rom16(at + 2);
+            cpu_charge_insn(c + 10 + 12 + 8 + 14 + 4 + 16 + 4 + 18);
             GaropaFrame(frame, d3 & 0xFF, obj);
             setw(obj, 0xC, rd8(v_scratch));
             addw(part(obj, 0x58), 4);
             addw(part(obj, SCRIPT_STEPS), 1);
-            if ((int16_t)w(obj, 0xC) < 0) goto angles;
+            c = 4 + 12 + 12 + 16 + 16 + 12;
+            if ((int16_t)w(obj, 0xC) < 0) { cpu_charge_insn(c + 10); goto angles; }
+            c += 8;
             break;
         }
+    } else {
+        c += 10;
     }
     addw(part(obj, 0xC), -1);
+    cpu_charge_insn(c + 16 + 8 + 4 + 20);
     AnglesStep(ANIM, 18);
 angles:;
     uint16_t a0 = ANIM;
@@ -1041,6 +1145,7 @@ angles:;
         { 0x2C, 0x30, 0x34, 0x7D6, 0x836, 0x896, 0x8F6, 0x956, 0x908, 0x10 },
     };
     uint16_t d2 = 0;
+    c = 8 + 8 + 12 + 12 + 64 + 68 + 16;   /* the values' setup, the roots, the rts */
     for (int i = 0; i < 4; i++) {
         uint16_t d0 = (uint16_t)((rd8((uint16_t)(a0 + legs[i].b0)) << 1) & 0x1FE);
         setw(obj, legs[i].a0, d0);
@@ -1052,7 +1157,9 @@ angles:;
         d2 = b & 0x1FE;
         setw(obj, legs[i].a4, (uint16_t)((b + d1 + legs[i].add) & 0x1FE));
         wr32(part(obj, legs[i].pic), (d2 >= 0x10 && d2 < 0x100) ? 0x0ED30A : 0x0ED304);
+        c += 172 + (legs[i].add ? 8 : 0) + (d2 < 0x10 ? 10 : d2 >= 0x100 ? 8 + 8 + 10 : 8 + 8 + 8 + 16);
     }
+    cpu_charge_insn(c);
     d2_w(d2);
 }
 

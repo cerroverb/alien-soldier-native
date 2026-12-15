@@ -47,7 +47,14 @@ void StarsTile(void)
     uint16_t phase = STAR_PHASES;
     uint32_t step = STAR_STEPS, pattern = STAR_PATTERNS;
     uint16_t at = rd16(v_tileStage);
+    /* charged by instruction (the 68000's times), paid before each call, the start 48, a column's
+     * bsr.w 18, 8 rows of 48 (andi.w, move.b (d8,a2,d0.w),(a4) 18, addq.w twice, dbf), adda.l #
+     * 16, suba.w # 12, bsr.w, 8 rows of 60 (move.b (a4), or.b, move.b to (a4)), adda.l, suba.w,
+     * dbf, the end's move.w #, move.l #, jsr abs.l 20, then addi.w #,abs.w 20, rts. The fit was
+     * 4086, all but 66 of it after the calls. */
+    uint32_t c = 8 + 8 + 4 + 8 + 4 + 12 + 4;
     for (int col = 3; col >= 0; col--) {
+        cpu_charge_insn(c + 18);
         uint16_t d0 = StarsPhase(&phase, &step);
         for (int row = 7; row >= 0; row--) {
             d0 &= 7;
@@ -57,6 +64,7 @@ void StarsTile(void)
         }
         pattern += 8;
         at -= 0x20;
+        cpu_charge_insn(8 * 48 + 4 + 16 + 12 + 18);
         d0 = StarsPhase(&phase, &step);
         for (int row = 7; row >= 0; row--) {
             d0 &= 7;
@@ -66,9 +74,12 @@ void StarsTile(void)
         }
         pattern += 8;
         at -= 0x1F;
+        c = 8 * 60 + 4 + 16 + 12 + (col ? 10 : 14);
     }
+    cpu_charge_insn(c + 8 + 12 + 20);
     QueueTileStage(STARS_VRAM, 0x94009310u);
     wr16(v_tileStage, (uint16_t)(rd16(v_tileStage) + 0x20));
+    cpu_charge_insn(20 + 16);
 }
 
 /* $00DCEE. The stars tile, plane B's x on by the speed at $FF8068. Never ran, from the

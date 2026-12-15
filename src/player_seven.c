@@ -10,25 +10,43 @@
  * blinking, the box and the centre. */
 void SevenForceFrame(uint16_t obj)
 {
+    /* charged by instruction (the 68000's times, jsr abs.l 20, bsr.w 18, bclr #,d16 20, clr.l
+     * d16 24, move.b d16,d16 20), paid before each call, PlayerCentre's 152 (reached by jmp,
+     * no cost of its own) here. The fit was 422, all but 20 of it after the calls. */
+    cpu_charge_insn(20);
     PlayerPalette();
+    cpu_charge_insn(20);
     PlayerAim(obj);
     if (bit8(P(0x22), 6)) {
         clr8(P(0x22), 6);
+        cpu_charge_insn(20 + 8 + 18);
         SevenHit(obj);
+        cpu_charge_insn(10);
     } else {
+        cpu_charge_insn(20 + 10 + 20);
         PlayerFireButton(obj);
+        cpu_charge_insn(18);
         SevenState(obj);
     }
-    if ((int16_t)rd16(P(0x1C)) >= 0 && (int16_t)(rd16(P(0x14)) - 0x158) >= 0) wr32(P(0x1C), 0);
+    uint32_t c = 12;
+    if ((int16_t)rd16(P(0x1C)) < 0) c += 10;
+    else if (c += 8 + 16, (int16_t)(rd16(P(0x14)) - 0x158) < 0) c += 10;
+    else { wr32(P(0x1C), 0); c += 8 + 24; }
+    cpu_charge_insn(c + 20);
     PlayerPriority(obj);
     wr8(P(0x6B), rd8(P(0x69)));
+    cpu_charge_insn(20 + 20);
     PlayerBlink(obj);
+    cpu_charge_insn(20);
     PlayerBox(obj);
     wr8(v_playerFrameFlags, 0);
+    cpu_charge_insn(16 + 12 + 152);                       /* clr.b, jmp PlayerCentre and its instructions */
     PlayerCentre(obj);
 }
 
-/* loc_19E24, standing (state 0), stopped, the box $1C, facing the aim */
+/* loc_19E24, standing (state 0), stopped, the box $1C, facing the aim, its instructions (to the
+ * jmp to PlayerFaceAim) take STAND_CYCLES */
+#define STAND_CYCLES (16 + 20 + 16 + 16 + 24 + 16 + 16 + 16 + 12)
 static void stand(uint16_t obj)
 {
     wr8(v_padMask, 0x7F);
@@ -67,15 +85,23 @@ static void look_plain(uint16_t obj)
     PlayerSprites(obj, 0xFF, 0xFE, &list, &parts, &out);
 }
 
-/* loc_1A208, fire held, the aimed look ($172F8, $198B2) firing, else facing the pad, plain */
-static void look(uint16_t obj)
+/* loc_1A208, fire held, the aimed look ($172F8, $198B2) firing, else facing the pad, plain.
+ * Timed, its instructions charged (movea.l # 12, btst 16, lea abs.l 12, jsr and jmp abs.l), as
+ * for the states that reach it by bra.w, else its time is the caller's fit. */
+static void look_timed(uint16_t obj, int timed)
 {
     uint32_t parts = arms();
+    uint32_t c = 12 + 16 + (bit8(v_gameFrames + 1, 0) ? 10 : 8 + 12) + 16;
     if (bit8(P(0x69), 4)) {
-        LookFireAimed(obj, 0x0172F8, 0x0198B2, 0, 0xFF, parts);
+        if (timed) {
+            cpu_charge_insn(c + 10 + 12 + 4 + 4 + 12 + 12);
+            LookFireAimedTimed(obj, 0x0172F8, 0x0198B2, 0, 0xFF, parts);
+        } else LookFireAimed(obj, 0x0172F8, 0x0198B2, 0, 0xFF, parts);
         return;
     }
+    if (timed) cpu_charge_insn(c + 8 + 20);
     PlayerFaceByPad(obj);
+    if (timed) cpu_charge_insn(12 + 4 + 4 + 12);
     uint32_t list = 0x0E8972;
     uint16_t out;
     PlayerSprites(obj, 0xFF, 0xFE, &list, &parts, &out);
@@ -92,10 +118,13 @@ static void walk_start(uint16_t obj)
     PlayerFaceAim(obj);
 }
 
-/* loc_1A074, the dash's start (state 8), the shield, the shots cleared, speed x 2 backwards */
-static void dash_start(uint16_t obj)
+/* the dash's start reached by a branch, its instructions charged (c before it), jsr abs.l 20,
+ * move.b #,abs.w 16, five move.w #,d16 16, move.l #,d16 24, btst 16, neg.l d16 24, rts */
+static void dash_start_timed(uint16_t obj, uint32_t c)
 {
+    cpu_charge_insn(c + 20);
     PlayerDashShield(obj);
+    cpu_charge_insn(16 + 20);
     wr8(v_padMask, 0x7F);
     ClearShots16();
     wr16(P(4), 8);
@@ -104,7 +133,8 @@ static void dash_start(uint16_t obj)
     wr16(P(0xC), 0xFFFF);
     wr16(P(0x5C), 0x1C);
     wr32(P(0x18), 0xFFFE0000u);
-    if (!bit8(P(0xE), 3)) wr32(P(0x18), 0 - rd32(P(0x18)));
+    if (!bit8(P(0xE), 3)) { wr32(P(0x18), 0 - rd32(P(0x18))); cpu_charge_insn(5 * 16 + 24 + 16 + 8 + 24 + 16); }
+    else cpu_charge_insn(5 * 16 + 24 + 16 + 10 + 16);
 }
 
 /* $01A1F2. Both speeds halved. */
@@ -174,14 +204,32 @@ int SevenDashCheck(uint16_t obj)
  * look. */
 void SevenStanding(uint16_t obj)
 {
+    /* charged by instruction, paid before each call (the helpers it reaches by branch, the
+     * dash's start, walk_start and the look, charged here), the fit was 734, all but 34 of it
+     * after the calls */
     wr16(P(0x5C), 0x1C);
+    cpu_charge_insn(16 + 18);
     SevenHalfSpeeds(obj);
+    cpu_charge_insn(20);
     PlayerDust(obj);
-    if (SevenWeaponChoice(obj)) return;
-    if (SevenDashCheck(obj)) return;
-    if (bit8(v_fireFlags, 0)) { dash_start(obj); return; }
-    if (!(bit8(P(0x69), 4) && rd16(v_shotMode)) && (rd8(P(0x69)) & 0xF)) { walk_start(obj); return; }
-    look(obj);
+    cpu_charge_insn(18);
+    if (SevenWeaponChoice(obj)) { cpu_charge_insn(10 + 16); return; }
+    cpu_charge_insn(8 + 18);
+    if (SevenDashCheck(obj)) { cpu_charge_insn(10 + 16); return; }
+    uint32_t c = 8 + 16;
+    if (bit8(v_fireFlags, 0)) { dash_start_timed(obj, c + 10); return; }
+    c += 12 + 16;
+    int walk;
+    if (!bit8(P(0x69), 4)) { c += 10; walk = 1; }
+    else if (c += 8 + 12, rd16(v_shotMode)) { c += 10 + 10; walk = 0; }
+    else { c += 8; walk = 1; }
+    if (walk) {
+        c += 12 + 8;
+        if (rd8(P(0x69)) & 0xF) { cpu_charge_insn(c + 10 + 16 + 64 + 12); walk_start(obj); return; }
+        c += 12 + 10;
+    }
+    cpu_charge_insn(c);
+    look_timed(obj, 1);
 }
 
 /* $019EE4. Choosing (state 4), the choice over, standing, the speeds halved, the plain look. */
@@ -245,13 +293,24 @@ void SevenSteer(uint16_t obj)
  * no direction, standing, else steering and the look. */
 void SevenWalking(uint16_t obj)
 {
-    if (SevenWeaponChoice(obj)) return;
-    if (SevenDashCheck(obj)) return;
-    if (bit8(v_fireFlags, 0)) { dash_start(obj); return; }
-    if (bit8(P(0x69), 4) && rd16(v_shotMode)) { stand(obj); return; }
-    if (!(rd8(P(0x69)) & 0xF)) { stand(obj); return; }
+    /* charged by instruction, paid before each call (as SevenStanding, stand's 152 too), the fit
+     * was 732, all but 18 of it after the calls */
+    cpu_charge_insn(18);
+    if (SevenWeaponChoice(obj)) { cpu_charge_insn(10 + 16); return; }
+    cpu_charge_insn(8 + 18);
+    if (SevenDashCheck(obj)) { cpu_charge_insn(10 + 16); return; }
+    uint32_t c = 8 + 16;
+    if (bit8(v_fireFlags, 0)) { dash_start_timed(obj, c + 10); return; }
+    c += 12 + 16;
+    if (!bit8(P(0x69), 4)) c += 10;
+    else if (c += 8 + 12, rd16(v_shotMode)) { cpu_charge_insn(c + 10 + STAND_CYCLES); stand(obj); return; }
+    else c += 12;
+    c += 12 + 8;
+    if (!(rd8(P(0x69)) & 0xF)) { cpu_charge_insn(c + 10 + STAND_CYCLES); stand(obj); return; }
+    cpu_charge_insn(c + 12 + 18);
     SevenSteer(obj);
-    look(obj);
+    cpu_charge_insn(10);
+    look_timed(obj, 1);
 }
 
 /* $01A06A. A step of the dash, x on by the speed (+$48). */
