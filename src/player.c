@@ -187,7 +187,10 @@ void PlayerScript(uint16_t obj)
  * v_padMask. */
 void PlayerPad(uint16_t obj)
 {
-    if (rd16(v_inputScript)) return;
+    /* charged by instruction (tst.w abs.w 12, bne.s, move.b abs.w,d16 20, move.b abs.w 12, and.b
+     * d0,d16 16, rts 16), the median was 122 */
+    if (rd16(v_inputScript)) { cpu_charge_insn(12 + 10 + 16); return; }
+    cpu_charge_insn(12 + 8 + 20 + 20 + 12 + 16 + 16 + 16);
     wr8((uint16_t)(obj + 0x69), rd8(v_padHeld));
     wr8((uint16_t)(obj + 0x6A), rd8(v_padPressed));
     uint8_t m = rd8(v_padMask);
@@ -199,12 +202,18 @@ void PlayerPad(uint16_t obj)
  * pressed after it starts it again ($10). Then v_healthLost, the health less its most. */
 void PlayerFireButton(uint16_t obj)
 {
+    /* charged by instruction (subq.w #,abs.w 16, bmi.s, btst #,d16 16, beq.s, bset #,abs.w 20,
+     * bra.s, move.w #,abs.w 16, move.w abs.w 12, sub.w abs.w 12, move.w d0,abs.w 12, rts 16), the
+     * median was 122 */
     wr16(v_fireTimer, (uint16_t)(rd16(v_fireTimer) - 1));
+    int fire = bit8((uint16_t)(obj + 0x6A), 4);
     if ((int16_t)rd16(v_fireTimer) >= 0) {
-        if (bit8((uint16_t)(obj + 0x6A), 4)) set8(v_fireFlags, 0);
+        cpu_charge_insn(16 + 8 + 16 + (fire ? 8 + 20 + 10 : 10) + 52);
+        if (fire) set8(v_fireFlags, 0);
     } else {
+        cpu_charge_insn(16 + 10 + 16 + 16 + (fire ? 8 + 16 : 10) + 52);
         wr16(v_fireTimer, 0xFFFF);
-        if (bit8((uint16_t)(obj + 0x6A), 4)) wr16(v_fireTimer, 0x10);
+        if (fire) wr16(v_fireTimer, 0x10);
     }
     wr16(v_healthLost, (uint16_t)(rd16(v_health) - rd16(v_healthMax)));
 }
@@ -212,7 +221,10 @@ void PlayerFireButton(uint16_t obj)
 /* $016B5C. Unless v_playerAction's bit 5, the sprite's priority from v_shotPriority. */
 void PlayerPriority(uint16_t obj)
 {
-    if (bit8(v_playerAction, 5)) return;
+    /* charged by instruction (btst #,abs.w 16, bne.s, bclr #,d16 20, move.w abs.w 12, or.w d0,d16
+     * 16, rts 16), the median was 90 */
+    if (bit8(v_playerAction, 5)) { cpu_charge_insn(16 + 10 + 16); return; }
+    cpu_charge_insn(16 + 8 + 20 + 12 + 16 + 16);
     clr8((uint16_t)(obj + 0xE), 7);
     wr16((uint16_t)(obj + 0xE), rd16((uint16_t)(obj + 0xE)) | rd16(v_shotPriority));
 }
@@ -222,16 +234,20 @@ void PlayerPriority(uint16_t obj)
  * is set. */
 void PlayerBlink(uint16_t obj)
 {
+    /* charged by instruction (bset #,d16 20, subq.w #,d16 16, bpl.s, bset/bclr #,d16 20, btst
+     * #,d16 16 or abs.w 16, the branches, move.w #,d16 16, rts 16), the median was 122 */
     set8((uint16_t)(obj + 2), 7);
     wr16((uint16_t)(obj + 0x5E), (uint16_t)(rd16((uint16_t)(obj + 0x5E)) - 1));
     if ((int16_t)rd16((uint16_t)(obj + 0x5E)) >= 0) {
         set8((uint16_t)(obj + 0x23), 4);
-        if (bit8(v_playerAction, 5)) return;
-        if (rd8(v_gameFrames + 1) & 1) clr8((uint16_t)(obj + 2), 7);
+        if (bit8(v_playerAction, 5)) { cpu_charge_insn(20 + 16 + 10 + 20 + 16 + 10 + 16); return; }
+        if (rd8(v_gameFrames + 1) & 1) { cpu_charge_insn(20 + 16 + 10 + 20 + 16 + 8 + 16 + 8 + 20 + 16); clr8((uint16_t)(obj + 2), 7); }
+        else cpu_charge_insn(20 + 16 + 10 + 20 + 16 + 8 + 16 + 10 + 16);
         return;
     }
     wr16((uint16_t)(obj + 0x5E), 0xFFFF);
-    if (bit8((uint16_t)(obj + 0x21), 6)) return;
+    if (bit8((uint16_t)(obj + 0x21), 6)) { cpu_charge_insn(20 + 16 + 8 + 16 + 16 + 10 + 16); return; }
+    cpu_charge_insn(20 + 16 + 8 + 16 + 16 + 8 + 20 + 16);
     clr8((uint16_t)(obj + 0x23), 4);
 }
 

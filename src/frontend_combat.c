@@ -265,7 +265,12 @@ void AnimateEffectFlip(uint16_t obj)
  * from +$4C and +$50 and the routine at +$48. */
 void FrameScript(uint16_t obj)
 {
+    /* charged by instruction (movea.l d16 16, tst.w (a0)+ 8, bmi.s, move.w (a0)+,d16 16, move.l
+     * a0,d16 16, move.w abs.w 12, or.w d0,d16 16, rts 16, move.l d16,d16 32, jmp (a0) 8), the
+     * median was 142 */
     uint32_t list = rd32((uint16_t)(obj + 0x54));
+    if ((int16_t)bus_rd16(list) >= 0) cpu_charge_insn(16 + 8 + 8 + 16 * 3 + 16 + 12 + 16 + 16);
+    else cpu_charge_insn(16 + 8 + 10 + 16 + 32 + 32 + 8);
     if ((int16_t)bus_rd16(list) >= 0) {
         wr16((uint16_t)(obj + 0xE), bus_rd16(list + 2));
         wr16((uint16_t)(obj + 8), bus_rd16(list + 4));

@@ -420,9 +420,14 @@ void ShotScatter(uint16_t obj)
 /* a piece's speed, a random angle's, shifted left by 3 or 4 (2 or 3, shift) at random in x and y */
 static void scatter(uint16_t piece, int shift)
 {
+    /* charged by instruction (lea abs.l 12, jsr abs.l 20, move.w #,d16 16, move.b abs.w 12,
+     * andi.w # 8, addq.w 4, movea.l # 12, move.w abs.w 12, move.w (d8,a1,Xn) 14, ext.l 4,
+     * asl.l 8 + 2 a bit, move.l to d16 16, rts 16), paid before the call */
+    cpu_charge_insn(12 + 20);
     SpawnEffect(piece, 0x02AF48);
     wr16((uint16_t)(piece + 2), 0x8C80);
     int sy = (rd8(v_random) & 1) + shift, sx = (rd8(v_random + 1) & 1) + shift;
+    cpu_charge_insn(16 + 12 + 12 + 8 + 8 + 4 + 4 + 12 + 12 + 8 + 14 + 14 + 4 + 4 + (8 + 2 * (uint32_t)sy) + (8 + 2 * (uint32_t)sx) + 16 + 16 + 16);
     uint16_t a = rd16(v_random) & 0x1FE;
     int32_t vy = (int16_t)rom16(SINE_TABLE - 0x80 + a), vx = (int16_t)rom16(SINE_TABLE + a);
     wr32((uint16_t)(piece + 0x1C), (uint32_t)vy << sy);

@@ -242,6 +242,7 @@ void LookIdle(uint16_t obj);                                         /* (loc_16E
 void LookCrouch(uint16_t obj);                                       /* (loc_16EF2) */
 void LookCrouchFlat(uint16_t obj);                                   /* (loc_16EF8) */
 void LookWalk(uint16_t obj);                                         /* (loc_16F36) */
+void LookWalkTimed(uint16_t obj);                                    /* the same, its instructions charged */
 void LookFireBackwardsCeiling(uint16_t obj);                         /* $016FCC a5 */
 void LookFireBackwards(uint16_t obj);                                /* $016FDC a5 */
 uint32_t WalkFireStep(uint16_t obj, uint16_t *dy);                   /* $016FEC a5 -> a2, d6.w */
