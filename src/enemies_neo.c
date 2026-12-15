@@ -829,58 +829,79 @@ void NeoFadeStep(uint16_t obj)
  * to the table's end. */
 void NeoScroll(uint16_t obj)
 {
-    if ((int16_t)(rd16(O(obj, 0x14)) - 0xFE) >= 0) wr16(O(obj, 0x14), 0xFE);
+    /* charged by instruction (the 68000's times, cmpi.w #,d16(a5) 16, move.w d16(a5) 12, the
+     * loops' move.w d0,(a0)+ 8, addq.w #4,a0 8, cmpa.w # 10, dbf 10 or 14), the fit was 7524 */
+    uint32_t c = 16;
+    if ((int16_t)(rd16(O(obj, 0x14)) - 0xFE) >= 0) { wr16(O(obj, 0x14), 0xFE); c += 8 + 16; } else c += 10;
     uint16_t a0 = RASTER, d0 = 0;
     uint16_t d7 = (uint16_t)((int16_t)(uint16_t)(rd16(v_camY) - 0x60) >> 3);
     uint16_t d6 = (uint16_t)(7 - d7);
     d7 = (uint16_t)(d7 + 0xF);
+    c += 8 + 4 + 12 + 8 + 12 + 4 + 4 + 8;
     do {
         wr16(a0, d0);
         a0 = O(a0, 2);
         d0 = (uint16_t)(d0 - 8);
+        c += 8 + 4 + 10;
     } while (--d7 != 0xFFFF);
     d0 = (uint16_t)-rd16(v_camY);
+    c += 4 + 12 + 4;
     do {
         wr16(a0, d0);
         a0 = O(a0, 2);
+        c += 8 + 10;
     } while (--d6 != 0xFFFF);
     d7 = 8;
     d0 = (uint16_t)((int16_t)(uint16_t)((rd16(O(obj, 0x14)) - 0xC0) & 0xFFF8) >> 2);
     int rows = 1;
+    c += 4 + 4 + 12 + 8 + 8 + 10;                         /* (the dbf expired), moveq, move.w, subi.w, andi.w, asr.w #2 */
     if ((int16_t)d0 < 0) {
         d0 = (uint16_t)((int16_t)d0 >> 1);
         d7 = (uint16_t)(d7 + d0);
-        if ((int16_t)d7 < 0) rows = 0;
+        c += 8 + 8 + 4;
+        if ((int16_t)d7 < 0) { rows = 0; c += 10; } else c += 8 + 8 + 10;
         d0 = RASTER;
     } else {
         d0 = (uint16_t)(d0 + RASTER);
+        c += 10 + 8;
     }
     if (rows) {
         a0 = d0;
         d0 = (uint16_t)(88 - rd16(O(obj, 0x14)));
+        c += 4 + 4 + 12;
         do {
             wr16(a0, d0);
             a0 = O(a0, 2);
+            c += 8 + 10;
         } while (--d7 != 0xFFFF);
+        c += 4;
     }
     a0 = HSCROLL + 0xA;
     d7 = (uint16_t)(rd16(v_camY) - 0x60);
-    if ((int16_t)d7 < 0) d7 = 0;
+    c += 8 + 12 + 8;
+    if ((int16_t)d7 < 0) { d7 = 0; c += 8 + 4; } else c += 10;
     d7 = (uint16_t)(d7 + 0x9C);
     d0 = (uint16_t)(0x120 + rd16(O(obj, 0x10)));
+    c += 8 + 8 + 12 + 16;
     if ((int16_t)(rd16(O(obj, 0x10)) - 0x200) >= 0 || (int16_t)(rd16(O(obj, 0x10)) - 0x28) < 0) {
+        c += (int16_t)(rd16(O(obj, 0x10)) - 0x200) >= 0 ? 10 : 8 + 16 + 8;
         d0 = 0x148;
-        if (rd16(O(obj, 0x54))) d0 = 0x118;
-    }
+        c += 8 + 12;
+        if (rd16(O(obj, 0x54))) { d0 = 0x118; c += 8 + 8; } else c += 10;
+    } else c += 8 + 16 + 10;
     do {
         wr16(a0, d0);
         a0 = O(a0, 4);
+        c += 8 + 8 + 10;
     } while (--d7 != 0xFFFF);
     d0 = (uint16_t)-rd16(v_camX);
+    c += 4 + 12 + 4;
     do {
         wr16(a0, d0);
         a0 = O(a0, 4);
+        c += 8 + 8 + 10 + 10;
     } while ((int16_t)(a0 - 0xE78A) < 0);
+    cpu_charge_insn(c - 2 + 16);                          /* (the last bmi.s not taken), rts */
 }
 
 /* loc_3CC92, the 28 tiles staged (v_tileStage) queued to VRAM $EB80 (the source halved as

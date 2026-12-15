@@ -68,6 +68,8 @@ uint32_t CmdCopyToRam(uint32_t list)
     uint32_t src = bus_rd32(list), dst = 0xFFFF0000u | bus_rd16(list + 4);
     reg_d2 = dst;
     uint16_t n = (uint16_t)((bus_rd16(src) >> 2) - 1);
+    /* charged by instruction (the 68000's times), 66 and 30 a long, 34 the last */
+    cpu_charge_insn(66 + 30 * ((uint32_t)n + 1) + 4);
     src += 2;
     do {
         bus_wr32(dst, bus_rd32(src));

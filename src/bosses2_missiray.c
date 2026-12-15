@@ -64,26 +64,38 @@ static void jump_rel(uint32_t table, uint16_t index, uint16_t obj)
 void Missiray(uint16_t obj)
 {
     if (w(obj, 4)) {
+        cpu_charge_insn(12 + 12 + 20);
         FlashColoursDefault();
         setw(obj, 0x4C, (uint16_t)(w(obj, 0x10) + rd16(v_camX)));
+        uint32_t c = 12 + 12 + 12 + 16;
         int lines_only = 0;
         if (!bit8(v_flashFlags, 2)) {
+            c += 8 + 16;
             if (bit8(v_flashFlags, 1)) {
                 lines_only = 1;
-            } else if (!rd16(v_bossHealth)) {    /* never ran, the death */
+                c += 10;
+            } else if (c += 12 + 12, !rd16(v_bossHealth)) {    /* never ran, the death */
                 wr8(v_flashFlags, 2);
                 setw(obj, 4, 0x1A);
                 set8(v_timerStop, 0);
+                c += 8 + 16 + 16 + 20;
+            } else {
+                c += 10;
             }
+        } else {
+            c += 10;
         }
         if (!lines_only) {
             int16_t d0 = (int16_t)w(obj, 0x4E);
             d0 += rd16(FLIPPED) ? -8 : 8;
+            c += rd16(FLIPPED) ? 54 : 62;
             FOR_LAUNCHERS(a0, obj) {
                 wr16(O(a0, 0x14), rd16(O(a0, 0x4C)));
                 wr16(O(a0, 0x14), (uint16_t)(rd16(O(a0, 0x14)) + d0));
             }
+            c += 7 * 54 + 58;
         }
+        c += 12 + 12 + 8 + 8;
         uint16_t a1 = SCROLL_LINES;
         uint16_t a0 = (uint16_t)(obj + 0x60);
         for (int i = 0; i < 4; i++) {
@@ -91,16 +103,24 @@ void Missiray(uint16_t obj)
             if (d0 >= -0xC0 && d0 <= 0x30) {
                 wr16(a1, (uint16_t)d0);
                 wr16(O(a1, 4), (uint16_t)d0);
+                c += 44;
+            } else {
+                c += d0 < -0xC0 ? 10 : 26;
             }
+            c += 32 + 16 + (i < 3 ? 10 : 14);
             a1 += 8;
             a0 += 0x60;
         }
         int16_t d0 = (int16_t)(rd16(LINE_BASE) - w(obj, 0x14));
+        c += 12 + 12 + 8 + 8 + 8;
         if (d0 >= -0xE0 && d0 <= 0x30) {
             wr16(a1, (uint16_t)d0);
             wr16(O(a1, 4), (uint16_t)d0);
             wr16(O(a1, 8), (uint16_t)d0);
             wr16(O(a1, 0xC), (uint16_t)d0);
+            c += 8 + 8 + 8 + 44;
+        } else {
+            c += d0 < -0xE0 ? 10 : 8 + 8 + 10;
         }
         a1 += 0x10;
         for (int i = 0; i < 4; i++) {
@@ -108,10 +128,17 @@ void Missiray(uint16_t obj)
             if (d0 >= -0xC0 && d0 <= 0x30) {
                 wr16(a1, (uint16_t)d0);
                 wr16(O(a1, 4), (uint16_t)d0);
+                c += 44;
+            } else {
+                c += d0 < -0xC0 ? 10 : 26;
             }
+            c += 32 + 16 + (i < 3 ? 10 : 14);
             a1 += 8;
             a0 += 0x60;
         }
+        cpu_charge_insn(c + 12 + 12 + 12 + 8);
+    } else {
+        cpu_charge_insn(12 + 10 + 12 + 12 + 12 + 8);
     }
     BossStateRel(obj, STATES);
 }

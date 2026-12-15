@@ -25,7 +25,10 @@ void CopyBlocks(uint16_t from, uint16_t to, uint16_t blocks)
  * of 64 bytes at `to` (one in every other word). */
 static void SpreadWords4(uint16_t from, uint16_t to, uint16_t blocks)
 {
+    /* by instruction, a block 238 (four move.w (a2)+,d0 8, the writes (a3) 8 or d16(a3) 12),
+     * lea 8, dbf 10), the last dbf 14 and rts 16 */
     do {
+        cpu_charge_insn(238 + (blocks ? 0 : 4 + 16));
         for (int k = 0; k < 4; k++) {
             uint16_t w = rd16(from);
             from += 2;
@@ -39,7 +42,10 @@ static void SpreadWords4(uint16_t from, uint16_t to, uint16_t blocks)
  * 64 bytes at `to` (one in every other word). */
 static void SpreadWords2(uint16_t from, uint16_t to, uint16_t blocks)
 {
+    /* by instruction, a block 270 (move.w (a2),(a3) 12, 15 moves to d16(a3) 16, lea 8, dbf 10),
+     * the last dbf 14 and rts 16 */
     do {
+        cpu_charge_insn(270 + (blocks ? 0 : 4 + 16));
         for (int k = 0; k < 8; k++) {
             uint16_t w = rd16(from);
             from += 2;
@@ -67,7 +73,9 @@ void ScrollLayout2(void)
  * $FFE40A. */
 void ScrollLayout4(void)
 {
+    cpu_charge_insn(8 + 8 + 4 + 18);                      /* movea.w #, movea.w #, moveq, bsr.w (the fit was 3926, all but 38 after the call) */
     CopyBlocks(0x9500, 0x9E00, 3);
+    cpu_charge_insn(8 + 8 + 4 + 10);                      /* movea.w #, movea.w #, moveq, bra.w */
     SpreadWords2(0x9600, 0xE40A, 13);
 }
 
@@ -75,7 +83,9 @@ void ScrollLayout4(void)
  * into $FFE412. */
 void ScrollLayout14(void)
 {
+    cpu_charge_insn(8 + 8 + 4 + 18);                      /* (as ScrollLayout4, the fit was 3472) */
     CopyBlocks(0x9500, 0x9E00, 1);
+    cpu_charge_insn(8 + 8 + 4 + 10);
     SpreadWords4(0x9600, 0xE412, 13);
 }
 
@@ -119,7 +129,9 @@ void ScrollLayoutE(void)
  * $FFE400. */
 void ScrollLayout16(void)
 {
+    cpu_charge_insn(8 + 8 + 4 + 18);                      /* (as ScrollLayout4, the fit was 3926) */
     CopyBlocks(0x9A00, 0x9C00, 3);
+    cpu_charge_insn(8 + 8 + 4 + 10);
     SpreadWords2(0x9800, 0xE400, 13);
 }
 
