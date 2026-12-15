@@ -5,6 +5,9 @@
 #                                        the C++ runtime linked in, it needs only the system's SDL3
 #   aliensoldier-VERSION-linux-arm64.tar.gz  the same for 64-bit ARM Linux, with SDL3_LIB_AARCH64
 #                                        naming a libSDL3.so.0 built for aarch64 to link against
+# LINUX_ARCHES picks the Linux packages, x86_64, aarch64 or both (default x86_64, and aarch64 too
+# when SDL3_LIB_AARCH64 is given). On an aarch64 machine LINUX_ARCHES=aarch64 builds the arm64
+# package alone against the system's SDL3.
 #   aliensoldier-VERSION-windows-x64.zip     aliensoldier.exe and SDL2.dll (tools/build_windows.sh)
 #   aliensoldier-VERSION-macos-universal.zip aliensoldier.app for macOS 11 or later, Apple Silicon and
 #                                        Intel in one, SDL2.framework inside (tools/build_macos.sh)
@@ -31,7 +34,7 @@ mkdir -p "$OUT"
 linux() {   # ARCH, the package's name, the machine named in its README
 ARCH=$1
 case "$ARCH" in x86_64) B=build/linux-x64 ;; aarch64) B=build/linux-arm64 ;; esac
-if [ "$ARCH" = aarch64 ]; then ARCH=aarch64 SDL3_LIB="$SDL3_LIB_AARCH64" tools/build_linux.sh > /dev/null
+if [ "$ARCH" = aarch64 ]; then ARCH=aarch64 SDL3_LIB="${SDL3_LIB_AARCH64:-}" tools/build_linux.sh > /dev/null
 else tools/build_linux.sh > /dev/null; fi
 P=$B/pkg/aliensoldier
 mkdir -p "$P"
@@ -83,8 +86,13 @@ Alien Soldier itself belongs to Sega and Treasure.
 EOF
 tar -C "$B/pkg" --owner=0 --group=0 -czf "$OUT/aliensoldier-$VERSION-$2.tar.gz" aliensoldier
 }
-linux x86_64 linux-x64 "64-bit x86"
-if [ -n "${SDL3_LIB_AARCH64:-}" ]; then linux aarch64 linux-arm64 "64-bit ARM"; fi
+for a in ${LINUX_ARCHES:-x86_64${SDL3_LIB_AARCH64:+ aarch64}}; do
+  case "$a" in
+    x86_64) linux x86_64 linux-x64 "64-bit x86" ;;
+    aarch64) linux aarch64 linux-arm64 "64-bit ARM" ;;
+    *) echo "LINUX_ARCHES: x86_64, aarch64"; exit 1 ;;
+  esac
+done
 
 # ---- Windows and macOS, only with ALL_PLATFORMS=1 (Linux is the platform this project ships) --
 if [ "${ALL_PLATFORMS:-0}" = 1 ]; then
