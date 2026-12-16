@@ -148,8 +148,14 @@ void LookFireBackwards(uint16_t obj)
  * other ($19912). */
 void LookFireStandingCeiling(uint16_t obj)
 {
-    if (rd16(v_shotMode)) LookFireAimed(obj, 0x0172F8, 0x0198F2, 0, 0, 0x0E8942);
-    else LookFireAimed(obj, 0x0172BC, 0x019912, 0xFF, 4, 0x0E8992);
+    /* charged by instruction, as LookFireStanding (the same code at $017052) */
+    if (rd16(v_shotMode)) {
+        cpu_charge_insn(12 + 8 + 12 + 4 + 4 + 8 + 4 + 12 + 10);
+        look_fire_aimed(obj, 0x0172F8, 0x0198F2, 0, 0, 0x0E8942, 1);
+    } else {
+        cpu_charge_insn(12 + 10 + 12 + 4 + 4 + 12 + 10 + 8 + 4);
+        look_fire_aimed(obj, 0x0172BC, 0x019912, 0xFF, 4, 0x0E8992, 1);
+    }
 }
 
 /* loc_17086. Standing and firing. */

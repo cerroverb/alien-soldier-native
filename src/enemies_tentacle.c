@@ -258,9 +258,12 @@ uint16_t SineXY(uint16_t angle, uint16_t *y)
  * 16.16 (the sines' word by the distance). d2, the distance. */
 void TentacleSwing(uint16_t obj)
 {
+    /* charged by instruction, paid before SineXY (the fit was 42 on entry, 184 on leaving) */
     uint16_t before = rd16(O(obj, 0x44)), sy;
+    cpu_charge_insn(12 + 12 + 18);
     uint16_t sx = SineXY(rd16(O(obj, 0x40)), &sy);
     uint16_t d = rd16(O(obj, 0x42));
+    cpu_charge_insn(12 + 2 * muls_cycles(d) + 18 + 16 + 18 + 16 + 16);
     reg_d2 = (reg_d2 & 0xFFFF0000u) | d;
     wr32(O(obj, 0x10), (uint32_t)((int32_t)(int16_t)sx * (int16_t)d) + rd32(O(before, 0x10)));
     wr32(O(obj, 0x14), (uint32_t)((int32_t)(int16_t)sy * (int16_t)d) + rd32(O(before, 0x14)));

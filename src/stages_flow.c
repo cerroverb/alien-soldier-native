@@ -3,6 +3,7 @@
  * object (a5). A state scrolls the camera, waits for the camera or a timer, starts a boss's
  * approach, a transition, or the next stage. */
 #include "game.h"
+#define NO_CHARGE 0xFFFFFFFFu            /* top_frame_timed, the caller's own cost has this part */
 
 #define PLAYER 0xA400
 #define TRANSITION 0xC620            /* the transition's record (BeginTransition), its first word
@@ -715,21 +716,31 @@ void FlowA5A(uint16_t obj)
 
 /* the top's frame, lightning, plane B at the camera, rain, the camera bobbing between y $60
  * and $80 */
-static void top_frame(void)
+static void top_frame_timed(uint32_t c)
 {
+    /* (with c, charged by instruction for FlowA5E, c the cycles before it) */
+    int timed = c != NO_CHARGE;
     wr32(0x821A, 0xD864);
+    if (timed) cpu_charge_insn(c + 24 + 18);
     Lightning();
     wr16(v_camBX, rd16(v_camX));
     wr16(v_camBY, rd16(v_camY));
+    if (timed) cpu_charge_insn(24 + 24 + 18);
     RainColumns();
+    c = 12 + 32 + 16 + 16;
     if (!rd16(0xA960)) {
         wr32(v_camY, rd32(v_camY) - 0x4000);
-        if ((int16_t)(rd16(v_camY) - 0x60) < 0) wr16(0xA960, (uint16_t)(rd16(0xA960) + 1));
+        if ((int16_t)(rd16(v_camY) - 0x60) < 0) { wr16(0xA960, (uint16_t)(rd16(0xA960) + 1)); c += 8 + 8 + 16; }
+        else c += 8 + 10;
     } else {
         wr32(v_camY, rd32(v_camY) + 0x4000);
-        if ((int16_t)(rd16(v_camY) - 0x80) >= 0) wr16(0xA960, 0);
+        if ((int16_t)(rd16(v_camY) - 0x80) >= 0) { wr16(0xA960, 0); c += 10 + 8 + 16; }
+        else c += 10 + 10;
     }
+    if (timed) cpu_charge_insn(c);
 }
+
+static void top_frame(void) { top_frame_timed(NO_CHARGE); }
 
 /* $00D01E. The wait out, a transition, the bytes at $FF615D, a palette. */
 void FlowA5C(uint16_t obj)
@@ -748,8 +759,11 @@ void FlowA5C(uint16_t obj)
 /* $00D0AC. */
 void FlowA5E(uint16_t obj)
 {
+    /* charged by instruction, paid before each call (the fit was 18 on entry, 208 on leaving,
+     * the top's frame with it) */
+    cpu_charge_insn(18);
     CameraFollowX(obj);
-    top_frame();
+    top_frame_timed(10);
 }
 
 /* $00D08E. The timer out and $FF8230 clear, the stage cleared. */

@@ -1006,22 +1006,35 @@ void JampanTail(uint32_t table, uint16_t obj)
     uint16_t ax = (uint16_t)((rd16(0xC8AA) + rd16(ANGLE_X) + rd16(TILT_X)) & 0x1FE);
     uint16_t ay = (uint16_t)((rd16(0xC8AC) + rd16(ANGLE_Y) + rd16(TILT_Y)) & 0x1FE);
     uint16_t az = (uint16_t)((rd16(0xC8AE) + rd16(ANGLE_Z) + rd16(TILT_Z)) & 0x1FE);
+    /* charged by instruction, paid before each PlaceTurned (the fit was 182 on entry, 524 on
+     * leaving) */
     uint16_t a1 = SEGMENTS, a0 = TAIL_END;
+    cpu_charge_insn(48 + 72 + 24 + 16 + 18);
     PlaceTurned(r, ax, ay, az, a0, a1, table);
     a1 = a0;
     a0 = (uint16_t)(a0 - 0x60);
+    uint32_t c = 4 + 8 + 8 + 18;
     for (int i = 0; i < 5; i++) {
+        cpu_charge_insn(c);
         PlaceTurned(r, ax, ay, az, a0, a1, table);
         wr16((uint16_t)(a0 + 0xE), rd16(TAIL_END + 0xE));
         wr8((uint16_t)(a0 + 0x20), rd8(TAIL_END + 0x20));
         a1 = a0;
         a0 = (uint16_t)(a0 - 0x60);
+        c = 20 + 20 + 4 + 8 + (i < 4 ? 10 + 18 : 14);
     }
-    if (w(obj, 4) < 0x52 && (rd16(TAIL + 0xE) & 0x8000)) {
-        wr8(TAIL + 0x21, 0x40);
-        return;
-    }
+    c += 16;
+    if (w(obj, 4) < 0x52) {
+        c += 8 + 12 + 8;
+        if (rd16(TAIL + 0xE) & 0x8000) {
+            wr8(TAIL + 0x21, 0x40);
+            cpu_charge_insn(c + 10 + 16 + 16);
+            return;
+        }
+        c += 8;
+    } else c += 10;
     wr8(TAIL + 0x21, 0);
+    cpu_charge_insn(c + 16 + 16);
 }
 
 /* $04A6E0. Plane B placed by the head, x $A4 - its x, y its y + $4C. */
@@ -1036,9 +1049,12 @@ void JampanCamera(uint16_t obj)
  * sine table (a2). */
 uint32_t JampanTurn(uint16_t obj)
 {
-    if (rd32(SPIN_X)) wr32(ANGLE_X, rd32(ANGLE_X) + rd32(SPIN_X));
-    if (rd32(SPIN_Y)) wr32(ANGLE_Y, rd32(ANGLE_Y) + rd32(SPIN_Y));
-    if (rd32(SPIN_Z)) wr32(ANGLE_Z, rd32(ANGLE_Z) + rd32(SPIN_Z));
+    /* charged by instruction, a spin 64 added, 26 when none, the masks 60 and the setup 32, a
+     * segment 174 before PlaceTurned, 18 after it (22 the last), the rts 16 */
+    uint32_t c = 60 + 32;
+    if (rd32(SPIN_X)) { wr32(ANGLE_X, rd32(ANGLE_X) + rd32(SPIN_X)); c += 64; } else c += 26;
+    if (rd32(SPIN_Y)) { wr32(ANGLE_Y, rd32(ANGLE_Y) + rd32(SPIN_Y)); c += 64; } else c += 26;
+    if (rd32(SPIN_Z)) { wr32(ANGLE_Z, rd32(ANGLE_Z) + rd32(SPIN_Z)); c += 64; } else c += 26;
     wr16(ANGLE_X, rd16(ANGLE_X) & 0x1FF);
     wr16(ANGLE_Y, rd16(ANGLE_Y) & 0x1FF);
     wr16(ANGLE_Z, rd16(ANGLE_Z) & 0x1FF);
@@ -1048,8 +1064,11 @@ uint32_t JampanTurn(uint16_t obj)
         uint16_t ax = (uint16_t)(rd16((uint16_t)(a0 + 0x4A)) + rd16(ANGLE_X) + rd16(TILT_X));
         uint16_t ay = (uint16_t)(rd16((uint16_t)(a0 + 0x4C)) + rd16(ANGLE_Y) + rd16(TILT_Y) + rd16(TILT_Z));
         uint16_t az = (uint16_t)(rd16((uint16_t)(a0 + 0x4E)) + rd16(ANGLE_Z));
+        cpu_charge_insn(c + 174);
         PlaceTurned(r, ax & 0x1FE, ay & 0x1FE, az & 0x1FE, a0, obj, SINE);
+        c = 18;
     }
+    cpu_charge_insn(22 + 16);
     return SINE;
 }
 

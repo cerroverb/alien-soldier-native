@@ -159,6 +159,22 @@ static void look_fire_crouching_timed(uint16_t obj)
     }
 }
 
+/* LookFireCrouchingCeiling (loc_170BA) run inline, its instructions charged, the floor's
+ * (loc_170F6) the same code */
+static void look_fire_crouching_ceiling_timed(uint16_t obj)
+{
+    if ((int16_t)rd16(P(0x48)) >= 0) {
+        cpu_charge_insn(12 + 10 + 12 + 4 + 4 + 12 + 10 + 8 + 4);
+        LookFireAimedTimed(obj, 0x0172BC, 0x019912, 0, 12, 0x0E89C2);
+    } else if (rd16(v_shotMode)) {
+        cpu_charge_insn(12 + 12 + 12 + 8 + 12 + 4 + 4 + 8 + 4 + 12 + 10);
+        LookFireAimedTimed(obj, 0x0172F8, 0x019902, 0, 17, 0x0E8F0A);
+    } else {
+        cpu_charge_insn(12 + 12 + 12 + 10 + 12 + 4 + 4 + 12 + 10 + 8 + 4);
+        LookFireAimedTimed(obj, 0x0172BC, 0x019922, 0xFF, 19, 0x0E89F2);
+    }
+}
+
 /* walk_from_still's instructions (to its rts, or the bra.w to PlayerFaceAim), stand 150 */
 static uint32_t walk_from_still_cycles(uint16_t obj)
 {
@@ -430,10 +446,12 @@ static void dash_start_timed(uint16_t obj, int timed)
 
 
 /* loc_1646C, the same on a ceiling (state $3E) */
-static void dash_start_ceiling(uint16_t obj)
+static void dash_start_ceiling_timed(uint16_t obj, int timed)
 {
+    if (timed) cpu_charge_insn(18);
     PlayerDashShield(obj);
     wr8(v_padMask, 0x7F);
+    if (timed) cpu_charge_insn(16 + 20);
     ClearShots16();
     wr16(P(4), 0x3E);
     wr16(P(0x48), 0xFFFC);
@@ -441,8 +459,12 @@ static void dash_start_ceiling(uint16_t obj)
     wr16(P(0xC), 0xFFFF);
     wr16(P(0x5C), 0x10);
     wr32(P(0x18), 0xFFFE0000u);
+    /* as dash_start_timed's */
+    if (timed) cpu_charge_insn(80 + 24 + 16 + (bit8(P(0xE), 3) ? 10 : 8 + 24) + 16);
     if (!bit8(P(0xE), 3)) wr32(P(0x18), 0 - rd32(P(0x18)));
 }
+
+static void dash_start_ceiling(uint16_t obj) { dash_start_ceiling_timed(obj, 0); }
 
 /* loc_1533A, state $3C */
 static void dash_start_air_state(uint16_t obj) { wr16(P(4), 0x3C); }
@@ -1689,44 +1711,84 @@ int PlayerWeaponChoiceCeiling(uint16_t obj)
 /* $016402. Standing on a ceiling (state $18), PlayerStanding's upside down (up crouches). */
 void PlayerStandingCeiling(uint16_t obj)
 {
+    /* charged by instruction, as PlayerStanding (jsr (d16,pc) and a nop for its calls of the
+     * walls and the ceiling, the walks' code is the floor's, the same times) */
+    cpu_charge_insn(18);
     PlayerSides(obj);
+    cpu_charge_insn(4 + 18);
     PlayerCeiling(obj);
-    if (!bit8(P(6), 1)) { PlayerFallOffCeiling(obj); return; }
+    if (!bit8(P(6), 1)) { cpu_charge_insn(4 + 16 + 10); PlayerFallOffCeiling(obj); return; }
+    cpu_charge_insn(4 + 16 + 12 + 18);
     PlayerDust(obj);
-    if (PlayerWeaponChoiceCeiling(obj)) return;
-    if (PlayerJumpCheckCeiling(obj)) return;
-    if (bit8(v_fireFlags, 0)) { dash_start_ceiling(obj); return; }
+    cpu_charge_insn(18);
+    if (PlayerWeaponChoiceCeiling(obj)) { cpu_charge_insn(10 + 16); return; }
+    cpu_charge_insn(8 + 18);
+    if (PlayerJumpCheckCeiling(obj)) { cpu_charge_insn(10 + 16); return; }
+    uint32_t c = 8 + 16;
+    if (bit8(v_fireFlags, 0)) { cpu_charge_insn(c + 10); dash_start_ceiling_timed(obj, 1); return; }
+    c += 12 + 16;
     if (!bit8(P(0x69), 4) || !rd16(v_shotMode)) {
-        if (bit8(P(0x69), 0)) { PlayerCrouchCeiling(obj); return; }
-        if (bit8(P(0x69), 2) || bit8(P(0x69), 3)) { walk_from_stand_ceiling(obj); return; }
+        c += bit8(P(0x69), 4) ? 8 + 12 + 8 : 10;
+        c += 16;
+        if (bit8(P(0x69), 0)) { cpu_charge_insn(c + 10); PlayerCrouchCeiling(obj); return; }
+        c += 12 + 16;
+        if (bit8(P(0x69), 2)) { cpu_charge_insn(c + 10 + walk_from_stand_cycles(obj)); walk_from_stand_ceiling(obj); return; }
+        c += 12 + 16;
+        if (bit8(P(0x69), 3)) { cpu_charge_insn(c + 10 + walk_from_stand_cycles(obj)); walk_from_stand_ceiling(obj); return; }
+        c += 12;
+    } else {
+        c += 8 + 12 + 10;
     }
-    if (!bit8(P(0x69), 4)) LookIdle(obj);
-    else LookFireStandingCeiling(obj);
+    c += 16;
+    /* LookIdle inline, as PlayerStanding's */
+    if (!bit8(P(0x69), 4)) { cpu_charge_insn(c + 10 + 12 + 10 + 8 + 14 + 14 + 12 + 12 + 10); LookIdle(obj); }
+    else { cpu_charge_insn(c + 12 + 10); LookFireStandingCeiling(obj); }
 }
 
 /* $01652C. Crouching on a ceiling (state $22), PlayerCrouching's upside down, jump pressed
  * without up drops off, with up the dash. */
 void PlayerCrouchingCeiling(uint16_t obj)
 {
+    /* charged by instruction, as PlayerCrouching (jump pressed, up held the dash, else off the
+     * ceiling), the fit was 38 on entry, 814 on leaving */
     set8(v_playerAction, 1);
+    cpu_charge_insn(20 + 18);
     PlayerSides(obj);
+    cpu_charge_insn(4 + 18);
     PlayerCeiling(obj);
-    if (!bit8(P(6), 1)) { PlayerFallOffCeiling(obj); return; }
-    if (PlayerWeaponChoiceCeiling(obj)) return;
+    if (!bit8(P(6), 1)) { cpu_charge_insn(4 + 16 + 10); PlayerFallOffCeiling(obj); return; }
+    cpu_charge_insn(4 + 16 + 12 + 18);
+    if (PlayerWeaponChoiceCeiling(obj)) { cpu_charge_insn(10 + 16); return; }
+    uint32_t c = 8 + 16;
     if (bit8(P(0x6A), 5)) {
-        if (!bit8(P(0x69), 0)) { PlayerFallOffCeiling(obj); return; }
-        dash_begin_ceiling(obj);
+        c += 8 + 16;
+        if (!bit8(P(0x69), 0)) { cpu_charge_insn(c + 10); PlayerFallOffCeiling(obj); return; }
+        cpu_charge_insn(c + 12 + 10 + 10);                /* bra.w, loc_1592E's bra.s (its move.w dash_begin_as's 16) */
+        dash_begin_as(obj, 0x24, 1);
         return;
     }
-    if (bit8(v_fireFlags, 0)) { dash_start_ceiling(obj); return; }
+    c += 10 + 16;
+    if (bit8(v_fireFlags, 0)) { cpu_charge_insn(c + 10); dash_start_ceiling_timed(obj, 1); return; }
+    cpu_charge_insn(c + 12 + 18);
     PlayerSlowDefault(obj);
     wr16(P(0x48), (uint16_t)(rd16(P(0x48)) - 1));
+    c = 16;                                               /* subq.w */
     if ((int16_t)rd16(P(0x48)) < 0) {
         wr16(P(0x48), 0xFFFF);
-        if (!(bit8(P(0x69), 4) && rd16(v_shotMode)) && !bit8(P(0x69), 0)) { stand_ceiling(obj); return; }
-    }
-    if (!bit8(P(0x69), 4)) LookCrouch(obj);
-    else LookFireCrouchingCeiling(obj);
+        c += 8 + 16 + 16;
+        int stay = 0;
+        if (!bit8(P(0x69), 4)) c += 10;
+        else if (c += 8 + 12, rd16(v_shotMode)) { c += 10; stay = 1; }
+        else c += 8;
+        if (!stay) {
+            c += 16;
+            if (!bit8(P(0x69), 0)) { cpu_charge_insn(c + 10 + 150); stand_ceiling(obj); return; }
+            c += 12;
+        }
+    } else c += 10;
+    c += 16;
+    if (!bit8(P(0x69), 4)) { cpu_charge_insn(c + 10); look_crouch_timed(obj); }
+    else { cpu_charge_insn(c + 12 + 10); look_fire_crouching_ceiling_timed(obj); }
 }
 
 /* $0165C2. Standing still on a ceiling (state $1E), PlayerStill's upside down. */
@@ -1791,23 +1853,51 @@ void PlayerChoosingCeiling(uint16_t obj)
 /* $0167EE. Walking on a ceiling (state $1A), PlayerWalking's upside down. */
 void PlayerWalkingCeiling(uint16_t obj)
 {
+    /* charged by instruction, as PlayerWalking (the same code at $0167EE, jsr (d16,pc) and a
+     * nop for its calls of the walls and the ceiling), the fit was 18 on entry, 866 on leaving */
+    cpu_charge_insn(18);
     PlayerSides(obj);
+    cpu_charge_insn(4 + 18);
     PlayerCeiling(obj);
-    if (!bit8(P(6), 1)) { PlayerFallOffCeiling(obj); return; }
-    if (PlayerWeaponChoiceCeiling(obj)) return;
-    if (PlayerJumpCheckCeiling(obj)) return;
-    if (bit8(v_fireFlags, 0)) { dash_start_ceiling(obj); return; }
-    if (bit8(P(0x69), 0)) { PlayerCrouchCeiling(obj); return; }
-    if (bit8(P(0x69), 4) && rd16(v_shotMode)) { stand_still_ceiling(obj); return; }
-    if (!bit8(P(0x69), 2) && !bit8(P(0x69), 3)) { stand_still_ceiling(obj); return; }
+    if (!bit8(P(6), 1)) { cpu_charge_insn(4 + 16 + 10); PlayerFallOffCeiling(obj); return; }
+    cpu_charge_insn(4 + 16 + 12 + 18);
+    if (PlayerWeaponChoiceCeiling(obj)) { cpu_charge_insn(10 + 16); return; }
+    cpu_charge_insn(8 + 18);
+    if (PlayerJumpCheckCeiling(obj)) { cpu_charge_insn(10 + 16); return; }
+    uint32_t c = 8 + 16;
+    if (bit8(v_fireFlags, 0)) { cpu_charge_insn(c + 10); dash_start_ceiling_timed(obj, 1); return; }
+    c += 12 + 16;
+    if (bit8(P(0x69), 0)) { cpu_charge_insn(c + 10); PlayerCrouchCeiling(obj); return; }
+    c += 12 + 16;
+    if (!bit8(P(0x69), 4)) c += 10;
+    else if (c += 8 + 12, rd16(v_shotMode)) { cpu_charge_insn(c + 10 + 90); stand_still_ceiling(obj); return; }
+    else c += 12;
+    c += 16;
+    if (!bit8(P(0x69), 2)) {
+        c += 8 + 16;
+        if (!bit8(P(0x69), 3)) { cpu_charge_insn(c + 10 + 90); stand_still_ceiling(obj); return; }
+        c += 12;
+    } else c += 10;
+    cpu_charge_insn(c + 18);
     PlayerAccelerate(obj);
-    if (!bit8(P(0x69), 4)) { LookWalk(obj); return; }
+    c = 16;
+    if (!bit8(P(0x69), 4)) { cpu_charge_insn(c + 10); LookWalkTimed(obj); return; }
+    c += 12 + 16;
     if (bit8(P(0x69), 3)) {
-        if (!bit8(P(0xE), 3)) { walk_fire_start_ceiling(obj); return; }
+        c += 8 + 16;
+        if (!bit8(P(0xE), 3)) { cpu_charge_insn(c + 10 + 80); walk_fire_start_ceiling(obj); return; }
+        c += 12 + 10;
     } else {
-        if (bit8(P(0xE), 3)) { walk_fire_start_ceiling(obj); return; }
+        c += 10 + 16;
+        if (bit8(P(0xE), 3)) { cpu_charge_insn(c + 10 + 80); walk_fire_start_ceiling(obj); return; }
+        c += 12 + 10;
     }
-    LookFireWalkingCeiling(obj);
+    /* loc_1715A inline, as loc_1716A in PlayerWalking */
+    cpu_charge_insn(c + 18);
+    uint16_t dy;
+    uint32_t legs = WalkFireStepFast(obj, &dy);
+    cpu_charge_insn(4 + 4 + 12 + 10 + 8 + 4);
+    LookFireAimedTimed(obj, 0x0172BC, 0x019912, 0xFF, (uint8_t)(dy + 3), legs);
 }
 
 /* $016890. Walking backwards and firing on a ceiling (state $1C), PlayerWalkingFire's upside
@@ -1859,14 +1949,20 @@ void PlayerTurningOver(uint16_t obj)
  * drawn, the mapping by the frame (the table at $17242) */
 static void continue_markers(uint16_t obj)
 {
+    /* (charged by instruction for PlayerFellOffScreen) */
     uint16_t at = 0xA100, x = (uint16_t)(rd16(P(0x10)) + 0xFFF0);
     int16_t n = (int16_t)rd16(P(0x48));
+    uint32_t c = 8 + 4 + 12 + 12 + 8;
     do {
+        cpu_charge_insn(c + 18);
         SpriteEntry(&at, &x);
+        c = 4 + (n > 0 ? 10 : 8);
     } while (--n >= 0);
     wr16(at, 0xFFFF);
+    cpu_charge_insn(c + 12 + 20);
     DrawSpriteList(0xFFFFA100u);
     wr32(P(8), rom32(0x017242u + ((rd16(v_gameFrames) << 2) & 0x1C)));
+    cpu_charge_insn(12 + 10 + 8 + 32 + 16);
 }
 
 /* $015134. Fallen off the screen (state $36), the action's bits 5 and 0, the health down 1
@@ -1875,21 +1971,33 @@ static void continue_markers(uint16_t obj)
  * kept. */
 void PlayerFellOffScreen(uint16_t obj)
 {
+    /* charged by instruction, paid before each call (the fit was 266 on entry, 156 on leaving) */
+    uint32_t c = 20 + 20 + 16 + 16;
     set8(v_playerAction, 5);
     set8(v_playerAction, 0);
     wr8(P(0x20), 8);
-    if (!bit8(v_gameFrames + 1, 0)) wr16(v_health, (uint16_t)(rd16(v_health) - 1));
+    if (!bit8(v_gameFrames + 1, 0)) { wr16(v_health, (uint16_t)(rd16(v_health) - 1)); c += 8 + 16; } else c += 10;
     wr16(v_health, (uint16_t)(rd16(v_health) - 1));
-    if ((int16_t)rd16(v_health) < 0) wr16(v_health, 0);
+    c += 16;
+    if ((int16_t)rd16(v_health) < 0) { wr16(v_health, 0); c += 8 + 16; } else c += 10;
     wr16(P(0x5E), 0x10);
     wr16(P(0x4A), (uint16_t)(rd16(P(0x4A)) - 1));
+    c += 16 + 16;
     int back = (int16_t)rd16(P(0x4A)) < 0;
-    if (!back && (rd8(P(0x6A)) & 0x70)) {
-        QueueSoundUnless2(0xBD);
-        wr16(P(0x48), (uint16_t)(rd16(P(0x48)) - 1));
-        back = (int16_t)rd16(P(0x48)) < 0;
+    if (back) c += 10;
+    else {
+        c += 8 + 12 + 8;
+        if (!(rd8(P(0x6A)) & 0x70)) c += 10;
+        else {
+            cpu_charge_insn(c + 8 + 8 + 20);
+            QueueSoundUnless2(0xBD);
+            wr16(P(0x48), (uint16_t)(rd16(P(0x48)) - 1));
+            back = (int16_t)rd16(P(0x48)) < 0;
+            c = 16 + (back ? 10 : 8);
+        }
     }
-    if (!back) { continue_markers(obj); return; }
+    if (!back) { cpu_charge_insn(c + 10); continue_markers(obj); return; }
+    cpu_charge_insn(c + 16 + 16 + 16 * 3 + 24 + 16 + 16 * 2 + 20 * 2 + 16 * 2);   /* into PlayerFallingBack */
     wr16(v_playerDeath, 0);
     wr8(v_padMask, 0x7F);
     wr16(P(4), 0x38);
