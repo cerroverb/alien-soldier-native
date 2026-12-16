@@ -118,11 +118,15 @@ void SegmentOnWave(uint16_t obj)
 /* the first time, state 2, collision kind $80, the box, the health, a random delay (0-15) */
 static void segment_start(uint16_t obj, uint16_t health, uint16_t count)
 {
+    /* charged by instruction (the 68000's times), bne.s not taken (2 less than the entry's),
+     * addq.w, move.b, move.l, move.w, jsr, move.w, andi.w, move.w, move.w, clr.w */
+    cpu_charge_insn(16 + 16 + 24 + 16 + 20 - 2);
     wr16(obj + 4, rd16(obj + 4) + 2);
     wr8(obj + 0x4E, 0x80);
     wr32(obj + 0x28, 0xF010F010);
     wr16(obj + 0x24, health);
     Random();
+    cpu_charge_insn(12 + 8 + 12 + 16 + 16);
     wr16(obj + 0x48, rd16(v_random) & 0xF);
     wr16(obj + 0x4A, count);
     wr16(obj + 0x4C, 0);
@@ -132,16 +136,23 @@ static void segment_start(uint16_t obj, uint16_t health, uint16_t count)
  * $70 in the stage, 0 when it may act (it can be hit) */
 static int segment_frame(uint16_t obj)
 {
+    /* charged by instruction (the 68000's times), tst.w, bpl.s, jmp or bsr.w, move.w, add.w,
+     * cmpi.w, bpl.s, bset, rts, tst.b, beq.s, rts */
     if ((int16_t)rd16(obj + 0x24) < 0) {
+        cpu_charge_insn(12 + 8 + 12);
         Spark88Shake(obj);
         return 1;
     }
+    cpu_charge_insn(12 + 10 + 18);
     SegmentOnWave(obj);
     if ((int16_t)(rd16(v_camX) + rd16(obj + 0x10) - 0x70) < 0) {
         set8(obj + 2, 4);
+        cpu_charge_insn(12 + 12 + 8 + 8 + 20 + 16);
         return 1;
     }
-    return rd8(obj + 0x21) == 0;
+    if (!rd8(obj + 0x21)) { cpu_charge_insn(12 + 12 + 8 + 10 + 12 + 10 + 16); return 1; }
+    cpu_charge_insn(12 + 12 + 8 + 10 + 12 + 8);
+    return 0;
 }
 
 /* $03D1F4. Type $13C, a shooter. After its delay (+$48) it fires 4 shots, 5 frames apart (+$4A,
@@ -150,25 +161,32 @@ void SegmentShooter(uint16_t obj)
 {
     if (!rd16(obj + 4)) {
         wr32(obj + 8, 0xEB5E6);
+        cpu_charge_insn(24 + 16);   /* its mapping's move.l, its clr.w */
         segment_start(obj, 0x43, 3);
         wr16(obj + 0x54, 0);
     }
     if (segment_frame(obj)) return;
+    /* charged by instruction (the 68000's times), subq.w, bpl.s three times, the reset, the
+     * shot's bsr.w, bne.s, its aim and jsr, move.l, subi.l, rts */
     wr16(obj + 0x48, rd16(obj + 0x48) - 1);
-    if ((int16_t)rd16(obj + 0x48) >= 0) return;
+    if ((int16_t)rd16(obj + 0x48) >= 0) { cpu_charge_insn(16 + 10 + 16); return; }
     wr16(obj + 0x4C, rd16(obj + 0x4C) - 1);
-    if ((int16_t)rd16(obj + 0x4C) >= 0) return;
+    if ((int16_t)rd16(obj + 0x4C) >= 0) { cpu_charge_insn(16 + 8 + 16 + 10 + 16); return; }
     wr16(obj + 0x4C, 4);
     wr16(obj + 0x4A, rd16(obj + 0x4A) - 1);
+    uint32_t c = 16 + 8 + 16 + 8 + 16 + 16;
     if ((int16_t)rd16(obj + 0x4A) < 0) {
         wr16(obj + 0x48, (uint16_t)((rd16(v_random) & 0x7F) + 0x20));
         wr16(obj + 0x4A, 3);
         wr16(obj + 0x54, 0xFFF8);
+        cpu_charge_insn(c + 8 + 12 + 8 + 8 + 12 + 16 + 16 + 16);
         return;
     }
     uint16_t shot;
-    if (!ShotSlotD280(&shot)) return;
+    cpu_charge_insn(c + 10 + 18);
+    if (!ShotSlotD280(&shot)) { cpu_charge_insn(10 + 16); return; }
     uint16_t aim = (uint16_t)((rd16(obj + 0x54) + 8) & 0x18);
+    cpu_charge_insn(8 + 12 + 4 + 8 + 8 + (aim == 0x18 ? 8 + 4 : 10) + 12 + 42 + 8 + 20);
     if (aim == 0x18) aim = 8;
     wr16(obj + 0x54, aim);
     uint16_t angle = rom16(SHOOTER_AIMS + aim);
@@ -178,6 +196,7 @@ void SegmentShooter(uint16_t obj)
     AimedShotDefault(shot, obj, dx, dy, 0x8000, angle);
     wr32(shot + 0x18, 0xFFFEE000);
     wr32(shot + 0x50, rd32(shot + 0x50) - 0x12000);
+    cpu_charge_insn(24 + 32 + 16);
 }
 
 /* $03D4AC. A free slot of the 20 from $D280, Z, a0. */
@@ -193,8 +212,12 @@ void SegmentFour(uint16_t obj)
 {
     if (!rd16(obj + 4)) segment_start(obj, 0x58, 8);
     if (segment_frame(obj)) return;
+    /* charged by instruction (the 68000's times), subq.w, bpl.s, move.w, move.w, andi.w,
+     * move.l, rts */
     wr16(obj + 0x48, rd16(obj + 0x48) - 1);
-    if ((int16_t)rd16(obj + 0x48) < 0) wr16(obj + 0x48, 0x80);
+    if ((int16_t)rd16(obj + 0x48) < 0) { wr16(obj + 0x48, 0x80); cpu_charge_insn(16 + 8 + 16); }
+    else cpu_charge_insn(16 + 10);
+    cpu_charge_insn(12 + 8 + 30 + 16);
     wr32(obj + 8, rom32(FOUR_MAPS + (rd16(v_gameFrames) & 0xC)));
 }
 
@@ -203,7 +226,10 @@ void SegmentTwo(uint16_t obj)
 {
     if (!rd16(obj + 4)) segment_start(obj, 0x6E, 8);
     if (segment_frame(obj)) return;
+    /* charged by instruction (the 68000's times), subq.w, bpl.s, nop, move.w, asr.w, andi.w,
+     * move.l, rts */
     wr16(obj + 0x48, rd16(obj + 0x48) - 1);
+    cpu_charge_insn(16 + ((int16_t)rd16(obj + 0x48) < 0 ? 8 + 4 : 10) + 12 + 8 + 8 + 30 + 16);
     wr32(obj + 8, rom32(TWO_MAPS + ((uint16_t)((int16_t)rd16(v_gameFrames) >> 1) & 4)));
 }
 

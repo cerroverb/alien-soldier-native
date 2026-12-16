@@ -257,6 +257,7 @@ void AnimateEffectFalling(uint16_t obj)
 void AnimateEffectFlip(uint16_t obj)
 {
     AnimateEffect(obj);
+    cpu_charge_insn(20 + 12 + 16 + 16);   /* andi.w, move.w, or.w, rts (the fit was 66) */
     wr16((uint16_t)(obj + 0xE), rd16((uint16_t)(obj + 0xE)) & 0xE7FF);
     wr16((uint16_t)(obj + 0xE), rd16((uint16_t)(obj + 0xE)) | rd16(FLIP_BITS));
 }
