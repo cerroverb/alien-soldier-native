@@ -3,6 +3,9 @@
 Alien Soldier (Mega Drive, 1995) ported to C. You need your own dump of the Japanese cartridge,
 `Alien Soldier (J) [!].bin` (2 MB). The ROM isn't included.
 
+The whole game plays. Exact slowdown is still in progress (see Slowdown below). Maintainers are
+wanted.
+
 ## Install
 
 The game runs on [pulseman](https://github.com/1nputs/pulseman), a Mega Drive runtime. This repo
