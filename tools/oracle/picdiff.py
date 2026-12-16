@@ -8,7 +8,7 @@ but the stack's.
 
     tools/oracle/picdiff.py ROM SCRIPT PASS OUTDIR [--segment N] [--hold A=V,..] [--hold-if WA=WV:A=V] [--vdp]
 
-BlastEm is BLASTEM (default /home/user/refs/blastem/libblastem.so), the native BIN (default
+BlastEm is BLASTEM (default ../refs/blastem/libblastem.so), the native BIN (default
 build/aliensoldier) with --slowdown off."""
 import argparse, os, struct, subprocess, sys, tempfile, zlib
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -52,7 +52,7 @@ if a.hold_if:
 # BlastEm, the first frame showing the pass
 J = retro.JOY
 retro.GENESIS.update({'A': J['B'], 'B': J['A'], 'C': J['R'], 'X': J['Y'], 'Y': J['X'], 'Z': J['L']})
-c = Core(os.environ.get('BLASTEM', '/home/user/refs/blastem/libblastem.so')); c.load(a.rom)
+c = Core(os.environ.get('BLASTEM', '../refs/blastem/libblastem.so')); c.load(a.rom)
 p = Player(open(a.script).read())
 seg, last, bpic, bregs, bframe = 0, -1, None, None, None
 for f in range(a.max_frames):

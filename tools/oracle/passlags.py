@@ -9,7 +9,7 @@ same game, a frame where the count does not move is one whose logic did not run.
     tools/oracle/passlags.py compare A.txt B.txt
 
 CORE is gpgx (ref/gpgx's libretro core) or blastem (BLASTEM, default
-/home/user/refs/blastem/libblastem.so), or a path. The output has a line a frame, the frame, the
+../refs/blastem/libblastem.so), or a path. The output has a line a frame, the frame, the
 pass count, v_mode, v_stage, v_score, v_playerX. compare checks the two runs played the same game
 (the state at each pass) and prints both lag lists.
 
@@ -23,7 +23,7 @@ from script import Player
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 CORES = {'gpgx': os.path.join(ROOT, 'ref/gpgx/genesis_plus_gx_libretro.so'),
-         'blastem': os.environ.get('BLASTEM', '/home/user/refs/blastem/libblastem.so')}
+         'blastem': os.environ.get('BLASTEM', '../refs/blastem/libblastem.so')}
 WORDS = (0xA280, 0xA284, 0xA204, 0xA212, 0xA214, 0x8248)   # v_vblankCount v_mode v_stage v_score(2) v_playerX
 
 
