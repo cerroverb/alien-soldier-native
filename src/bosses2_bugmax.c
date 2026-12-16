@@ -541,18 +541,28 @@ void BugmaxWalk(uint16_t obj)
  * way, the head hung from the body. */
 void BugmaxCurl(uint16_t obj)
 {
+    /* charged by instruction (the 68000's times), paid before each call, move.w, sub.w, add.w,
+     * move.w, move.w #, movea.w, movea.w, move.w, the fit was 181 and 864 after the state's
+     * routine */
+    cpu_charge_insn(8 + 12 + 12 + 12 + 16 + 8 + 8 + 8);
     plane_b_x(obj);
     wr16(v_camBY, 0x1F0);
     uint16_t a1 = LEGS + 4 * 0x60, a0 = LEGS + 3 * 0x60;
     for (int i = 0; i < 4; i++) {
+        cpu_charge_insn((i ? 16 + 16 + 4 + 8 + 10 : 0) + 16 + 16 + 12 + 12 + 12 + 8 + 18);   /* move.l, move.l, move.w, move.w, add.w, addi.w, bsr.w */
         uint16_t angle = (uint16_t)(rd16((uint16_t)(a0 + 0x4C)) + rd16((uint16_t)(a0 + 0x4E)) + 0x100);
         place_polar_at(a0, angle, rd16((uint16_t)(a1 + 0x50)), rd32((uint16_t)(a1 + 0x10)), rd32((uint16_t)(a1 + 0x14)));
         a1 = a0;
         a0 -= 0x60;
     }
+    /* move.l, move.l, movea.w, lea, dbf, movea.w, move.l, move.l, move.w, move.w, add.w, addi.w,
+     * bsr.w */
+    cpu_charge_insn(16 + 16 + 4 + 8 + 14 + 4 + 16 + 16 + 12 + 12 + 12 + 8 + 18);
     uint16_t angle = (uint16_t)(w(obj, 0x4C) + w(obj, 0x4E) + 0x100);
     place_polar_at(obj, angle, rd16(LEGS + 0x50), rd32(LEGS + 0x10), rd32(LEGS + 0x14));
+    cpu_charge_insn(16 + 16 + 8 + 16 + 16 + 18);              /* move.l, move.l, movea.w, move.l, move.l, bsr.w */
     place_polar(HEAD, rd32((uint16_t)(obj + 0x10)), rd32((uint16_t)(obj + 0x14)));
+    cpu_charge_insn(16 + 16 + 10 + states_cost());            /* move.l, move.l, bra.w */
     states(obj);
 }
 
