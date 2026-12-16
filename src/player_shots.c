@@ -546,15 +546,21 @@ void ShotCountdown(uint16_t obj)
  * +$48 says. */
 void PlayerAura(uint16_t obj)
 {
+    /* charged by instruction, paid before each call (the fit was 176 on entry, 336 on leaving) */
+    uint32_t c = 20 + 24;
     set8((uint16_t)(obj + 2), 7);
-    if (rd32(PLAYER_OBJ + 8) != 0x0E8EBA) clr8((uint16_t)(obj + 2), 7);
+    if (rd32(PLAYER_OBJ + 8) != 0x0E8EBA) { clr8((uint16_t)(obj + 2), 7); c += 8 + 20; } else c += 10;
     wr16((uint16_t)(obj + 0x10), rd16(PLAYER_OBJ + 0x10));
     wr16((uint16_t)(obj + 0x14), rd16(PLAYER_OBJ + 0x14));
-    if (take_bit((uint16_t)(obj + 0x22), 7)) wr16(v_freeze, 4);
+    c += 20 + 20 + 20;
+    if (take_bit((uint16_t)(obj + 0x22), 7)) { wr16(v_freeze, 4); c += 8 + 16; } else c += 10;
     uint16_t s = SHOTS;
-    if (!FindSlotFrom(11, &s)) return;
+    cpu_charge_insn(c + 8 + 4 + 20);
+    if (!FindSlotFrom(11, &s)) { cpu_charge_insn(10 + 16); return; }
     wr32((uint16_t)(s + 8), 0x0E9584);
+    cpu_charge_insn(12 + 24 + 20);
     Spark160(s);
+    c = 20 + 12 + 12 + 16 + 8 + 14 + 4 + 14 + 16 + 4 + 16 + 12 + 12 + 20 + 12 + 24 + 16;
     wr8((uint16_t)(s + 0x20), rd8((uint16_t)(obj + 0x20)));
     uint16_t a = (uint16_t)(rd16(v_gameFrames) << 5) & 0x1FE;
     uint32_t v = (uint32_t)(int32_t)(int16_t)rom16(SINE_TABLE - 0x80 + a) << 3;
@@ -563,10 +569,13 @@ void PlayerAura(uint16_t obj)
     if (!(rd8(v_gameFrames + 1) & 1)) {
         dy = (uint16_t)(0 - dy);
         wr32((uint16_t)(s + 0x1C), 0 - rd32((uint16_t)(s + 0x1C)));
-    }
+        c += 8 + 4 + 24;
+    } else c += 10;
     wr16((uint16_t)(s + 0x14), (uint16_t)(dy + rd16((uint16_t)(obj + 0x14))));
     wr16((uint16_t)(s + 0x10), rd16((uint16_t)(obj + 0x10)));
-    wr32((uint16_t)(s + 0x18), (int16_t)rd16(PLAYER_OBJ + 0x48) < 0 ? 0x0A0000u : 0xFFF60000u);
+    int left = (int16_t)rd16(PLAYER_OBJ + 0x48) < 0;
+    wr32((uint16_t)(s + 0x18), left ? 0x0A0000u : 0xFFF60000u);
+    cpu_charge_insn(c + (left ? 10 : 8));
 }
 
 /* $019232. Type $9C, +$1C's word up one, gone when +$48 runs out. */

@@ -46,28 +46,56 @@ static void neo_dive_start(uint16_t obj);
  * $3C0A8, offsets from $3C0D0). */
 void Neo(uint16_t obj)
 {
-    if (rd16(O(obj, 4))) {
-        if ((int16_t)rd16(O(obj, 0x23C)) > 0) clr8(v_flashFlags, 0);
+    /* charged by instruction, paid before each call (the fit was 88 on entry, 268 on leaving) */
+    uint32_t c = 12;
+    if (!rd16(O(obj, 4))) c += 10;
+    else {
+        c += 12 + 12;
+        int16_t v = (int16_t)rd16(O(obj, 0x23C));
+        if (v > 0) { clr8(v_flashFlags, 0); c += 8 + 8 + 20; }
+        else c += v < 0 ? 10 : 8 + 10;
+        cpu_charge_insn(c + 12 + 20);
         FlashColours(PALETTE_LIST);
-        if (rd16(O(obj, 8))) {
-            if (!bit8(v_flashFlags, 1) && !bit8(v_flashFlags, 2)) {
-                if ((int16_t)rd16(O(obj, 0x23C)) < 0) {
-                } else if (!rd16(O(obj, 0x23C))) {
+        c = 12;
+        if (!rd16(O(obj, 8))) c += 10;
+        else {
+            c += 8 + 16;
+            if (bit8(v_flashFlags, 1)) c += 10;
+            else if (c += 8 + 16, bit8(v_flashFlags, 2)) c += 10;
+            else {
+                c += 8 + 12;
+                v = (int16_t)rd16(O(obj, 0x23C));
+                if (v < 0) c += 10;
+                else if (!v) {
                     uint16_t d0 = 0x2580;
-                    if (rd16(v_difficulty)) d0 = 0x3880;
+                    c += 8 + 10 + 8 + 12;
+                    if (rd16(v_difficulty)) { d0 = 0x3880; c += 8 + 8; } else c += 10;
+                    c += 12;
                     if ((int16_t)(d0 - rd16(v_bossHealth)) >= 0) {
-                        if ((int16_t)(rd16(v_bossHealth) - 0x2380) >= 0) wr16(HEALTH_FLAG, 2);
-                        else wr16(O(obj, 0x23C), 1);
+                        c += 8 + 16;
+                        if ((int16_t)(rd16(v_bossHealth) - 0x2380) >= 0) { wr16(HEALTH_FLAG, 2); c += 10 + 16; }
+                        else { wr16(O(obj, 0x23C), 1); c += 8 + 16 + 10; }
+                    } else c += 10;
+                } else {
+                    c += 8 + 8 + 12 + 8;
+                    if (rd16(v_gameFrames) & 0xF) c += 10;
+                    else {
+                        uint32_t list = PALETTE_LIST;
+                        cpu_charge_insn(c + 8 + 8 + 12 + 20);
+                        c = 0;
+                        if (!FadeListTowards(0x620, &list)) { wr16(O(obj, 0x23C), 0xFFFF); c += 8 + 16 + 10; }
+                        else c += 10;
                     }
-                } else if (!(rd16(v_gameFrames) & 0xF)) {
-                    uint32_t list = PALETTE_LIST;
-                    if (!FadeListTowards(0x620, &list)) wr16(O(obj, 0x23C), 0xFFFF);
                 }
-                if (!rd16(v_bossHealth)) { neo_die_start(obj); return; }
+                c += 12;
+                if (!rd16(v_bossHealth)) { cpu_charge_insn(c + 10); neo_die_start(obj); return; }
+                c += 12;
             }
             wr16(O(obj, 0xBC), (uint16_t)(rd16(v_camX) + rd16(O(obj, 0x430))));
+            c += 12 + 12 + 12;
         }
     }
+    cpu_charge_insn(c + 12 + 14 + 16 + 8);   /* move.w, movea.w (d8,pc,Xn), adda.l, jmp (a0) */
     BossState(obj, 0x03C0A8, 0x03C0D0);
 }
 
@@ -732,16 +760,24 @@ static void neo_tiles(uint16_t obj);
  * screen (sub_343D6), the scroll, the heading, the tail, the tiles. */
 void NeoPlace(uint16_t obj)
 {
+    /* charged by instruction, paid before each call (the fit was 140 on entry, 990 on leaving,
+     * the tiles' time with it) */
+    uint32_t c = 16 + 16 + 12;
     wr16(O(obj, 0xA0), 0xE);
     wr16(O(obj, 0xA4), 0x1C);
-    if (rd16(O(obj, 0x54))) wr16(O(obj, 0xA0), 0x10);
+    if (rd16(O(obj, 0x54))) { wr16(O(obj, 0xA0), 0x10); c += 8 + 16; } else c += 10;
     wr16(O(obj, 0x40), 0);
     wr16(O(obj, 0x44), 0);
     wr16(v_scratch, 8);
+    cpu_charge_insn(c + 16 + 16 + 8 + 4 + 4 + 16 + 20);
     MetaUpdateFrom(obj, 0xC6E0, 7, obj);
+    cpu_charge_insn(18);
     NeoScroll(obj);
+    cpu_charge_insn(18);
     NeoHeading(obj);
+    cpu_charge_insn(18);
     NeoTail(obj);
+    cpu_charge_insn(10);
     neo_tiles(obj);
 }
 
@@ -754,9 +790,14 @@ void NeoPlace(uint16_t obj)
  * object before it. */
 void NeoTail(uint16_t obj)
 {
+    /* charged by instruction (the fit was 3502) */
+    uint32_t c = 24 + 12 + 10;
     wr32(O(obj, 0x3C8), 0xEBBB8);
     uint16_t d0 = rd16(v_gameFrames);
-    if ((d0 & 0x80) && (d0 & 8)) wr32(O(obj, 0x3C8), 0xEBBCA);
+    if (!(d0 & 0x80)) c += 10;
+    else if (c += 8 + 10, !(d0 & 8)) c += 10;
+    else { c += 8 + 24; wr32(O(obj, 0x3C8), 0xEBBCA); }
+    c += 92 + 56 + 28 + 48 + 32 + 36 * 30 + 4 + 76 + 4 + 16;   /* the history's loop, the last dbf and rts */
     d0 = rd16(v_gameFrames) & 6;
     int16_t d4 = (int8_t)rom8(WING_BEAT + d0), d5 = (int8_t)rom8(WING_BEAT + d0 + 1);
     uint16_t a0 = 0xC9E0;
@@ -764,7 +805,8 @@ void NeoTail(uint16_t obj)
     if (rd16(O(obj, 0x54))) {
         x = 76;
         d4 = (int16_t)-d4;
-    }
+        c += 8 + 4 + 4;
+    } else c += 10;
     x = (int16_t)(x + d4);
     y = (int16_t)(y + d5);
     wr16(O(a0, 0x10), (uint16_t)(x + rd16(O(obj, 0x10))));
@@ -772,7 +814,7 @@ void NeoTail(uint16_t obj)
     a0 = TAIL_HEAD;
     x = 50;
     y = 10;
-    if (rd16(O(obj, 0x54))) x = -18;
+    if (rd16(O(obj, 0x54))) { x = -18; c += 8 + 4; } else c += 10;
     wr16(O(a0, 0x10), (uint16_t)(x + rd16(O(obj, 0x10))));
     wr16(O(a0, 0x14), (uint16_t)(y + rd16(O(obj, 0x14))));
     uint16_t a1 = HEADINGS;
@@ -790,10 +832,11 @@ void NeoTail(uint16_t obj)
     uint32_t d2 = 0;
     for (int i = 0; i < 8; i++) {
         d0 = rd16(a2);
+        c += 196;
         if (d0) {
-            if ((int16_t)d0 >= 0) d0 = (uint16_t)(d0 - d6);
-            else d0 = (uint16_t)(d0 + d6);
-        }
+            if ((int16_t)d0 >= 0) { d0 = (uint16_t)(d0 - d6); c += 8 + 8 + 10 + 4; }
+            else { d0 = (uint16_t)(d0 + d6); c += 8 + 8 + 8 + 4 + 10; }
+        } else c += 8 + 10;
         wr16(O(a1, 0x56), (uint16_t)(rd16(O(a1, 0x56)) + d0));
         d0 = rd16(O(a1, 0x56));
         uint16_t d1 = d0;
@@ -805,12 +848,13 @@ void NeoTail(uint16_t obj)
         d3 += rd32(O(a0, 0x14));
         wr32(O(a1, 0x10), d2);
         wr32(O(a1, 0x14), d3);
-        if (d6) d6 = (uint16_t)(d6 - 4);
+        if (d6) { d6 = (uint16_t)(d6 - 4); c += 8 + 4; } else c += 10;
         a0 = O(a0, 0x60);
         a1 = O(a1, 0x60);
         a2 = O(a2, 8);
     }
     reg_d2 = d2;
+    cpu_charge_insn(c);
 }
 
 /* $03CB40. Every 16 frames the colours of the list at $3E12 a step toward FADE_COLOURS'. */
@@ -939,12 +983,15 @@ void NeoBlankTiles(uint16_t obj)
  * half facing right, staged and queued */
 static void neo_tiles(uint16_t obj)
 {
+    /* (charged by instruction for NeoPlace, the DMA's 204 with it) */
+    uint32_t c = 12 + 4 + 8 + 4 + 16 + 12 + 28 * 22 + 4 + 204;
     uint16_t a0 = rd16(v_tileStage);
     uint32_t a1 = TILES_EVEN;
-    if (!bit8(v_gameFrames + 1, 1)) a1 = TILES_ODD;
-    if (rd16(O(obj, 0x54))) a1 += 0x38;
+    if (!bit8(v_gameFrames + 1, 1)) { a1 = TILES_ODD; c += 8 + 8 + 4; } else c += 10;
+    if (rd16(O(obj, 0x54))) { a1 += 0x38; c += 8 + 16; } else c += 10;
     for (int i = 0; i < 28; i++, a0 = O(a0, 2), a1 += 2) wr16(a0, rom16(a1));
     neo_tiles_dma();
+    cpu_charge_insn(c);
 }
 
 /* $03CDAE. The heading +$23E, 0, on frames with v_random's bits 0-3 clear nothing, else by

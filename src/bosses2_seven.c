@@ -738,15 +738,28 @@ void SevenForceEyes(uint16_t set)
  * state (the words at $557BA from $557E0). */
 void Force1(uint16_t obj)
 {
-    if (w(obj, 4) && w(obj, 8)) {
-        if (!bit8(v_flashFlags, 2) && !bit8(v_flashFlags, 1) && !rd16(v_bossHealth)) {
+    /* charged by instruction, paid before each call (the fit was 148 on entry, 114 on leaving) */
+    uint32_t c = 12;
+    if (!w(obj, 4)) c += 10;
+    else if (c += 12 + 12, !w(obj, 8)) c += 10;
+    else {
+        c += 8 + 16;
+        if (bit8(v_flashFlags, 2)) c += 10;
+        else if (c += 8 + 16, bit8(v_flashFlags, 1)) c += 10;
+        else if (c += 8 + 12, rd16(v_bossHealth)) c += 10;
+        else {
+            cpu_charge_insn(c + 8 + 4 + 12);
             SevenForceChange(2);
             return;
         }
+        cpu_charge_insn(c + 12 + 20);
         FlashColours(FLASH_LIST);
+        cpu_charge_insn(4 + 18);
         SevenForceEyes(0);
         setw(obj, 0xBC, (uint16_t)(w(obj, 0x10) + rd16(v_camX)));
+        c = 4 + 12 + 12 + 12;
     }
+    cpu_charge_insn(c + 12 + 14 + 16 + 8);   /* move.w, movea.w (d8,pc,Xn), adda.l, jmp (a0) */
     BossState(obj, FORM1_STATES, 0x0557E0);
 }
 

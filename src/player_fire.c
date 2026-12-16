@@ -194,28 +194,44 @@ void LancerBolt(uint16_t obj, uint16_t x, uint16_t y, uint16_t angle, uint16_t *
  * then $14 or $12), v_weaponTimer 4, four shots at the aim's angle -$14 and every 8 on. */
 void FireLancer(uint16_t obj, uint16_t x, uint16_t y, uint16_t aim, uint16_t slot)
 {
-    if (!rd16((uint16_t)(slot + 0x10))) { fire_empty(obj, x, y, aim); return; }
-    if ((int16_t)rd16(v_weaponTimer) >= 0) return;
+    /* charged by instruction, paid before each call (the fit was 246 on entry, 154 on leaving) */
+    if (!rd16((uint16_t)(slot + 0x10))) { fire_empty_timed(obj, x, y, aim, 12 + 10); return; }
+    if ((int16_t)rd16(v_weaponTimer) >= 0) { cpu_charge_insn(12 + 12 + 12 + 10 + 16); return; }
+    uint32_t c = 12 + 12 + 12 + 12 + 8 + 8 + 4 + 4 + 4;   /* (the last dbf's 4 more) */
     uint16_t a = SHOTS, list = 0xA100, n = 0;
     for (int k = 7; k >= 0; k--, a = (uint16_t)(a + 0x60)) {
-        if (rd16(a)) continue;
+        c += 8 + 8 + 10;
+        if (rd16(a)) { c += 10; continue; }
+        c += 8 + 8 + 4;
         wr16(list, a);
         list = (uint16_t)(list + 2);
         n++;
     }
-    if (!n) return;
+    c += 4;
+    if (!n) { cpu_charge_insn(c + 10 + 16); return; }
+    cpu_charge_insn(c + 12 + 8 + 20);
     QueueSoundUnless2(0xBF);
     list = 0xA100;
     uint16_t angle = rom8(AIM_ANGLES + aim);
-    if ((int16_t)(n - 4) < 0) return;
+    c = 8 + 8 + 4 + 8 + 4 + 14 + 8;
+    if ((int16_t)(n - 4) < 0) { cpu_charge_insn(c + 12 + 16); return; }
+    c += 10 + 16 + 16 + 16 + 12;
     tint(0xE0, 0xE0, 4);
+    c += rd16(v_shotMode) ? 10 : 8 + 16;
+    c += 16 + 8 + 12 + (rd8(v_difficulty) ? 10 : 8 + 8) + 16;
+    uint16_t g = (uint16_t)(rd16((uint16_t)(slot + 0x10)) - (rd16(v_shotMode) ? 0 : 8));
+    c += (int16_t)(g - (rd8(v_difficulty) ? 0x14 : 0x12)) >= 0 ? 10 : 8 + 16;
     spend(slot, 8, 0x14, 0x12);
     wr16(v_weaponTimer, 4);
+    c += 8 + 4;
     angle = (uint16_t)(angle - 0x14);
     for (int k = 3; k >= 0; k--) {
         angle = (uint16_t)((angle + 8) & 0x7C);
+        cpu_charge_insn(c + 8 + 8 + 18);
         LancerBolt(obj, x, y, angle, &list);
+        c = k ? 10 : 14;
     }
+    cpu_charge_insn(c + 16);
 }
 
 /* $01830E. The Lancer's shot hit, type $22C (ShotShrink). */

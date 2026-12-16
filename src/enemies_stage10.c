@@ -636,16 +636,27 @@ void SkaterInit(uint16_t obj, uint16_t kind)
  * (the table at $2E812), its facing, still up and down, its art again. */
 void Skater(uint16_t obj)
 {
+    /* charged by instruction, paid before each call (the fit was 90 on entry, 134 on leaving,
+     * the hit's code, loc_2E948, not timed) */
+    uint32_t c = 12;
     if (rd16(O(obj, 4))) {
-        if ((int16_t)rd16(O(obj, 0x24)) < 0 || (int16_t)rd16(v_spawnDelay) >= 0) { jumper_hit(obj, 0x2D8); return; }
+        c += 8 + 12;
+        if ((int16_t)rd16(O(obj, 0x24)) < 0) { cpu_charge_insn(c + 10); jumper_hit(obj, 0x2D8); return; }
+        c += 12 + 12;
+        if ((int16_t)rd16(v_spawnDelay) >= 0) { cpu_charge_insn(c + 10); jumper_hit(obj, 0x2D8); return; }
+        cpu_charge_insn(c + 12 + 20);
         Random();
         wr16(O(obj, 6), 0);
-    }
+        c = 16;
+    } else c += 10;
+    cpu_charge_insn(c + 18);
     SkaterState(obj);
+    cpu_charge_insn(18);
     BirdFace(obj);
-    if (rd32(O(obj, 0x1C))) return;
+    if (rd32(O(obj, 0x1C))) { cpu_charge_insn(16 + 10 + 16); return; }
     wr32(O(obj, 8), 0x1A0F42);
     wr16(O(obj, 0xC), 0);
+    cpu_charge_insn(16 + 8 + 24 + 16 + 16);
 }
 
 /* $02E806. By +4 (the table at $2E812). */

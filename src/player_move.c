@@ -50,8 +50,11 @@ void PlayerFloorFalling(uint16_t obj)
 /* $016D14. The platforms, then the ceiling. */
 void PlayerCeiling(uint16_t obj)
 {
-    if (no_terrain()) return;
+    /* charged by instruction, as PlayerFloor */
+    if (no_terrain()) { cpu_charge_insn(16 + 10 + 16); return; }
+    cpu_charge_insn(16 + 12 + 20);
     PlatformsCheck(obj);
+    cpu_charge_insn(12);
     TerrainUp(obj);
 }
 
@@ -69,10 +72,12 @@ void PlayerCeilingRising(uint16_t obj)
 /* $016D40. The platforms, then the floor, or the ceiling upside down (bit 4 of +$E). */
 void PlayerFloorOrCeiling(uint16_t obj)
 {
-    if (no_terrain()) return;
+    /* charged by instruction, as PlayerFloor (btst #,d16 16, beq.w, jmp abs.l 12) */
+    if (no_terrain()) { cpu_charge_insn(16 + 10 + 16); return; }
+    cpu_charge_insn(16 + 12 + 20);
     PlatformsCheck(obj);
-    if (!bit8((uint16_t)(obj + 0xE), 4)) TerrainDown(obj);
-    else TerrainUp(obj);
+    if (!bit8((uint16_t)(obj + 0xE), 4)) { cpu_charge_insn(16 + 10); TerrainDown(obj); }
+    else { cpu_charge_insn(16 + 12 + 12); TerrainUp(obj); }
 }
 
 /* $016D60. The walls, and 24 above (below upside down). */

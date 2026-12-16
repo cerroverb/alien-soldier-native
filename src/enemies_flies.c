@@ -403,12 +403,25 @@ static void diver_hit(uint16_t obj)
 /* $02D77E. Type $2F4, its end, or its state (the table at $2D7BE) and its art. */
 void FlyDiver(uint16_t obj)
 {
+    /* charged by instruction, paid before each call (the fit was 122 on entry, 84 on leaving,
+     * the hit's code, loc_2D8CC, not timed) */
+    uint32_t c = 12;
     if (rd16(O(obj, 4))) {
-        if (fly_done(obj)) { diver_hit(obj); return; }
+        c += 8 + 12;
+        if ((int16_t)rd16(O(obj, 0x24)) < 0) { cpu_charge_insn(c + 10); fly_done(obj); diver_hit(obj); return; }
+        c += 12 + 20;
+        if (bit8(O(obj, 0x22), 7)) { cpu_charge_insn(c + 10); fly_done(obj); diver_hit(obj); return; }
+        c += 12 + 12;
+        if ((int16_t)rd16(v_spawnDelay) >= 0) { cpu_charge_insn(c + 10); fly_done(obj); diver_hit(obj); return; }
+        fly_done(obj);
+        cpu_charge_insn(c + 12 + 20);
         Random();
         wr16(O(obj, 6), 0);
-    }
+        c = 16;
+    } else c += 10;
+    cpu_charge_insn(c + 18);
     FlyDiverState(obj);
+    cpu_charge_insn(10 + fly_art_cycles(obj));
     fly_art(obj);
 }
 

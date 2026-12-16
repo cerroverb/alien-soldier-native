@@ -44,31 +44,40 @@ void DrawListEnd(void)
  * stage's ($FF830A), within $FFA93C. */
 void MovePlayer(uint16_t obj, uint8_t flags)
 {
+    /* charged by instruction (the fit was 284) */
+    uint32_t c = 6 + 6 + 16;                              /* the two btst Dn,Dn, the rts */
     if (flags & (1 << 3)) {
         uint32_t speed = rd32((uint16_t)(obj + 0x18));
         uint32_t stage = rd32(0x8240);
-        if (bit8(0x8244, 1)) stage = (uint32_t)((int32_t)stage >> 2);
+        c += 8 + 16 + 16 + 16 + 8 + 16 + 4 + 24;
+        if (bit8(0x8244, 1)) { stage = (uint32_t)((int32_t)stage >> 2); c += 8 + 12; } else c += 10;
         speed += stage;
         uint32_t limit = rd32(0xA938);
         if ((int32_t)speed >= 0) {
-            if ((int32_t)(speed - limit) >= 0) speed = limit;
+            c += 8 + 6;
+            if ((int32_t)(speed - limit) >= 0) { speed = limit; c += 8 + 4 + 10; } else c += 10;
         } else {
             limit = (uint32_t)-limit;
-            if ((int32_t)(speed - limit) < 0) speed = limit;
+            c += 10 + 6 + 6;
+            if ((int32_t)(speed - limit) < 0) { speed = limit; c += 8 + 4; } else c += 10;
         }
         wr32((uint16_t)(obj + 0x10), rd32((uint16_t)(obj + 0x10)) + speed);
-    }
+    } else c += 10;
     if (flags & (1 << 2)) {
         uint32_t speed = rd32((uint16_t)(obj + 0x1C)) + rd32(0x830A);
         uint32_t limit = rd32(0xA93C);
+        c += 8 + 16 + 18 + 16 + 4 + 24;
         if ((int32_t)speed >= 0) {
-            if ((int32_t)(speed - limit) >= 0) speed = limit;
+            c += 8 + 6;
+            if ((int32_t)(speed - limit) >= 0) { speed = limit; c += 8 + 4 + 10; } else c += 10;
         } else {
             limit = (uint32_t)-limit;
-            if ((int32_t)(speed - limit) < 0) speed = limit;
+            c += 10 + 6 + 6;
+            if ((int32_t)(speed - limit) < 0) { speed = limit; c += 8 + 4; } else c += 10;
         }
         wr32((uint16_t)(obj + 0x14), rd32((uint16_t)(obj + 0x14)) + speed);
-    }
+    } else c += 10;
+    cpu_charge_insn(c);
 }
 
 /* $01CAE4. An object that moves with the camera (bit 0 of `flags`), x less dx, y plus dy. */

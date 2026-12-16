@@ -277,7 +277,7 @@ uint16_t TerrainAtFrom(uint16_t obj, uint16_t *x, uint16_t *y, uint16_t *word)
 }
 
 /* the routines' time, paid before each probe as the cartridge runs (`on`), or not at all where
- * a caller's fitted cost holds it (TerrainUp, TerrainSidesFar, never timed on their own) */
+ * a caller's fitted cost holds it (TerrainSidesFar, never timed on its own) */
 typedef struct { int on; uint32_t c; } Pay;
 
 static void pay(Pay *p)
@@ -391,7 +391,8 @@ void TerrainDownFalling(uint16_t obj)
 /* (loc_147D6) Up, the head's two sides (24 above), then over the middle, left or right. */
 void TerrainUp(uint16_t obj)
 {
-    Pay p = { 0, 0 };
+    /* charged by instruction, as TerrainDown (its time had been in PlayerCeiling's fit) */
+    Pay p = { 1, 0 };
     terrain_up(&p, obj, 0);
 }
 
@@ -609,9 +610,18 @@ void PlatformStand(uint16_t obj, uint16_t p)
  * y, carried. Upside down (bit 4 of +$E), the last test of the box is skipped. */
 void PlatformUnder(uint16_t obj, uint16_t p)
 {
+    /* charged by instruction (the 68000's times, the fit was 398), 32 and the beq.s or bpl.w,
+     * the tests as PlatformLand's (the btst #4 and its bne.s before the last), 16 off, 168 on */
+    uint32_t c = 16 + 16;
     wr16((uint16_t)(p + 6), 0);
-    if ((int32_t)rd32((uint16_t)(obj + 0x1C)) > 0) return;
-    if (!on_platform(obj, p, bit8((uint16_t)(obj + 0xE), 4))) return;
+    int32_t vy = (int32_t)rd32((uint16_t)(obj + 0x1C));
+    if (vy > 0) { cpu_charge_insn(c + 8 + 10 + 16); return; }
+    c += vy ? 8 + 12 : 10;
+    int skip = bit8((uint16_t)(obj + 0xE), 4);
+    uint32_t t = on_platform_cycles(obj, p);
+    if (t > 158) t = skip ? 156 + 16 + 10 : 156 + 16 + 8 + 40 + (t == 206 ? 10 : 8);
+    if (!on_platform(obj, p, skip)) { cpu_charge_insn(c + t + 16); return; }
+    cpu_charge_insn(c + t + 168);
     wr32((uint16_t)(obj + 0x1C), 0);
     set8((uint16_t)(obj + 6), 1);
     set8((uint16_t)(p + 6), 1);
