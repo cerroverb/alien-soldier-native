@@ -123,7 +123,8 @@ static void part_place(uint16_t part, uint16_t parent, uint16_t angle, uint16_t 
 /* The n+1 parts from `first` placed around their parents (+$4A), the angle the part's +$56
  * plus the root's, its rotated art (8 frames, from -$10), the radius its +$54 plus the root's
  * +$50 (d5), the mirror `flip` (d3). d2, the last radius. */
-static void meta_place_from(uint16_t root, uint16_t first, uint16_t n, uint16_t flip)
+static void meta_place_gen(uint16_t root, uint16_t first, uint16_t n, uint16_t flip,
+                           uint16_t off, int shift, uint16_t mask)
 {
     /* charged by instruction (the 68000's times, muls as the oracle counts it), 72 and each part
      * by its art, angle, mirror and radius (the fit was 423 a part) */
@@ -135,8 +136,9 @@ static void meta_place_from(uint16_t root, uint16_t first, uint16_t n, uint16_t 
         uint16_t a = (uint16_t)(rd16(O(part, 0x56)) + base);
         if (!rd32(O(part, 0x4C))) c += 10;
         else {
-            uint16_t at = (uint16_t)(a + rd16(O(part, 0x50)) - 0x10) & 0x1FE;
-            c += 8 + 60 + ((int16_t)(at - 0x100) >= 0 ? 10 : 16) + 8 + ((int16_t)(flip - 0x100) < 0 ? 10 : 16) + 86;
+            uint16_t at = (uint16_t)(a + rd16(O(part, 0x50)) - off) & 0x1FE;
+            c += 8 + 60 + ((int16_t)(at - 0x100) >= 0 ? 10 : 16) + 8 + ((int16_t)(flip - 0x100) < 0 ? 10 : 16)
+                + 80 + 2u * (uint32_t)shift;
         }
         uint16_t r = (uint16_t)(rd16(O(part, 0x54)) + grow);
         c += 16 + ((int16_t)r >= 0 ? 10 : 12) + 54;
@@ -144,12 +146,17 @@ static void meta_place_from(uint16_t root, uint16_t first, uint16_t n, uint16_t 
         c += 2 * muls_cycles((uint16_t)(r << 2)) + 88 + 10;
         cpu_charge_insn(c);
         uint16_t angle = (uint16_t)(rd16(O(part, 0x56)) + base);
-        part_rotation(part, angle, flip, 0x10, 3, 0x1C);
+        part_rotation(part, angle, flip, off, shift, mask);
         radius = part_radius(part, grow);
         part_place(part, rd16(O(part, 0x4A)), angle, flip, radius);
         part = O(part, 0x60);
     }
     reg_d2 = (reg_d2 & 0xFFFF0000u) | radius;
+}
+
+static void meta_place_from(uint16_t root, uint16_t first, uint16_t n, uint16_t flip)
+{
+    meta_place_gen(root, first, n, flip, 0x10, 3, 0x1C);
 }
 
 /* $03450E. The n+1 parts from `first` placed, the mirror the root's +$54. */
@@ -168,17 +175,10 @@ void MetaPlace(uint16_t root, uint16_t n)
 /* $034698. MetaPlace with 4 rotated arts (from -$20). */
 void MetaPlace4(uint16_t root, uint16_t n)
 {
+    /* charged by instruction as MetaPlaceFrom, after MetaPlace's 28 (the fit was 5,454) */
     wr16(v_scratch, n);
-    uint16_t flip = rd16(O(root, 0x54)), base = rd16(O(root, 0x56)), grow = rd16(O(root, 0x50)), radius = 0;
-    uint16_t part = O(root, 0x60);
-    for (uint16_t i = 0; i <= n; i++) {
-        uint16_t angle = (uint16_t)(rd16(O(part, 0x56)) + base);
-        part_rotation(part, angle, flip, 0x20, 4, 0xC);
-        radius = part_radius(part, grow);
-        part_place(part, rd16(O(part, 0x4A)), angle, flip, radius);
-        part = O(part, 0x60);
-    }
-    reg_d2 = (reg_d2 & 0xFFFF0000u) | radius;
+    cpu_charge_insn(28);
+    meta_place_gen(root, O(root, 0x60), n, rd16(O(root, 0x54)), 0x20, 4, 0xC);
 }
 
 /* $034748. MetaPlace from the parent's +$38 and +$3C (its +$40 and +$44 when bit 1 of the
@@ -259,7 +259,9 @@ void MetaUpdateFrom(uint16_t root, uint16_t first, uint16_t n, uint16_t screen)
 /* $0343DE. MetaUpdate with 4 rotated arts. */
 void MetaUpdate4(uint16_t root, uint16_t n)
 {
+    cpu_charge_insn(18);   /* as MetaUpdate */
     MetaPlace4(root, n);
+    cpu_charge_insn(10 + 12 + 4);
     meta_screen_all(root);
 }
 
@@ -323,6 +325,21 @@ void AnglesTween(uint32_t targets, uint32_t offsets, uint16_t angles, uint16_t s
         wr16(O(angles, 2), divs_w((int32_t)(int16_t)(to - from) << 8, (int16_t)steps));
         angles = O(angles, 4);
     }
+}
+
+/* AnglesTween's time by instruction (the 68000's times, 8, 110 and the divs.w an angle, the
+ * dbf's last 4 and rts), for callers charged by instruction, taken before the call */
+uint32_t AnglesTweenTime(uint32_t targets, uint32_t offsets, uint16_t angles, uint16_t steps, uint16_t n)
+{
+    uint32_t c = 8 + 4 + 16;
+    for (uint16_t i = 0; i <= n; i++) {
+        uint8_t off = rom8(offsets + i);
+        uint16_t to = (uint16_t)(uint8_t)(rom8(targets + i) - off);
+        uint16_t from = (uint16_t)(uint8_t)(((int16_t)rd16(angles) >> 8) - off);
+        c += 110 + divs_cycles((int32_t)(int16_t)(to - from) << 8, (int16_t)steps, 0);
+        angles = O(angles, 4);
+    }
+    return c;
 }
 
 /* $0348CC. n+1 angles at `angles` set from the bytes of `values` (whole, a step of 0). */

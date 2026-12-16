@@ -146,18 +146,29 @@ static void bomber_jump(uint16_t obj)
  * Falling and not landed, the terrain above is looked at too. */
 void BomberAir(uint16_t obj)
 {
+    /* charged by instruction, paid before each call (the fit was 20 on entry, 90 on leaving,
+     * cmpi.l #,d16 24, move.l #,d16 24, addi.l #,d16 32), the last TerrainUpRising and the
+     * landing are run into (jmp abs.l 12, bne.w 10) */
+    cpu_charge_insn(20);
     TerrainSidesTall(obj);
+    uint32_t c = 24;
     if ((int32_t)(rd32(O(obj, 0x1C)) - 0x7C000) >= 0) {
         wr32(O(obj, 0x1C), 0x7C000);
+        c += 8 + 24 + 10;
     } else {
         wr32(O(obj, 0x1C), rd32(O(obj, 0x1C)) + 0x6000);
+        c += 10 + 32;
         if ((int32_t)rd32(O(obj, 0x1C)) < 0) {
+            cpu_charge_insn(c + 10 + 12);
             TerrainUpRising(obj);
             return;
         }
+        c += 8;
     }
+    cpu_charge_insn(c + 20);
     TerrainDownFalling(obj);
-    if (bit8(O(obj, 6), 0)) { bomber_stand(obj); return; }
+    if (bit8(O(obj, 6), 0)) { cpu_charge_insn(16 + 10 + 16 + 16 + 16 + 24); bomber_stand(obj); return; }   /* (loc_2CC3E's moves, run into BomberStand) */
+    cpu_charge_insn(16 + 12 + 12);
     TerrainUpRising(obj);
 }
 

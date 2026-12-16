@@ -20,6 +20,7 @@ static void StriderFlyEnd(uint16_t obj);
  * them from the legs' slots). */
 void StriderParts(uint16_t obj)
 {
+    cpu_charge_insn(646);   /* by instruction to the jmp (the fit was 674 and 26 after) */
     wr16(obj + 0x56, rd16(obj + 0x56) & 0x1FF);
     wr16(obj + 0x1DC, rd16(obj + 0x1DC) & 0x1FF);
     wr16(obj + 0x1DE, rd16(obj + 0x1DE) & 0x1FF);
@@ -584,36 +585,60 @@ void StriderStand(uint16_t obj)
 void StriderFly(uint16_t obj)
 {
     uint16_t dx, dy;
-    uint32_t one;
+    uint32_t one, c;
+    cpu_charge_insn(20);
     PlayerDistance(obj, &dx, &dy, &one);
     wr16(obj + 0x54, 0x100);
-    if ((int16_t)dx < 0) wr16(obj + 0x54, 0);
+    c = 16 + 4 + 10;
+    if ((int16_t)dx < 0) { wr16(obj + 0x54, 0); c = 16 + 4 + 8 + 16; }
+    c += 12;
     if (!rd16(obj + 0x11E)) {
+        c += 8 + 16 + 16;
         wr16(obj + 0x56, rd16(obj + 0x56) + 1);
-        if (rd16(obj + 0x56) == 0x190) wr16(obj + 0x11E, rd16(obj + 0x11E) ^ 1);
+        if (rd16(obj + 0x56) == 0x190) { wr16(obj + 0x11E, rd16(obj + 0x11E) ^ 1); c += 10 + 20; }
+        else c += 8 + 10;
     } else {
+        c += 10 + 16 + 16;
         wr16(obj + 0x56, rd16(obj + 0x56) - 1);
-        if (rd16(obj + 0x56) == 0x178) wr16(obj + 0x11E, rd16(obj + 0x11E) ^ 1);
+        if (rd16(obj + 0x56) == 0x178) { wr16(obj + 0x11E, rd16(obj + 0x11E) ^ 1); c += 8 + 20; }
+        else c += 10;
     }
+    c += 12;
     if (rd16(obj + 0x11C)) {
+        c += 8 + 32;
         wr32(obj + 0x4FC, rd32(obj + 0x4FC) + 0xC00);
-        if ((int32_t)rd32(obj + 0x4FC) >= 0 && (int32_t)(rd32(obj + 0x4FC) - 0x10000) >= 0)
-            wr32(obj + 0x4FC, 0x10000);
+        if ((int32_t)rd32(obj + 0x4FC) < 0) c += 10;
+        else if ((int32_t)(rd32(obj + 0x4FC) - 0x10000) < 0) c += 8 + 24 + 10;
+        else { wr32(obj + 0x4FC, 0x10000); c += 8 + 24 + 8 + 24; }
+        c += 16;
         if ((int16_t)(rd16(obj + 0x4F4) - 0x160) >= 0) {
+            c += 8 + 12;
             if ((int16_t)rd16(obj + 0x17C) < 0) {
+                cpu_charge_insn(c + 10);
                 StriderFlyEnd(obj);
                 return;
             }
             wr16(obj + 0x11C, rd16(obj + 0x11C) ^ 1);
-        }
+            c += 12 + 10 + 20;
+        } else c += 10;
     } else {
+        c += 10 + 32;
         wr32(obj + 0x4FC, rd32(obj + 0x4FC) - 0x1000);
-        if ((int32_t)rd32(obj + 0x4FC) < 0 && (int32_t)(rd32(obj + 0x4FC) - 0xFFFF0000u) < 0)
-            wr32(obj + 0x4FC, 0xFFFF0000);
-        if ((int16_t)(rd16(obj + 0x4F4) - 0x170) < 0) wr16(obj + 0x11C, rd16(obj + 0x11C) ^ 1);
+        if ((int32_t)rd32(obj + 0x4FC) >= 0) c += 10;
+        else if ((int32_t)(rd32(obj + 0x4FC) - 0xFFFF0000u) >= 0) c += 8 + 24 + 10;
+        else { wr32(obj + 0x4FC, 0xFFFF0000); c += 8 + 24 + 8 + 24; }
+        c += 16;
+        if ((int16_t)(rd16(obj + 0x4F4) - 0x170) < 0) { wr16(obj + 0x11C, rd16(obj + 0x11C) ^ 1); c += 8 + 20; }
+        else c += 10;
     }
     wr16(obj + 0x17C, rd16(obj + 0x17C) - 1);
-    if ((int16_t)(rd16(obj + 0x17C) - 0x9F) < 0) StriderShot(obj);
+    c += 16 + 16;
+    if ((int16_t)(rd16(obj + 0x17C) - 0x9F) < 0) {
+        cpu_charge_insn(c + 12 + 18);
+        StriderShot(obj);
+        c = 10;
+    } else c += 10;
+    cpu_charge_insn(c);
     StriderParts(obj);
 }
 
@@ -624,9 +649,12 @@ static void StriderFlyEnd(uint16_t obj)
     wr16(obj + 4, rd16(obj + 4) + 2);
     wr16(obj + 0x11C, 0);
     wr32(obj + 0x4FC, 0xFFFB0000);
+    cpu_charge_insn(16 + 16 + 24 + 4 + 20);
     QueueSoundUnless2(0x4C);
+    cpu_charge_insn(18);
     StriderDust(obj);
     wr16(obj + 0x17C, 0xB);
+    cpu_charge_insn(16);
     StriderFlyDown(obj);
 }
 

@@ -573,6 +573,8 @@ void Force2Script(uint32_t script, uint16_t obj)
 /* $0570D8. The tween of the 8 values to the frame at a0 in `steps` frames. */
 void Force2Tween(uint32_t frame, uint16_t steps, uint16_t obj)
 {
+    /* by instruction, movea.l, moveq, movea.w, move.w, jmp and AnglesTween */
+    cpu_charge_insn(52 + AnglesTweenTime(frame, rd32(O(obj, 0x2FC)), ANIM, steps, 7));
     setw(obj, 0xC, steps);
     AnglesTween(frame, rd32(O(obj, 0x2FC)), ANIM, steps, 7);
 }
@@ -1148,6 +1150,8 @@ void Force3Script(uint32_t script, uint16_t obj)
 /* $057C7A. The tween of the 10 values to the frame at a0 in `steps` frames. */
 void Force3Tween(uint32_t frame, uint16_t steps, uint16_t obj)
 {
+    /* by instruction, movea.l, moveq, movea.w, move.w, jmp and AnglesTween */
+    cpu_charge_insn(52 + AnglesTweenTime(frame, rd32(O(obj, 0x2FC)), ANIM, steps, 9));
     setw(obj, 0xC, steps);
     AnglesTween(frame, rd32(O(obj, 0x2FC)), ANIM, steps, 9);
 }
@@ -1740,6 +1744,9 @@ void Force4Script(uint32_t script, uint16_t obj)
 void Force4Tween(uint32_t frame, uint16_t steps, uint16_t obj)
 {
     uint16_t n = (uint16_t)(rd8(O(obj, 0x3BD)) ? 20 : 19);
+    /* by instruction, movea.l, moveq, tst.b, beq.s (or addq.w), movea.w, move.w, jmp and
+     * AnglesTween (the fit was 5,282) */
+    cpu_charge_insn((n == 20 ? 76 : 74) + AnglesTweenTime(frame, rd32(O(obj, 0x2FC)), ANIM, steps, n));
     setw(obj, 0xC, steps);
     AnglesTween(frame, rd32(O(obj, 0x2FC)), ANIM, steps, n);
 }

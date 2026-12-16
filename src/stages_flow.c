@@ -238,6 +238,9 @@ void FlowA20(uint16_t obj)
 /* $00CB56. The line scroll table, 128 lines at plane B's x, 72 at the camera's. */
 void LineScrollSplit(void)
 {
+    /* charged by instruction, 8 + 12 + 4 + 4, 18 a line (the last dbf 14), 12 + 4 + 4, the rts,
+     * the fit of 3730 had the refresh in it */
+    cpu_charge_insn(8 + 12 + 4 + 4 + 128 * 18 + 4 + 12 + 4 + 4 + 72 * 18 + 4 + 16);
     uint16_t at = v_hscrollLines;
     uint16_t v = (uint16_t)-rd16(v_camBX);
     for (int k = 0; k < 128; k++, at = (uint16_t)(at + 2)) wr16(at, v);
@@ -275,29 +278,42 @@ void FlowA26(uint16_t obj)
 /* $00CB8C. The camera after the player, the line table, plane B at x $C0. */
 void FollowSplit(uint16_t obj)
 {
-    follow(obj);
+    /* charged by instruction, paid before each call (the fit was 18 on entry, 70 on leaving) */
+    cpu_charge_insn(18);
+    CameraFollowX(obj);
+    cpu_charge_insn(18);
+    ParallaxQuarter();
+    cpu_charge_insn(18);
     LineScrollSplit();
     wr16(v_camBX, 0xC0);
+    cpu_charge_insn(16 + 16);
 }
 
 /* $00CB78. Then, the timer out, the next step and $FFA02A 2. */
 void FlowA2A(uint16_t obj)
 {
+    /* charged by instruction, paid before each call */
+    cpu_charge_insn(18);
     FollowSplit(obj);
-    if (rd16(v_stageTimer)) return;
+    if (rd16(v_stageTimer)) { cpu_charge_insn(12 + 10 + 16); return; }
     next_step();
     wr16(0xA02A, 2);
+    cpu_charge_insn(12 + 8 + 16 + 16 + 16);
 }
 
 /* $00CB32. Once the transition is over, $2E frames and FlowA2A. */
 void FlowA28(uint16_t obj)
 {
+    /* charged by instruction (the fit was 40 on entry, 68 on leaving), FlowA2A run into by
+     * bra.s, else FollowSplit's instructions copied at $CB44 (as FollowSplit charges them) */
     if (!rd16(TRANSITION)) {
         next_step();
         wr16(v_stageTimer, 0x2E);
+        cpu_charge_insn(12 + 8 + 16 + 16 + 10);
         FlowA2A(obj);
         return;
     }
+    cpu_charge_insn(12 + 10);
     FollowSplit(obj);
 }
 

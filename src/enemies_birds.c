@@ -152,23 +152,33 @@ void BirdHopIn(uint16_t obj)
  * $A), falling, $4000 a frame, past $58000 to state $10. */
 void BirdHop(uint16_t obj)
 {
+    /* charged by instruction, paid before each call (the fit was 20 on entry, 150 on leaving,
+     * addi.l #,d16 32, cmpi.l #,d16 24, clr.l d16 24) */
+    cpu_charge_insn(20);
     TerrainSides(obj);
     wr8(O(obj, 0x58), rd8(O(obj, 7)));
+    uint32_t c = 20 + 16;
     if (!bit8(O(obj, 0x1C), 7)) {
+        cpu_charge_insn(c + 8 + 20);
         TerrainDown(obj);
+        c = 16;
         if (bit8(O(obj, 6), 0)) {
             wr32(O(obj, 0x18), 0);
             wr16(O(obj, 0x5C), 0xC);
             wr16(O(obj, 0x48), 4);
             wr16(O(obj, 4), (uint16_t)(rd16(O(obj, 4)) + 2));
+            cpu_charge_insn(c + 10 + 24 + 16 + 16 + 16 + 16);
             return;
         }
-    }
+        c += 8;
+    } else c += 10;
+    cpu_charge_insn(c + 20);
     TerrainUpRising(obj);
     wr32(O(obj, 0x1C), rd32(O(obj, 0x1C)) + 0x4000);
-    if ((int32_t)rd32(O(obj, 0x1C)) <= 0x58000) return;
+    if ((int32_t)rd32(O(obj, 0x1C)) <= 0x58000) { cpu_charge_insn(32 + 24 + 8 + 16); return; }
     wr16(O(obj, 0x5C), 8);
     wr16(O(obj, 4), (uint16_t)(rd16(O(obj, 4)) + 8));
+    cpu_charge_insn(32 + 24 + 10 + 16 + 16 + 16);
 }
 
 /* $02DC62. State $A, landed, the next hop (state $C), or after the last a rest of $41 frames

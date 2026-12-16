@@ -41,13 +41,13 @@ static void job_waits(uint32_t job, uint32_t src, uint32_t vram, uint32_t n, uin
 /* $00263E. Each command, a word (its kind, negative ends the list) and its arguments. */
 void RunCommands(uint32_t list)
 {
-    /* (its loop branches back to its entry, the oracle's records count each command as a call,
-     * so its cost, 74, is a pass's, the hook charges the first, the rest here) */
-    for (int pass = 0;; pass++) {
-        if (pass) cpu_charge(74);
+    /* charged by instruction (the 68000's times, movea.l (d8,pc,d0) 18, jsr (a1) 16, the bra.s
+     * back to the entry 10), paid before each command, the fit was 64 a pass and 10 */
+    for (uint32_t c = 8;; c = 10 + 8) {
         uint16_t kind = bus_rd16(list);
         list += 2;
-        if (kind & 0x8000) return;
+        if (kind & 0x8000) { cpu_charge_insn(c + 10 + 16); return; }
+        cpu_charge_insn(c + 12 + 10 + 18 + 16);
         uint32_t cmd = rom32(CMD_TABLE + (uint32_t)(int16_t)(kind << 2));
         switch (cmd) {
         case SYM_CmdCopyToRam: list = CmdCopyToRam(list); break;
