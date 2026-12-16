@@ -158,22 +158,40 @@ void MoveObjects(void)
  * 0 on the others, and goes down one every 8 frames. */
 void PlaneShake(void)
 {
-    if ((int8_t)rd8(v_paletteOff) < 0) return;
+    if ((int8_t)rd8(v_paletteOff) < 0) { cpu_charge_insn(12 + 10 + 16); return; }
+    uint32_t c = 12 + 8 + 24 + 24 + 12 + 12;
     wr16(v_cameraY, rd16(0xA012));
     wr16(0x8088, rd16(0xA016));
     uint16_t frames = rd16(v_gameFrames);
-    if (!rd16(0xA010) || (frames & 2)) {
+    if (!rd16(0xA010)) {
         wr16(0xA012, 0);
+        c += 8 + 16 + 10;
+    } else if (frames & 2) {
+        wr16(0xA012, 0);
+        c += 10 + 10 + 10 + 16 + 10;
     } else {
-        if (!(frames & 7)) wr16(0xA010, (uint16_t)(rd16(0xA010) - 1));
+        c += 10 + 10 + 8 + 4 + 8;
+        if (!(frames & 7)) { wr16(0xA010, (uint16_t)(rd16(0xA010) - 1)); c += 8 + 16; }
+        else c += 10;
         wr16(0xA012, rd16(0xA010));
+        c += 24;
     }
-    if (!rd16(0xA014) || (frames & 2)) {
+    c += 12;
+    if (!rd16(0xA014)) {
         wr16(0xA016, 0);
+        cpu_charge_insn(c + 8 + 16 + 16);
         return;
     }
-    if (!(frames & 7)) wr16(0xA014, (uint16_t)(rd16(0xA014) - 1));
+    if (frames & 2) {
+        wr16(0xA016, 0);
+        cpu_charge_insn(c + 10 + 10 + 10 + 16 + 16);
+        return;
+    }
+    c += 10 + 10 + 8 + 4 + 8;
+    if (!(frames & 7)) { wr16(0xA014, (uint16_t)(rd16(0xA014) - 1)); c += 8 + 16; }
+    else c += 10;
     wr16(0xA016, rd16(0xA014));
+    cpu_charge_insn(c + 24 + 16);
 }
 
 /* $01CE26. The stages' times cleared, $C0 words from SPLIT_TIMES set to $FFFF. */

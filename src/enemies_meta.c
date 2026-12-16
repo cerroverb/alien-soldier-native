@@ -238,7 +238,11 @@ static void meta_screen_all(uint16_t root)
 /* $0343CE. The root's n+1 parts placed (MetaPlace), then the root and them on screen. */
 void MetaUpdate(uint16_t root, uint16_t n)
 {
+    /* charged by instruction (the 68000's times), paid before each call, bsr.w, then bra.w and
+     * loc_34838's move.w and addq.w */
+    cpu_charge_insn(18);
     MetaPlace(root, n);
+    cpu_charge_insn(10 + 12 + 4);
     meta_screen_all(root);
 }
 
@@ -246,7 +250,9 @@ void MetaUpdate(uint16_t root, uint16_t n)
  * (a3) on screen with n from v_scratch (the caller's). */
 void MetaUpdateFrom(uint16_t root, uint16_t first, uint16_t n, uint16_t screen)
 {
+    cpu_charge_insn(18);   /* as MetaUpdate */
     MetaPlaceFrom(root, first, n);
+    cpu_charge_insn(10 + 12 + 4);
     MetaScreen(root, screen, (uint16_t)(rd16(v_scratch) + 1));
 }
 

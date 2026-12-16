@@ -103,12 +103,18 @@ static void line_dma(uint16_t at, uint16_t vram, uint16_t src21, uint32_t length
  * zeros blank ($C7BE). Where it stopped. */
 uint16_t HudDigits(uint16_t to, uint16_t from, uint16_t base, uint16_t n)
 {
+    /* charged by instruction, moveq and rts 20, a digit 26 shown, 38 a zero after one, 46 a
+     * leading zero, the byte's reads 30 and 16, the dbf 10, 14 at the end */
     uint16_t seen = 0;
+    uint32_t c = 4 + 16 + 4;
     do {
         uint16_t d = (rd8(from) >> 4) & 0xF;
+        c += 8 + 14 + 8;
         if (d == 0 && seen == 0) {
             d = 0xC7BE;
+            c += 46;
         } else {
+            c += d ? 26 : 38;
             seen++;
             d = (uint16_t)(d + base);
         }
@@ -116,15 +122,20 @@ uint16_t HudDigits(uint16_t to, uint16_t from, uint16_t base, uint16_t n)
         to = (uint16_t)(to + 2);
         d = rd8(from) & 0xF;
         from++;
+        c += 8 + 8;
         if (d == 0 && seen == 0) {
             d = 0xC7BE;
+            c += 46;
         } else {
+            c += d ? 26 : 38;
             seen++;
             d = (uint16_t)(d + base);
         }
         wr16(to, d);
         to = (uint16_t)(to + 2);
+        c += 10;
     } while (n-- != 0);
+    cpu_charge_insn(c);
     return to;
 }
 
