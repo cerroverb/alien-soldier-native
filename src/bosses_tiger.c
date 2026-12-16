@@ -314,20 +314,35 @@ angles:;
  * the floor ($13E below the camera). Then its state (the table at $3D888). */
 void XiTiger(uint16_t obj)
 {
-    if (rd16(obj + 4) && rd16(obj + 8)) {
-        if (!bit8(v_flashFlags, 2) && !bit8(v_flashFlags, 1) && !rd16(v_bossHealth)) {
+    /* charged by instruction, paid before each call (the fit was 136 on entry, 120 on leaving),
+     * the state's jump, move.w 12, movea.w (pc,d0) 14, adda.l 16, jmp (a0) 8 */
+    uint32_t c = 12;
+    if (!rd16(obj + 4)) c += 10;
+    else if (c += 12 + 12, !rd16(obj + 8)) c += 10;
+    else {
+        c += 8 + 16;
+        uint32_t d = 0;
+        if (bit8(v_flashFlags, 2)) d = 10;
+        else if (c += 8 + 16, bit8(v_flashFlags, 1)) d = 10;
+        else if (c += 8 + 12, rd16(v_bossHealth)) d = 10;
+        if (!d) {
             set8(v_timerStop, 0);
             wr8(v_flashFlags, 2);
+            cpu_charge_insn(c + 8 + 20 + 16 + 20);
             ObjectsHarmless();
             wr8(v_soundCountdown, 1);
             wr16(BOSS_PHASE, 0xFFFF);
+            cpu_charge_insn(16 + 16 + 10);
             TigerDefeatStart(obj);
             return;
         }
+        cpu_charge_insn(c + d + 20);
         FlashColoursDefault();
         wr16(obj + 0xBC, rd16(v_camX) + rd16(obj + 0x10));
         wr16(obj + 0x23C, (uint16_t)(0x13E + rd16(v_camY)));
+        c = 12 + 12 + 12 + 8 + 12 + 12;
     }
+    cpu_charge_insn(c + 12 + 14 + 16 + 8);
     BossState(obj, TIGER_STATES, 0x03D8B2);
 }
 

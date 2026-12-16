@@ -345,10 +345,10 @@ void FlowA34(uint16_t obj)
     if (!rd16(TRANSITION)) {
         wr16(v_camBY, 0);
         wr32(v_spawnList, 0x1A9D4);
-        cpu_charge_insn(16 + 8 + 16 + 24 + 18);
+        cpu_charge_insn(12 + 8 + 16 + 24 + 18);
         PreloadNextStageLong();
         cpu_charge_insn(10);
-    } else cpu_charge_insn(16 + 10 + 10);
+    } else cpu_charge_insn(12 + 10 + 10);
     CameraFollowX(obj);
 }
 
@@ -359,10 +359,10 @@ void FlowA3C(uint16_t obj)
      * was 32 on entry) */
     if (!rd16(TRANSITION)) {
         wr16(v_camBY, 0);
-        cpu_charge_insn(16 + 8 + 16 + 18);
+        cpu_charge_insn(12 + 8 + 16 + 18);
         PreloadNextStage();
         cpu_charge_insn(10);
-    } else cpu_charge_insn(16 + 10 + 10);
+    } else cpu_charge_insn(12 + 10 + 10);
     CameraFollowX(obj);
 }
 
@@ -501,7 +501,7 @@ void FlowA46(uint16_t obj)
     TrainSpawn();
     cpu_charge_insn(18);
     TrainBlocks();
-    uint32_t c = 16;
+    uint32_t c = 12;
     if (!rd16(TRANSITION)) {
         wr8(v_vdpRegs + 0x17, 0);
         wr8(v_scrollModeA, 0);
@@ -524,10 +524,10 @@ void FlowA48(uint16_t obj)
         wr8(v_soundCountdown, 1);
         wr16(0xA02A, 4);
         next_step();
-        cpu_charge_insn(16 + 8 + 16 + 16 + 16 + 8 + 4 + 20);
+        cpu_charge_insn(12 + 8 + 16 + 16 + 16 + 8 + 4 + 20);
         DrawChunks(0xD6A6);
         cpu_charge_insn(10);
-    } else cpu_charge_insn(16 + 10 + 10);
+    } else cpu_charge_insn(12 + 10 + 10);
     CameraFollowX(obj);
 }
 

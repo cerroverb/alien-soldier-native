@@ -61,18 +61,29 @@ static void angles_update(uint16_t obj);
  * table at $38576 from $3859C). */
 void Stomper(uint16_t obj)
 {
+    /* charged by instruction, paid before each call (the fit was 44 on entry, 198 on leaving),
+     * the bob's move.w (a0,d0.w),$1DE(a5) 22, the state's jump 50 */
+    uint32_t c = 12;
     if (rd16(O(obj, 4))) {
+        cpu_charge_insn(c + 12 + 20);
         FlashColoursDefault();
+        c = 12;
         if (rd16(O(obj, 8))) {
-            if (!bit8(v_flashFlags, 2) && !bit8(v_flashFlags, 1) && !rd16(v_bossHealth)) {
+            c += 8 + 16;
+            if (bit8(v_flashFlags, 2)) c += 10;
+            else if (c += 8 + 16, bit8(v_flashFlags, 1)) c += 10;
+            else if (c += 8 + 12, !rd16(v_bossHealth)) {
+                cpu_charge_insn(c + 10);
                 die_start(obj);
                 return;
-            }
+            } else c += 12;
             uint16_t d0 = (uint16_t)(((int16_t)rd16(v_gameFrames) >> 1) & 6);
             wr16(O(obj, BOB), rom16(BOBS + d0));
             wr16(O(obj, ARENA_X), (uint16_t)(rd16(v_camX) + rd16(O(obj, 0x10))));
-        }
-    }
+            c += 8 + 4 + 12 + 8 + 8 + 22 + 12 + 12 + 12;
+        } else c += 10;
+    } else c += 10;
+    cpu_charge_insn(c + 12 + 14 + 16 + 8);
     BossState(obj, 0x038576, 0x03859C);
 }
 
