@@ -383,38 +383,51 @@ void FlashReset(void)
  * much brighter than their copies at +$80. */
 void FlashColours(uint32_t list)
 {
+    /* charged by instruction (the 68000's times, it was 96, and 189 a colour), moveq three
+     * times, tst.w, bne.s, with no timer bclr and beq.w (out, or the timer 10, bclr, beq.w and
+     * 25), moveq, subq.w, beq.s, move.w, the steps' shifts, a colour's three clamps, bclr, rts */
     reg_d2 = 0;
+    uint32_t c = 12 + 12;
     if (!rd16(v_flashTimer)) {
-        if (!bit8(v_flashFlags, 0)) return;
+        c += 8 + 20;
+        if (!bit8(v_flashFlags, 0)) { cpu_charge_insn(c + 10 + 16); return; }
         clr8(v_flashFlags, 0);
         wr16(v_flashTimer, 10);
+        c += 12 + 16 + 20;
         if (bit8(v_flashFlags, 3)) {
             clr8(v_flashFlags, 3);
             wr16(v_flashTimer, 0x19);
-        }
-    }
+            c += 12 + 16;
+        } else c += 10;
+    } else c += 10;
     uint16_t r = 0;
     wr16(v_flashTimer, (uint16_t)(rd16(v_flashTimer) - 5));
-    if (rd16(v_flashTimer)) r = rd16(v_flashTimer);
+    c += 4 + 16;
+    if (rd16(v_flashTimer)) { r = rd16(v_flashTimer); c += 8 + 12; } else c += 10;
     reg_d2 = r;
     uint16_t g = (uint16_t)(r << 4) & 0xFFE0;
     uint16_t b = (uint16_t)(g << 4) & 0xFE00;
     uint16_t count = bus_rd16(list);
     list += 2;
+    c += 4 + 14 + 8 + 4 + 14 + 8 + 8 + 20 + 16 + 4;      /* the shifts, move.w (a2)+, bclr, rts, the last dbf */
     do {
-        cpu_charge(189);                                  /* a colour (the oracle, 675 + 1,320 master clocks each, a frame without a flash costs the 675) */
-        uint16_t at = bus_rd16(list), c = rd16((uint16_t)(at + 0x80));
+        uint16_t at = bus_rd16(list), col = rd16((uint16_t)(at + 0x80));
         int16_t x;
         list += 2;
-        x = (int16_t)((c & 0x00E) + r);
+        c += 94;
+        x = (int16_t)((col & 0x00E) + r);
+        c += x < 0 ? 22 : x >= 0x00F ? 30 : 28;
         uint16_t out = x < 0 ? 0 : x >= 0x00F ? 0x00E : (uint16_t)x;
-        x = (int16_t)((c & 0x0E0) + g);
+        x = (int16_t)((col & 0x0E0) + g);
+        c += x < 0 ? 22 : x >= 0x0E1 ? 34 : 28;
         out |= x < 0 ? 0 : x >= 0x0E1 ? 0x0E0 : (uint16_t)x;
-        x = (int16_t)((c & 0xE00) + b);
+        x = (int16_t)((col & 0xE00) + b);
+        c += x < 0 ? 22 : x >= 0xE01 ? 34 : 28;
         out |= x < 0 ? 0 : x >= 0xE01 ? 0xE00 : (uint16_t)x;
         wr16(at, out);
     } while (count-- != 0);
     clr8(v_flashFlags, 0);
+    cpu_charge_insn(c);
 }
 
 /* $003C20. FlashColours on the default list. */
