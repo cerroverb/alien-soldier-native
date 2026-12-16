@@ -965,19 +965,28 @@ static uint16_t angle_of(uint16_t at, uint16_t base) { return (uint16_t)((uint16
  * and 23 (on 21-22's) from 11-14. */
 void FlailPose(uint16_t obj, uint32_t seq)
 {
+    /* charged by instruction, paid before each call (the fit was 88 on entry, 698 on leaving)
+     * the angles from $3A1E4 688 with the rts */
     wr16(O(obj, POSE_NEW), 0);
     int step_angles = 1;
+    uint32_t c = 16 + 12;
     if ((int16_t)rd16(O(obj, 0xC)) < 0) {
+        c += 8;
         for (;;) {
             uint16_t d0 = rd16(O(obj, 0x58));
-            if ((int16_t)d0 < 0) { step_angles = 0; break; }
+            c += 12;
+            if ((int16_t)d0 < 0) { step_angles = 0; c += 10; break; }
             uint16_t d3 = rom16(seq + d0);
+            c += 8 + 14 + 8;
             if (d3 == 0xFFFE) {
                 wr16(O(obj, 0x58), d3);
+                cpu_charge_insn(c + 8 + 12 + 16);
                 return;
             }
+            c += 10 + 8;
             if (d3 == 0xFFFF) {
                 wr16(O(obj, 0x58), 0);
+                c += 8 + 16 + 10;
                 continue;
             }
             wr16(O(obj, 0x58), (uint16_t)(rd16(O(obj, 0x58)) + 4));
@@ -986,17 +995,22 @@ void FlailPose(uint16_t obj, uint32_t seq)
             wr16(v_scratch, d3);
             d3 &= 0xFF;
             uint32_t a0 = POSES + (uint32_t)(int32_t)(int16_t)rom16(seq + d0 + 2);
+            cpu_charge_insn(c + 10 + 16 + 16 + 16 + 12 + 8 + 14 + 4 + 16 + 4 + 18);
             FlailTween(obj, a0, d3);
             uint16_t d1 = (uint16_t)(int16_t)(int8_t)rd8(v_scratch);
             wr16(O(obj, 0xC), (uint16_t)(rd16(O(obj, 0xC)) + d1));
-            if ((int16_t)rd16(O(obj, 0xC)) < 0) step_angles = 0;
+            c = 12 + 4 + 16 + 12;
+            if ((int16_t)rd16(O(obj, 0xC)) < 0) { step_angles = 0; c += 10; } else c += 8;
             break;
         }
-    }
+    } else c += 10;
     if (step_angles) {
         wr16(O(obj, 0xC), (uint16_t)(rd16(O(obj, 0xC)) - 1));
+        cpu_charge_insn(c + 16 + 8 + 4 + 20);
         AnglesStep(ANGLES, 14);
+        c = 0;
     }
+    cpu_charge_insn(c + 688);
     wr16(O(obj, 0xB6), angle_of(ANGLES, 0));
     wr16(O(obj, 0x116), angle_of(ANGLES + 4, 0));
     uint16_t d0 = angle_of(ANGLES + 8, 0);

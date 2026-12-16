@@ -865,12 +865,6 @@ void FlailDebris(uint16_t obj);                                      /* $03A122 
 void FlailPose(uint16_t obj, uint32_t seq);                          /* $03A172 a5, a1 */
 void FlailTween(uint16_t obj, uint32_t pose, uint16_t frames);       /* $03A2CC a5, a0, d3.w */
 
-/* ---- the shelled boss's head and poses (enemies_shogun.c) ---- */
-void ShogunHeadPlace(uint16_t obj);                                  /* $03A010 a5 */
-void ShogunSmoke(uint16_t obj);                                      /* $03A122 a5 */
-void ShogunScript(uint16_t obj, uint32_t script);                    /* $03A172 a5, a1 */
-void ShogunTween(uint16_t obj, uint32_t pose, uint16_t frames);      /* $03A2CC a5, a0, d3.w */
-
 /* ---- Madam Barbar, its grabbers and bouncers (enemies_barbar.c) ---- */
 void Barbar(uint16_t obj);                                           /* $03A47C a5 */
 void BarbarInit(uint16_t obj);                                       /* $03A4FE a5 */

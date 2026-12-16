@@ -295,11 +295,17 @@ void FlowB3A(uint16_t obj)
  * the input script $22 (never ran), the camera follows. */
 void FlowB3C(uint16_t obj)
 {
+    /* charged by instruction, paid before each call, CameraFollowX is run into by bra.w, its rts
+     * this routine's (the fit was 18 on entry, 32 on leaving) */
+    cpu_charge_insn(18);
     StarsTile();
+    uint32_t c = 16;
     if (rd16(TRANSITION) == 0) {
         next_step();
         wr16(v_inputScript, 0x22);
-    }
+        c += 8 + 16 + 16;
+    } else c += 10;
+    cpu_charge_insn(c + 10);
     CameraFollowX(obj);
 }
 
@@ -307,12 +313,17 @@ void FlowB3C(uint16_t obj)
  * done, music $92, the message at $1E587, the stage's end. Never ran, from the listing. */
 void FlowB3E(uint16_t obj)
 {
+    /* charged by instruction, paid before each call (EndStage run into by bra.w) */
+    cpu_charge_insn(18);
     StarsTile();
+    cpu_charge_insn(18);
     CameraFollowX(obj);
-    if (rd16(v_gameOver)) return;
-    if (rd16(v_scriptStep)) return;
+    if (rd16(v_gameOver)) { cpu_charge_insn(16 + 10 + 16); return; }
+    if (rd16(v_scriptStep)) { cpu_charge_insn(16 + 12 + 16 + 10 + 16); return; }
+    cpu_charge_insn(16 + 12 + 16 + 12 + 8 + 20);
     PlayMusic(0x92);
     wr32(v_stageMessage, 0x01E587u);
+    cpu_charge_insn(24 + 10);
     EndStage();
 }
 
