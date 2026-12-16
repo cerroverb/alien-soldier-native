@@ -953,7 +953,7 @@ void NeoTail(uint16_t obj)
     uint32_t d2 = 0;
     for (int i = 0; i < 8; i++) {
         d0 = rd16(a2);
-        c += 196;
+        c += 190;
         if (d0) {
             if ((int16_t)d0 >= 0) { d0 = (uint16_t)(d0 - d6); c += 8 + 8 + 10 + 4; }
             else { d0 = (uint16_t)(d0 + d6); c += 8 + 8 + 8 + 4 + 10; }

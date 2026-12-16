@@ -162,6 +162,7 @@ void FlyCircler(uint16_t obj)
         }
         cpu_charge_insn(c + 12 + 12 + 12 + 20);
         Random();
+        wr16(O(obj, 6), 0);
         c = 16;
     } else c += 10;
     cpu_charge_insn(c + 18);
@@ -332,12 +333,27 @@ void FlyEnd(uint16_t obj)
 /* $02D66C. Type $2A8, its end, or its state (the table at $2D6AC) and its art. */
 void FlyLooper(uint16_t obj)
 {
+    /* charged by instruction as FlyCircler (the fit was 122 on entry, 84 on leaving) */
+    uint32_t c = 12;
     if (rd16(O(obj, 4))) {
-        if (fly_done(obj)) { fly_hit(obj); return; }
+        c += 8 + 12;
+        if ((int16_t)rd16(O(obj, 0x24)) < 0) { cpu_charge_insn(c + 10 + 156); fly_hit(obj); return; }
+        c += 12 + 20;
+        int hit = bit8(O(obj, 0x22), 7);
+        if (hit || (int16_t)rd16(v_spawnDelay) >= 0) {
+            cpu_charge_insn(c + (hit ? 10 : 12 + 12 + 10) + 156);
+            fly_done(obj);
+            fly_hit(obj);
+            return;
+        }
+        cpu_charge_insn(c + 12 + 12 + 12 + 20);
         Random();
         wr16(O(obj, 6), 0);
-    }
+        c = 16;
+    } else c += 10;
+    cpu_charge_insn(c + 18);
     FlyLooperState(obj);
+    cpu_charge_insn(10 + fly_art_cycles(obj));
     fly_art(obj);
 }
 

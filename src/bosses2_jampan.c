@@ -986,13 +986,19 @@ void JampanState64(uint16_t obj)
 /* $049FEE. State $66, the push slowing for +$48 frames, then another (state $64). */
 void JampanState66(uint16_t obj)
 {
+    /* charged by instruction (the 68000's times), bsr.w before each call, move.l, add.l twice,
+     * subq.w, bne.s, subq.w, rts */
+    cpu_charge_insn(18);
     JampanEndCount();
+    cpu_charge_insn(18);
     JampanDebugPad();
+    cpu_charge_insn(18);
     JampanTurn(obj);
     wr32((uint16_t)(obj + 0x18), rd32((uint16_t)(obj + 0x18)) + rd32((uint16_t)(obj + 0x50)));
     wr32((uint16_t)(obj + 0x1C), rd32((uint16_t)(obj + 0x1C)) + rd32((uint16_t)(obj + 0x54)));
     addw((uint16_t)(obj + 0x48), -1);
-    if (!w(obj, 0x48)) addw((uint16_t)(obj + 4), -2);
+    if (!w(obj, 0x48)) { addw((uint16_t)(obj + 4), -2); cpu_charge_insn(80 + 16 + 8 + 16 + 16); }
+    else cpu_charge_insn(80 + 16 + 10 + 16);
 }
 
 /* $04A018. The end's timer, $100 frames, the stage's timer $2E. */

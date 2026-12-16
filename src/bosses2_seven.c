@@ -65,7 +65,10 @@ static int take_flag(uint16_t obj, int n)
 /* $054B84. Type $428, nothing in state 0, else the state (the words at $54B98 from $54BD8). */
 void SevenForce(uint16_t obj)
 {
-    if (!w(obj, 4)) return;
+    /* charged by instruction (the 68000's times), move.w, beq.w and the shared rts, movea.w,
+     * adda.l, jmp */
+    if (!w(obj, 4)) { cpu_charge_insn(12 + 10 + 16); return; }
+    cpu_charge_insn(12 + 12 + 14 + 16 + 8);
     BossState(obj, CAPSULE_STATES, 0x054BD8);
 }
 
