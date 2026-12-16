@@ -299,7 +299,7 @@ void FlowB3C(uint16_t obj)
      * this routine's (the fit was 18 on entry, 32 on leaving) */
     cpu_charge_insn(18);
     StarsTile();
-    uint32_t c = 16;
+    uint32_t c = 12;
     if (rd16(TRANSITION) == 0) {
         next_step();
         wr16(v_inputScript, 0x22);
@@ -318,9 +318,9 @@ void FlowB3E(uint16_t obj)
     StarsTile();
     cpu_charge_insn(18);
     CameraFollowX(obj);
-    if (rd16(v_gameOver)) { cpu_charge_insn(16 + 10 + 16); return; }
-    if (rd16(v_scriptStep)) { cpu_charge_insn(16 + 12 + 16 + 10 + 16); return; }
-    cpu_charge_insn(16 + 12 + 16 + 12 + 8 + 20);
+    if (rd16(v_gameOver)) { cpu_charge_insn(12 + 10 + 16); return; }
+    if (rd16(v_scriptStep)) { cpu_charge_insn(12 + 12 + 12 + 10 + 16); return; }
+    cpu_charge_insn(12 + 12 + 12 + 12 + 8 + 20);
     PlayMusic(0x92);
     wr32(v_stageMessage, 0x01E587u);
     cpu_charge_insn(24 + 10);

@@ -47,16 +47,28 @@ void HoneyviperGlow(uint16_t obj)
  * $356D8 from $356FA). */
 void HoneyviperRun(uint16_t obj)
 {
+    /* charged by instruction, paid before each call (the fit was 114 on entry, 108 on leaving),
+     * the state's jump 50 */
+    uint32_t c = 12;
     if (rd16(O(obj, 4))) {
-        if (!bit8(v_flashFlags, 2) && !bit8(v_flashFlags, 1) && !rd16(v_bossHealth)) {
+        c += 12 + 16;
+        if (bit8(v_flashFlags, 2)) c += 10;
+        else if (c += 8 + 16, bit8(v_flashFlags, 1)) c += 10;
+        else if (c += 8 + 12, rd16(v_bossHealth)) c += 10;
+        else {
             wr8(v_flashFlags, 2);
             wr16(O(obj, 4), 0x1E);
             set8(v_timerStop, 0);
+            c += 8 + 16 + 16 + 20;
         }
+        cpu_charge_insn(c + 18);
         HoneyviperGlow(obj);
+        cpu_charge_insn(20);
         FlashColoursDefault();
         wr16(O(obj, 0x5E), (uint16_t)(rd16(v_camX) + rd16(O(obj, 0x10))));
-    }
+        c = 12 + 12 + 12;
+    } else c += 10;
+    cpu_charge_insn(c + 12 + 14 + 16 + 8);
     BossState(obj, 0x0356D8, 0x0356FA);
 }
 

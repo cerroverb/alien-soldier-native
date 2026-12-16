@@ -40,14 +40,26 @@ static void joker_recover_start(uint16_t obj);
  * routine (the table at $3B2E6, offsets from $3B30E). */
 void Joker(uint16_t obj)
 {
-    if (rd16(O(obj, 4)) && rd16(O(obj, 8))) {
-        if (!bit8(v_flashFlags, 2) && !bit8(v_flashFlags, 1) && !rd16(v_bossHealth)) {
+    /* charged by instruction, paid before each call (the fit was 92 on entry, 88 on leaving),
+     * the state's jump, move.w 12, movea.w (pc,d0) 14, adda.l 16, jmp (a0) 8 */
+    uint32_t c = 12;
+    if (!rd16(obj + 4)) c += 10;
+    else if (c += 12 + 12, !rd16(obj + 8)) c += 10;
+    else {
+        c += 8 + 16;
+        if (bit8(v_flashFlags, 2)) c += 10;
+        else if (c += 8 + 16, bit8(v_flashFlags, 1)) c += 10;
+        else if (c += 8 + 12, !rd16(v_bossHealth)) {
+            cpu_charge_insn(c + 10);
             joker_die_start(obj);
             return;
-        }
+        } else c += 12;
+        cpu_charge_insn(c + 20);
         FlashColoursDefault();
-        wr16(O(obj, 0xBC), (uint16_t)(rd16(v_camX) + rd16(O(obj, 0x10))));
+        wr16(obj + 0xBC, (uint16_t)(rd16(v_camX) + rd16(obj + 0x10)));
+        c = 12 + 12 + 12;
     }
+    cpu_charge_insn(c + 12 + 14 + 16 + 8);
     BossState(obj, 0x03B2E6, 0x03B30E);
 }
 

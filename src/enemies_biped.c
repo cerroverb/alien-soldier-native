@@ -66,14 +66,26 @@ static void throw_start(uint16_t obj);
  * $3750E from $37542). */
 void Biped(uint16_t obj)
 {
-    if (rd16(O(obj, 4)) && rd16(O(obj, 8))) {
-        if (!bit8(v_flashFlags, 2) && !bit8(v_flashFlags, 1) && !rd16(v_bossHealth)) {
+    /* charged by instruction, paid before each call (the fit was 138 on entry, 86 on leaving),
+     * the state's jump, move.w 12, movea.w (pc,d0) 14, adda.l 16, jmp (a0) 8 */
+    uint32_t c = 12;
+    if (!rd16(O(obj, 4))) c += 10;
+    else if (c += 12 + 12, !rd16(O(obj, 8))) c += 10;
+    else {
+        c += 8 + 16;
+        if (bit8(v_flashFlags, 2)) c += 10;
+        else if (c += 8 + 16, bit8(v_flashFlags, 1)) c += 10;
+        else if (c += 8 + 12, !rd16(v_bossHealth)) {
+            cpu_charge_insn(c + 10);
             BipedDieStart(obj);
             return;
-        }
+        } else c += 12;
+        cpu_charge_insn(c + 20);
         FlashColoursDefault();
         wr16(O(obj, ARENA_X), (uint16_t)(rd16(v_camX) + rd16(O(obj, 0x10))));
+        c = 12 + 12 + 12;
     }
+    cpu_charge_insn(c + 12 + 14 + 16 + 8);
     BossState(obj, 0x03750E, 0x037542);
 }
 

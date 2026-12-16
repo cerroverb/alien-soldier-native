@@ -304,16 +304,30 @@ void Force6Tween(uint32_t frame, uint16_t steps, uint16_t obj)
  * words at $59442 from $59460). */
 void Force7(uint16_t obj)
 {
-    if (w(obj, 4) && w(obj, 8)) {
-        if (!bit8(v_flashFlags, 2) && !bit8(v_flashFlags, 1) && !rd16(v_bossHealth)) {
+    /* charged by instruction, paid before each call (the fit was 148 on entry, 126 on leaving) */
+    uint32_t c = 12;
+    if (!w(obj, 4)) c += 10;
+    else if (c += 12 + 12, !w(obj, 8)) c += 10;
+    else {
+        c += 8 + 16;
+        if (bit8(v_flashFlags, 2)) c += 10;
+        else if (c += 8 + 16, bit8(v_flashFlags, 1)) c += 10;
+        else if (c += 8 + 12, rd16(v_bossHealth)) c += 10;
+        else {
+            cpu_charge_insn(c + 8 + 4 + 12);
             SevenForceChange(6);
             return;
         }
+        cpu_charge_insn(c + 12 + 20);
         FlashColours(FLASH_LIST);
+        cpu_charge_insn(4 + 20);
         SevenForceEyes(36);
-        if ((int16_t)(w(obj, 0x10) - 0x1E0) >= 0) setw(obj, 0x10, 0x1DF);
-        else if ((int16_t)(w(obj, 0x10) - 0xA0) < 0) setw(obj, 0x10, 0xA1);    /* never ran */
+        c = 16;
+        if ((int16_t)(w(obj, 0x10) - 0x1E0) >= 0) { setw(obj, 0x10, 0x1DF); c += 8 + 16 + 10; }
+        else if (c += 10 + 16, (int16_t)(w(obj, 0x10) - 0xA0) < 0) { setw(obj, 0x10, 0xA1); c += 8 + 16; }    /* never ran */
+        else c += 10;
     }
+    cpu_charge_insn(c + 12 + 14 + 16 + 8);   /* move.w, movea.w (d8,pc,Xn), adda.l, jmp (a0) */
     BossState(obj, FORM7_STATES, 0x059460);
 }
 

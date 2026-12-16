@@ -115,15 +115,29 @@ static void run_script(uint32_t script, uint16_t n, void (*tween)(uint32_t, uint
  * the eyes (set 6), the spawn list, then the state (the words at $569F0 from $56A06). */
 void Force2(uint16_t obj)
 {
-    if (w(obj, 4) && w(obj, 8)) {
-        if (!bit8(v_flashFlags, 2) && !bit8(v_flashFlags, 1) && !rd16(v_bossHealth)) {
+    /* charged by instruction, paid before each call (the fit was 148 on entry, 92 on leaving) */
+    uint32_t c = 12;
+    if (!w(obj, 4)) c += 10;
+    else if (c += 12 + 12, !w(obj, 8)) c += 10;
+    else {
+        c += 8 + 16;
+        if (bit8(v_flashFlags, 2)) c += 10;
+        else if (c += 8 + 16, bit8(v_flashFlags, 1)) c += 10;
+        else if (c += 8 + 12, rd16(v_bossHealth)) c += 10;
+        else {
+            cpu_charge_insn(c + 8 + 4 + 12);
             SevenForceChange(4);
             return;
         }
+        cpu_charge_insn(c + 12 + 20);
         FlashColours(FLASH_LIST);
+        cpu_charge_insn(4 + 20);
         SevenForceEyes(6);
+        cpu_charge_insn(18);
         Force2Spawner(obj);
+        c = 0;
     }
+    cpu_charge_insn(c + 12 + 14 + 16 + 8);   /* move.w, movea.w (d8,pc,Xn), adda.l, jmp (a0) */
     BossState(obj, FORM2_STATES, 0x056A06);
 }
 
@@ -1218,16 +1232,29 @@ void Force3Shot(uint16_t obj)
  * the state (the words at $57F1E from $57F36). */
 void Force4(uint16_t obj)
 {
-    if (w(obj, 4) && w(obj, 8)) {
-        if (!bit8(v_flashFlags, 2) && !bit8(v_flashFlags, 1) && !rd16(v_bossHealth)) {
+    /* charged by instruction, paid before each call (the fit was 148 on entry, 128 on leaving) */
+    uint32_t c = 12;
+    if (!w(obj, 4)) c += 10;
+    else if (c += 12 + 12, !w(obj, 8)) c += 10;
+    else {
+        c += 8 + 16;
+        if (bit8(v_flashFlags, 2)) c += 10;
+        else if (c += 8 + 16, bit8(v_flashFlags, 1)) c += 10;
+        else if (c += 8 + 12, rd16(v_bossHealth)) c += 10;
+        else {
+            cpu_charge_insn(c + 8 + 4 + 12);
             SevenForceChange(8);
             return;
         }
+        cpu_charge_insn(c + 12 + 20);
         FlashColours(FLASH_LIST);
+        cpu_charge_insn(4 + 20);
         SevenForceEyes(18);
         setw(obj, 0xBC, (uint16_t)(w(obj, 0x10) + rd16(v_camX)));
         wr8(O(obj, 0x3BD), 0);
+        c = 12 + 12 + 12 + 16;
     }
+    cpu_charge_insn(c + 12 + 14 + 16 + 8);   /* move.w, movea.w (d8,pc,Xn), adda.l, jmp (a0) */
     BossState(obj, FORM4_STATES, 0x057F36);
 }
 
