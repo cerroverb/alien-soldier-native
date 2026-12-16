@@ -687,7 +687,7 @@ void BarbarBlast(uint16_t obj)
 /* an angle from a byte of ANGLES, twice it, in the circle */
 static uint16_t angle_of(uint16_t at) { return (uint16_t)(rd8(at) << 1) & 0x1FE; }
 
-/* $03ABE4. The pose script at `script` (as ShogunScript's, the poses from POSES, an entry
+/* $03ABE4. The pose script at `script` (as FlailPose's, the poses from POSES, an entry
  * with a high byte of $80 plays the sound of its low byte, never ran), +$29C set as an entry
  * starts, with +$58 and +6 on, +$17E one less, the frames to hold the low byte plus the signed
  * high byte. Then the angles into the parts' +$56, 1 (a), 2 (a+b), 3 (a+2b), 4 (a+3b), 5 and 6

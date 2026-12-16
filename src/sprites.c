@@ -227,7 +227,7 @@ void DrawMapping(uint16_t obj, uint32_t map, uint16_t *count, uint16_t *at)
     for (;;) {
         c += 8;
         if ((int8_t)*count >= SPRITES_MAX) { cpu_charge_insn(c + 10 + 16); return; }
-        c += 8 + 8 + 8 + 4 + 4 + 8 + 4 + 10 + (flags & FLIP_V ? 8 + 44 : 10) + 4 + 4 + 4 + 4 + 12 + 8 + 4 + 8;
+        c += 8 + 8 + 8 + 4 + 4 + 8 + 4 + 10 + (flags & FLIP_V ? 8 + 36 : 10) + 4 + 4 + 4 + 4 + 12 + 8 + 4 + 8;
         uint16_t tile = bus_rd16(map), size = bus_rd16(map + 2);
         int16_t y = (int8_t)bus_rd8(map + 4);
         if (flags & FLIP_V) y = (int16_t)(-y - (((size >> 5) & 0x18) + 8));
@@ -272,7 +272,7 @@ void DrawMappingDma(uint16_t obj, uint32_t map, uint16_t *count, uint16_t *at, u
     for (;;) {
         c += 8;
         if ((int8_t)*count >= SPRITES_MAX) { cpu_charge_insn(c + 10 + 16); return; }
-        c += 8 + 8 + 12 + 12 + 4 + 4 + 4 + 8 + 4 + 10 + (flags & FLIP_V ? 8 + 52 : 10) + 4 + 8 + 4 + 8 + 4 + 8 + 4 + 4 + 8 + 8 + 4 + 8;
+        c += 8 + 8 + 12 + 12 + 4 + 4 + 4 + 8 + 4 + 10 + (flags & FLIP_V ? 8 + 44 : 10) + 4 + 8 + 4 + 8 + 4 + 8 + 4 + 4 + 8 + 8 + 4 + 8;
         uint16_t tile = bus_rd16(map);
         uint32_t src = bus_rd32(map + 2);
         wr32(*dma, src);

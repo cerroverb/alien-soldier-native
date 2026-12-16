@@ -340,21 +340,29 @@ void FlowA3A(uint16_t obj) { (void)obj; scroll_to_hold_flat(0xA60, 0x113D0); } /
 /* $00CC06. Once the transition is over, the next stage's flags and art. */
 void FlowA34(uint16_t obj)
 {
+    /* charged by instruction, paid before each call, CameraFollowX is run into by bra.w (the fit
+     * was 32 on entry) */
     if (!rd16(TRANSITION)) {
         wr16(v_camBY, 0);
         wr32(v_spawnList, 0x1A9D4);
+        cpu_charge_insn(16 + 8 + 16 + 24 + 18);
         PreloadNextStageLong();
-    }
+        cpu_charge_insn(10);
+    } else cpu_charge_insn(16 + 10 + 10);
     CameraFollowX(obj);
 }
 
 /* $00CC84. */
 void FlowA3C(uint16_t obj)
 {
+    /* charged by instruction, paid before each call, CameraFollowX is run into by bra.w (the fit
+     * was 32 on entry) */
     if (!rd16(TRANSITION)) {
         wr16(v_camBY, 0);
+        cpu_charge_insn(16 + 8 + 16 + 18);
         PreloadNextStage();
-    }
+        cpu_charge_insn(10);
+    } else cpu_charge_insn(16 + 10 + 10);
     CameraFollowX(obj);
 }
 
@@ -487,8 +495,13 @@ void FlowA40(uint16_t obj)
  * whole-screen scroll and $2E frames. */
 void FlowA46(uint16_t obj)
 {
+    /* charged by instruction, paid before each call, CameraFollowX is run into by bra.w, its rts
+     * this routine's (the fit was 18 on entry, 50 on leaving) */
+    cpu_charge_insn(18);
     TrainSpawn();
+    cpu_charge_insn(18);
     TrainBlocks();
+    uint32_t c = 16;
     if (!rd16(TRANSITION)) {
         wr8(v_vdpRegs + 0x17, 0);
         wr8(v_scrollModeA, 0);
@@ -496,19 +509,25 @@ void FlowA46(uint16_t obj)
         next_step();
         wr16(v_stageTimer, 0x2E);
         wr16(v_camBY, 0);
-    }
+        c += 8 + 16 * 3 + 16 + 16 + 16;
+    } else c += 10;
+    cpu_charge_insn(c + 10);
     CameraFollowX(obj);
 }
 
 /* $00CDBC. The timer out, the sound's countdown 1, $FFA02A 4, a block of chunks. */
 void FlowA48(uint16_t obj)
 {
+    /* charged by instruction, paid before each call, CameraFollowX is run into by bra.w (the fit
+     * was 32 on entry) */
     if (!rd16(v_stageTimer)) {
         wr8(v_soundCountdown, 1);
         wr16(0xA02A, 4);
         next_step();
+        cpu_charge_insn(16 + 8 + 16 + 16 + 16 + 8 + 4 + 20);
         DrawChunks(0xD6A6);
-    }
+        cpu_charge_insn(10);
+    } else cpu_charge_insn(16 + 10 + 10);
     CameraFollowX(obj);
 }
 
