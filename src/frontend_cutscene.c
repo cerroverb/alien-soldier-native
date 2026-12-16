@@ -214,11 +214,16 @@ void Shockwave354Start(uint16_t obj)
  * masked until $7F, then over. */
 void Shockwave354Wave(uint16_t obj)
 {
+    /* charged by instruction (the 68000's times), bsr.w, move.w, move.w, addq.w, cmpi.w, bmi.w
+     * (into the mask, or bra.w to the end), the fit of 1,174 held the mask, charged as its own */
+    cpu_charge_insn(18);
     ShockwaveFlash();
     wr16(RASTER_X, rd16((uint16_t)(obj + 0x10)));
     wr16(RASTER_Y, rd16((uint16_t)(obj + 0x14)));
     wr16(RASTER_COUNT, (uint16_t)(rd16(RASTER_COUNT) + 3));
-    if ((int16_t)(rd16(RASTER_COUNT) - 0x7F) < 0) ShockwavePatternMask();
+    int more = (int16_t)(rd16(RASTER_COUNT) - 0x7F) < 0;
+    cpu_charge_insn(20 + 20 + 16 + 16 + (more ? 10 : 12 + 10));
+    if (more) ShockwavePatternMask();
     else ShockwaveEnd(obj);
 }
 
@@ -280,13 +285,19 @@ void Shockwave150Start(uint16_t obj)
  * 1 or 2 by the frame, the pattern masked until $7F, then over. */
 void Shockwave150Wave(uint16_t obj)
 {
+    /* charged by instruction (the 68000's times), bsr.w, move.w, move.w, subi.l, move.w, andi.w,
+     * addq.w, add.w, cmpi.w, bmi.w (into the mask, or on into the end), the fit of 1,288 held the
+     * mask, which is charged as its own */
+    cpu_charge_insn(18);
     ShockwaveFlash();
     wr16(RASTER_X, rd16((uint16_t)(obj + 0x10)));
     wr16(RASTER_Y, rd16((uint16_t)(obj + 0x14)));
     wr32(RASTER_SPEED, rd32(RASTER_SPEED) - 0x3C0);
     uint16_t d0 = (uint16_t)((rd16(v_gameFrames) & 1) + 1);
     wr16(RASTER_COUNT, (uint16_t)(rd16(RASTER_COUNT) + d0));
-    if ((int16_t)(rd16(RASTER_COUNT) - 0x7F) < 0) ShockwavePatternMask();
+    int more = (int16_t)(rd16(RASTER_COUNT) - 0x7F) < 0;
+    cpu_charge_insn(20 + 20 + 32 + 12 + 8 + 4 + 16 + 16 + (more ? 10 : 12));
+    if (more) ShockwavePatternMask();
     else ShockwaveEnd(obj);
 }
 
