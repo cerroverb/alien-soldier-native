@@ -348,15 +348,30 @@ void RockSpawnerInit(uint16_t obj)
  * word, the list on past it. */
 void RockSpawnerWait(uint16_t obj)
 {
-    if (rd32(PLAYER_OBJ + 0x1C)) return;
+    /* charged by instruction (the 68000's times, the fit was 42, its first path's) */
+    if (rd32(PLAYER_OBJ + 0x1C)) {
+        cpu_charge_insn(16 + 10 + 16);
+        return;
+    }
     uint16_t d = (uint16_t)(rd16(v_camY) - rd16(PLAYER_OBJ + 0x14));
     uint32_t list = rd32(O(obj, 0x40));
-    if (d < rom16(list)) return;
+    cpu_charge_insn(16 + 12 + 12 + 12 + 16 + 8);
+    if (d < rom16(list)) {
+        cpu_charge_insn(10 + 16);
+        return;
+    }
+    cpu_charge_insn(12);
     list += 2;
     for (;;) {
         uint16_t slot, type;
+        cpu_charge_insn(20);
         if (!FreeOrSpareSlot(&slot, &type)) {
-            do list += 4; while ((int16_t)rom16(list) >= 0);
+            cpu_charge_insn(10);
+            do {
+                list += 4;
+                cpu_charge_insn(8 + 8 + ((int16_t)rom16(list) >= 0 ? 10 : 8));
+            } while ((int16_t)rom16(list) >= 0);
+            cpu_charge_insn(16 + 16);
             wr32(O(obj, 0x40), list);
             return;
         }
@@ -365,8 +380,10 @@ void RockSpawnerWait(uint16_t obj)
         wr16(O(slot, 0x14), rom16(list + 2));
         wr16(O(slot, 4), 0);
         list += 4;
+        cpu_charge_insn(8 + 12 + 16 + 16 + 16 + 8 + ((int16_t)rom16(list) < 0 ? 8 : 10));
         if ((int16_t)rom16(list) < 0) break;
     }
+    cpu_charge_insn(16 + 16);
     wr32(O(obj, 0x40), list);
 }
 

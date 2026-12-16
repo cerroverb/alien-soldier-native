@@ -235,6 +235,17 @@ void SegmentShip(uint16_t obj)
 void CaterpillarShip(uint16_t obj)
 {
     if (rd16(obj + 4)) {
+        /* charged by instruction (the 68000's times, the fit was 2,704), the checks, the trail
+         * moved on (each part's spacing of longs), the parts placed from it, the state jump */
+        uint32_t c = 12 + 12 + 12 + 12 + 12 + 16;
+        if (bit8(obj + 0x4C, 1)) c += 10;
+        else if (c += 8 + 16, bit8(v_flashFlags, 1)) c += 10;
+        else if (c += 8 + 12, rd16(v_bossHealth)) c += 10;
+        else c += 8 + 16 + 16;
+        uint32_t spaced = (uint32_t)(uint16_t)(rd16(SHIP_SPACING) - 1) + 1;
+        c += 8 + 12 + 12 + 4 + 12 + 8 + 7 * (12 + 4 + spaced * 38 + 4 + 10) + 4;
+        c += 8 + 8 + 8 + 12 + 4 + 4 + 7 * (12 + 8 + 12 + 12 + 20 + 8 + 10) + 4 + 44;
+        cpu_charge_insn(c);
         wr16(obj + 0x4E, (uint16_t)(rd16(obj + 0x10) + rd16(v_camX)));
         if (!bit8(obj + 0x4C, 1) && !bit8(v_flashFlags, 1) && !rd16(v_bossHealth)) {
             wr8(v_flashFlags, 2);
@@ -260,6 +271,8 @@ void CaterpillarShip(uint16_t obj)
             wr16(p + 0x14, rd16(from + 2));
             p += 0x60;
         }
+    } else {
+        cpu_charge_insn(12 + 10 + 44);
     }
     BossStateRel(obj, SHIP_STATES);
 }

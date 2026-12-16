@@ -757,6 +757,9 @@ void FlailLand(uint16_t obj)
  * 9 the second foot instead, the aim and the update. */
 void FlailWalkPose(uint16_t obj)
 {
+    /* charged by instruction (the 68000's times), lea, nop, bsr.w, move.w three times, cmpi.w,
+     * bpl.s, move.w three times, bra.w */
+    cpu_charge_insn(8 + 4 + 18);
     FlailPose(obj, SEQ_WALK);
     wr16(O(obj, FOOT_A_Y), FLOOR);
     wr16(O(obj, 0x48), FOOT_A);
@@ -765,7 +768,8 @@ void FlailWalkPose(uint16_t obj)
         wr16(O(obj, FOOT_B_Y), FLOOR);
         wr16(O(obj, 0x48), FOOT_B);
         wr16(O(obj, 0x4A), FOOT_B);
-    }
+        cpu_charge_insn(48 + 16 + 8 + 48 + 10);
+    } else cpu_charge_insn(48 + 16 + 10 + 10);
     FlailUpdateAim(obj);
 }
 
@@ -915,7 +919,13 @@ void FlailAimBack(uint16_t obj)
  * 128. */
 void FlailHead(uint16_t obj)
 {
+    /* charged by instruction (the 68000's times), move.w, add.w, addi.w, andi.w, bclr, cmpi.w,
+     * bpl.s, bset, bset, cmpi.w, bpl.s, cmpi.w, bmi.s, bclr, tst.w, beq.s, eori.w, asr.w, andi.w,
+     * move.l, movea.w, move.w twice, tst.b, bne.s, clr.b twice or the trailers' 318, rts */
     uint16_t d0 = (uint16_t)(rd16(O(obj, FLAIL_ANGLE)) + rd16(O(obj, 0x56)) + 0x20) & 0x1FE;
+    uint32_t c = 68 + ((int16_t)(d0 - 0x100) < 0 ? 8 + 20 : 10) + 20 + 8
+        + ((int16_t)(d0 - 0x180) >= 0 ? 10 : 8 + 8 + ((int16_t)(d0 - 0x80) < 0 ? 10 : 8 + 20))
+        + 12 + (rd16(O(obj, 0x54)) ? 8 + 20 : 10) + 116;
     clr8(O(obj, HEAD + 0xE), 4);
     if ((int16_t)(d0 - 0x100) < 0) set8(O(obj, HEAD + 0xE), 4);
     set8(O(obj, HEAD + 0xE), 3);
@@ -929,8 +939,10 @@ void FlailHead(uint16_t obj)
     if (!rd8(O(obj, HEAD + 0x21))) {
         wr8(O(obj, TRAIL_A + 0x21), 0);
         wr8(O(obj, TRAIL_B + 0x21), 0);
+        cpu_charge_insn(c + 8 + 32 + 16);
         return;
     }
+    cpu_charge_insn(c + 318 + (rd16(O(obj, 0x54)) ? 10 : 8 + 4));
     wr8(O(obj, TRAIL_A + 0x21), 0xC0);
     wr8(O(obj, TRAIL_B + 0x21), 0xC0);
     d0 = (uint16_t)(rd16(O(obj, FLAIL_ANGLE)) + 0x80);

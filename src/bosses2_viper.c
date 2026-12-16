@@ -854,7 +854,10 @@ void ViperState2C(uint16_t obj)
 void ViperBlink(uint16_t obj)
 {
     uint16_t bits = bit8(v_gameFrames + 1, 1) ? 0 : 0x2000;
+    uint32_t c = 4 + 16 + (bits ? 8 + 8 : 10) + 8 + 4 + 4 + 16;   /* the last dbf's 4 and rts */
     for (uint16_t a0 = obj; a0 <= obj + 24 * 0x60; a0 += 0x60) {
+        c += 20 + 16 + 12 + 8 + 10 + (rd16(a0) != 0x370 ? 10 : !rd16((uint16_t)(a0 + 0x5C)) ? 8 + 12 + 10 : 8 + 12 + 8 + 12 + 20 + 16);
+        if (a0 == obj + 24 * 0x60) cpu_charge_insn(c);
         wr16((uint16_t)(a0 + 0xE), (rd16((uint16_t)(a0 + 0xE)) & 0xDFFF) | bits);
         if (rd16(a0) != 0x370 || !rd16((uint16_t)(a0 + 0x5C))) continue;
         uint16_t a1 = rd16((uint16_t)(a0 + 0x5C));
@@ -865,7 +868,10 @@ void ViperBlink(uint16_t obj)
 /* $04E602. The same, all in front. */
 void ViperFront(uint16_t obj)
 {
+    uint32_t c = 8 + 4 + 4 + 16;   /* the last dbf's 4 and rts */
     for (uint16_t a0 = obj; a0 <= obj + 24 * 0x60; a0 += 0x60) {
+        c += 20 + 20 + 12 + 8 + 10 + (rd16(a0) != 0x370 ? 10 : !rd16((uint16_t)(a0 + 0x5C)) ? 8 + 12 + 10 : 8 + 12 + 8 + 12 + 20 + 20);
+        if (a0 == obj + 24 * 0x60) cpu_charge_insn(c);
         wr16((uint16_t)(a0 + 0xE), (rd16((uint16_t)(a0 + 0xE)) & 0xDFFF) | 0x2000);
         if (rd16(a0) != 0x370 || !rd16((uint16_t)(a0 + 0x5C))) continue;
         uint16_t a1 = rd16((uint16_t)(a0 + 0x5C));
@@ -1054,8 +1060,13 @@ void ViperState4A(uint16_t obj)
 /* $04E832. State $4C, diving to y $180, then state $32. */
 void ViperState4C(uint16_t obj)
 {
+    cpu_charge_insn(18);
     ViperMove(obj);
-    if ((int16_t)w(obj, 0x14) < 0x180) return;
+    if ((int16_t)w(obj, 0x14) < 0x180) {
+        cpu_charge_insn(16 + 10 + 16);
+        return;
+    }
+    cpu_charge_insn(16 + 8 + 16 + 16);
     setw(obj, 4, 0x32);
 }
 
@@ -1072,9 +1083,14 @@ void ViperState4E(uint16_t obj)
 /* $04E858. State $50, spinning +$48 frames, then $10 frames. */
 void ViperState50(uint16_t obj)
 {
+    cpu_charge_insn(18);
     ViperSpinMove(obj);
     addw((uint16_t)(obj + 0x48), -1);
-    if (w(obj, 0x48)) return;
+    if (w(obj, 0x48)) {
+        cpu_charge_insn(16 + 10 + 16);
+        return;
+    }
+    cpu_charge_insn(16 + 8 + 16 + 16 + 16);
     setw(obj, 0x48, 0x10);
     next_state(obj);
 }
@@ -1112,10 +1128,16 @@ void ViperState54(uint16_t obj)
 /* $04E8BE. State $56, blinking +$48 frames, then all in front. */
 void ViperState56(uint16_t obj)
 {
+    cpu_charge_insn(18);
     ViperBlink(obj);
     addw((uint16_t)(obj + 0x48), -1);
-    if (w(obj, 0x48)) return;
+    if (w(obj, 0x48)) {
+        cpu_charge_insn(16 + 10 + 16);
+        return;
+    }
+    cpu_charge_insn(16 + 8 + 18);
     ViperFront(obj);
+    cpu_charge_insn(16 + 16);
     next_state(obj);
 }
 
@@ -1180,9 +1202,14 @@ void ViperShuffle(void)
 /* $04EB3E. State $5A, spinning +$48 frames. */
 void ViperState5A(uint16_t obj)
 {
+    cpu_charge_insn(18);
     ViperSpinMove(obj);
     addw((uint16_t)(obj + 0x48), -1);
-    if (w(obj, 0x48)) return;
+    if (w(obj, 0x48)) {
+        cpu_charge_insn(16 + 10 + 16);
+        return;
+    }
+    cpu_charge_insn(16 + 8 + 16 + 16);
     next_state(obj);
 }
 
@@ -1197,9 +1224,15 @@ void ViperState5C(uint16_t obj)
  * $1FC) the spin doubled. */
 void ViperState5E(uint16_t obj)
 {
+    cpu_charge_insn(18);
     ViperAimCentre(obj);
+    cpu_charge_insn(18);
     ViperSpinMove(obj);
-    if ((w(obj, 0x56) & 0x1FC) != 0x80) return;
+    if ((w(obj, 0x56) & 0x1FC) != 0x80) {
+        cpu_charge_insn(12 + 8 + 8 + 10 + 16);
+        return;
+    }
+    cpu_charge_insn(12 + 8 + 8 + 8 + 12 + 16 + 16 + 16);
     addw(SPIN, (int16_t)rd16(SPIN));
     next_state(obj);
 }
@@ -1239,10 +1272,16 @@ void ViperState66(uint16_t obj)
  * shield, $18 of them, 8 frames apart. */
 void ViperState68(uint16_t obj)
 {
+    cpu_charge_insn(18);
     ViperSpinMove(obj);
+    cpu_charge_insn(18);
     ViperBlink(obj);
     addw((uint16_t)(obj + 0x48), -1);
-    if (w(obj, 0x48)) return;
+    if (w(obj, 0x48)) {
+        cpu_charge_insn(16 + 10 + 16);
+        return;
+    }
+    cpu_charge_insn(16 + 8 + 8 + 12 + 16 + 16 + 16 + 16);
     setw(obj, 0x4A, (uint16_t)(obj + SHIELDS));
     setw(obj, 0x4C, 0x18);
     setw(obj, 0x48, 8);
@@ -1253,22 +1292,34 @@ void ViperState68(uint16_t obj)
  * from a free slot and its state 2, the next shield in 8 frames, +$4C times, then $10 frames. */
 void ViperState6A(uint16_t obj)
 {
+    cpu_charge_insn(18);
     ViperSpinMove(obj);
+    cpu_charge_insn(18);
     ViperBlink(obj);
     addw((uint16_t)(obj + 0x48), -1);
-    if (!((int16_t)w(obj, 0x48) < 0)) return;
+    if (!((int16_t)w(obj, 0x48) < 0)) {
+        cpu_charge_insn(16 + 10 + 16);
+        return;
+    }
     uint16_t a0, type;
-    if (!FreeSlot28(&a0, &type)) return;
+    cpu_charge_insn(16 + 8 + 20);
+    if (!FreeSlot28(&a0, &type)) {
+        cpu_charge_insn(10 + 16);
+        return;
+    }
     wr16(a0, 0x10);
     uint16_t a1 = w(obj, 0x4A);
     wr16((uint16_t)(a1 + 0x5C), a0);
     addw((uint16_t)(a1 + 4), 2);
     addw((uint16_t)(obj + 0x4C), -1);
+    cpu_charge_insn(8 + 12 + 12 + 12 + 16 + 16);
     if (!w(obj, 0x4C)) {
+        cpu_charge_insn(10 + 16 + 16 + 16);
         setw(obj, 0x48, 0x10);
         next_state(obj);
         return;
     }
+    cpu_charge_insn(8 + 8 + 12 + 16 + 16);
     setw(obj, 0x4A, (uint16_t)(a1 + 0x60));
     setw(obj, 0x48, 8);
 }
@@ -1290,9 +1341,14 @@ void ViperState6C(uint16_t obj)
 /* $04EC42. State $6E, spinning +$48 frames, then the spin halved, state $32. */
 void ViperState6E(uint16_t obj)
 {
+    cpu_charge_insn(18);
     ViperSpinMove(obj);
     addw((uint16_t)(obj + 0x48), -1);
-    if (w(obj, 0x48)) return;
+    if (w(obj, 0x48)) {
+        cpu_charge_insn(16 + 10 + 16);
+        return;
+    }
+    cpu_charge_insn(16 + 8 + 12 + 8 + 12 + 16 + 16);
     wr16(SPIN, (uint16_t)((int16_t)rd16(SPIN) >> 1));
     setw(obj, 4, 0x32);
 }
@@ -1453,9 +1509,11 @@ void ViperSpinMove(uint16_t obj)
 void ViperAimSpin(uint16_t x, uint16_t y, uint16_t obj)
 {
     uint32_t d1 = (uint16_t)(y - w(obj, 0x14)), a0 = 0;
+    cpu_charge_insn(12 + 12 + 20);
     uint16_t angle = AngleIndex((uint16_t)(x - w(obj, 0x10)), &d1, &a0);
     angle = (uint16_t)((angle + 0x100 - w(obj, 0x56)) & 0x1FF);
     d2_w(angle);
+    cpu_charge_insn(8 + 12 + 8 + 8 + (angle >= 0x100 ? 8 + 16 + 10 : 10 + 16) + 16);
     if (angle >= 0x100) wr16(SPIN, 0xFFFC);
     else wr16(SPIN, 4);
 }
@@ -1463,8 +1521,13 @@ void ViperAimSpin(uint16_t x, uint16_t y, uint16_t obj)
 /* $04F3D2. (never run) Every 8 frames the spin set toward ($120, $F0). */
 void ViperAimCentre(uint16_t obj)
 {
-    if (rd16(v_gameFrames) & 7) return;
+    if (rd16(v_gameFrames) & 7) {
+        cpu_charge_insn(12 + 8 + 10 + 16);
+        return;
+    }
+    cpu_charge_insn(12 + 8 + 8 + 8 + 8 + 18);
     ViperAimSpin(0x120, 0xF0, obj);
+    cpu_charge_insn(16);
 }
 
 /* $04F47A. (never run) The aims of the shields around the 13th, a step more each way for three

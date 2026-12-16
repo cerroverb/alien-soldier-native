@@ -51,8 +51,12 @@ static int16_t sine(uint32_t table, int16_t at) { return (int16_t)rom16(table + 
 /* $04912E. The type's routine, the step, then plane B where the head is. */
 void Jampan(uint16_t obj)
 {
+    /* charged by instruction (the 68000's times), bsr.w twice, rts */
+    cpu_charge_insn(18);
     JampanStep(obj);
+    cpu_charge_insn(18);
     JampanCamera(obj);
+    cpu_charge_insn(16);
 }
 
 /* $049138. The counter drained by +$4E every 8 frames (not while bit 1 of +$4C is set), the
@@ -60,31 +64,63 @@ void Jampan(uint16_t obj)
  * bob between -1 and 1 while bit 2 of +$4C is set, then the state's routine. */
 void JampanStep(uint16_t obj)
 {
+    /* charged by instruction (the 68000's times), tst.w, beq.w, btst, bne.s, move.w, andi.w,
+     * bne.s, move.w, beq.s, sub.w, the three checks and the death, jsr, move.w, add.w, move.w,
+     * btst, beq.s, tst.l, beq.s, the bob's moves, bpl.s, neg.l, cmpi.l, bne.s and neg.l, then the
+     * jump (44) */
+    uint32_t c = 12;
     if (w(obj, 4)) {
-        if (!bit8((uint16_t)(obj + 0x4C), 1) && !(rd16(v_gameFrames) & 7)) {
-            uint16_t d = w(obj, 0x4E);
-            if (d) addw(v_bossCounter, (int16_t)-d);
+        c += 12 + 16;
+        if (bit8((uint16_t)(obj + 0x4C), 1)) c += 10;
+        else {
+            c += 8 + 12 + 8;
+            if (rd16(v_gameFrames) & 7) c += 10;
+            else {
+                uint16_t d = w(obj, 0x4E);
+                c += 8 + 12;
+                if (d) { addw(v_bossCounter, (int16_t)-d); c += 8 + 16; }
+                else c += 10;
+            }
         }
-        if (!bit8(v_flashFlags, 2) && !bit8(v_flashFlags, 1) && !rd16(v_bossHealth)) {
-            wr8(v_flashFlags, 2);
-            set8((uint16_t)(obj + 0x4C), 0);
-            wr32(v_scriptEndSpeed, 0);
-            setw(obj, 4, 0x52);
-            set8(v_timerStop, 0);
+        c += 16;
+        if (bit8(v_flashFlags, 2)) c += 10;
+        else {
+            c += 8 + 16;
+            if (bit8(v_flashFlags, 1)) c += 10;
+            else {
+                c += 8 + 12;
+                if (rd16(v_bossHealth)) c += 10;
+                else {
+                    wr8(v_flashFlags, 2);
+                    set8((uint16_t)(obj + 0x4C), 0);
+                    wr32(v_scriptEndSpeed, 0);
+                    setw(obj, 4, 0x52);
+                    set8(v_timerStop, 0);
+                    c += 8 + 16 + 20 + 20 + 16 + 20;
+                }
+            }
         }
+        cpu_charge_insn(c + 20);
         /* FlashColours leaves a2 past its list when it ran, at the list when it did not, state
          * $54 takes that a2 as its sine table */
         int flashing = rd16(v_flashTimer) || bit8(v_flashFlags, 0);
         FlashColoursDefault();
         jampan_a2 = flashing ? FLASH_LIST + 2 + 2 * ((uint32_t)rom16(FLASH_LIST) + 1) : FLASH_LIST;
         setw(obj, 0x58, (uint16_t)(w(obj, 0x10) + rd16(v_camX)));
-        if (bit8((uint16_t)(obj + 0x4C), 2) && rd32((uint16_t)(obj + 0x54))) {
+        c = 36 + 16;
+        if (!bit8((uint16_t)(obj + 0x4C), 2)) c += 10;
+        else if (!rd32((uint16_t)(obj + 0x54))) c += 8 + 16 + 10;
+        else {
             uint32_t y = rd32((uint16_t)(obj + 0x1C)) + rd32((uint16_t)(obj + 0x54));
             wr32((uint16_t)(obj + 0x1C), y);
-            if ((int32_t)y < 0) y = (uint32_t)-y;
-            if (y == 0x10000) wr32((uint16_t)(obj + 0x54), (uint32_t)-rd32((uint16_t)(obj + 0x54)));
+            c += 8 + 16 + 8 + 16 + 24 + 16;
+            if ((int32_t)y < 0) { y = (uint32_t)-y; c += 8 + 6; } else c += 10;
+            c += 14;
+            if (y == 0x10000) { wr32((uint16_t)(obj + 0x54), (uint32_t)-rd32((uint16_t)(obj + 0x54))); c += 8 + 24; }
+            else c += 10;
         }
-    }
+    } else c += 10;
+    cpu_charge_insn(c + 44);
     uint32_t at = STATES + w(obj, 4);
     call_object(at + (uint32_t)(int16_t)rom16(at), obj);
 }
@@ -298,21 +334,34 @@ void JampanState12(uint16_t obj)
  * the random number, or state $16 when the counter is spent. */
 void JampanState14(uint16_t obj)
 {
+    /* charged by instruction (the 68000's times), bsr.w before each call (and sub_4A116's rts),
+     * tst.w, ble.w, move.w, tst.w, bne.s, andi.w, bne.w, bra.s, move.b, andi.b and the attack's
+     * beq.s and cmpi.w, its moves, rts */
+    cpu_charge_insn(18);
     JampanFollowX(obj);
+    cpu_charge_insn(18);
     JampanAimTilt(obj);
+    cpu_charge_insn(18);
     JampanTiltY(obj);
     /* (sub_4A116 here, an rts) */
+    cpu_charge_insn(18 + 16 + 18);
     JampanTurn(obj);
     if ((int16_t)rd16(v_bossCounter) <= 0) {
         wr16(ARM1 + 0x52, 2);
         wr16(ARM3 + 0x52, 2);
         set8((uint16_t)(obj + 0x4C), 1);
         setw(obj, 4, 0x16);
+        cpu_charge_insn(12 + 10 + 16 + 16 + 20 + 16 + 16);
         return;
     }
+    uint32_t c = 12 + 12 + 12 + 12;
     uint16_t f = rd16(v_gameFrames);
-    if (rd16(v_difficulty) ? (f & 0x1F) : (f & 0x3F)) return;
+    int hard = rd16(v_difficulty) != 0;
+    c += hard ? 10 + 8 : 8 + 8;
+    if (hard ? (f & 0x1F) : (f & 0x3F)) { cpu_charge_insn(c + 10 + 16); return; }
+    c += 12 + (hard ? 0 : 10);
     uint16_t r = rd8(v_random) & 7;
+    c += 12 + 8;
     if (r == 0) {
         wr16(SEGMENTS + 0x52, 0);
         wr16(ARM1 + 0x52, 0xFFFF);
@@ -320,17 +369,22 @@ void JampanState14(uint16_t obj)
         setw(obj, 0x48, 0x40);
         setw(obj, 0x4E, 8);
         setw(obj, 4, 0x2E);
+        c += 10 + 112;
     } else if (r == 1) {
         setw(obj, 0x4E, 2);
         setw(obj, 4, 0x22);
+        c += 8 + 8 + 10 + 48;
     } else if (r == 2) {
         setw(obj, 0x4E, 0xA);
         setw(obj, 4, 0x3E);
+        c += 8 + 8 + 8 + 8 + 10 + 48;
     } else {
         set8((uint16_t)(obj + 0x4C), 1);
         wr16(ARM1 + 0x52, 2);
         wr16(ARM3 + 0x52, 2);
+        c += 8 + 8 + 8 + 8 + 8 + 68;
     }
+    cpu_charge_insn(c);
 }
 
 /* a tilt one step toward 0, returns whether it was 0 */
@@ -951,22 +1005,35 @@ void JampanEndTimer(void)
 /* $04A026. The end's timer down, at 0, $A958 set. */
 void JampanEndCount(void)
 {
+    /* charged by instruction (the 68000's times), subq.w, bne.s, move.b, rts */
     addw(END_TIMER, -1);
-    if (!rd16(END_TIMER)) wr8(0xA958, 1);
+    if (!rd16(END_TIMER)) { wr8(0xA958, 1); cpu_charge_insn(16 + 8 + 16 + 16); }
+    else cpu_charge_insn(16 + 10 + 16);
 }
 
 /* $04A07E. One step toward the player's x, two when the difficulty is not the easiest. */
 void JampanFollowX(uint16_t obj)
 {
+    /* charged by instruction (the 68000's times), bsr.s, tst.w, beq.s, bsr.s, rts */
+    cpu_charge_insn(18);
     StepTowardPlayerX(obj);
-    if (rd16(v_difficulty)) StepTowardPlayerX(obj);
+    if (rd16(v_difficulty)) {
+        cpu_charge_insn(12 + 8 + 18);
+        StepTowardPlayerX(obj);
+        cpu_charge_insn(16);
+    } else cpu_charge_insn(12 + 10 + 16);
 }
 
 /* $04A08A. The x one pixel toward the player's. */
 void StepTowardPlayerX(uint16_t obj)
 {
+    /* charged by instruction (the 68000's times) as JampanFollowY */
     int16_t d = (int16_t)(rd16(PLAYER_X) - w(obj, 0x10));
-    if (!d) return;
+    if (!d) {
+        cpu_charge_insn(12 + 12 + 10 + 16);
+        return;
+    }
+    cpu_charge_insn(12 + 12 + 8 + 4 + (d < 0 ? 10 + 8 : 8 + 8 + 10) + 16 + 16);
     setw(obj, 0x10, (uint16_t)(w(obj, 0x10) + (d < 0 ? -1 : 1)));
 }
 
@@ -986,20 +1053,28 @@ void JampanFollowY(uint16_t obj)
  * the middle, negated on the turn's first half). */
 void JampanAimTilt(uint16_t obj)
 {
+    /* charged by instruction (the 68000's times), jsr, move.w, andi.w, subi.w, asr.w, cmpi.w,
+     * bcc.s, neg.w, move.w, sub.w, beq.s, tst.w, bmi.s, addq.w or subq.w, bra.s, rts */
     uint32_t d1, a0;
+    cpu_charge_insn(20);
     uint16_t angle = AngleToPlayer(obj, &d1, &a0);
     int16_t t = (int16_t)((int16_t)((angle & 0xFF) - 0x80) >> 2);
+    uint32_t c = 4 + 8 + 8 + 10 + 8 + (angle < 0x100 ? 8 + 4 : 10) + 12 + 4;
     if (angle < 0x100) t = (int16_t)-t;
     t = (int16_t)(t - (int16_t)rd16(TILT_X));
-    if (!t) return;
+    if (!t) { cpu_charge_insn(c + 10 + 16); return; }
+    cpu_charge_insn(c + 8 + 4 + (t < 0 ? 10 + 16 : 8 + 16 + 10) + 16);
     addw(TILT_X, t < 0 ? -1 : 1);
 }
 
 /* $04A0F8. The y tilt one step toward the head's height from $F0. */
 void JampanTiltY(uint16_t obj)
 {
+    /* charged by instruction (the 68000's times), move.w, subi.w, sub.w, beq.s, tst.w, bmi.s,
+     * addq.w or subq.w, rts */
     int16_t d = (int16_t)(w(obj, 0x14) - 0xF0 - rd16(TILT_Y));
-    if (!d) return;
+    if (!d) { cpu_charge_insn(12 + 8 + 12 + 10 + 16); return; }
+    cpu_charge_insn(12 + 8 + 12 + 8 + 4 + (d < 0 ? 10 : 8) + 16 + 16);
     addw(TILT_Y, d < 0 ? -1 : 1);
 }
 
@@ -1307,6 +1382,10 @@ void JampanSwingMove(uint16_t obj)
  * segment (+$50) at the radius +$48 and the angle +$4A, behind or in front of the head. */
 void JampanArm(uint16_t obj)
 {
+    /* charged by instruction (the 68000's times), bsr.s, movea.w, move.b, lea, move.w twice,
+     * move.w twice, muls.w twice by the radius, add.l twice, move.l twice, move.b, cmp.b, the
+     * depth's branch and ori.w or andi.w, rts */
+    cpu_charge_insn(18);
     JampanArmState(obj);
     uint16_t a1 = w(obj, 0x50);
     wr8((uint16_t)(obj + 0x20), rd8((uint16_t)(a1 + 0x20)));
@@ -1317,6 +1396,7 @@ void JampanArm(uint16_t obj)
     int32_t y = sine(SINE, (int16_t)(angle - 0x80)) * r;
     wr32((uint16_t)(obj + 0x10), (uint32_t)x + rd32((uint16_t)(a1 + 0x10)));
     wr32((uint16_t)(obj + 0x14), (uint32_t)y + rd32((uint16_t)(a1 + 0x14)));
+    cpu_charge_insn(188 + 2 * muls_cycles((uint16_t)r) + (rd8((uint16_t)(obj + 0x20)) > rd8(HEAD + 0x20) ? 30 : 38) + 16);
     part_depth(obj);
 }
 
@@ -1335,36 +1415,52 @@ void JampanArmWait(uint16_t obj)
 /* the arm's angle to the player, when it is more than 4 from its own */
 static void arm_aim(uint16_t obj)
 {
+    /* charged by instruction (the 68000's times), jsr, move.w, sub.w, bpl.s, neg.w, cmpi.w,
+     * bls.s, move.w */
     uint32_t d1, a0;
+    cpu_charge_insn(20);
     uint16_t angle = AngleToPlayer(obj, &d1, &a0);
     int16_t d = (int16_t)(angle - w(obj, 0x4A));
+    uint32_t c = 4 + 12 + (d < 0 ? 8 + 4 : 10) + 8;
     if (d < 0) d = (int16_t)-d;
-    if ((uint16_t)d > 4) setw(obj, 0x4A, angle);
+    if ((uint16_t)d > 4) { setw(obj, 0x4A, angle); c += 8 + 12; } else c += 10;
+    cpu_charge_insn(c);
 }
 
 /* $04A3D8. The arm's state 2, aimed at the player, reaching out to $1C, until +$52 is 0. */
 void JampanArmReach(uint16_t obj)
 {
+    /* charged by instruction (the 68000's times), cmpi.w, beq.s, addq.w, tst.w, bne.w, addq.w,
+     * rts */
     arm_aim(obj);
-    if (w(obj, 0x48) != 0x1C) addw((uint16_t)(obj + 0x48), 2);
-    if (!w(obj, 0x52)) next_state(obj);
+    uint32_t c = 16;
+    if (w(obj, 0x48) != 0x1C) { addw((uint16_t)(obj + 0x48), 2); c += 8 + 16; } else c += 10;
+    c += 12;
+    if (!w(obj, 0x52)) { next_state(obj); c += 12 + 16; } else c += 10;
+    cpu_charge_insn(c + 16);
 }
 
 /* $04A40C. The arm's state 4, aimed, drawn back to 0, then state 0. */
 void JampanArmBack(uint16_t obj)
 {
+    /* charged by instruction (the 68000's times), subq.w, bne.s, clr.w, rts */
     arm_aim(obj);
     addw((uint16_t)(obj + 0x48), -2);
-    if (!w(obj, 0x48)) setw(obj, 4, 0);
+    if (!w(obj, 0x48)) { setw(obj, 4, 0); cpu_charge_insn(16 + 8 + 16 + 16); }
+    else cpu_charge_insn(16 + 10 + 16);
 }
 
 /* $04A432. A hand (type $224), the state's routine (the table at $4A470), then at its segment
  * (+$50), behind or in front of the head. */
 void JampanHand(uint16_t obj)
 {
+    /* charged by instruction (the 68000's times), bsr.s, movea.w, move.b, move.l twice, move.b,
+     * cmp.b, the depth's branch and ori.w or andi.w, rts */
+    cpu_charge_insn(18);
     JampanHandState(obj);
     uint16_t a1 = w(obj, 0x50);
     wr8((uint16_t)(obj + 0x20), rd8((uint16_t)(a1 + 0x20)));
+    cpu_charge_insn(12 + 20 + 64 + 12 + 12 + (rd8((uint16_t)(obj + 0x20)) > rd8(HEAD + 0x20) ? 30 : 38) + 16);
     wr32((uint16_t)(obj + 0x10), rd32((uint16_t)(a1 + 0x10)));
     wr32((uint16_t)(obj + 0x14), rd32((uint16_t)(a1 + 0x14)));
     part_depth(obj);
@@ -1379,7 +1475,9 @@ void JampanHandState(uint16_t obj)
 /* $04A478. The hand's state 0, waiting to be called (+$52), then 16 frames. */
 void JampanHandWait(uint16_t obj)
 {
-    if (!w(obj, 0x52)) return;
+    /* charged by instruction (the 68000's times), tst.w, beq.s, move.w, addq.w, rts */
+    if (!w(obj, 0x52)) { cpu_charge_insn(12 + 10 + 16); return; }
+    cpu_charge_insn(12 + 8 + 16 + 16 + 16);
     setw(obj, 0x48, 0x10);
     next_state(obj);
 }
@@ -1387,8 +1485,10 @@ void JampanHandWait(uint16_t obj)
 /* $04A48A. The hand's state 2, after +$48 frames shown. */
 void JampanHandShow(uint16_t obj)
 {
+    /* charged by instruction (the 68000's times), subq.w, bne.s, ori.w, move.w, addq.w, rts */
     addw((uint16_t)(obj + 0x48), -1);
-    if (w(obj, 0x48)) return;
+    if (w(obj, 0x48)) { cpu_charge_insn(16 + 10 + 16); return; }
+    cpu_charge_insn(16 + 8 + 20 + 16 + 16 + 16);
     setw(obj, 2, w(obj, 2) | 0x8000);
     setw(obj, 0x48, 4);
     next_state(obj);
@@ -1398,19 +1498,30 @@ void JampanHandShow(uint16_t obj)
  * sixth, state 6, called with -1 or -2 (+$52), it stops after the second or third. */
 void JampanHandOpen(uint16_t obj)
 {
+    /* charged by instruction (the 68000's times), subq.w, bne.s, move.w, move.w, move.l,
+     * addq.w, tst.w, bpl.s, cmpi.w, bne.s, cmpi.w and its branch, clr.w twice, cmpi.w, bne.s,
+     * addq.w, rts */
     addw((uint16_t)(obj + 0x48), -1);
-    if (w(obj, 0x48)) return;
+    if (w(obj, 0x48)) { cpu_charge_insn(16 + 10 + 16); return; }
     setw(obj, 0x48, 4);
     wr32((uint16_t)(obj + 8), rom32(0x04A4F4 + w(obj, 0x4A)));
     addw((uint16_t)(obj + 0x4A), 4);
+    uint32_t c = 16 + 8 + 16 + 12 + 30 + 16 + 12;
     if ((int16_t)w(obj, 0x52) < 0) {
-        if (w(obj, 0x52) == 0xFFFE ? w(obj, 0x4A) == 0xC : w(obj, 0x4A) == 8) {
+        c += 8 + 16;
+        int two = w(obj, 0x52) == 0xFFFE;
+        c += two ? 8 + 16 : 10 + 16;
+        if (two ? w(obj, 0x4A) == 0xC : w(obj, 0x4A) == 8) {
             setw(obj, 0x52, 0);
             setw(obj, 4, 0);
+            cpu_charge_insn(c + (two ? 10 : 8) + 16 + 16 + 16);
             return;
         }
-    }
-    if (w(obj, 0x4A) == 0x18) next_state(obj);
+        c += two ? 8 + 10 : 10;
+    } else c += 10;
+    c += 16;
+    if (w(obj, 0x4A) == 0x18) { next_state(obj); c += 8 + 16; } else c += 10;
+    cpu_charge_insn(c + 16);
 }
 
 /* $04A50C. The hand's state 6, hidden, again (state 2) while +$52 counts down, else state 0

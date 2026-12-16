@@ -367,8 +367,10 @@ void FlipperInit(uint16_t obj, uint16_t kind)
 /* loc_2CFF0. Its pose's art. */
 static void flipper_art(uint16_t obj)
 {
+    /* charged by instruction (the 68000's times), move.w, beq.s, subq.w, move.l, clr.w, rts */
     uint16_t pose = rd16(O(obj, 0x5C));
-    if (!pose) return;
+    if (!pose) { cpu_charge_insn(12 + 10 + 16); return; }
+    cpu_charge_insn(12 + 8 + 4 + 30 + 16 + 16);
     wr32(O(obj, 8), rom32(FLIPPER_ARTS + (uint32_t)(int32_t)(int16_t)(uint16_t)(pose - 4)));
     wr16(O(obj, 0xC), 0);
 }
@@ -376,6 +378,8 @@ static void flipper_art(uint16_t obj)
 /* loc_2D18C. Shot down, or the spawns stopped, type $290, harmless, $40 frames of puffs. */
 static void flipper_hit(uint16_t obj)
 {
+    /* clr.w, move.w twice, clr.w, clr.b twice, clr.l, rts */
+    cpu_charge_insn(16 + 12 + 16 + 16 + 16 + 16 + 24 + 16);
     wr16(O(obj, 4), 0);
     wr16(obj, 0x290);
     wr16(O(obj, 0x48), 0x40);
@@ -389,15 +393,22 @@ static void flipper_hit(uint16_t obj)
  * (the table at $2D056), its pose's art. */
 void Flipper(uint16_t obj)
 {
+    /* charged by instruction (the 68000's times), tst.w, beq.s, tst.w, bmi.w, tst.w, bpl.w,
+     * jsr, clr.w, bsr.s, bra.w */
     if (rd16(O(obj, 4))) {
-        if ((int16_t)rd16(O(obj, 0x24)) < 0 || (int16_t)rd16(v_spawnDelay) >= 0) {
+        if ((int16_t)rd16(O(obj, 0x24)) < 0) { cpu_charge_insn(12 + 8 + 12 + 10); flipper_hit(obj); return; }
+        if ((int16_t)rd16(v_spawnDelay) >= 0) {
+            cpu_charge_insn(12 + 8 + 12 + 12 + 12 + 10);
             flipper_hit(obj);
             return;
         }
+        cpu_charge_insn(12 + 8 + 12 + 12 + 12 + 12 + 20);
         Random();
         wr16(O(obj, 6), 0);
-    }
+        cpu_charge_insn(16 + 18);
+    } else cpu_charge_insn(12 + 10 + 18);
     FlipperState(obj);
+    cpu_charge_insn(10);
     flipper_art(obj);
 }
 
