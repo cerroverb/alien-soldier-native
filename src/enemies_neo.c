@@ -1037,38 +1037,54 @@ static uint16_t angle_of(uint16_t at) { return (uint16_t)(rd8(at) << 1) & 0x1FE;
 void NeoScript(uint16_t obj, uint32_t script)
 {
     wr16(O(obj, 0xA), 0);
-    if ((int16_t)rd16(O(obj, 0xC)) >= 0) goto step;
+    uint32_t c = 16 + 12;
+    if ((int16_t)rd16(O(obj, 0xC)) >= 0) { c += 10; goto step; }
+    c += 8;
     for (;;) {
         uint16_t d0 = rd16(O(obj, 0x58));
-        if ((int16_t)d0 < 0) goto angles;
+        c += 12;
+        if ((int16_t)d0 < 0) { cpu_charge_insn(c + 10); goto angles; }
+        c += 12 + 18;
         if (rom8(script + d0) == 0x80) {
+            cpu_charge_insn(c + 8 + 14 + 20);
             QueueSoundUnless2(rom8(script + d0 + 1));
             wr16(O(obj, 0x58), (uint16_t)(rd16(O(obj, 0x58)) + 2));
             d0 = rd16(O(obj, 0x58));
+            c = 16 + 12;
+        } else {
+            c += 10;
         }
         uint16_t d3 = rom16(script + d0);
+        c += 14 + 8;
         if (d3 == 0xFFFE) {        /* (never ran) */
             wr16(O(obj, 0x58), d3);
+            cpu_charge_insn(c + 8 + 12 + 16);
             return;
         }
+        c += 10 + 8;
         if (d3 == 0xFFFF) {
             wr16(O(obj, 0x58), 0);
             wr16(O(obj, 6), 0);
+            c += 8 + 16 + 16 + 10;
             continue;
         }
         wr16(v_scratch, d3);
         d3 &= 0xFF;
         uint32_t pose = POSES + (uint32_t)(int32_t)(int16_t)rom16(script + d0 + 2);
+        cpu_charge_insn(c + 10 + 12 + 8 + 14 + 4 + 16 + 4 + 18);
         NeoTween(obj, pose, d3);
         wr16(O(obj, 0xC), rd8(v_scratch));
         wr16(O(obj, 0x58), (uint16_t)(rd16(O(obj, 0x58)) + 4));
         wr16(O(obj, 6), (uint16_t)(rd16(O(obj, 6)) + 1));
         wr16(O(obj, 0xA), (uint16_t)(rd16(O(obj, 0xA)) + 1));
-        if ((int16_t)rd16(O(obj, 0xC)) < 0) goto angles;
+        c = 4 + 12 + 12 + 16 + 16 + 16 + 12;
+        if ((int16_t)rd16(O(obj, 0xC)) < 0) { cpu_charge_insn(c + 10); goto angles; }
+        c += 8;
         break;
     }
 step:
     wr16(O(obj, 0xC), (uint16_t)(rd16(O(obj, 0xC)) - 1));
+    cpu_charge_insn(c + 16 + 8 + 4 + 20);
     AnglesStep(ANGLES, 3);
 angles: {
         uint16_t d0, d1;
@@ -1084,6 +1100,8 @@ angles: {
         d1 = (uint16_t)((rd8(ANGLES + 0xC) << 1) + d0) & 0x1FE;
         wr16(O(obj, 0x356), d1);
         wr16(O(obj, 0x3B6), d1);
+        /* 16 the setup, 196 the four parts, 16 the rts */
+        cpu_charge_insn(16 + 196 + 16);
     }
 }
 

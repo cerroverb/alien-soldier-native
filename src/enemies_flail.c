@@ -772,15 +772,22 @@ void FlailUpdateAim(uint16_t obj)
 static void flail_place(uint16_t obj)
 {
     uint16_t d0 = rd16(O(obj, WAVE)), d1 = rd16(O(obj, WAVE_COUNT));
+    uint32_t c = 12 + 12 + 12;
     if (!rd16(O(obj, WAVE_DIR))) {
         d0 = (uint16_t)(d0 + 4) & 0x1FC;
         d1 = (uint16_t)(d1 + 1);
-        if (d0 == 0x50) wr16(O(obj, WAVE_DIR), (uint16_t)(rd16(O(obj, WAVE_DIR)) + 1));
+        c += 8 + 4 + 4 + 8 + 8;
+        if (d0 == 0x50) { wr16(O(obj, WAVE_DIR), (uint16_t)(rd16(O(obj, WAVE_DIR)) + 1)); c += 8 + 16 + 10; }
+        else c += 10;
     } else {
         d0 = (uint16_t)(d0 - 4) & 0x1FC;
         d1 = (uint16_t)(d1 - 1);
-        if (d0 == 0x1B0) wr16(O(obj, WAVE_DIR), 0);
+        c += 10 + 4 + 4 + 8 + 8;
+        if (d0 == 0x1B0) { wr16(O(obj, WAVE_DIR), 0); c += 8 + 16; }
+        else c += 10;
     }
+    /* the stores and the setup 112, a pass 144, the two muls.w (An) and the dbf, the rts */
+    c += 112 + 16;
     wr16(O(obj, WAVE), d0);
     wr16(O(obj, WAVE_COUNT), d1);
     uint16_t a0 = FLAIL;
@@ -792,6 +799,7 @@ static void flail_place(uint16_t obj)
         uint16_t a3 = rom16(a2);
         int16_t radius = (int16_t)rom16(a2 + 2);
         a2 += 4;
+        c += 144 + 2 * (muls_cycles((uint16_t)radius) + 4) + (i < 2 ? 10 : 14);
         int32_t d4 = sine((uint16_t)(d0 - 0x80)) * radius, d5 = sine(d0) * radius;
         d4 <<= 2;
         d5 <<= 2;
@@ -801,16 +809,22 @@ static void flail_place(uint16_t obj)
         a0 = O(a0, 0x60);
     }
     reg_d2 = (reg_d2 & 0xFFFF0000u) | d2;
+    cpu_charge_insn(c);
 }
 
 /* $039E5E. The 23 parts placed and on screen, plane B's camera, the head and its trailers,
  * the blink, the flail's orbs. */
 void FlailUpdate(uint16_t obj)
 {
+    cpu_charge_insn(4 + 20);
     MetaUpdate(obj, 22);
+    cpu_charge_insn(18);
     FlailCamB(obj);
+    cpu_charge_insn(18);
     FlailHead(obj);
+    cpu_charge_insn(18);
     FlailBlink(obj);
+    cpu_charge_insn(10);
     flail_place(obj);
 }
 

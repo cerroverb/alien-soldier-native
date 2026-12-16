@@ -31,19 +31,31 @@ static void barbar_die_start(uint16_t obj);
  * the state's routine (the table at $3A4E4, offsets from $3A4FE). */
 void Barbar(uint16_t obj)
 {
-    if (rd16(O(obj, 4)) && rd16(O(obj, 8))) {
-        if (!bit8(v_flashFlags, 2) && !bit8(v_flashFlags, 1) && !rd16(v_bossHealth)) {
+    uint32_t c = 12;
+    if (!rd16(O(obj, 4))) c += 10;
+    else if (c += 12 + 12, !rd16(O(obj, 8))) c += 10;
+    else {
+        c += 8 + 16;
+        if (bit8(v_flashFlags, 2)) c += 10;
+        else if (c += 8 + 16, bit8(v_flashFlags, 1)) c += 10;
+        else if (c += 8 + 12, !rd16(v_bossHealth)) {
             wr8(v_soundCountdown, 1);
             set8(v_timerStop, 0);
             wr8(v_flashFlags, 2);
+            cpu_charge_insn(c + 8 + 16 + 20 + 16 + 20);
             ObjectsHarmless();
             wr16(v_spawnDelay, 4);
+            cpu_charge_insn(16 + 10);
             barbar_die_start(obj);
             return;
         }
+        else c += 10;
+        cpu_charge_insn(c + 20);
         FlashColoursDefault();
         wr16(O(obj, 0xBC), (uint16_t)(rd16(v_camX) + rd16(O(obj, 0x10))));
+        c = 12 + 12 + 12;
     }
+    cpu_charge_insn(c + 12 + 14 + 16 + 8);   /* move.w, movea.w (d8,pc,Xn), adda.l, jmp (a0) */
     BossState(obj, 0x03A4E4, 0x03A4FE);
 }
 
@@ -102,7 +114,9 @@ void BarbarStart(uint16_t obj)
 /* the idle script, then the parts placed (loc_3A65C, loc_3A7DE) */
 static void barbar_idle_frame(uint16_t obj)
 {
+    cpu_charge_insn(8 + 4 + 18);
     BarbarScript(obj, SCRIPT_IDLE);
+    cpu_charge_insn(10);
     BarbarPlace(obj);
 }
 
@@ -110,13 +124,19 @@ static void barbar_idle_frame(uint16_t obj)
  * entries 8 and $C, else $CFE0) at y $C8 and the hold-on object, the parts placed */
 static void barbar_left_frame(uint16_t obj)
 {
+    cpu_charge_insn(8 + 4 + 18);
     BarbarScript(obj, SCRIPT_LEFT);
+    cpu_charge_insn(18);
     BarbarStepSound(obj);
     uint16_t a0 = 0xCF80;
-    if (rd16(O(obj, 0x58)) != 8 && rd16(O(obj, 0x58)) != 0xC) a0 = 0xCFE0;
+    uint32_t c = 8 + 16;
+    if (rd16(O(obj, 0x58)) == 8) c += 10;
+    else if (c += 8 + 16, rd16(O(obj, 0x58)) == 0xC) c += 10;
+    else { a0 = 0xCFE0; c += 8 + 8; }
     wr16(O(a0, 0x14), 0xC8);
     wr16(O(obj, 0x48), a0);
     wr16(O(obj, 0x4A), a0);
+    cpu_charge_insn(c + 16 + 12 + 12 + 10);
     BarbarPlace(obj);
 }
 
@@ -125,9 +145,10 @@ static void barbar_left_frame(uint16_t obj)
  * the script from its start, 7 to go) at once, else the walking left frame. */
 void BarbarEnter(uint16_t obj)
 {
-    if ((int16_t)rd16(O(obj, 0x17E)) >= 0) { barbar_left_frame(obj); return; }
+    if ((int16_t)rd16(O(obj, 0x17E)) >= 0) { cpu_charge_insn(12 + 10); barbar_left_frame(obj); return; }
     wr16(O(obj, 0x17E), 3);
-    if ((int16_t)(rd16(O(obj, 0xBC)) - 0x5C0) >= 0) { barbar_left_frame(obj); return; }
+    if ((int16_t)(rd16(O(obj, 0xBC)) - 0x5C0) >= 0) { cpu_charge_insn(12 + 12 + 16 + 16 + 10); barbar_left_frame(obj); return; }
+    cpu_charge_insn(12 + 12 + 16 + 16 + 12 + 16 + 12 + 16 + 16 + 16 + 16 + 16);
     wr16(O(obj, 4), (uint16_t)(rd16(O(obj, 4)) + 2));
     wr16(O(obj, 0x48), obj);
     wr16(O(obj, 0x4A), 0xCFE0);
@@ -144,8 +165,12 @@ void BarbarRoar(uint16_t obj)
 {
     if ((int16_t)rd16(O(obj, 0x17E)) < 0) {
         wr16(O(obj, 4), (uint16_t)(rd16(O(obj, 4)) + 2));
+        cpu_charge_insn(12 + 8 + 16 + 4 + 20);
         MessageStart(6);
+        cpu_charge_insn(8 + 20);
         PlayMusic(0x8A);
+    } else {
+        cpu_charge_insn(12 + 10);
     }
     barbar_idle_frame(obj);
 }
@@ -158,10 +183,12 @@ static void barbar_idle_begin(uint16_t obj);
  * is). */
 void BarbarWaitMessage(uint16_t obj)
 {
+    cpu_charge_insn(18);
     BarbarDust(obj);
-    if (rd16(v_stageTimer)) { barbar_idle_frame(obj); return; }
+    if (rd16(v_stageTimer)) { cpu_charge_insn(12 + 10); barbar_idle_frame(obj); return; }
     wr8(v_flashFlags, 0);
     wr16(v_camMinX, (uint16_t)(rd16(v_camMinX) - 0xA0));
+    cpu_charge_insn(12 + 8 + 16 + 20 + 10);
     barbar_idle_begin(obj);
 }
 
@@ -169,6 +196,7 @@ void BarbarWaitMessage(uint16_t obj)
  * +$11C $11F frames, DEATH_WAIT $48, then state $A's frame (never ran) */
 static void barbar_die_start(uint16_t obj)
 {
+    cpu_charge_insn(16 + 12 + 16 + 16 + 16 + 16 + 16 + 16);
     wr16(O(obj, 4), 0xA);
     wr16(O(obj, 0x48), obj);
     wr16(O(obj, 0x4A), 0xCFE0);
@@ -220,6 +248,7 @@ void BarbarDead(uint16_t obj)
  * nothing to go, then its frame */
 static void barbar_rest_start(uint16_t obj)
 {
+    cpu_charge_insn(16 + 16 + 16 + 12 + 16 + 16 + 16);
     wr16(O(obj, 0x58), 0);
     wr16(O(obj, 0xC), 0xFFFF);
     wr16(O(obj, 4), 0x18);
@@ -234,11 +263,17 @@ static void barbar_rest_start(uint16_t obj)
  * $E at once, else the counter 2 up, dust, the idle frame. */
 void BarbarRest(uint16_t obj)
 {
+    uint32_t c = 12;
     if ((int16_t)rd16(O(obj, 0x17E)) < 0) {
         wr16(O(obj, 0x17E), 0);
-        if ((int16_t)(rd16(v_bossCounter) - 0x1E0) >= 0) { barbar_idle_start(obj); return; }
+        c += 8 + 16 + 16;
+        if ((int16_t)(rd16(v_bossCounter) - 0x1E0) >= 0) { cpu_charge_insn(c + 10); barbar_idle_start(obj); return; }
+        c += 12;
+    } else {
+        c += 10;
     }
     wr16(v_bossCounter, (uint16_t)(rd16(v_bossCounter) + 2));
+    cpu_charge_insn(c + 20 + 18);
     BarbarDust(obj);
     barbar_idle_frame(obj);
 }
@@ -247,6 +282,7 @@ void BarbarRest(uint16_t obj)
  * one script to go, then its frame */
 static void barbar_idle_begin(uint16_t obj)
 {
+    cpu_charge_insn(16 + 12 + 16 + 16 + 16);
     wr16(O(obj, 4), 0xE);
     wr16(O(obj, 0x48), obj);
     wr16(O(obj, 0x4A), 0xCFE0);
@@ -257,6 +293,7 @@ static void barbar_idle_begin(uint16_t obj)
 
 static void barbar_idle_start(uint16_t obj)
 {
+    cpu_charge_insn(16 + 16);
     wr16(O(obj, 0x58), 0);
     wr16(O(obj, 0xC), 0xFFFF);
     barbar_idle_begin(obj);
@@ -272,24 +309,37 @@ static void barbar_spawn_start(uint16_t obj);
  * under $100, a spawn on bits 12-14 clear, else (and otherwise) a walk toward the player. */
 void BarbarIdle(uint16_t obj)
 {
-    if ((int16_t)rd16(O(obj, 0x17E)) >= 0) { barbar_idle_frame(obj); return; }
+    if ((int16_t)rd16(O(obj, 0x17E)) >= 0) { cpu_charge_insn(12 + 10); barbar_idle_frame(obj); return; }
     uint16_t d7 = rd16(v_random);
     uint16_t d0 = (uint16_t)(rd16(PLAYER_X) - rd16(O(obj, 0x10)));
     uint16_t d1 = d0;
-    if ((int16_t)d1 < 0) d1 = (uint16_t)-d1;
+    uint32_t c = 12 + 8 + 12 + 12 + 12 + 4;
+    if ((int16_t)d1 < 0) { d1 = (uint16_t)-d1; c += 8 + 4; }
+    else c += 10;
+    c += 8;
     if ((int16_t)(d1 - 0x70) < 0) {
-        if (d7 & 0x3000) barbar_bite_start(obj);
-        else barbar_spawn_start(obj);
+        c += 8 + 8;
+        if (d7 & 0x3000) { cpu_charge_insn(c + 10); barbar_bite_start(obj); }
+        else { cpu_charge_insn(c + 12 + 10); barbar_spawn_start(obj); }
         return;
     }
-    if ((int16_t)(d1 - 0x100) < 0 && !(d7 & 0x7000)) { barbar_spawn_start(obj); return; }
-    if ((int16_t)d0 >= 0) barbar_right_start(obj);
-    else barbar_left_start(obj);
+    c += 10 + 8;
+    if ((int16_t)(d1 - 0x100) < 0) {
+        c += 8 + 8;
+        if (!(d7 & 0x7000)) { cpu_charge_insn(c + 10); barbar_spawn_start(obj); return; }
+        c += 12;
+    } else {
+        c += 10;
+    }
+    c += 4;
+    if ((int16_t)d0 >= 0) { cpu_charge_insn(c + 10); barbar_right_start(obj); }
+    else { cpu_charge_insn(c + 12 + 10); barbar_left_start(obj); }
 }
 
 /* loc_3A7EC, state $10, the script from its start, one to go, then its frame */
 static void barbar_left_start(uint16_t obj)
 {
+    cpu_charge_insn(16 + 16 + 16 + 16 + 16);
     wr16(O(obj, 4), 0x10);
     wr16(O(obj, 0x58), 0);
     wr16(O(obj, 6), 0);
@@ -303,13 +353,17 @@ static void barbar_left_start(uint16_t obj)
  * more, the walking left frame. */
 void BarbarWalkLeft(uint16_t obj)
 {
+    cpu_charge_insn(18);
     BarbarSpawnGrabber(obj);
     if ((int16_t)rd16(O(obj, 0x17E)) < 0) {
         wr16(v_bossCounter, (uint16_t)(rd16(v_bossCounter) - 0));
-        if ((int16_t)rd16(v_bossCounter) < 0) { barbar_rest_start(obj); return; }
+        if ((int16_t)rd16(v_bossCounter) < 0) { cpu_charge_insn(12 + 8 + 20 + 10); barbar_rest_start(obj); return; }
         uint16_t d0 = (uint16_t)(rd16(PLAYER_X) + 0x60);
-        if ((int16_t)(d0 - rd16(O(obj, 0x10))) >= 0) { barbar_idle_start(obj); return; }
+        if ((int16_t)(d0 - rd16(O(obj, 0x10))) >= 0) { cpu_charge_insn(12 + 8 + 20 + 12 + 12 + 8 + 12 + 10); barbar_idle_start(obj); return; }
         wr16(O(obj, 0x17E), 3);
+        cpu_charge_insn(12 + 8 + 20 + 12 + 12 + 8 + 12 + 12 + 16);
+    } else {
+        cpu_charge_insn(12 + 10);
     }
     barbar_left_frame(obj);
 }
@@ -317,6 +371,7 @@ void BarbarWalkLeft(uint16_t obj)
 /* loc_3A868, state $12, the script from its start, one to go, then its frame */
 static void barbar_right_start(uint16_t obj)
 {
+    cpu_charge_insn(16 + 16 + 16 + 16 + 16);
     wr16(O(obj, 4), 0x12);
     wr16(O(obj, 0x58), 0);
     wr16(O(obj, 6), 0);
@@ -329,21 +384,31 @@ static void barbar_right_start(uint16_t obj)
  * $10, else $D0A0). */
 void BarbarWalkRight(uint16_t obj)
 {
+    cpu_charge_insn(18);
     BarbarSpawnGrabber(obj);
     if ((int16_t)rd16(O(obj, 0x17E)) < 0) {
         wr16(v_bossCounter, (uint16_t)(rd16(v_bossCounter) - 0));
-        if ((int16_t)rd16(v_bossCounter) < 0) { barbar_rest_start(obj); return; }
+        if ((int16_t)rd16(v_bossCounter) < 0) { cpu_charge_insn(12 + 8 + 20 + 10); barbar_rest_start(obj); return; }
         uint16_t d0 = (uint16_t)(rd16(PLAYER_X) - 0x60);
-        if ((int16_t)(d0 - rd16(O(obj, 0x10))) < 0) { barbar_idle_start(obj); return; }
+        if ((int16_t)(d0 - rd16(O(obj, 0x10))) < 0) { cpu_charge_insn(12 + 8 + 20 + 12 + 12 + 8 + 12 + 10); barbar_idle_start(obj); return; }
         wr16(O(obj, 0x17E), 3);
+        cpu_charge_insn(12 + 8 + 20 + 12 + 12 + 8 + 12 + 12 + 16);
+    } else {
+        cpu_charge_insn(12 + 10);
     }
+    cpu_charge_insn(8 + 4 + 18);
     BarbarScript(obj, SCRIPT_RIGHT);
+    cpu_charge_insn(18);
     BarbarStepSound(obj);
     uint16_t a0 = 0xD040;
-    if (rd16(O(obj, 0x58)) != 4 && rd16(O(obj, 0x58)) != 0x10) a0 = 0xD0A0;
+    uint32_t c = 8 + 16;
+    if (rd16(O(obj, 0x58)) == 4) c += 10;
+    else if (c += 8 + 16, rd16(O(obj, 0x58)) == 0x10) c += 10;
+    else { a0 = 0xD0A0; c += 8 + 8; }
     wr16(O(a0, 0x14), 0xC8);
     wr16(O(obj, 0x48), a0);
     wr16(O(obj, 0x4A), a0);
+    cpu_charge_insn(c + 16 + 12 + 12 + 10);
     BarbarPlace(obj);
 }
 
@@ -351,6 +416,7 @@ void BarbarWalkRight(uint16_t obj)
  * its frame */
 static void barbar_bite_start(uint16_t obj)
 {
+    cpu_charge_insn(16 + 16 + 16 + 12 + 16 + 16 + 16);
     wr16(O(obj, 0x58), 0);
     wr16(O(obj, 0xC), 0xFFFF);
     wr16(O(obj, 4), 0x14);
@@ -369,47 +435,75 @@ static void barbar_place(uint16_t obj, int timed);
  * $60 before entry $C, 4 narrower down to $10 from it, the biting script, the parts placed. */
 void BarbarBite(uint16_t obj)
 {
+    cpu_charge_insn(18);
     BarbarSpawnGrabber(obj);
     uint16_t d0 = rd16(O(obj, 0x58));
     if ((int16_t)d0 < 0) {
-        if ((int16_t)rd16(v_bossCounter) < 0) barbar_rest_start(obj);
-        else barbar_idle_start(obj);
+        if ((int16_t)rd16(v_bossCounter) < 0) {
+            cpu_charge_insn(12 + 8 + 12 + 10);
+            barbar_rest_start(obj);
+        } else {
+            cpu_charge_insn(12 + 8 + 12 + 12 + 10);
+            barbar_idle_start(obj);
+        }
         return;
     }
+    uint32_t c = 12 + 10 + 12;
     if (!rd16(O(obj, 0x11E)) && d0 == 0xC) {
         wr16(v_bossCounter, (uint16_t)(rd16(v_bossCounter) - 0x52));
         wr16(O(obj, 0x11E), (uint16_t)(rd16(O(obj, 0x11E)) + 1));
+        cpu_charge_insn(c + 8 + 8 + 8 + 20 + 16 + 8 + 20);
         QueueSoundUnless2(0xB2);
         d0 = rd16(O(obj, 0x58));
+        c = 12;
+    } else {
+        c += rd16(O(obj, 0x11E)) ? 10 : 8 + 8 + 10;
     }
     uint16_t d1 = 0x86;
-    if ((int16_t)(d0 - 0xC) >= 0 && (int16_t)(d0 - 0x14) < 0) d1 = 0xFF;
+    c += 8 + 8;
+    if ((int16_t)(d0 - 0xC) < 0) c += 10;
+    else if ((int16_t)(d0 - 0x14) >= 0) c += 8 + 8 + 10;
+    else { c += 8 + 8 + 8 + 8; d1 = 0xFF; }
     wr16(O(obj, 0x1A6), d1);
     wr16(O(obj, 0x3E6), d1);
     d1 = rd16(O(obj, 0x1DC));
     uint16_t d2 = rd16(O(obj, 0x1DE));
+    c += 12 + 12 + 12 + 12 + 8;
     if ((int16_t)(d0 - 0xC) >= 0) {
+        c += 8 + 8;
         if ((int16_t)(d1 - 0x10) >= 0) {
             d1 = (uint16_t)(d1 - 4);
             d2 = (uint16_t)(d2 - 4);
+            c += 8 + 4 + 4 + 10;
+        } else {
+            c += 10;
         }
-    } else if ((int16_t)(d1 - 0x60) < 0) {
-        d1 = (uint16_t)(d1 + 4);
-        d2 = (uint16_t)(d2 + 4);
+    } else {
+        c += 10 + 8;
+        if ((int16_t)(d1 - 0x60) < 0) {
+            d1 = (uint16_t)(d1 + 4);
+            d2 = (uint16_t)(d2 + 4);
+            c += 8 + 4 + 4;
+        } else {
+            c += 10;
+        }
     }
     d1 &= 0x1FE;
     d2 &= 0x1FE;
     wr16(O(obj, 0x1DC), d1);
     wr16(O(obj, 0x1DE), d2);
     reg_d2 = (reg_d2 & 0xFFFF0000u) | d2;
+    cpu_charge_insn(c + 8 + 8 + 12 + 12 + 8 + 4 + 18);
     BarbarScript(obj, SCRIPT_BITE);
-    barbar_place(obj, 0);
+    cpu_charge_insn(10);
+    barbar_place(obj, 1);
 }
 
 /* loc_3A9A0, state $16, the script from its start, the hold-on objects, 7 to 22 scripts to
  * go by v_random, then its frame */
 static void barbar_spawn_start(uint16_t obj)
 {
+    cpu_charge_insn(16 + 16 + 16 + 12 + 16 + 16 + 12 + 8 + 4 + 12);
     wr16(O(obj, 0x58), 0);
     wr16(O(obj, 0xC), 0xFFFF);
     wr16(O(obj, 4), 0x16);
@@ -426,10 +520,13 @@ static void barbar_spawn_start(uint16_t obj)
 void BarbarSpawn(uint16_t obj)
 {
     wr16(v_bossCounter, (uint16_t)(rd16(v_bossCounter) - 1));
-    if ((int16_t)rd16(v_bossCounter) < 0) { barbar_rest_start(obj); return; }
-    if ((int16_t)rd16(O(obj, 0x17E)) < 0) { barbar_idle_start(obj); return; }
+    if ((int16_t)rd16(v_bossCounter) < 0) { cpu_charge_insn(20 + 10); barbar_rest_start(obj); return; }
+    if ((int16_t)rd16(O(obj, 0x17E)) < 0) { cpu_charge_insn(20 + 12 + 12 + 10); barbar_idle_start(obj); return; }
+    cpu_charge_insn(20 + 12 + 12 + 12 + 18);
     BarbarSpawnSpitball(obj);
+    cpu_charge_insn(8 + 4 + 18);
     BarbarScript(obj, SCRIPT_SPAWN);
+    cpu_charge_insn(10);
     BarbarPlace(obj);
 }
 
@@ -598,39 +695,55 @@ static uint16_t angle_of(uint16_t at) { return (uint16_t)(rd8(at) << 1) & 0x1FE;
 void BarbarScript(uint16_t obj, uint32_t script)
 {
     wr16(O(obj, 0x29C), 0);
-    if ((int16_t)rd16(O(obj, 0xC)) >= 0) goto step;
+    uint32_t c = 16 + 12;
+    if ((int16_t)rd16(O(obj, 0xC)) >= 0) { c += 10; goto step; }
+    c += 8;
     for (;;) {
         uint16_t d0 = rd16(O(obj, 0x58));
-        if ((int16_t)d0 < 0) goto angles;
+        c += 12;
+        if ((int16_t)d0 < 0) { cpu_charge_insn(c + 10); goto angles; }
+        c += 12 + 18;
         if (rom8(script + d0) == 0x80) {        /* (never ran) */
+            cpu_charge_insn(c + 8 + 14 + 20);
             QueueSoundUnless2(rom8(script + d0 + 1));
             wr16(O(obj, 0x58), (uint16_t)(rd16(O(obj, 0x58)) + 2));
             d0 = rd16(O(obj, 0x58));
+            c = 16 + 12;
+        } else {
+            c += 10;
         }
         uint16_t d3 = rom16(script + d0);
+        c += 14 + 8;
         if (d3 == 0xFFFE) {
             wr16(O(obj, 0x58), d3);
+            cpu_charge_insn(c + 8 + 12 + 16);
             return;
         }
+        c += 10 + 8;
         if (d3 == 0xFFFF) {
             wr16(O(obj, 0x58), 0);
             wr16(O(obj, 6), 0);
+            c += 8 + 16 + 16 + 10;
             continue;
         }
         wr16(v_scratch, d3);
         d3 &= 0xFF;
         uint32_t pose = POSES + (uint32_t)(int32_t)(int16_t)rom16(script + d0 + 2);
+        cpu_charge_insn(c + 10 + 12 + 8 + 14 + 4 + 16 + 4 + 18);
         BarbarTween(obj, pose, d3);
         wr16(O(obj, 0xC), (uint16_t)(rd16(O(obj, 0xC)) + (int8_t)rd8(v_scratch)));
         wr16(O(obj, 0x58), (uint16_t)(rd16(O(obj, 0x58)) + 4));
         wr16(O(obj, 6), (uint16_t)(rd16(O(obj, 6)) + 1));
         wr16(O(obj, 0x29C), (uint16_t)(rd16(O(obj, 0x29C)) + 1));
         wr16(O(obj, 0x17E), (uint16_t)(rd16(O(obj, 0x17E)) - 1));
-        if ((int16_t)rd16(O(obj, 0xC)) < 0) goto angles;
+        c = 12 + 4 + 16 + 16 + 16 + 16 + 16 + 12;
+        if ((int16_t)rd16(O(obj, 0xC)) < 0) { cpu_charge_insn(c + 10); goto angles; }
+        c += 8;
         break;
     }
 step:
     wr16(O(obj, 0xC), (uint16_t)(rd16(O(obj, 0xC)) - 1));
+    cpu_charge_insn(c + 16 + 8 + 4 + 20);
     AnglesStep(ANGLES, 11);
 angles: {
         uint16_t d0, d1, d2;
@@ -689,6 +802,8 @@ angles: {
         d0 = (uint16_t)((rd8(ANGLES + 0x2C) << 1) + d1) & 0x1FE;
         wr16(O(obj, 0x956), d0);
         wr16(O(obj, 0xAD6), d0);
+        /* 8+8 the setup, 172 and 176 the two legs, 4*100 the eight parts, 16 the rts */
+        cpu_charge_insn(16 + 172 + 176 + 400 + 16);
     }
 }
 
