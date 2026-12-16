@@ -354,6 +354,10 @@ static int16_t high4(int32_t p)
  * boss's +($1A, -6). */
 void GustheadArms(uint16_t obj)
 {
+    /* charged by instruction (the 68000's times), move.l twice, addi.w twice, move.w, movea.w,
+     * lea, a round's move.w, movea.w, lea, subq.w, bne.w, a segment's 546 of moves, masks,
+     * swaps, adds and leas, its ten muls.w by their sources, the clamp's branches and dbf, rts */
+    cpu_charge_insn(64 + 40 + 16 + 4 + 8 + 16);
     wr32(obj + 0x670, rd32(obj + 0x10));
     wr32(obj + 0x674, rd32(obj + 0x14));
     wr16(obj + 0x670, rd16(obj + 0x670) + 0x1A);
@@ -372,9 +376,14 @@ void GustheadArms(uint16_t obj)
             int16_t sc = (int16_t)rom16(BOSS_SINES + c), cc = (int16_t)rom16(BOSS_SINES - 0x80 + c);
 
             int16_t depth = high4(high4(ca * dist) * sb);
+            uint32_t t = 546 + (k == 3 ? 14 : 10) + muls_cycles((uint16_t)dist) * 3 + muls_cycles((uint16_t)sb)
+                + 2 * muls_cycles((uint16_t)sa) + 2 * muls_cycles((uint16_t)ca) + muls_cycles((uint16_t)cc)
+                + muls_cycles((uint16_t)sc);
             depth >>= 2;
-            if (depth >= 0x3F) depth = 0x3F;
-            else if (depth <= -0x3F) depth = -0x3F;
+            if (depth >= 0x3F) { depth = 0x3F; t += 26; }
+            else if (depth <= -0x3F) { depth = -0x3F; t += 10 + 8 + 8 + 8; }
+            else t += 10 + 8 + 10;
+            cpu_charge_insn(t);
             wr8(seg + 0x20, (uint8_t)(depth + rd8(prev + 0x20)));
 
             uint32_t x = (uint32_t)(sa * sc) << 2;
@@ -392,6 +401,7 @@ void GustheadArms(uint16_t obj)
             seg += 0x60;
         }
         wr16(obj + 0x5C, rd16(obj + 0x5C) - 1);
+        cpu_charge_insn(8 + 4 + 12 + 16 + (rd16(obj + 0x5C) ? 10 : 12));
     } while (rd16(obj + 0x5C));
 }
 
@@ -715,25 +725,49 @@ void Gusthead(uint16_t obj)
  * timer and goes to state $5C, the default flash, +$5C its x on the map. Then its state. */
 void GustheadFrame(uint16_t obj)
 {
+    /* charged by instruction (the 68000's times), tst.w, beq.w, move.w, andi.w, bne.s and the
+     * mapping's swap, tst.w, beq.s and add.l, cmpi.w, bcc.s and the wind, the three checks and
+     * the defeat, jsr, move.w, add.w, move.w, then the jump (44) */
+    uint32_t c = 12;
     if (rd16(obj + 4)) {
+        c += 12 + 12 + 8;
         if (!(rd16(v_gameFrames) & 7)) {
             wr16(obj + 0x58, (uint16_t)((rd16(obj + 0x58) + 4) & 4));
             wr32(obj + 8, rom32(BOSS_MAPS + rd16(obj + 0x58)));
             wr16(obj + 0xC, 0);
+            c += 8 + 16 + 20 + 12 + 8 + 30 + 16;
+        } else c += 10;
+        c += 12;
+        if (rd16(ARENA_MOVING)) { wr32(obj + 0x10, rd32(obj + 0x10) + rd32(ARENA_SPEED)); c += 8 + 16 + 24; }
+        else c += 10;
+        c += 16;
+        if (rd16(obj + 4) < 0x50) { wr32(WIND, rd32(v_scriptEndSpeed)); c += 8 + 28 + 10; }
+        else { wr32(WIND, (uint32_t)-((int32_t)rd32(ARENA_SPEED) >> 1)); c += 10 + 16 + 10 + 6 + 16; }
+        c += 16;
+        if (bit8(v_flashFlags, 2)) c += 10;
+        else {
+            c += 8 + 16;
+            if (bit8(v_flashFlags, 1)) c += 10;
+            else {
+                c += 8 + 12;
+                if (rd16(v_bossHealth)) c += 10;
+                else {
+                    wr8(v_flashFlags, 2);
+                    set8(obj + 0x4A, 7);
+                    wr32(v_scriptEndSpeed, 0);
+                    wr16(obj + 4, 0x5C);
+                    set8(v_timerStop, 0);
+                    c += 8 + 16 + 20 + 20 + 16 + 20;
+                }
+            }
         }
-        if (rd16(ARENA_MOVING)) wr32(obj + 0x10, rd32(obj + 0x10) + rd32(ARENA_SPEED));
-        if (rd16(obj + 4) < 0x50) wr32(WIND, rd32(v_scriptEndSpeed));
-        else wr32(WIND, (uint32_t)-((int32_t)rd32(ARENA_SPEED) >> 1));
-        if (!bit8(v_flashFlags, 2) && !bit8(v_flashFlags, 1) && !rd16(v_bossHealth)) {
-            wr8(v_flashFlags, 2);
-            set8(obj + 0x4A, 7);
-            wr32(v_scriptEndSpeed, 0);
-            wr16(obj + 4, 0x5C);
-            set8(v_timerStop, 0);
-        }
+        cpu_charge_insn(c + 20);
+        c = 0;
         FlashColoursDefault();
         wr16(obj + 0x5C, rd16(obj + 0x10) + rd16(v_camX));
-    }
+        c += 12 + 12 + 12;
+    } else c += 10;
+    cpu_charge_insn(c + 44);
     BossStateRel(obj, BOSS_STATES);
 }
 

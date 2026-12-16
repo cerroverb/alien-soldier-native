@@ -32,12 +32,20 @@ void Lasher(uint16_t obj)
  * stopped and state $1E, then its state (the table at $3242C). */
 void LasherCore(uint16_t obj)
 {
+    /* charged by instruction (the 68000's times), jsr, cmpi.w, bcc.s, tst.w, bne.s, move.w,
+     * bset, move.w, then the jump (44) */
+    cpu_charge_insn(20);
     FlashColoursDefault();
-    if (rd16(O(obj, 4)) < 0x1E && !rd16(v_bossHealth)) {
+    uint32_t c = 16;
+    if (rd16(O(obj, 4)) >= 0x1E) c += 10;
+    else if (rd16(v_bossHealth)) c += 8 + 12 + 10;
+    else {
         wr16(BOSS_GONE, 1);
         set8(v_timerStop, 0);
         wr16(O(obj, 4), 0x1E);
+        c += 8 + 12 + 8 + 16 + 20 + 16;
     }
+    cpu_charge_insn(c + 44);
     BossStateRel(obj, 0x03242C);
 }
 

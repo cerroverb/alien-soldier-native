@@ -30,9 +30,12 @@ void Orbiter(uint16_t obj)
  * and $31580) into the palette's words $66 and $68. */
 void OrbiterGlow(uint16_t obj)
 {
+    /* charged by instruction (the 68000's times), move.w, andi.w, bne.w, move.w, addq.w,
+     * cmpi.w, bcs.s, clr.w, move.w three times, rts */
     (void)obj;
-    if (rd16(v_gameFrames) & 3) return;
+    if (rd16(v_gameFrames) & 3) { cpu_charge_insn(12 + 8 + 10 + 16); return; }
     uint16_t i = (uint16_t)(rd16(GLOW_INDEX) + 2);
+    cpu_charge_insn(12 + 8 + 12 + 12 + 4 + 8 + (i >= 0x14 ? 8 + 4 : 10) + 12 + 24 + 24 + 16);
     if (i >= 0x14) i = 0;
     wr16(GLOW_INDEX, i);
     wr16(v_palette + 0x66, rom16(0x03156Cu + i));
@@ -43,13 +46,22 @@ void OrbiterGlow(uint16_t obj)
  * with the timer stopped and BOSS_GONE, then its state (the table at $3150E). */
 void OrbiterCore(uint16_t obj)
 {
+    /* charged by instruction (the 68000's times), jsr, bsr.w, cmpi.w, bcc.s, tst.w, bne.s,
+     * bset, move.w, move.w, then the jump (44) */
+    cpu_charge_insn(20);
     FlashColoursDefault();
+    cpu_charge_insn(18);
     OrbiterGlow(obj);
-    if (rd16(O(obj, 4)) < 0x2E && !rd16(v_bossHealth)) {
+    uint32_t c = 16;
+    if (rd16(O(obj, 4)) >= 0x2E) c += 10;
+    else if (rd16(v_bossHealth)) c += 8 + 12 + 10;
+    else {
         set8(v_timerStop, 0);
         wr16(BOSS_GONE, 1);
         wr16(O(obj, 4), 0x2E);
+        c += 8 + 12 + 8 + 20 + 16 + 16;
     }
+    cpu_charge_insn(c + 44);
     BossStateRel(obj, 0x03150E);
 }
 

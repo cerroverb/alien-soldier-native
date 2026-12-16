@@ -33,26 +33,34 @@ void BirdInit(uint16_t obj, uint16_t kind)
 /* $02DA8C. The pose +$5C's art (the table at $2DAA0). */
 void BirdArt(uint16_t obj)
 {
+    /* charged by instruction (the 68000's times), move.w, beq.s, subq.w, move.l, clr.w, rts */
     uint16_t pose = rd16(O(obj, 0x5C));
-    if (!pose) return;
+    if (!pose) { cpu_charge_insn(12 + 10 + 16); return; }
     wr32(O(obj, 8), rom32(0x02DAA0u + (uint32_t)(int32_t)(int16_t)(uint16_t)(pose - 4)));
     wr16(O(obj, 0xC), 0);
+    cpu_charge_insn(12 + 8 + 4 + 30 + 16 + 16);
 }
 
 /* $02DAB0. Facing the way it moves (flipped going left), still, as it was. */
 void BirdFace(uint16_t obj)
 {
-    if (!rd32(O(obj, 0x18))) return;
+    /* charged by instruction (the 68000's times), tst.l, beq.s, btst, bne.s, andi.w or ori.w,
+     * rts */
+    if (!rd32(O(obj, 0x18))) { cpu_charge_insn(16 + 10 + 16); return; }
     if (!bit8(O(obj, 0x18), 7)) {
         wr16(O(obj, 0xE), rd16(O(obj, 0xE)) & 0xF7FF);
+        cpu_charge_insn(16 + 8 + 16 + 8 + 20 + 16);
         return;
     }
     wr16(O(obj, 0xE), rd16(O(obj, 0xE)) | 0x800);
+    cpu_charge_insn(16 + 8 + 16 + 10 + 20 + 16);
 }
 
 /* loc_2DEC8. Shot down, type $1DC, bounced back and up, harmless, 4 puffs to go. */
 static void bird_hit(uint16_t obj)
 {
+    /* clr.w, move.w, move.l, neg.l, move.l, move.l, clr.w, clr.b twice, move.w twice, bra.w */
+    cpu_charge_insn(16 + 12 + 16 + 6 + 16 + 24 + 16 + 16 + 16 + 16 + 16 + 10);
     wr16(O(obj, 4), 0);
     wr16(obj, 0x1DC);
     wr32(O(obj, 0x18), 0 - rd32(O(obj, 0x18)));
@@ -70,25 +78,41 @@ static void bird_hit(uint16_t obj)
  * table at $2DB3E), its art, its facing. */
 void Bird(uint16_t obj)
 {
+    /* charged by instruction (the 68000's times), tst.w, beq.s, tst.w, bmi.w, tst.w, bpl.w,
+     * bclr, beq.s, btst, bne.w, move.b, jsr, clr.l twice, move.l, clr.w, jmp, jsr, clr.w, bsr.s,
+     * then bsr.w and bra.w */
+    uint32_t c = 12;
     if (rd16(O(obj, 4))) {
-        if ((int16_t)rd16(O(obj, 0x24)) < 0 || (int16_t)rd16(v_spawnDelay) >= 0) { bird_hit(obj); return; }
+        c += 8 + 12;
+        if ((int16_t)rd16(O(obj, 0x24)) < 0) { cpu_charge_insn(c + 10); bird_hit(obj); return; }
+        c += 12 + 12;
+        if ((int16_t)rd16(v_spawnDelay) >= 0) { cpu_charge_insn(c + 10); bird_hit(obj); return; }
+        c += 12 + 20;
         int touched = bit8(O(obj, 0x22), 7);
         clr8(O(obj, 0x22), 7);
         if (touched) {
-            if (bit8(O(obj, 0x22), 4)) { bird_hit(obj); return; }
+            c += 8 + 16;
+            if (bit8(O(obj, 0x22), 4)) { cpu_charge_insn(c + 10); bird_hit(obj); return; }
+            cpu_charge_insn(c + 12 + 4 + 20);
             QueueSoundUnless2(0xBC);
             wr32(O(obj, 0x18), 0);
             wr32(O(obj, 0x1C), 0);
             wr32(O(obj, 8), 0xE953C);
             wr16(O(obj, 0xC), 0);
+            cpu_charge_insn(24 + 24 + 24 + 16 + 12);
             Spark88Self(obj);
             return;
         }
+        cpu_charge_insn(c + 10 + 20);
         Random();
         wr16(O(obj, 6), 0);
-    }
+        c = 16;
+    } else c += 10;
+    cpu_charge_insn(c + 18);
     BirdState(obj);
+    cpu_charge_insn(18);
     BirdArt(obj);
+    cpu_charge_insn(10);
     BirdFace(obj);
 }
 
