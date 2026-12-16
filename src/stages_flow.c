@@ -584,20 +584,30 @@ void FlowA4E(uint16_t obj)
  * bolt object at $FFDB20 (unless 1), not while $FF821E is negative or a flash runs. */
 void Lightning(void)
 {
+    /* charged by instruction (the 68000's times, the fit was 132), paid before the call */
     uint16_t mode = rd16(0x821E);
-    if ((int16_t)mode < 0 || rd16(0x8220) || rd16(0x8222)) return;
+    if ((int16_t)mode < 0) { cpu_charge_insn(12 + 10 + 16); return; }
+    if (rd16(0x8220)) { cpu_charge_insn(12 + 12 + 12 + 10 + 16); return; }
+    if (rd16(0x8222)) { cpu_charge_insn(12 + 12 + 12 + 12 + 12 + 10 + 16); return; }
+    uint32_t c = 12 + 12 + 12 + 12 + 12 + 12 + 16 + 16;
     wr16(0x8062, (uint16_t)(rd16(0x8062) + 1));
-    if (rd16(0x8062) != 0x42) return;
+    if (rd16(0x8062) != 0x42) { cpu_charge_insn(c + 10 + 16); return; }
+    c += 12 + 12 + 8 + 4 + 12 + 12 + 8;
     wr16(0x8062, (uint16_t)((rd16(v_random) & 0x3F) + 1));
     if (rd16(v_random) & 3) {
         wr16(0x8218, (uint16_t)((rd8(v_random) & 7) + 3));
         wr16(0x8220, 8);
+        cpu_charge_insn(c + 8 + 12 + 8 + 4 + 12 + 16 + 16);
         return;
     }
     wr16(0x8222, 2);
     wr16(0x8218, (uint16_t)((rd8(v_random) & 6) + 8));
-    if (mode != 2) QueueSoundUnless2(0x1A);
-    if (mode == 1) return;
+    c += 10 + 16 + 12 + 8 + 4 + 12 + 8;
+    if (mode != 2) { cpu_charge_insn(c + 8 + 8 + 20); QueueSoundUnless2(0x1A); c = 0; }
+    else c += 10;
+    if (mode == 1) { cpu_charge_insn(c + 8 + 10 + 16); return; }
+    cpu_charge_insn(c + 8 + 8 + 8 + 12 + 16 + 12 + 8 + 30 + 16 + 16 + 16 + 12 + 8 + 16 + 12 + 8 + 8 + 12 + 8 + 12
+                    + 12 + 16);
     uint16_t o = 0xDB20;
     wr16(o, 0x160);
     wr16((uint16_t)(o + 2), 0xE100);
@@ -638,27 +648,35 @@ void RainColumns(void)
  * negative still). */
 void StormFrame(void)
 {
+    /* charged by instruction, paid before each call (the fit was 42 on entry, 122 on leaving) */
     wr32(0x821A, 0xD84A);
+    cpu_charge_insn(24 + 18);
     Lightning();
+    cpu_charge_insn(18);
     RainColumns();
     uint16_t dir = rd16(0xA960);
-    if ((int16_t)dir < 0) return;
+    if ((int16_t)dir < 0) { cpu_charge_insn(12 + 10 + 16); return; }
     if (dir) {
         wr32(v_camY, rd32(v_camY) + 0x1400);
-        if ((int16_t)(rd16(v_camY) - 0x18) >= 0) wr16(0xA960, 0);
+        if ((int16_t)(rd16(v_camY) - 0x18) >= 0) { wr16(0xA960, 0); cpu_charge_insn(12 + 8 + 10 + 32 + 16 + 8 + 16 + 16); }
+        else cpu_charge_insn(12 + 8 + 10 + 32 + 16 + 10 + 16);
     } else {
         wr32(v_camY, rd32(v_camY) - 0x1400);
-        if ((int32_t)rd32(v_camY) < 0) wr16(0xA960, (uint16_t)(rd16(0xA960) + 1));
+        if ((int32_t)rd32(v_camY) < 0) { wr16(0xA960, (uint16_t)(rd16(0xA960) + 1)); cpu_charge_insn(12 + 8 + 8 + 32 + 8 + 16 + 10 + 16); }
+        else cpu_charge_insn(12 + 8 + 8 + 32 + 10 + 16);
     }
 }
 
 /* $00CEA6. The boss at x $EC0, the map on plane B, the storm. */
 void FlowA52(uint16_t obj)
 {
+    /* charged by instruction, paid before each call, the storm run into (the fit was 44) */
     if (!cam_before(0xEC0)) {
         wr16(0xA02A, 0x16);
+        cpu_charge_insn(16 + 8 + 16 + 18);
         BossApproach();
-    }
+        cpu_charge_insn(18);
+    } else cpu_charge_insn(16 + 10 + 18);
     ScrollRightOnB(obj);
     StormFrame();
 }
@@ -688,9 +706,13 @@ void FlowA50(uint16_t obj)
 void FlowA54(uint16_t obj)
 {
     (void)obj;
+    /* charged by instruction, paid before each call (the fit was 18 on entry, 62 on leaving) */
+    cpu_charge_insn(18);
     ScrollStepOnB();
+    cpu_charge_insn(18);
     StormFrame();
-    if (cam_before(0xF00)) return;
+    if (cam_before(0xF00)) { cpu_charge_insn(16 + 10 + 16); return; }
+    cpu_charge_insn(16 + 8 + 16 + 16 + 20 + 8 + 12 + 12 + 12 + 16);
     next_step();
     wr16(0xA962, 0x80);
     wr32(v_camDX, 0);
@@ -703,50 +725,69 @@ void FlowA54(uint16_t obj)
 void FlowA56(uint16_t obj)
 {
     (void)obj;
+    /* charged by instruction, paid before each call, the storm run into (the fit was 78) */
     wr16(0xA962, (uint16_t)(rd16(0xA962) - 1));
-    if ((int16_t)rd16(0xA962) < 0 && !rd16(0x8138)) {
+    uint32_t c = 16;
+    if ((int16_t)rd16(0xA962) >= 0) c += 10;
+    else if (rd16(0x8138)) c += 8 + 12 + 10;
+    else {
         next_step();
         wr32(0xA964, 0);
+        cpu_charge_insn(c + 8 + 12 + 8 + 16 + 20 + 18);
         LaunchObjectDC40();
+        c = 0;
     }
     wr16(v_camBX, rd16(v_camX));
     wr16(v_camBY, rd16(v_camY));
+    cpu_charge_insn(c + 20 + 20 + 10);
     StormFrame();
 }
 
-/* the climb's frame, the camera up by the speed, plane A's rows on B, rain, lightning */
-static void climb(void)
+/* the climb's frame, the camera up by the speed, plane A's rows on B, rain, lightning.
+ * Charged by instruction, paid before each call, `c` the caller's */
+static void climb(uint32_t c)
 {
     wr32(v_camY, rd32(v_camY) + rd32(0xA964));
+    cpu_charge_insn(c + 16 + 24 + 18);
     DrawRowOnB();
+    cpu_charge_insn(18);
     RainColumns();
     wr32(0x821A, 0xD864);
+    cpu_charge_insn(24 + 18);
     Lightning();
+    cpu_charge_insn(16);
 }
 
 /* $00CFDE. The climb speeding up (to 5 pixels) until the camera's y $40. */
 void FlowA58(uint16_t obj)
 {
     (void)obj;
-    if ((int16_t)(rd16(0xA964) - 5) < 0) wr32(0xA964, rd32(0xA964) + 0x1000);
+    /* charged by instruction (the fit was 142 on entry, 76 on leaving) */
+    uint32_t c = 16;
+    if ((int16_t)(rd16(0xA964) - 5) < 0) { wr32(0xA964, rd32(0xA964) + 0x1000); c += 8 + 32; } else c += 10;
+    c += 16;
     if ((int16_t)(rd16(v_camY) - 0x40) >= 0) {
         next_step();
         wr16(0xA02A, 0x1A);
-    }
-    climb();
+        c += 8 + 16 + 16;
+    } else c += 10;
+    climb(c);
 }
 
 /* $00CFC2. Slowing down, stopped, the bobbing and $40 frames. */
 void FlowA5A(uint16_t obj)
 {
     (void)obj;
+    /* charged by instruction (the fit was 102 on entry, 76 on leaving) */
     wr32(0xA964, rd32(0xA964) - 0x1000);
+    uint32_t c = 32;
     if ((int32_t)rd32(0xA964) < 0) {
         next_step();
         wr16(0xA960, 1);
         wr16(0xA962, 0x40);
-    }
-    climb();
+        c += 8 + 16 + 16 + 16 + 10;
+    } else c += 10;
+    climb(c);
 }
 
 /* the top's frame, lightning, plane B at the camera, rain, the camera bobbing between y $60

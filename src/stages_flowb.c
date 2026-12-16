@@ -216,6 +216,7 @@ void FlowB34(uint16_t obj)
     wr16(TRANSITION + 4, 0);
     wr16(v_hintEffect, 0x30);
     wr16(v_hintState, 0);
+    cpu_charge_insn(16 + 16 + 16 + 16 + 16 + 20);   /* by instruction, then run into step $36 */
     ClearRam7800();
     FlowB36(obj);
 }
@@ -241,14 +242,19 @@ void FlowB2C(uint16_t obj)
 void FlowB36(uint16_t obj)
 {
     (void)obj;
+    /* charged by instruction, paid before each call (the fit was 18 on entry, 62 on leaving) */
+    cpu_charge_insn(18);
     StarsTile();
+    cpu_charge_insn(18);
     ScrollStep();
-    if ((int16_t)(rd16(v_camX) - 0x3E0) < 0) return;
+    if ((int16_t)(rd16(v_camX) - 0x3E0) < 0) { cpu_charge_insn(16 + 10 + 16); return; }
     wr16(v_scratch, rd16(v_bossHealth));
     wr16(v_scratch + 2, rd16(v_bossHealthMax));
+    cpu_charge_insn(16 + 12 + 20 + 20 + 18);
     BossApproach();
     wr16(v_bossHealth, rd16(v_scratch));
     wr16(v_bossHealthMax, rd16(v_scratch + 2));
+    cpu_charge_insn(20 + 20 + 16);
 }
 
 /* $00DD5E. Step $38, the stars tile, a pixel a frame until past x $460, then $100 frames, the
@@ -257,9 +263,15 @@ void FlowB36(uint16_t obj)
 void FlowB38(uint16_t obj)
 {
     (void)obj;
+    /* charged by instruction, paid before each call (the fit was 18 on entry, 66 on leaving) */
+    cpu_charge_insn(18);
     StarsTile();
+    cpu_charge_insn(18);
     ScrollStep();
-    if ((int16_t)(0x460 - rd16(v_camX)) >= 0) return;
+    if ((int16_t)(0x460 - rd16(v_camX)) >= 0) { cpu_charge_insn(8 + 12 + 10 + 16); return; }
+    /* move.w #, cmp.w, bpl.w, then move.w #,abs.w, addq.w, clr.l, move.w d0 three times,
+     * clr.w twice, move.w #, clr.w, move.w #, rts */
+    cpu_charge_insn(8 + 12 + 12 + 16 + 16 + 20 + 3 * 12 + 2 * 16 + 16 + 16 + 16 + 16);
     wr16(WAIT_FRAMES, 0x100);
     next_step();
     wr32(v_camDX, 0);
@@ -279,10 +291,20 @@ void FlowB38(uint16_t obj)
 void FlowB3A(uint16_t obj)
 {
     (void)obj;
+    /* charged by instruction, paid before each call, BeginTransition is run into by bra.w (the
+     * fit was 18 on entry, 46 on leaving) */
+    cpu_charge_insn(18);
     StarsTile();
-    if (!FillNextRow()) return;
+    cpu_charge_insn(20);
+    if (!FillNextRow()) { cpu_charge_insn(10 + 16); return; }
     wr16(WAIT_FRAMES, (uint16_t)(rd16(WAIT_FRAMES) - 1));
-    if ((int16_t)rd16(WAIT_FRAMES) >= 0 && rd16(TRANSITION)) return;
+    uint32_t c = 12 + 16;
+    if ((int16_t)rd16(WAIT_FRAMES) >= 0) {
+        c += 8 + 12;
+        if (rd16(TRANSITION)) { cpu_charge_insn(c + 10 + 16); return; }
+        c += 12;
+    } else c += 10;
+    cpu_charge_insn(c + 16 + 4 * 16 + 12 + 10);
     next_step();
     wr16(v_bossHealth, 0x7000);
     wr16(v_bossHealthMax, 0x7000);
