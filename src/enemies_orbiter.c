@@ -631,13 +631,22 @@ void OrbiterDie(uint16_t obj)
  * ($31E7C), in front. */
 void OrbiterBlast(uint16_t obj)
 {
+    cpu_charge_insn(20);
     FlashLine1();
     wr16(v_shakeLevelA, 4);
     wr16(v_shakeLevelB, 4);
+    cpu_charge_insn(16 + 16 + 20);
     DebrisSound();
     uint16_t slot, type;
-    if (!FreeSlot28Down(&slot, &type)) return;
+    cpu_charge_insn(20);
+    if (!FreeSlot28Down(&slot, &type)) {
+        cpu_charge_insn(10 + 16);
+        return;
+    }
+    cpu_charge_insn(12 + 20);
     Spark88(slot);
+    cpu_charge_insn(16 + 12 + 12 + 8 + 8 + 8 + 8 + 12 + 12 + 12 + 12 + 2 * (12 + 4 + 12 + 16) + 12 + 8 + 4 + 4
+                    + 30 + 20 + 16);
     wr8(O(slot, 0x20), 0);
     uint16_t x = (uint16_t)((rd8(v_random) & 0x3F) - 0x20), y = (uint16_t)((rd8(v_random + 1) & 0x3F) - 0x20);
     wr16(O(slot, 0x10), (uint16_t)(x + rd16(O(obj, 0x10))));
@@ -653,10 +662,19 @@ void OrbiterBlast(uint16_t obj)
 void OrbiterWarp(uint16_t obj)
 {
     uint16_t t = rd16(O(obj, 0x4A));
-    if (t >= 0x40 || (t & 1)) return;
+    if (t >= 0x40) {
+        cpu_charge_insn(12 + 8 + 10 + 16);
+        return;
+    }
+    if (t & 1) {
+        cpu_charge_insn(12 + 8 + 12 + 8 + 10 + 16);
+        return;
+    }
+    uint32_t c = 12 + 8 + 12 + 8 + 12 + 8 + 8 + 4 + 4 + 8 + 4 + 16;   /* the last dbf's 4 and rts */
     uint16_t at = HSCROLL_80, i = 0, d = 0;
     for (int k = 0; k < 0xC0; k++) {
         d = rd16(at) & 0x1FF;
+        c += 8 + 8 + 8 + 4 + 8 + 10 + (d < 0x140 ? 8 + 10 + 14 + 8 : d < 0x180 ? 8 + 8 + 8 + 10 : 8 + 8 + 8 + 8 + 14 + 8);
         if (d < 0x140 || d >= 0x180) {
             d = (uint16_t)(d + rom16(0x031F28u + i));
             wr16(at, d);
@@ -665,12 +683,17 @@ void OrbiterWarp(uint16_t obj)
         i = (uint16_t)(i + 2) & 0x1E;
     }
     reg_d2 = (reg_d2 & 0xFFFF0000u) | d;
+    cpu_charge_insn(c);
 }
 
 /* $031F5E. The last $E frames, the whole palette tinted white, more each frame. */
 void OrbiterFadeIn(uint16_t obj)
 {
-    if (rd16(O(obj, 0x4A)) >= 0xE) return;
+    if (rd16(O(obj, 0x4A)) >= 0xE) {
+        cpu_charge_insn(16 + 10 + 16);
+        return;
+    }
+    cpu_charge_insn(16 + 12 + 8 + 8 + 12 + 8 + 8 + 8 + 12);
     TintColours((uint16_t)((0xF - rd16(O(obj, 0x4A))) & 0xE), 0x3F, 0xE000, v_palette);
 }
 
@@ -678,12 +701,20 @@ void OrbiterFadeIn(uint16_t obj)
  * ($31EC8) drawn and the core gone. */
 void OrbiterDead(uint16_t obj)
 {
+    cpu_charge_insn(18);
     OrbiterBlast(obj);
+    cpu_charge_insn(18 + 4);
     OrbiterFadeIn(obj);
+    cpu_charge_insn(18 + 4);
     OrbiterWarp(obj);
     wr16(O(obj, 0x4A), (uint16_t)(rd16(O(obj, 0x4A)) - 1));
-    if (rd16(O(obj, 0x4A))) return;
+    if (rd16(O(obj, 0x4A))) {
+        cpu_charge_insn(16 + 10 + 16);
+        return;
+    }
+    cpu_charge_insn(16 + 12 + 12 + 20);
     DrawChunks(0x31EC8);
+    cpu_charge_insn(16 + 16);
     wr16(O(obj, 2), 0x1000);
 }
 

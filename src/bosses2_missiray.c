@@ -1253,6 +1253,7 @@ void MissirayShotFall(uint16_t obj)
 /* $0549E2. Type $410, its state (the words at $549F2 from $54A02). */
 void ExitShip(uint16_t obj)
 {
+    cpu_charge_insn(12 + 14 + 16 + 8);
     BossState(obj, 0x0549F2, 0x054A02);
 }
 
@@ -1260,6 +1261,7 @@ void ExitShip(uint16_t obj)
 void ExitShipNone(uint16_t obj)
 {
     (void)obj;
+    cpu_charge_insn(16);
 }
 
 /* $054A04. State 0, its sprite, falling at 1 a frame. */

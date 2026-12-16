@@ -142,17 +142,28 @@ static void tint_all(uint16_t obj)
 void SevenForceState0C(uint16_t obj)
 {
     addw(O(obj, 0x48), -1);
-    if ((int16_t)w(obj, 0x48) >= 0) return;
+    if ((int16_t)w(obj, 0x48) >= 0) {
+        cpu_charge_insn(16 + 10 + 16);   /* bpl.w to an rts ($54A02) */
+        return;
+    }
     addw(O(obj, 0x5E), 1);
+    cpu_charge_insn(16 + 12 + 16 + 16);
     if ((int16_t)(w(obj, 0x5E) - 0xE) >= 0) {
         next_state(obj);
         setw(obj, 0x48, 0x34);
         setw(obj, 2, 0);
+        cpu_charge_insn(8 + 16 + 16 + 16 + 4 + 20);
         QueueSoundUnless1(0x96);
+        cpu_charge_insn(4 + 20);
         QueueSoundUnless2(0x23);
+        cpu_charge_insn(12 + 20);
         BeginTransition(0x011658);
+    } else {
+        cpu_charge_insn(10);
     }
+    cpu_charge_insn(10 + 12 + 8 + 4 + 8 + 20);
     tint_all(obj);
+    cpu_charge_insn(16 + 16);
 }
 
 /* (loc_54FF4) Nothing more, state 0. */
