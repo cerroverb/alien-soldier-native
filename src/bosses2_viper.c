@@ -455,54 +455,88 @@ void ViperPicture(uint16_t angle, uint16_t a0, uint32_t table)
  * and position from 8 and 16 bytes further in, the speed's wobble, then the state. */
 void Viper(uint16_t obj)
 {
+    /* charged by instruction (the 68000's times), paid before each call, the fit was 80 and
+     * 8,374 after the state's routine. DBF(n), a dbf loop's n turns. */
+#define DBF(n) ((n) * 10 + 4)
     if (!w(obj, 4)) {
+        cpu_charge_insn(12 + 10 + 12 + 12 + 12 + 8);          /* tst.w, beq.w, the state's jump */
         jump(STATES, w(obj, 4), obj);
         return;
     }
+    cpu_charge_insn(12 + 12 + 12 + 12 + 12 + 18);             /* tst.w, beq.w, move.w, add.w, move.w, bsr.w */
     setw(obj, 0x5A, (uint16_t)(w(obj, 0x10) + rd16(v_camX)));
     ViperPictures(obj);
+    cpu_charge_insn(20);                                      /* jsr */
     FlashColoursDefault();
+    uint32_t c;
+    if (bit8(v_flashFlags, 1)) c = 16 + 10;                   /* btst, bne.s */
+    else if (rd16(v_bossHealth)) c = 16 + 8 + 12 + 10;        /* tst.w, bne.s */
+    else c = 16 + 8 + 12 + 8 + 16 + 16 + 20 + 20;             /* move.b, move.w, bset, bset */
     if (!bit8(v_flashFlags, 1) && !rd16(v_bossHealth)) {
         wr8(v_flashFlags, 2);
         setw(obj, 4, 0x70);
         set8((uint16_t)(obj + 0x58), 0);
         set8(v_timerStop, 0);
     }
+    c += 16;                                                  /* btst */
     if (bit8((uint16_t)(obj + 0x58), 0)) {
+        cpu_charge_insn(c + 10 + 12 + 12 + 12 + 8);           /* bne.w, the state's jump */
         jump(STATES, w(obj, 4), obj);
         return;
     }
+    /* bne.w, lea, move.w, andi.w, add.w, move.w (d8,a3,d0), ext.l, asl.l, swap, move.w, move.w,
+     * add.w, movea.w, bsr.w */
+    cpu_charge_insn(c + 12 + 12 + 12 + 8 + 4 + 14 + 4 + 16 + 4 + 12 + 12 + 16 + 4 + 18);
     wr16(BOB, (uint16_t)(((int32_t)sine((int16_t)((rd16(BOB_ANGLE) & 0xFF) * 2 - 0x80)) << 4) >> 16));
     addw(BOB_ANGLE, (int16_t)rd16(BOB_STEP));
     ViperTurn(obj);
+    c = 16;                                                   /* btst */
     if (bit8(SPREAD, 0)) {
         uint32_t d5 = 0, d6 = 0;
+        c += 12 + 4 + 4 + 8 + 8;                              /* beq.w, moveq, moveq, move.w, lea */
         for (uint16_t a0 = (uint16_t)(obj + SHIELDS); a0 <= obj + 16 * 0x60; a0 += 0x60) {
             uint16_t angle = (uint16_t)((rd16((uint16_t)(a0 + 0x56)) + rd16((uint16_t)(a0 + 0x52))) & 0x1FE);
             int16_t r = (int16_t)rd16((uint16_t)(a0 + 0x50));
+            /* move.w, add.w, andi.w, move.w, move.w, muls.w d16, muls.w d16, add.l, add.l,
+             * move.l, move.l, lea */
+            c += 12 + 12 + 8 + 14 + 14 + 2 * (muls_cycles((uint16_t)r) + 8) + 8 + 8 + 16 + 16 + 8;
             d5 += (uint32_t)((int32_t)sine((int16_t)angle) * r);
             d6 += (uint32_t)((int32_t)sine((int16_t)(angle - 0x80)) * r);
             wr32((uint16_t)(a0 + 0x48), d5);
             wr32((uint16_t)(a0 + 0x4C), d6);
         }
+        c += DBF(16);
         uint16_t a0 = rd16(ANCHOR_X);
+        /* movea.w, cmpa.w, beq.s (move.l, sub.l, move.l) twice */
+        c += 12 + 6 + (a0 != obj ? 8 + 16 + 18 + 16 : 10);
         if (a0 != obj) wr32((uint16_t)(obj + 0x10), rd32((uint16_t)(a0 + 0x10)) - rd32((uint16_t)(a0 + 0x48)));
         a0 = rd16(ANCHOR_Y);
+        c += 12 + 6 + (a0 != obj ? 8 + 16 + 18 + 16 : 10);
         if (a0 != obj) wr32((uint16_t)(obj + 0x14), rd32((uint16_t)(a0 + 0x14)) - rd32((uint16_t)(a0 + 0x4C)));
         for (a0 = (uint16_t)(obj + SHIELDS); a0 <= obj + 16 * 0x60; a0 += 0x60) {
             wr32((uint16_t)(a0 + 0x10), rd32((uint16_t)(a0 + 0x48)) + rd32((uint16_t)(obj + 0x10)));
             wr32((uint16_t)(a0 + 0x14), rd32((uint16_t)(a0 + 0x4C)) + rd32((uint16_t)(obj + 0x14)));
         }
+        /* move.w, lea, 16 of move.l, add.l, move.l twice, lea */
+        c += 8 + 8 + 16 * (16 + 18 + 16 + 16 + 18 + 16 + 8) + DBF(16);
         uint16_t angle = w(obj, 0x4D6);
         for (a0 = obj; a0 <= obj + 16 * 0x60; a0 += 0x60) wr16((uint16_t)(a0 + 0x56), angle);
+        /* move.w, move.w, lea, 17 of move.w, lea, move.w, lea, lea */
+        c += 12 + 8 + 4 + 17 * (12 + 8) + DBF(17) + 8 + 8 + 8;
         uint16_t a1 = (uint16_t)(obj + 0x600);
         for (a0 = (uint16_t)(obj + 0x660); a0 <= obj + 0x660 + 7 * 0x60; a0 += 0x60) {
             uint16_t at = rd16((uint16_t)(a0 + 0x56)) & 0x1FE;
             int16_t r = (int16_t)rd16((uint16_t)(a0 + 0x50));
+            /* move.w, andi.w, move.w, move.w, muls.w d16 twice, add.l d16 twice, move.l twice,
+             * movea.w, lea */
+            c += 12 + 8 + 14 + 14 + 2 * (muls_cycles((uint16_t)r) + 8) + 18 + 18 + 16 + 16 + 4 + 8;
             wr32((uint16_t)(a0 + 0x10), (uint32_t)((int32_t)sine((int16_t)at) * r) + rd32((uint16_t)(a1 + 0x10)));
             wr32((uint16_t)(a0 + 0x14), (uint32_t)((int32_t)sine((int16_t)(at - 0x80)) * r) + rd32((uint16_t)(a1 + 0x14)));
             a1 = a0;
         }
+        /* move.w, add.w, lea, move.w, 65 words of 20, lea, lea, moveq, move.w, 8 of lea,
+         * move.w, lea, bra.w */
+        c += DBF(8) + 12 + 12 + 8 + 8 + 65 * 20 + DBF(65) + 8 + 8 + 4 + 8 + 8 * (8 + 16 + 8) + DBF(8) + 10;
         uint16_t v = (uint16_t)(w(obj, 0x656) + w(obj, 0x652));
         for (uint16_t at = SPREAD_TRAIL; at < SPREAD_TRAIL + 65 * 2; at += 2) {
             uint16_t old = rd16(at);
@@ -518,7 +552,10 @@ void Viper(uint16_t obj)
         uint16_t angle = w(obj, 0x56);
         uint32_t pos = (uint32_t)w(obj, 0x10) << 16 | w(obj, 0x14);
         reg_d2 = pos;
+        /* beq.w, lea, lea, move.w, move.w, swap, move.w, cmp.l, beq.s */
+        c += 10 + 8 + 8 + 12 + 12 + 4 + 12 + 18;
         if (pos != rd32(LAST_POS)) {
+            c += 8 + 16 + 8 + 97 * 48 + DBF(97);              /* move.l, move.w, 97 of 48 */
             wr32(LAST_POS, pos);
             uint16_t a1 = ANGLE_TRAIL, a2 = POS_TRAIL;
             for (int i = 0; i < 97; i++) {
@@ -532,7 +569,9 @@ void Viper(uint16_t obj)
                 a2 += 4;
             }
             reg_d2 = pos;
-        }
+        } else c += 10;
+        /* lea, lea, lea, move.w, 24 of lea, move.w, lea, move.l, move.w, swap, move.w, lea */
+        c += 8 + 8 + 8 + 8 + 24 * 80 + DBF(24);
         uint16_t a1 = ANGLE_TRAIL, a2 = POS_TRAIL;
         for (uint16_t a0 = (uint16_t)(obj + SHIELDS); a0 <= obj + 24 * 0x60; a0 += 0x60) {
             a1 += 8;
@@ -543,8 +582,11 @@ void Viper(uint16_t obj)
             wr16((uint16_t)(a0 + 0x10), (uint16_t)(p >> 16));
         }
     }
+    cpu_charge_insn(c + 18);                                  /* bsr.w */
     ViperSpeedWobble();
+    cpu_charge_insn(12 + 12 + 12 + 8);                        /* the state's jump */
     jump(STATES, w(obj, 4), obj);
+#undef DBF
 }
 
 /* $04E060. State 0, once the job list ends, every other object cleared, the head at ($160,
