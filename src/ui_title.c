@@ -125,7 +125,7 @@ void Title(void)
                 cpu_charge_insn(16 + 12 + 8 + 16 + 20);
                 NewGame();
                 wr16(v_stage, rd16(0xFF64));
-                cpu_charge_insn(24 + 16);
+                cpu_charge_insn(20 + 16);   /* move.w abs.w,abs.w, rts */
                 return;
             }
             c = 16 + 12 + 10 + 12;

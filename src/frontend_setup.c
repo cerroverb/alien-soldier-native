@@ -539,12 +539,12 @@ void SetupChoose(void)
         wr16(0x8128, rd16((uint16_t)(0xA250 + rd16(0xA24E))));
         wr16(0x803C, rd16(0xA24E));
         wr16(0x8238, 0);
-        cpu_charge_insn(c + 12 + 12 + 16 + 24 + 16 + 20);
+        cpu_charge_insn(c + 12 + 12 + 16 + 20 + 16 + 20);
         WeaponTake();
         c = 10;                                           /* bra.w */
     } else {
         wr16(0x803C, rd16(0xA24E));
-        c += 24 + 12 + 8 + 12 + 8 + 4;
+        c += 20 + 12 + 8 + 12 + 8 + 4;   /* move.w abs.w,abs.w 20 */
         uint16_t row = rd16(0x8128) & 0xC, col = rd16(0x8128) & 2, moved = 0;
         uint8_t p = rd8(v_padPressed);
         c += 4;

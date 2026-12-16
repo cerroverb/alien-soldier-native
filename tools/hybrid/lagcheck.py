@@ -803,7 +803,7 @@ class Model:
         a = regs[8] & 0xFFFFFF
         rd8 = lambda x: ram[x & 0xFFFF] if x >= 0xFF0000 else self.rom[x]
         w, h = rd8(a + 4), rd8(a + 5)
-        c = 182 + (h + 1) * (942 + 480 * (w + 1)) + 4 + 12 + 16
+        c = 178 + (h + 1) * (942 + 480 * (w + 1)) + 4 + 12 + 16
         c += 8 + 94 + 4 * (h + 1) * (8 + 4 * (w + 1) * 32 + 4 + 22) + 4 + 16 if rd8(a + 1) & 1 else 26
         return c + c // 64
 

@@ -70,8 +70,10 @@ static uint16_t part(uint16_t obj, uint16_t off) { return (uint16_t)(obj + off);
 /* a tint step toward 0 and the colours from their copies (loc_51AFE's three) */
 static void tint_step(uint16_t obj, uint16_t steps, uint16_t which, uint16_t count, uint16_t pal)
 {
+    /* by instruction, move.w, beq.s, bpl.s with subq.w, or addq.w and bra.s, the rest to the jsr */
     int16_t d0 = (int16_t)w(obj, steps);
-    if (!d0) return;
+    if (!d0) { cpu_charge_insn(12 + 10); return; }
+    cpu_charge_insn(76 + (d0 >= 0 ? 14 : 22));
     if (d0 >= 0) d0--;
     else d0++;
     setw(obj, steps, (uint16_t)d0);
@@ -83,17 +85,31 @@ static void tint_step(uint16_t obj, uint16_t steps, uint16_t which, uint16_t cou
  * the state, and the hit flag cleared. */
 void ZLeo(uint16_t obj)
 {
-    if (w(obj, 4) && w(obj, 8)) {
-        if (!bit8(v_flashFlags, 2) && !bit8(v_flashFlags, 1) && !rd16(v_bossHealth)) {
+    /* charged by instruction, paid before each call (the fit was 164 on entry, 52 on leaving) */
+    uint32_t c = 12;
+    if (!w(obj, 4)) c += 10;
+    else if (c += 12 + 12, !w(obj, 8)) c += 10;
+    else {
+        c += 12 + 16;
+        if (bit8(v_flashFlags, 2)) c += 10;
+        else if (c += 8 + 16, bit8(v_flashFlags, 1)) c += 10;
+        else if (c += 8 + 12, rd16(v_bossHealth)) c += 12;
+        else {
+            cpu_charge_insn(c + 10);
             ZLeoDeathStart(obj);
             return;
         }
+        cpu_charge_insn(c);
         tint_step(obj, TINT0, TINT0_WHICH, 14, LINE0);
         tint_step(obj, TINT1, TINT1_WHICH, 30, LINE1);
         tint_step(obj, TINT3, TINT3_WHICH, 14, LINE3);
+        cpu_charge_insn(20);
         FlashColoursDefault();
+        c = 0;
     }
+    cpu_charge_insn(c + 18);
     ZLeoState(obj);
+    cpu_charge_insn(16 + 16);
     wr16(HIT_FLAG, 0);
 }
 
@@ -327,10 +343,18 @@ void ZLeoState0C(uint16_t obj)
  * list at $51F50, state $12 run at once. */
 void ZLeoState10(uint16_t obj)
 {
-    if (w(obj, TIMER) == 0x1B8) QueueSoundUnless2(0xF7);
+    /* charged by instruction, paid before each call, ZLeoBody its own (the fit was 108 and 250
+     * after the body) */
+    uint32_t c = 16;
+    if (w(obj, TIMER) == 0x1B8) {
+        cpu_charge_insn(c + 8 + 8 + 20);
+        QueueSoundUnless2(0xF7);
+        c = 0;
+    } else c += 10;
     addw(part(obj, TIMER), -1);
     if (!((int16_t)w(obj, TIMER) < 0)) {
         wr16(v_shakeLevelB, 2);
+        cpu_charge_insn(c + 16 + 8 + 16 + 8 + 4 + 10);
         ZLeoBody(0x052C7A, obj);
         return;
     }
@@ -339,6 +363,7 @@ void ZLeoState10(uint16_t obj)
     setw(obj, TIMER, 0xFFF6);
     setw(obj, TIMER2, 0);
     uint32_t list = 0x051F50;
+    cpu_charge_insn(c + 16 + 10 + 16 + 16 + 16 + 16 + 8 + 4 + 20);
     NextJob(&list);
     ZLeoState12(obj);
 }
@@ -348,19 +373,34 @@ void ZLeoState10(uint16_t obj)
  * $52C7A. At $F0, $20 frames, state $14 run at once. */
 void ZLeoState12(uint16_t obj)
 {
+    /* charged by instruction, paid before each call, ZLeoBody its own (the fit was 198 and 254
+     * after the body) */
+    uint32_t c = 32 + 16;
     addl(part(obj, BASE_Y), (uint32_t)-0x8000);
     if (!((int16_t)w(obj, BASE_Y) < 0xF0)) {
-        if (!w(obj, TIMER2) && (int16_t)w(obj, BASE_Y) < 0x144) addw(part(obj, TIMER2), 1);
-        if (w(obj, TIMER2) && !(rd16(v_gameFrames) & 7)) {
-            addw(part(obj, TIMER), 1);
-            if (!((int16_t)w(obj, TIMER) < 0)) setw(obj, TIMER, 0);
+        int frames = 1;
+        c += 8 + 12;
+        if (w(obj, TIMER2)) c += 10;
+        else if (c += 8 + 16, (int16_t)w(obj, BASE_Y) < 0x144) { addw(part(obj, TIMER2), 1); c += 8 + 16; }
+        else { c += 10; frames = 0; }
+        if (frames) {
+            c += 12 + 8;
+            if (rd16(v_gameFrames) & 7) c += 10;
+            else {
+                addw(part(obj, TIMER), 1);
+                c += 8 + 16;
+                if ((int16_t)w(obj, TIMER) < 0) c += 10;
+                else { setw(obj, TIMER, 0); c += 8 + 16; }
+            }
         }
         setw(obj, TINT3, w(obj, TIMER));
         wr16(v_shakeLevelA, 3);
         wr16(v_shakeLevelB, 1);
+        cpu_charge_insn(c + 20 + 16 + 16 + 8 + 4 + 10);
         ZLeoBody(0x052C7A, obj);
         return;
     }
+    cpu_charge_insn(c + 10 + 16 + 16 + 16 + 16 + 16);   /* on into state $14 */
     next_state(obj);
     setw(obj, BASE_Y, 0xF0);
     setw(obj, TIMER, 0x20);
@@ -373,11 +413,15 @@ void ZLeoState12(uint16_t obj)
  * $20 frames, the shake, the roar's chunks, state $16 run at once. */
 void ZLeoState14(uint16_t obj)
 {
+    /* charged by instruction, paid before each call, ZLeoBody its own (the fit was 64 and 252
+     * after the body) */
     addw(part(obj, TIMER), -1);
     if (!((int16_t)w(obj, TIMER) < 0)) {
+        cpu_charge_insn(16 + 8 + 8 + 4 + 10);
         ZLeoBody(0x052C7A, obj);
         return;
     }
+    cpu_charge_insn(16 + 10 + 16 + 16 + 16 + 16 + 16 + 16 + 18);
     next_state(obj);
     setw(obj, 0x58, 0);
     setw(obj, 0xC, 0xFFFF);
@@ -392,10 +436,18 @@ void ZLeoState14(uint16_t obj)
  * end, from its start, $60 frames, the mouth's chunks, a sound, state $18 run at once. */
 void ZLeoState16(uint16_t obj)
 {
+    /* charged by instruction, paid before each call, ZLeoBody its own (the fit was 90 and 254
+     * after the body) */
     if (!((int16_t)w(obj, 0x58) < 0)) {
         int show = bit8(part(obj, SCRIPT_FLAGS), 0);
         clr8(part(obj, SCRIPT_FLAGS), 0);
-        if (show) ZLeoFlamesShow(obj);
+        uint32_t c = 12 + 8 + 20;
+        if (show) {
+            cpu_charge_insn(c + 8 + 18);
+            ZLeoFlamesShow(obj);
+            c = 0;
+        } else c += 10;
+        cpu_charge_insn(c + 8 + 4 + 10);
         ZLeoBody(0x052C8C, obj);
         return;
     }
@@ -403,7 +455,9 @@ void ZLeoState16(uint16_t obj)
     setw(obj, 0x58, 0);
     setw(obj, 0xC, 0xFFFF);
     setw(obj, TIMER, 0x60);
+    cpu_charge_insn(12 + 10 + 16 + 16 + 16 + 16 + 18);
     ZLeoMouthChunks();
+    cpu_charge_insn(8 + 20);
     QueueSoundUnless2(0xEC);
     ZLeoState18(obj);
 }
@@ -412,11 +466,15 @@ void ZLeoState16(uint16_t obj)
  * start, $40 frames, state $1A run at once. */
 void ZLeoState18(uint16_t obj)
 {
+    /* charged by instruction, paid before each call, ZLeoFloorBody its own (the fit was 92 and
+     * 252 after) */
     addw(part(obj, TIMER), -1);
     if (!((int16_t)w(obj, TIMER) < 0)) {
+        cpu_charge_insn(16 + 8 + 8 + 4 + 10);
         ZLeoFloorBody(0x052C9C, obj);
         return;
     }
+    cpu_charge_insn(16 + 10 + 16 + 16 + 16 + 16);
     next_state(obj);
     setw(obj, 0x58, 0);
     setw(obj, 0xC, 0xFFFF);
@@ -428,12 +486,16 @@ void ZLeoState18(uint16_t obj)
  * message, state $1C run at once. */
 void ZLeoState1A(uint16_t obj)
 {
+    /* charged by instruction, paid before each call, ZLeoFloorBody its own (the fit was 92 and
+     * 254 after) */
     addw(part(obj, TIMER), -1);
     if (!((int16_t)w(obj, TIMER) < 0)) {
+        cpu_charge_insn(16 + 8 + 8 + 4 + 10);
         ZLeoFloorBody(0x052CB0, obj);
         return;
     }
     next_state(obj);
+    cpu_charge_insn(16 + 10 + 16 + 4 + 20);
     MessageStart(0);
     ZLeoState1C(obj);
 }
@@ -442,10 +504,14 @@ void ZLeoState1A(uint16_t obj)
  * state $1E, the flash ending, run at once. */
 void ZLeoState1C(uint16_t obj)
 {
+    /* charged by instruction, paid before each call, ZLeoFloorBody its own (the fit was 90 and
+     * 256 after) */
     if (rd16(v_stageTimer)) {
+        cpu_charge_insn(12 + 10 + 8 + 4 + 10);
         ZLeoFloorBody(0x052CB0, obj);
         return;
     }
+    cpu_charge_insn(12 + 8 + 16 + 16 + 10);
     setw(obj, 4, 0x1E);
     wr8(v_flashFlags, 0);
     ZLeoState1E(obj);
@@ -465,12 +531,15 @@ static void rest_again(uint16_t obj)
  * lowering 4, state $38 run at once. */
 static void attack_start(uint16_t obj)
 {
+    /* its move.w and bsr.w the caller's, then by instruction */
     setw(obj, 4, 0x38);
     ZLeoRoarChunks();
     setw(obj, TIMER, 0x80);
+    cpu_charge_insn(16 + 18);
     ZLeoSpawnOrbiter(obj);
     setw(obj, 0xB28, 4);
     setw(obj, 0xC48, 4);
+    cpu_charge_insn(16 + 16);
     ZLeoState38(obj);
 }
 
@@ -479,19 +548,29 @@ static void attack_start(uint16_t obj)
  * the final rise (state $26). */
 void ZLeoState1E(uint16_t obj)
 {
+    /* charged by instruction, paid before each call, ZLeoFloorBody its own (the fit was 96 and
+     * 248 after), loc_5220A (the attack's start) to its bsr.w charged here */
     addw(part(obj, TIMER), -1);
     if (!((int16_t)w(obj, TIMER) < 0)) {
+        cpu_charge_insn(16 + 10 + 8 + 4 + 10);
         ZLeoFloorBody(0x052CB0, obj);
         return;
     }
+    uint32_t c = 16 + 8 + 16;
     if ((int16_t)rd16(v_bossHealth) < 0x4200) {
         uint16_t mask = 3;
-        if ((int16_t)rd16(v_bossHealth) < 0x2500) mask = 1;
+        c += 8 + 4 + 16;
+        if ((int16_t)rd16(v_bossHealth) < 0x2500) { mask = 1; c += 8 + 4; }
+        else c += 10;
+        c += 12 + 4;
         if (!(rd16(v_random) & mask)) {
+            cpu_charge_insn(c + 10 + 10);
             ZLeoRiseStart(obj);
             return;
         }
-    }
+        c += 8;
+    } else c += 10;
+    cpu_charge_insn(c + 10 + 16 + 18);
     attack_start(obj);
 }
 
@@ -500,12 +579,21 @@ void ZLeoState1E(uint16_t obj)
  * state $20 with the script from its start, a sound, run at once. */
 void ZLeoState38(uint16_t obj)
 {
-    if (w(obj, TIMER) == 0x60) ZLeoMouthChunks();
+    /* charged by instruction, paid before each call, ZLeoFloorBody its own (the fit was 122 and
+     * 248 after) */
+    uint32_t c = 16;
+    if (w(obj, TIMER) == 0x60) {
+        cpu_charge_insn(c + 8 + 18);
+        ZLeoMouthChunks();
+        c = 0;
+    } else c += 10;
     addw(part(obj, TIMER), -1);
     if (!((int16_t)w(obj, TIMER) < 0)) {
+        cpu_charge_insn(c + 16 + 10 + 8 + 4 + 10);
         ZLeoFloorBody(0x052CB0, obj);
         return;
     }
+    cpu_charge_insn(c + 16 + 8 + 12 + 8 + 12 + 30 + 10 + 16 + 16 + 16 + 16 + 8 + 20);
     uint16_t which = rd16(v_random) & 0xC;
     setw(obj, PATTERN, which);
     wr32(part(obj, SCRIPT), rom32(0x05225C + which));
@@ -513,7 +601,7 @@ void ZLeoState38(uint16_t obj)
     setw(obj, 0x58, 0);
     setw(obj, 0xC, 0xFFFF);
     wr8(part(obj, SCRIPT_FLAGS), 0);
-    QueueSoundUnless2(0xD1);
+    QueueSoundUnless2(0xD1);   /* charged above */
     ZLeoState20(obj);
 }
 
@@ -521,12 +609,16 @@ void ZLeoState38(uint16_t obj)
  * once. */
 void ZLeoState20(uint16_t obj)
 {
+    /* charged by instruction, paid before each call, ZLeoFloorBody its own (the fit was 102 and
+     * 250 after) */
     int flag = bit8(part(obj, SCRIPT_FLAGS), 0);
     clr8(part(obj, SCRIPT_FLAGS), 0);
     if (!flag) {
+        cpu_charge_insn(20 + 8 + 16 + 10);
         ZLeoFloorBody(rd32(part(obj, SCRIPT)), obj);
         return;
     }
+    cpu_charge_insn(20 + 10 + 16);
     next_state(obj);
     ZLeoState22(obj);
 }
@@ -535,11 +627,16 @@ void ZLeoState20(uint16_t obj)
  * script ends, then from its start, $10 frames, state $24 run at once. */
 void ZLeoState22(uint16_t obj)
 {
+    /* charged by instruction, paid before each call, ZLeoFloorBody its own (the fit was 38 and
+     * 324 after) */
     if (!((int16_t)w(obj, 0x58) < 0)) {
+        cpu_charge_insn(12 + 8 + 18);
         ZLeoFire(obj);
+        cpu_charge_insn(16 + 10);
         ZLeoFloorBody(rd32(part(obj, SCRIPT)), obj);
         return;
     }
+    cpu_charge_insn(12 + 10 + 16 + 16 + 16 + 16);
     next_state(obj);
     setw(obj, 0x58, 0);
     setw(obj, 0xC, 0xFFFF);
@@ -551,13 +648,25 @@ void ZLeoState22(uint16_t obj)
  * until it ends, then $40 frames of the rest (state $1E, run at once). */
 void ZLeoState24(uint16_t obj)
 {
+    /* charged by instruction, paid before each call, ZLeoFloorBody its own (the fit was 118 and
+     * 252 after), loc_521C2 charged here */
     addw(part(obj, TIMER), -1);
-    if (!w(obj, TIMER) && w(obj, PATTERN) == 8) QueueSoundUnless2(0x3A);
+    uint32_t c = 16;
+    if (w(obj, TIMER)) c += 10;
+    else if (c += 8 + 16, w(obj, PATTERN) != 8) c += 10;
+    else {
+        cpu_charge_insn(c + 8 + 8 + 20);
+        QueueSoundUnless2(0x3A);
+        c = 0;
+    }
+    c += 12;
     if ((int16_t)w(obj, 0x58) < 0) {
         setw(obj, TIMER, 0x40);
+        cpu_charge_insn(c + 8 + 16 + 10 + 16 + 16 + 16 + 16);
         rest_again(obj);
         return;
     }
+    cpu_charge_insn(c + 10 + 8 + 4 + 10);
     ZLeoFloorBody(0x052CC2, obj);
 }
 
@@ -807,6 +916,7 @@ void ZLeoState36(uint16_t obj)
 /* (loc_52624) The floor 4 below the flames' y, then the body. */
 void ZLeoFloorBody(uint32_t script, uint16_t obj)
 {
+    cpu_charge_insn(12 + 4 + 12);   /* by instruction */
     wr16(FLOOR_Y, (uint16_t)(w(obj, FLAME_Y) + 4));
     ZLeoBody(script, obj);
 }
@@ -816,19 +926,29 @@ void ZLeoFloorBody(uint32_t script, uint16_t obj)
  * placed, the rows, the floor's table, the eye's colour two frames in four. */
 void ZLeoBody(uint32_t script, uint16_t obj)
 {
+    /* charged by instruction, paid before each call (its callers' fits had it after the calls) */
+    cpu_charge_insn(18);
     ZLeoScript(script, obj);
+    cpu_charge_insn(4 + 20);
     MetaUpdate(obj, 15);
     wr16(v_camX, (uint16_t)(0x120 - w(obj, 0x10)));
     wr16(v_camY, (uint16_t)(w(obj, 0x14) - 0x104 - rd16(v_shakeA)));
+    cpu_charge_insn(76 + 18);
     ZLeoClawPicture(obj);
+    cpu_charge_insn(18);
     ZLeoFlames(obj);
+    cpu_charge_insn(18);
     ZLeoClaws(obj);
+    cpu_charge_insn(18);
     ZLeoRows();
+    cpu_charge_insn(18);
     ZLeoHintTable();
     if (!bit8(v_gameFrames + 1, 1)) {
+        cpu_charge_insn(16 + 8 + 16 + 16);
         wr16(EYE_COLOUR, 0x8C);
         return;
     }
+    cpu_charge_insn(16 + 10 + 16 + 16);
     wr16(EYE_COLOUR, 0x2EE);
 }
 
@@ -915,6 +1035,10 @@ void ZLeoHintTable(void)
     uint16_t a0 = HINT_TABLE;
     uint16_t d7 = (uint16_t)-rd16(v_camY);
     int16_t d0 = (int16_t)(rd16(FLOOR_Y) - 0x8B);
+    /* by instruction, 44, the bound's branches, 72, the floor's bmi.s, 168 with the rts (the
+     * fit was 334) */
+    cpu_charge_insn(44 + (d0 == 0 ? 18 : d0 < 0 ? 26 : d0 < 0xDE ? 34 : 40) + 72
+                    + ((int16_t)rd16(FLOOR_Y) < 0x148 ? 10 : 16) + 168);
     if (d0 <= 0 || !(d0 < 0xDE)) d0 = 0xFF;
     wr16(a0, (uint16_t)(d0 | 0x8A00));
     wr16((uint16_t)(a0 + 2), d7);
@@ -957,10 +1081,14 @@ void ZLeoClawPicture(uint16_t obj)
  * quarter). */
 void ZLeoFlames(uint16_t obj)
 {
+    /* charged by instruction before each column (the last run into, the fit was 58 and 52) */
     int16_t lean = (int8_t)rd8(ANIM + 0x34);
     d2_w((uint16_t)lean);
+    cpu_charge_insn(8 + 12 + 4 + 8 + 4 + 4 + 18);
     ZLeoFlameColumn(FLAMES, (uint16_t)-2, (uint16_t)-10, (uint16_t)lean, obj);
+    cpu_charge_insn(8 + 4 + 4 + 18);
     ZLeoFlameColumn(FLAMES + 3 * 0x60, 0, 0, (uint16_t)lean, obj);
+    cpu_charge_insn(8 + 4 + 4);
     ZLeoFlameColumn(FLAMES + 6 * 0x60, 2, 10, (uint16_t)lean, obj);
 }
 
@@ -984,7 +1112,10 @@ void ZLeoFlameColumn(uint16_t a0, uint16_t lean, uint16_t dx, uint16_t v, uint16
 /* $05293C. The two claws placed $22 either side of the body. */
 void ZLeoClaws(uint16_t obj)
 {
+    /* charged by instruction before each claw (the last run into, the fit was 34 and 16) */
+    cpu_charge_insn(8 + 8 + 18);
     ZLeoClaw(CLAWS, 0xFFDE, obj);
+    cpu_charge_insn(8 + 8);
     ZLeoClaw(CLAW2, 0x22, obj);
 }
 
