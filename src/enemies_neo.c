@@ -31,11 +31,11 @@
 #define TAIL_HEAD 0xCA40u           /* the first of the tail's objects */
 
 static void neo_die_start(uint16_t obj);
-static void neo_fly_start(uint16_t obj);
-static void neo_turn_start(uint16_t obj);
-static void neo_return_start(uint16_t obj);
-static void neo_swoop_start(uint16_t obj);
-static void neo_dive_start(uint16_t obj);
+static void neo_fly_start(uint16_t obj, uint32_t c);
+static void neo_turn_start(uint16_t obj, uint32_t c);
+static void neo_return_start(uint16_t obj, uint32_t c);
+static void neo_swoop_start(uint16_t obj, uint32_t c);
+static void neo_dive_start(uint16_t obj, uint32_t c);
 
 /* $03BFF6. Once started (+4), with +$23C positive the flash request cleared, the hit flash on
  * the colours at $3E12. Shown (+8) and with no flash on, +$23C negative nothing, zero the
@@ -194,20 +194,32 @@ void NeoStart(uint16_t obj)
     NeoEnter(obj);
 }
 
-/* loc_3C2A2, the bob, the flying script, the parts placed */
-static void neo_fly_frame(uint16_t obj)
+/* lea, nop, bsr.w to the script, bra.w to NeoPlace, the script at `script` and the parts
+ * placed (charged by instruction, `c` the caller's) */
+static void neo_script_place(uint16_t obj, uint32_t script, uint32_t c)
 {
-    NeoBob(obj);
-    NeoScript(obj, SCRIPT_FLY);
+    cpu_charge_insn(c + 8 + 4 + 18);
+    NeoScript(obj, script);
+    cpu_charge_insn(10);
     NeoPlace(obj);
+}
+
+/* loc_3C2A2, the bob, the flying script, the parts placed */
+static void neo_fly_frame(uint16_t obj, uint32_t c)
+{
+    cpu_charge_insn(c + 18);
+    NeoBob(obj);
+    neo_script_place(obj, SCRIPT_FLY, 0);
 }
 
 /* $03C29C. State 6, +$1DE frames of the flying frame, then state 8 and message 7 at once. */
 void NeoEnter(uint16_t obj)
 {
+    /* charged by instruction, paid before each call (the fit was 42 on entry, 40 on leaving) */
     wr16(O(obj, 0x1DE), (uint16_t)(rd16(O(obj, 0x1DE)) - 1));
-    if ((int16_t)rd16(O(obj, 0x1DE)) >= 0) { neo_fly_frame(obj); return; }
+    if ((int16_t)rd16(O(obj, 0x1DE)) >= 0) { neo_fly_frame(obj, 16 + 8); return; }
     wr16(O(obj, 4), (uint16_t)(rd16(O(obj, 4)) + 2));
+    cpu_charge_insn(16 + 10 + 16 + 4 + 20);
     MessageStart(7);
     NeoRoar(obj);
 }
@@ -216,20 +228,23 @@ void NeoEnter(uint16_t obj)
  * frames, the camera's least x $A0 less, the flash flags cleared, at once. */
 void NeoRoar(uint16_t obj)
 {
-    if (rd16(v_stageTimer)) { neo_fly_frame(obj); return; }
+    /* charged by instruction, paid before each call (the fit was 40 on entry, 42 on leaving) */
+    if (rd16(v_stageTimer)) { neo_fly_frame(obj, 12 + 10); return; }
     wr16(O(obj, 4), (uint16_t)(rd16(O(obj, 4)) + 2));
     wr16(O(obj, 0x1DE), 0x30);
     wr16(v_camMinX, (uint16_t)(rd16(v_camMinX) - 0xA0));
     wr8(v_flashFlags, 0);
+    cpu_charge_insn(12 + 8 + 16 + 16 + 20 + 16);
     NeoWait(obj);
 }
 
 /* $03C2DA. State $A, +$1DE frames of the flying frame, then the flight at once. */
 void NeoWait(uint16_t obj)
 {
+    /* charged by instruction, paid before each call (the fit was 44 on entry, 42 on leaving) */
     wr16(O(obj, 0x1DE), (uint16_t)(rd16(O(obj, 0x1DE)) - 1));
-    if ((int16_t)rd16(O(obj, 0x1DE)) >= 0) { neo_fly_frame(obj); return; }
-    neo_fly_start(obj);
+    if ((int16_t)rd16(O(obj, 0x1DE)) >= 0) { neo_fly_frame(obj, 16 + 10); return; }
+    neo_fly_start(obj, 16 + 8 + 10);
 }
 
 /* loc_3C2E4, the death's start, state $C, hidden (+8), +$48 0, +$4A the second part, the
@@ -424,24 +439,25 @@ void NeoPlayerControlled(uint16_t obj)
 }
 
 /* loc_3C57A, the flight's common start, the hold-on itself, the wings' art $EBC18, then
- * state $1A's frame */
-static void neo_fly_begin(uint16_t obj)
+ * state $1A's frame (`c` the caller's charge) */
+static void neo_fly_begin(uint16_t obj, uint32_t c)
 {
     wr16(O(obj, 0x48), obj);
     wr16(O(obj, 0x4A), obj);
     wr32(O(obj, 0x1E8), 0xEBC18);
     wr32(O(obj, 0x368), 0xEBC18);
+    cpu_charge_insn(c + 12 + 12 + 24 + 24);
     NeoFly(obj);
 }
 
 /* loc_3C55C, the flight, state $1A, the bob reset, no dash, $40 to $43F frames */
-static void neo_fly_start(uint16_t obj)
+static void neo_fly_start(uint16_t obj, uint32_t c)
 {
     wr16(O(obj, 4), 0x1A);
     wr16(O(obj, 0x17E), 0);
     wr16(O(obj, 0x1DC), 0);
     wr16(O(obj, 0x1DE), (uint16_t)((rd16(v_random) & 0x3FF) + 0x40));
-    neo_fly_begin(obj);
+    neo_fly_begin(obj, c + 16 + 16 + 16 + 12 + 8 + 8 + 12);
 }
 
 /* $03C592. State $1A, after +$1DE frames the turn at once, the bob, the player's distance
@@ -449,15 +465,18 @@ static void neo_fly_start(uint16_t obj)
  * placed. */
 void NeoFly(uint16_t obj)
 {
+    /* charged by instruction, paid before each call (the fit was 46 on entry, 104 on leaving) */
     wr16(O(obj, 0x1DE), (uint16_t)(rd16(O(obj, 0x1DE)) - 1));
-    if ((int16_t)rd16(O(obj, 0x1DE)) < 0) { neo_turn_start(obj); return; }
+    if ((int16_t)rd16(O(obj, 0x1DE)) < 0) { neo_turn_start(obj, 16 + 10); return; }
+    cpu_charge_insn(16 + 12 + 18);
     NeoBob(obj);
     uint16_t dx;
+    cpu_charge_insn(18);
     uint16_t d0 = NeoTailDistance(obj, &dx);
+    cpu_charge_insn(18);
     NeoSteer(obj, d0, dx);
-    if (rd16(O(obj, 4)) != 0x1A) return;
-    NeoScript(obj, SCRIPT_FLY);
-    NeoPlace(obj);
+    if (rd16(O(obj, 4)) != 0x1A) { cpu_charge_insn(16 + 8 + 16); return; }
+    neo_script_place(obj, SCRIPT_FLY, 16 + 10);
 }
 
 /* $03C5BC. The steering, `dist` the distance and `dx` the player's x from the tail's head
@@ -467,44 +486,74 @@ void NeoFly(uint16_t obj)
  * the same the other way, the dash check only under $E4 away. */
 void NeoSteer(uint16_t obj, uint16_t dist, uint16_t dx)
 {
+    /* charged by instruction, paid before each call (the fit was 204 on entry, 12 on leaving) */
     uint16_t d6 = rd8(v_random);
     uint16_t d7 = (uint16_t)(((int16_t)rd16(v_gameFrames) >> 2) & 0x40);
     dist = (uint16_t)(dist + d7);
+    uint32_t c = 12 + 12 + 12 + 10 + 8 + 4 + 12;
     if (rd16(O(obj, 0x54))) {
-        if ((int16_t)dx < 0) { neo_turn_start(obj); return; }
+        c += 12 + 4;
+        if ((int16_t)dx < 0) { neo_turn_start(obj, c + 10); return; }
+        c += 12 + 12;
         if (!rd16(O(obj, 0x1DC))) {
-            if ((int32_t)(rd32(O(obj, 0x18)) - 0x2C000) < 0) wr32(O(obj, 0x18), rd32(O(obj, 0x18)) + 0x3200);
+            c += 8 + 24;
+            if ((int32_t)(rd32(O(obj, 0x18)) - 0x2C000) < 0) { wr32(O(obj, 0x18), rd32(O(obj, 0x18)) + 0x3200); c += 8 + 32; }
+            else c += 10;
+            cpu_charge_insn(c + 18);
             NeoDashCheck(obj, dist, d6);
+            cpu_charge_insn(16);
             return;
         }
+        c += 10 + 16;
         wr16(O(obj, 0x11C), (uint16_t)(rd16(O(obj, 0x11C)) - 1));
-        if ((int16_t)rd16(O(obj, 0x11C)) < 0) { wr16(O(obj, 0x1DC), 0); return; }
-        if ((int32_t)(rd32(O(obj, 0x18)) - 0xFFFC2000u) >= 0) wr32(O(obj, 0x18), rd32(O(obj, 0x18)) + 0xFFFFBE00u);
+        if ((int16_t)rd16(O(obj, 0x11C)) < 0) { wr16(O(obj, 0x1DC), 0); cpu_charge_insn(c + 8 + 16 + 16); return; }
+        c += 10 + 24;
+        if ((int32_t)(rd32(O(obj, 0x18)) - 0xFFFC2000u) >= 0) { wr32(O(obj, 0x18), rd32(O(obj, 0x18)) + 0xFFFFBE00u); c += 8 + 32; }
+        else c += 10;
+        cpu_charge_insn(c + 16);
         return;
     }
-    if ((int16_t)dx >= 0) { neo_turn_start(obj); return; }
+    c += 10 + 4;
+    if ((int16_t)dx >= 0) { neo_turn_start(obj, c + 10); return; }
+    c += 12 + 12;
     if (!rd16(O(obj, 0x1DC))) {
-        if ((int32_t)(rd32(O(obj, 0x18)) - 0xFFFD4000u) >= 0) wr32(O(obj, 0x18), rd32(O(obj, 0x18)) + 0xFFFFCE00u);
-        if ((int16_t)(dist - 0xE4) < 0) NeoDashCheck(obj, dist, d6);
+        c += 8 + 24;
+        if ((int32_t)(rd32(O(obj, 0x18)) - 0xFFFD4000u) >= 0) { wr32(O(obj, 0x18), rd32(O(obj, 0x18)) + 0xFFFFCE00u); c += 8 + 32; }
+        else c += 10;
+        c += 8;
+        if ((int16_t)(dist - 0xE4) < 0) {
+            cpu_charge_insn(c + 8 + 18);
+            NeoDashCheck(obj, dist, d6);
+            cpu_charge_insn(16);
+        } else cpu_charge_insn(c + 10 + 16);
         return;
     }
+    c += 10 + 16;
     wr16(O(obj, 0x11C), (uint16_t)(rd16(O(obj, 0x11C)) - 1));
-    if ((int16_t)rd16(O(obj, 0x11C)) < 0) { wr16(O(obj, 0x1DC), 0); return; }
-    if ((int32_t)(rd32(O(obj, 0x18)) - 0x3E000) < 0) wr32(O(obj, 0x18), rd32(O(obj, 0x18)) + 0x4200);
+    if ((int16_t)rd16(O(obj, 0x11C)) < 0) { wr16(O(obj, 0x1DC), 0); cpu_charge_insn(c + 10 + 16 + 16); return; }
+    c += 8 + 24;
+    if ((int32_t)(rd32(O(obj, 0x18)) - 0x3E000) < 0) { wr32(O(obj, 0x18), rd32(O(obj, 0x18)) + 0x4200); c += 8 + 32; }
+    else c += 10;
+    cpu_charge_insn(c + 16);
 }
 
 /* $03C660. Under $D4 away, on frames with bit 9 set and bit 0 clear the swoop at once, else
  * a dash (+$1DC 2 up) of 3 to 18 frames (+$11C) by `rnd`. */
 void NeoDashCheck(uint16_t obj, uint16_t dist, uint16_t rnd)
 {
-    if ((int16_t)(dist - 0xD4) >= 0) return;
+    /* charged by instruction (the fit was 36) */
+    if ((int16_t)(dist - 0xD4) >= 0) { cpu_charge_insn(8 + 10 + 16); return; }
     uint16_t d0 = rd16(v_gameFrames);
+    uint32_t c = 8 + 8 + 12 + 10;
     if (d0 & 0x200) {
-        if (!(d0 & 1)) { neo_swoop_start(obj); return; }
-    }
+        c += 8 + 8;
+        if (!(d0 & 1)) { neo_swoop_start(obj, c + 10); return; }
+        c += 12;
+    } else c += 10;
     wr16(O(obj, 0x1DC), (uint16_t)(rd16(O(obj, 0x1DC)) + 2));
     rnd = (uint16_t)((rnd & 0xF) + 3);
     wr16(O(obj, 0x11C), rnd);
+    cpu_charge_insn(c + 16 + 8 + 4 + 12 + 16);
 }
 
 /* $03C688. The bob, +$17E its way (0 up, 2 down), y's speed $1E00 a frame toward -1.125 or
@@ -512,39 +561,53 @@ void NeoDashCheck(uint16_t obj, uint16_t dist, uint16_t rnd)
  * $DC (or from $C6 one frame in 8) it turns up. */
 void NeoBob(uint16_t obj)
 {
+    /* charged by instruction (the 68000's times, the fit was 170) */
     uint16_t d7 = rd16(O(obj, 0x14));
     uint32_t d6 = rd32(O(obj, 0x1C));
     uint16_t d0 = rd16(v_random);
     int up = !rd16(O(obj, 0x17E));
+    uint32_t c = 12 + 16 + 12 + 12 + (up ? 12 : 10);
     for (;;) {
         if (up) {
             wr16(O(obj, 0x17E), 0);
-            if ((int16_t)(d7 - 0xB0) < 0) { up = 0; continue; }
+            c += 16 + 8;
+            if ((int16_t)(d7 - 0xB0) < 0) { up = 0; c += 10; continue; }
+            c += 8 + 8;
             if ((int16_t)(d7 - 0xC6) < 0) {
+                c += 8 + 8;
                 d0 &= 7;
-                if (!d0) { up = 0; continue; }
-            }
-            if ((int32_t)(d6 - 0xFFFEE000u) < 0) return;
+                if (!d0) { up = 0; c += 10; continue; }
+                c += 8;
+            } else c += 10;
+            c += 14;
+            if ((int32_t)(d6 - 0xFFFEE000u) < 0) { cpu_charge_insn(c + 10 + 16); return; }
             d6 += 0xFFFFE200u;
             wr32(O(obj, 0x1C), d6);
+            cpu_charge_insn(c + 8 + 16 + 16 + 16);
             return;
         }
         wr16(O(obj, 0x17E), 2);
-        if ((int16_t)(d7 - 0xDC) >= 0) { up = 1; continue; }
+        c += 16 + 8;
+        if ((int16_t)(d7 - 0xDC) >= 0) { up = 1; c += 10; continue; }
+        c += 8 + 8;
         if ((int16_t)(d7 - 0xC6) >= 0) {
+            c += 8 + 8;
             d0 &= 7;
-            if (!d0) { up = 1; continue; }
-        }
-        if ((int32_t)(d6 - 0x12000) >= 0) return;
+            if (!d0) { up = 1; c += 10; continue; }
+            c += 8;
+        } else c += 10;
+        c += 14;
+        if ((int32_t)(d6 - 0x12000) >= 0) { cpu_charge_insn(c + 10 + 16); return; }
         d6 += 0x1E00;
         wr32(O(obj, 0x1C), d6);
+        cpu_charge_insn(c + 8 + 16 + 16 + 16);
         return;
     }
 }
 
 /* loc_3C6F2, the turn, state $1C, the wings' art $EBC18, the hold-on itself, the script from
- * its start, then its frame */
-static void neo_turn_start(uint16_t obj)
+ * its start, then its frame (`c` the caller's charge) */
+static void neo_turn_start(uint16_t obj, uint32_t c)
 {
     wr16(O(obj, 4), 0x1C);
     wr32(O(obj, 0x1E8), 0xEBC18);
@@ -553,6 +616,7 @@ static void neo_turn_start(uint16_t obj)
     wr16(O(obj, 0x4A), obj);
     wr16(O(obj, 0x58), 0);
     wr16(O(obj, 0xC), 0xFFFF);
+    cpu_charge_insn(c + 16 + 24 + 24 + 12 + 12 + 16 + 16);
     NeoTurn(obj);
 }
 
@@ -561,21 +625,28 @@ static void neo_turn_start(uint16_t obj)
  * else toward 5.375, the turning script, the parts placed. */
 void NeoTurn(uint16_t obj)
 {
+    /* charged by instruction, paid before each call (the fit was 148 on entry, 10 on leaving) */
     wr32(O(obj, 0x1C), rd32(O(obj, 0x1C)) - 0xE00);
+    uint32_t c = 32 + 12;
     if (!rd16(O(obj, 0x54))) {
-        if ((int16_t)(rd16(O(obj, 0xBC)) - 0xE80) < 0) { neo_return_start(obj); return; }
-        if ((int32_t)(rd32(O(obj, 0x18)) - 0xFFFAA000u) >= 0) wr32(O(obj, 0x18), rd32(O(obj, 0x18)) + 0xFFFFBE00u);
+        c += 8 + 16;
+        if ((int16_t)(rd16(O(obj, 0xBC)) - 0xE80) < 0) { neo_return_start(obj, c + 10); return; }
+        c += 12 + 24;
+        if ((int32_t)(rd32(O(obj, 0x18)) - 0xFFFAA000u) >= 0) { wr32(O(obj, 0x18), rd32(O(obj, 0x18)) + 0xFFFFBE00u); c += 8 + 32 + 10; }
+        else c += 10;
     } else {
-        if ((int16_t)(rd16(O(obj, 0xBC)) - 0x1120) >= 0) { neo_return_start(obj); return; }
-        if ((int32_t)(rd32(O(obj, 0x18)) - 0x56000) < 0) wr32(O(obj, 0x18), rd32(O(obj, 0x18)) + 0x4200);
+        c += 10 + 16;
+        if ((int16_t)(rd16(O(obj, 0xBC)) - 0x1120) >= 0) { neo_return_start(obj, c + 10); return; }
+        c += 12 + 24;
+        if ((int32_t)(rd32(O(obj, 0x18)) - 0x56000) < 0) { wr32(O(obj, 0x18), rd32(O(obj, 0x18)) + 0x4200); c += 8 + 32; }
+        else c += 10;
     }
-    NeoScript(obj, SCRIPT_TURN);
-    NeoPlace(obj);
+    neo_script_place(obj, SCRIPT_TURN, c);
 }
 
 /* loc_3C770, the return, state $1E, y $C0, at rest, the hold-on itself, $20 to $5F frames,
  * facing right left of x $FD0 in the stage, its facing's set-up, then its frame */
-static void neo_return_start(uint16_t obj)
+static void neo_return_start(uint16_t obj, uint32_t c)
 {
     wr16(O(obj, 4), 0x1E);
     wr16(O(obj, 0x14), 0xC0);
@@ -585,7 +656,9 @@ static void neo_return_start(uint16_t obj)
     wr16(O(obj, 0x4A), obj);
     wr16(O(obj, 0x1DE), (uint16_t)((rd16(v_random) & 0x3F) + 0x20));
     wr16(O(obj, 0x54), 0);
-    if ((int16_t)(rd16(O(obj, 0xBC)) - 0xFD0) < 0) wr16(O(obj, 0x54), 0x100);
+    c += 16 + 16 + 24 + 24 + 12 + 12 + 12 + 8 + 8 + 12 + 16 + 16;
+    if ((int16_t)(rd16(O(obj, 0xBC)) - 0xFD0) < 0) { wr16(O(obj, 0x54), 0x100); c += 8 + 16; } else c += 10;
+    cpu_charge_insn(c + 18);
     NeoFace(obj);
     NeoReturn(obj);
 }
@@ -594,25 +667,23 @@ static void neo_return_start(uint16_t obj)
  * v_random's bit 0 the dive or the flight, at once. */
 void NeoReturn(uint16_t obj)
 {
+    /* charged by instruction, paid before each call (the fit was 56 on entry, 10 on leaving) */
     wr16(O(obj, 0x1DE), (uint16_t)(rd16(O(obj, 0x1DE)) - 1));
-    if ((int16_t)rd16(O(obj, 0x1DE)) >= 0) {
-        NeoScript(obj, SCRIPT_FLY);
-        NeoPlace(obj);
-        return;
-    }
-    if (!(rd16(v_random) & 1)) neo_dive_start(obj);
-    else neo_fly_start(obj);
+    if ((int16_t)rd16(O(obj, 0x1DE)) >= 0) { neo_script_place(obj, SCRIPT_FLY, 16 + 10); return; }
+    if (!(rd16(v_random) & 1)) neo_dive_start(obj, 16 + 8 + 12 + 8 + 10);
+    else neo_fly_start(obj, 16 + 8 + 12 + 8 + 12 + 10);
 }
 
 /* loc_3C7D6, the swoop, state $20, rising at -3, +6 0, the script from its start, then its
  * frame */
-static void neo_swoop_start(uint16_t obj)
+static void neo_swoop_start(uint16_t obj, uint32_t c)
 {
     wr16(O(obj, 4), 0x20);
     wr32(O(obj, 0x1C), 0xFFFD0000u);
     wr16(O(obj, 6), 0);
     wr16(O(obj, 0x58), 0);
     wr16(O(obj, 0xC), 0xFFFF);
+    cpu_charge_insn(c + 16 + 24 + 16 + 16 + 16);
     NeoSwoop(obj);
 }
 
@@ -622,17 +693,28 @@ static void neo_swoop_start(uint16_t obj)
  * once. */
 void NeoSwoop(uint16_t obj)
 {
+    /* charged by instruction, paid before each call (the fit was 136 on entry, 58 on leaving) */
     if ((int16_t)(rd16(O(obj, 0x14)) - 0xA0) >= 0) {
+        uint32_t c = 16 + 8 + 12;
         if (rd16(O(obj, 0x54))) {
-            if ((int32_t)(rd32(O(obj, 0x18)) - 0xFFFDE000u) >= 0) wr32(O(obj, 0x18), rd32(O(obj, 0x18)) + 0xFFFFDE00u);
+            c += 8 + 24;
+            if ((int32_t)(rd32(O(obj, 0x18)) - 0xFFFDE000u) >= 0) { wr32(O(obj, 0x18), rd32(O(obj, 0x18)) + 0xFFFFDE00u); c += 8 + 32; }
+            else c += 10;
             wr32(O(obj, 0x18), 0xFFFDE000u);
+            c += 24 + 10;
         } else {
-            if ((int32_t)(rd32(O(obj, 0x18)) - 0x22000) < 0) wr32(O(obj, 0x18), rd32(O(obj, 0x18)) + 0x2200);
+            c += 10 + 24;
+            if ((int32_t)(rd32(O(obj, 0x18)) - 0x22000) < 0) { wr32(O(obj, 0x18), rd32(O(obj, 0x18)) + 0x2200); c += 8 + 32; }
+            else c += 10;
             wr32(O(obj, 0x18), 0x22000);
+            c += 24;
         }
+        cpu_charge_insn(c + 8 + 4 + 18);
         NeoScript(obj, SCRIPT_SWOOP);
+        cpu_charge_insn(18);
         NeoPlace(obj);
         wr32(O(obj, 0x3C8), 0xEBBCA);
+        cpu_charge_insn(24 + 16);
         return;
     }
     wr16(O(obj, 4), (uint16_t)(rd16(O(obj, 4)) + 2));
@@ -640,23 +722,30 @@ void NeoSwoop(uint16_t obj)
     wr16(O(obj, 0xC), 0xFFFF);
     wr32(O(obj, 0x18), 0);
     wr16(O(obj, 0x11C), 0xE000);
-    if (rd16(O(obj, 0x54))) wr16(O(obj, 0x11C), (uint16_t)-rd16(O(obj, 0x11C)));
+    uint32_t c = 16 + 10 + 16 + 16 + 16 + 24 + 16 + 12;
+    if (rd16(O(obj, 0x54))) { wr16(O(obj, 0x11C), (uint16_t)-rd16(O(obj, 0x11C))); c += 8 + 16; } else c += 10;
+    cpu_charge_insn(c);
     NeoSwoopDown(obj);
 }
 
 /* loc_3C8AE, the script at `script`, the parts placed, the wings' beat $EBBB8, their art
- * $EBC18 before entry 2 else $EBC0C (the other on the other wing) */
-static void neo_swoop_frame(uint16_t obj, uint32_t script)
+ * $EBC18 before entry 2 else $EBC0C (the other on the other wing), `c` the caller's charge */
+static void neo_swoop_frame(uint16_t obj, uint32_t script, uint32_t c)
 {
+    cpu_charge_insn(c + 18);
     NeoScript(obj, script);
+    cpu_charge_insn(18);
     NeoPlace(obj);
     wr32(O(obj, 0x3C8), 0xEBBB8);
     uint32_t d0 = 0xEBC0C, d1 = 0xEBC18;
+    c = 24 + 12 + 12 + 16;
     if ((int16_t)(rd16(O(obj, 6)) - 2) < 0) {
         uint32_t t = d0; d0 = d1; d1 = t;
-    }
+        c += 8 + 6;
+    } else c += 10;
     wr32(O(obj, 0x1E8), d0);
     wr32(O(obj, 0x368), d1);
+    cpu_charge_insn(c + 16 + 16 + 16);
 }
 
 /* $03C870. State $22, under y $D8, the x speed +$11C more a frame, y's up to 4 by $4800,
@@ -664,36 +753,45 @@ static void neo_swoop_frame(uint16_t obj, uint32_t script)
  * doubled, at once. */
 void NeoSwoopDown(uint16_t obj)
 {
+    /* charged by instruction, paid before each call (the fit was 190 on entry, 142 on leaving) */
     if ((int16_t)(rd16(O(obj, 0x14)) - 0xD8) >= 0) {
         wr16(O(obj, 4), (uint16_t)(rd16(O(obj, 4)) + 2));
         wr16(O(obj, 0x11C), (uint16_t)(rd16(O(obj, 0x11C)) << 1));
+        cpu_charge_insn(16 + 10 + 16 + 12 + 8 + 12);
         NeoSwoopUp(obj);
         return;
     }
     wr32(O(obj, 0x18), rd32(O(obj, 0x18)) + (uint32_t)(int32_t)(int16_t)rd16(O(obj, 0x11C)));
-    if ((int32_t)(rd32(O(obj, 0x1C)) - 0x40000) < 0) wr32(O(obj, 0x1C), rd32(O(obj, 0x1C)) + 0x4800);
-    if (!(rd16(v_gameFrames) & 7)) QueueSoundUnless2(0xD1);
-    neo_swoop_frame(obj, SCRIPT_DOWN);
+    uint32_t c = 16 + 8 + 12 + 4 + 24 + 24;
+    if ((int32_t)(rd32(O(obj, 0x1C)) - 0x40000) < 0) { wr32(O(obj, 0x1C), rd32(O(obj, 0x1C)) + 0x4800); c += 8 + 32; }
+    else c += 10;
+    c += 12 + 8;
+    if (!(rd16(v_gameFrames) & 7)) { cpu_charge_insn(c + 8 + 8 + 20); QueueSoundUnless2(0xD1); c = 0; }
+    else c += 10;
+    neo_swoop_frame(obj, SCRIPT_DOWN, c + 8 + 4);
 }
 
 /* $03C8EC. State $24, under y $B8 the flight (state $1A, +$17E 2, no dash) at once, else
  * the x speed +$11C less a frame, y's down to -2.5 by $4800, the pulling up script's frame. */
 void NeoSwoopUp(uint16_t obj)
 {
+    /* charged by instruction, paid before each call (the fit was 156 on entry, 144 on leaving) */
     if ((int16_t)(rd16(O(obj, 0x14)) - 0xB8) < 0) {
         wr16(O(obj, 4), 0x1A);
         wr16(O(obj, 0x17E), 2);
         wr16(O(obj, 0x1DC), 0);
-        neo_fly_begin(obj);
+        neo_fly_begin(obj, 16 + 8 + 16 + 16 + 16 + 10);
         return;
     }
     wr32(O(obj, 0x18), rd32(O(obj, 0x18)) - (uint32_t)(int32_t)(int16_t)rd16(O(obj, 0x11C)));
-    if ((int32_t)(rd32(O(obj, 0x1C)) - 0xFFFD8000u) >= 0) wr32(O(obj, 0x1C), rd32(O(obj, 0x1C)) - 0x4800);
-    neo_swoop_frame(obj, SCRIPT_UP);
+    uint32_t c = 16 + 10 + 12 + 4 + 24 + 24;
+    if ((int32_t)(rd32(O(obj, 0x1C)) - 0xFFFD8000u) >= 0) { wr32(O(obj, 0x1C), rd32(O(obj, 0x1C)) - 0x4800); c += 8 + 32; }
+    else c += 10;
+    neo_swoop_frame(obj, SCRIPT_UP, c + 8 + 4 + 10);
 }
 
 /* loc_3C92E, the dive, state $26, the script from its start, +6 0, at rest, then its frame */
-static void neo_dive_start(uint16_t obj)
+static void neo_dive_start(uint16_t obj, uint32_t c)
 {
     wr16(O(obj, 4), 0x26);
     wr16(O(obj, 0x58), 0);
@@ -701,6 +799,7 @@ static void neo_dive_start(uint16_t obj)
     wr16(O(obj, 6), 0);
     wr32(O(obj, 0x18), 0);
     wr32(O(obj, 0x1C), 0);
+    cpu_charge_insn(c + 16 + 16 + 16 + 16 + 24 + 24);
     NeoDive(obj);
 }
 
@@ -710,26 +809,42 @@ static void neo_dive_start(uint16_t obj)
  * and 1.125 along the facing, the turn at once. */
 void NeoDive(uint16_t obj)
 {
+    /* charged by instruction, paid before each call, the second claw's art run into (the fit
+     * was 182 on entry, 52 on leaving) */
     int claws;
-    if (!rd16(O(obj, 0x54))) claws = (int16_t)(rd16(O(obj, 0xBC)) - 0xFA0) >= 0;
-    else claws = (int16_t)(rd16(O(obj, 0xBC)) - 0x1000) < 0;
+    uint32_t c = 12;
+    if (!rd16(O(obj, 0x54))) {
+        claws = (int16_t)(rd16(O(obj, 0xBC)) - 0xFA0) >= 0;
+        c += 8 + 16 + (claws ? 10 : 8);
+    } else {
+        claws = (int16_t)(rd16(O(obj, 0xBC)) - 0x1000) < 0;
+        c += 10 + 16 + (claws ? 12 : 10);
+    }
     if (!claws) {
         wr32(O(obj, 0x1C), 0x12000);
         wr32(O(obj, 0x18), 0x12000);
-        if (rd16(O(obj, 0x54))) wr32(O(obj, 0x18), 0u - rd32(O(obj, 0x18)));
-        neo_turn_start(obj);
+        c += 24 + 24 + 12;
+        if (rd16(O(obj, 0x54))) { wr32(O(obj, 0x18), 0u - rd32(O(obj, 0x18))); c += 12 + 24 + 10; }
+        else c += 10;
+        neo_turn_start(obj, c);
         return;
     }
     uint16_t a0 = 0xC800, a1 = 0xC980;
+    c += 8 + 8 + 16;
     if ((int16_t)(rd16(O(obj, 6)) - 5) >= 0) {
         uint16_t t = a0; a0 = a1; a1 = t;
-    }
+        c += 8 + 6;
+    } else c += 10;
     wr16(O(obj, 0x48), a0);
     wr16(O(obj, 0x4A), a0);
     wr16(O(a0, 0x14), (uint16_t)(rd16(v_camY) + 0xBC));
+    cpu_charge_insn(c + 12 + 12 + 12 + 8 + 12 + 8 + 4 + 18);
     NeoScript(obj, SCRIPT_DIVE);
+    cpu_charge_insn(18);
     NeoPlace(obj);
+    cpu_charge_insn(8 + 18);
     NeoClawArt(0xC800);
+    cpu_charge_insn(8);
     NeoClawArt(0xC980);
 }
 
@@ -737,20 +852,26 @@ void NeoDive(uint16_t obj)
  * lower. */
 void NeoClawArt(uint16_t claw)
 {
+    /* charged by instruction (the fit was 84) */
     wr32(O(claw, 8), 0xEBC0C);
     uint16_t d0 = (uint16_t)(rd16(v_camY) + 0xB2);
-    if ((int16_t)(d0 - rd16(O(claw, 0x14))) < 0) return;
+    if ((int16_t)(d0 - rd16(O(claw, 0x14))) < 0) { cpu_charge_insn(24 + 12 + 8 + 12 + 10 + 16); return; }
     wr32(O(claw, 8), 0xEBC18);
+    cpu_charge_insn(24 + 12 + 8 + 12 + 8 + 24 + 16);
 }
 
 /* $03C9E0. The player's distance (sub_1B410) from the tail's head at $CA40 (a5 then the
  * boss's slot again). -> d0 the distance, d1 the player's x from it */
 uint16_t NeoTailDistance(uint16_t obj, uint16_t *dx)
 {
+    /* charged by instruction (movea.w, jsr, movea.w, rts) */
     (void)obj;
     uint16_t dy;
     uint32_t one;
-    return PlayerDistance(TAIL_HEAD, dx, &dy, &one);
+    cpu_charge_insn(8 + 20);
+    uint16_t d = PlayerDistance(TAIL_HEAD, dx, &dy, &one);
+    cpu_charge_insn(8 + 16);
+    return d;
 }
 
 static void neo_tiles(uint16_t obj);
@@ -1001,28 +1122,42 @@ static void neo_tiles(uint16_t obj)
  * else the turn off, between the turn off. */
 void NeoHeading(uint16_t obj)
 {
+    /* charged by instruction (the 68000's times, the fit was 138) */
     wr16(O(obj, 0x23E), 0);
     uint16_t d0 = rd16(O(obj, 0x536)) & 0x3FC;
     uint16_t d1 = rd16(v_random) & 0xF;
-    if (!d1) return;
+    uint32_t c = 16 + 12 + 8 + 12 + 8;
+    if (!d1) { cpu_charge_insn(c + 10 + 16); return; }
+    c += 8 + 12;
     if (!rd16(O(obj, 0x17C))) {
-        if ((int16_t)(d0 - 0x200) < 0) { wr16(O(obj, 0x23E), 0xFFE0); return; }
+        c += 8 + 8;
+        if ((int16_t)(d0 - 0x200) < 0) { wr16(O(obj, 0x23E), 0xFFE0); cpu_charge_insn(c + 10 + 16 + 16); return; }
+        c += 8 + 8;
         if ((int16_t)(d0 - 0x340) >= 0) {
             d1 &= 3;
-            if (d1) { wr16(O(obj, 0x23E), 0xFFE0); return; }
-        }
+            c += 10 + 8;
+            if (d1) { wr16(O(obj, 0x23E), 0xFFE0); cpu_charge_insn(c + 8 + 16 + 16); return; }
+            c += 10;
+        } else c += 8;
         wr16(O(obj, 0x17C), (uint16_t)(rd16(O(obj, 0x17C)) + 2));
+        cpu_charge_insn(c + 16 + 16);
         return;
     }
-    if ((int16_t)(d0 - 0x200) >= 0) { wr16(O(obj, 0x23E), 0x20); return; }
+    c += 10 + 8;
+    if ((int16_t)(d0 - 0x200) >= 0) { wr16(O(obj, 0x23E), 0x20); cpu_charge_insn(c + 10 + 16 + 16); return; }
+    c += 8 + 8;
     if ((int16_t)(d0 - 0xC0) < 0) {
         uint16_t d2 = 3;
-        if (bit8(v_gameFrames, 0)) d2 = 7;
+        c += 10 + 4 + 16;
+        if (bit8(v_gameFrames, 0)) { d2 = 7; c += 8 + 4; } else c += 10;
         reg_d2 = d2;
         d1 &= d2;
-        if (d1) { wr16(O(obj, 0x23E), 0x20); return; }
-    }
+        c += 4;
+        if (d1) { wr16(O(obj, 0x23E), 0x20); cpu_charge_insn(c + 8 + 16 + 16); return; }
+        c += 10;
+    } else c += 8;
     wr16(O(obj, 0x17C), 0);
+    cpu_charge_insn(c + 16 + 16);
 }
 
 /* $03CE14. The facing's set-up, facing left, +$28 $E01CD42E, bit 11 of +2 on the part at

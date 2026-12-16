@@ -67,8 +67,11 @@ static void jump(uint32_t table, uint16_t i, uint16_t obj)
  * $4EDA8, states 0 and 8 are rts). */
 void ViperShield(uint16_t obj)
 {
+    cpu_charge_insn(4 + 18);
     ViperTurn(obj);
-    jump(0x04EDA8, w(obj, 4), obj);
+    uint16_t state = w(obj, 4);
+    cpu_charge_insn(12 + 12 + 12 + 8);   /* states 0 and 8 are an rts, charged by call_object */
+    jump(0x04EDA8, state, obj);
 }
 
 /* $04EDBA. State 2, the piece (+$5C) takes the shield's look and angle, the shield hidden and
@@ -86,6 +89,7 @@ void ViperShieldThrow(uint16_t obj)
     wr8((uint16_t)(obj + 0x5A), rd8((uint16_t)(obj + 0x21)));
     wr8((uint16_t)(obj + 0x21), 0);
     next_state(obj);
+    cpu_charge_insn(12 + 20 + 32 + 20 + 20 + 12 + 12 + 8 + 12 + 16 + 20 + 20 + 16 + 16);
     ViperShieldAim(obj);
 }
 
@@ -101,14 +105,20 @@ static uint16_t quarter(uint16_t obj)
 void ViperShieldAim(uint16_t obj)
 {
     uint16_t a0 = w(obj, 0x5C);
+    cpu_charge_insn(12 + 8 + 4 + 18);
     ViperHold(a0, SPIN_TABLE, obj);
     addw((uint16_t)(obj + 0x48), -1);
-    if (w(obj, 0x48)) return;
+    if (w(obj, 0x48)) {
+        cpu_charge_insn(16 + 10 + 16);
+        return;
+    }
     uint16_t angle = quarter(obj) & 0x1FE;
     int16_t y = (int16_t)rom16(SINE - 0x80 + angle), x = (int16_t)rom16(SINE + angle);
     wr32((uint16_t)(a0 + 0x18), (uint32_t)(x * 0x10));
     wr32((uint16_t)(a0 + 0x1C), (uint32_t)(y * 0x10));
     next_state(obj);
+    cpu_charge_insn(16 + 8 + 12 + 12 + 16 + (bit8(SIDE, 7) ? 8 + 8 + 10 : 10 + 8) + 8 + 12 + 14 + 14
+                    + 2 * (muls_cycles(0x10) + 4) + 16 + 16 + 16 + 16);
 }
 
 /* $04EE54. State 6, the piece spinning (unless +$5E) until it leaves x $60-$1E0 or y $60-$1A0,
@@ -116,9 +126,20 @@ void ViperShieldAim(uint16_t obj)
 void ViperShieldFly(uint16_t obj)
 {
     uint16_t a0 = w(obj, 0x5C);
-    if (!rd8((uint16_t)(obj + 0x5E))) ViperSpin(a0);
+    cpu_charge_insn(12 + 12);
+    if (!rd8((uint16_t)(obj + 0x5E))) {
+        cpu_charge_insn(8 + 18);
+        ViperSpin(a0);
+    } else {
+        cpu_charge_insn(10);
+    }
     uint16_t x = rd16((uint16_t)(a0 + 0x10)), y = rd16((uint16_t)(a0 + 0x14));
-    if (x >= 0x60 && x <= 0x1E0 && y >= 0x60 && y <= 0x1A0) return;
+    int k = x < 0x60 ? 0 : x > 0x1E0 ? 1 : y < 0x60 ? 2 : y > 0x1A0 ? 3 : 4;   /* the check that leaves */
+    if (k == 4) {
+        cpu_charge_insn(4 * (16 + 8) + 16);
+        return;
+    }
+    cpu_charge_insn(k * (16 + 8) + 16 + 10 + 20 + 16 + 16 + 16 + 16);
     wr16((uint16_t)(a0 + 2), rd16((uint16_t)(a0 + 2)) & 0x7FFF);
     wr16((uint16_t)(a0 + 2), 0x1000);
     setw(obj, 0x5C, 0);
@@ -137,6 +158,7 @@ void ViperShieldBack(uint16_t obj)
     wr16((uint16_t)(a0 + 0x56), (uint16_t)((w(obj, 0x56) + w(obj, 0x52) + 0x80) & 0x1FF));
     wr16((uint16_t)(a0 + 0x50), 0x300);
     next_state(obj);
+    cpu_charge_insn(12 + 20 + 20 + 32 + 20 + 20 + 12 + 12 + 8 + 8 + 12 + 16 + 16);
     ViperShieldReturn(obj);
 }
 
@@ -144,11 +166,16 @@ void ViperShieldBack(uint16_t obj)
 void ViperShieldReturn(uint16_t obj)
 {
     uint16_t a0 = w(obj, 0x5C);
+    cpu_charge_insn(12 + 8 + 4 + 18);
     ViperHold(a0, SPIN_TABLE, obj);
     addw((uint16_t)(a0 + 0x50), -0x10);
-    if (rd16((uint16_t)(a0 + 0x50))) return;
+    if (rd16((uint16_t)(a0 + 0x50))) {
+        cpu_charge_insn(20 + 10 + 16);
+        return;
+    }
     setw(obj, 0x48, 0x10);
     next_state(obj);
+    cpu_charge_insn(20 + 8 + 16 + 16 + 16);
 }
 
 /* $04EEFE. State $E, after +$48 frames the shield is back (shown, its harm again), the piece
@@ -156,9 +183,14 @@ void ViperShieldReturn(uint16_t obj)
 void ViperShieldDone(uint16_t obj)
 {
     uint16_t a0 = w(obj, 0x5C);
+    cpu_charge_insn(12 + 8 + 4 + 18);
     ViperHold(a0, SPIN_TABLE, obj);
     addw((uint16_t)(obj + 0x48), -1);
-    if (w(obj, 0x48)) return;
+    if (w(obj, 0x48)) {
+        cpu_charge_insn(16 + 10 + 16);
+        return;
+    }
+    cpu_charge_insn(16 + 8 + 20 + 20 + 16 + 16 + 16 + 16);
     wr8((uint16_t)(obj + 0x21), rd8((uint16_t)(obj + 0x5A)));
     setw(obj, 2, w(obj, 2) | 0x8000);
     wr16((uint16_t)(a0 + 2), 0x1000);
@@ -172,15 +204,18 @@ void ViperPiece(uint16_t obj)
 {
     if (bit8(0xC678, 0)) {
         if (bit8((uint16_t)(obj + 2), 7)) {
+            cpu_charge_insn(16 + 8 + 16 + 8 + 16 + 24 + 12 + 16 + 16);
             setw(obj, 0x48, 4);
             wr32((uint16_t)(obj + 0x4C), SPIN_TABLE);
             wr16(obj, 0x37C);
             setw(obj, 4, 0);
             return;
         }
+        cpu_charge_insn(16 + 8 + 16 + 10 + 16 + 16);
         setw(obj, 2, 0x1000);
         return;
     }
+    cpu_charge_insn(16 + 10 + 12 + 12 + 12 + 8);
     jump(0x04EF6A, w(obj, 4), obj);
 }
 
@@ -188,7 +223,11 @@ void ViperPiece(uint16_t obj)
 void ViperPieceArm(uint16_t obj)
 {
     addw((uint16_t)(obj + 0x4A), -1);
-    if (w(obj, 0x4A)) return;
+    if (w(obj, 0x4A)) {
+        cpu_charge_insn(16 + 10 + 16);
+        return;
+    }
+    cpu_charge_insn(16 + 8 + 16 + 16 + 16 + 24 + 24 + 16 + 16 + 16);
     setw(obj, 0x48, 0x10);
     wr8((uint16_t)(obj + 0x21), 0xC0);
     wr8((uint16_t)(obj + 0x23), 0x10);
@@ -202,11 +241,22 @@ void ViperPieceArm(uint16_t obj)
  * speeds in +$4C and +$50. */
 void ViperPieceBlink(uint16_t obj)
 {
+    cpu_charge_insn(18);
     ViperSpinSelf(obj);
-    if (bit8(v_gameFrames + 1, 0)) clr8((uint16_t)(obj + 2), 7);
-    else set8((uint16_t)(obj + 2), 7);
+    cpu_charge_insn(16);
+    if (bit8(v_gameFrames + 1, 0)) {
+        cpu_charge_insn(8 + 20 + 10);
+        clr8((uint16_t)(obj + 2), 7);
+    } else {
+        cpu_charge_insn(10 + 20);
+        set8((uint16_t)(obj + 2), 7);
+    }
     addw((uint16_t)(obj + 0x48), -1);
-    if (w(obj, 0x48)) return;
+    if (w(obj, 0x48)) {
+        cpu_charge_insn(16 + 10 + 16);
+        return;
+    }
+    cpu_charge_insn(16 + 8 + 20 + 32 + 32 + 16 + 16);
     set8((uint16_t)(obj + 2), 7);
     wr32((uint16_t)(obj + 0x18), rd32((uint16_t)(obj + 0x4C)));
     wr32((uint16_t)(obj + 0x1C), rd32((uint16_t)(obj + 0x50)));
@@ -217,32 +267,49 @@ void ViperPieceBlink(uint16_t obj)
  * moves. */
 void ViperPieceFly(uint16_t obj)
 {
+    cpu_charge_insn(18);
     ViperSpinSelf(obj);
+    cpu_charge_insn(16);
     if (!bit8((uint16_t)(obj + 0x18), 7)) {
+        cpu_charge_insn(8 + 16);
         if (w(obj, 0x10) > 0x1E0) goto gone;
-    } else if (w(obj, 0x10) < 0x60) {
-        goto gone;
+        cpu_charge_insn(8 + 10);
+    } else {
+        cpu_charge_insn(10 + 16);
+        if (w(obj, 0x10) < 0x60) goto gone;
+        cpu_charge_insn(8);
     }
+    cpu_charge_insn(16);
     if (!bit8((uint16_t)(obj + 0x1C), 7)) {
+        cpu_charge_insn(8 + 16);
         if (w(obj, 0x14) > 0x1A0) goto gone;
+        cpu_charge_insn(8 + 10 + 16);
         return;
     }
-    if (w(obj, 0x14) >= 0x60) return;
+    cpu_charge_insn(10 + 16);
+    if (w(obj, 0x14) >= 0x60) {
+        cpu_charge_insn(8 + 16);
+        return;
+    }
 gone:
+    cpu_charge_insn(10 + 16 + 16);
     setw(obj, 2, 0x1000);
 }
 
 /* $04F01E. ViperSpin for the object itself. */
 void ViperSpinSelf(uint16_t obj)
 {
+    cpu_charge_insn(4);
     ViperSpin(obj);
 }
 
 /* $04F020. The picture by +$56 (the table at $4F598), +$56 on by $10. */
 void ViperSpin(uint16_t a0)
 {
+    cpu_charge_insn(12 + 8 + 4 + 18);
     ViperPicture(rd16((uint16_t)(a0 + 0x56)), a0, SPIN_TABLE);
     addw((uint16_t)(a0 + 0x56), 0x10);
+    cpu_charge_insn(20 + 16);
 }
 
 /* $04F036. The piece (a0) held at distance +$50 a quarter turn on from the shield (a5), spinning
@@ -254,9 +321,16 @@ void ViperHold(uint16_t a0, uint32_t table, uint16_t obj)
     int16_t r = (int16_t)rd16((uint16_t)(a0 + 0x50));
     wr32((uint16_t)(a0 + 0x10), (uint32_t)(x * r) + rd32((uint16_t)(obj + 0x10)));
     wr32((uint16_t)(a0 + 0x14), (uint32_t)(y * r) + rd32((uint16_t)(obj + 0x14)));
-    if (rd8((uint16_t)(obj + 0x5E))) return;
+    cpu_charge_insn(12 + 12 + 16 + (bit8(SIDE, 7) ? 8 + 8 + 10 : 10 + 8) + 8 + 12 + 14 + 14
+                    + 2 * (muls_cycles((uint16_t)r) + 8) + 18 + 18 + 16 + 16 + 12);
+    if (rd8((uint16_t)(obj + 0x5E))) {
+        cpu_charge_insn(10 + 16);
+        return;
+    }
+    cpu_charge_insn(8 + 12 + 18);
     ViperPicture(rd16((uint16_t)(a0 + 0x54)), a0, table);
     addw((uint16_t)(a0 + 0x54), 0x10);
+    cpu_charge_insn(20 + 16);
 }
 
 /* $04F090. The object's (a0) angle +$52 turned one step toward +$54, twice. */

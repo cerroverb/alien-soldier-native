@@ -360,16 +360,35 @@ void DestroyerRingShow(void)
  * frames (a sound at $40). */
 void DestroyerState16(uint16_t obj)
 {
+    cpu_charge_insn(18);
     DestroyerParts(obj);
-    if (rd16(HATCHES + 4) || rd16(HATCHES + 0x64) || rd16(HATCHES + 0xC4) || rd16(HATCHES + 0x124)) return;
-    DestroyerShuffle();
-    DestroyerShuffle();
-    DestroyerShuffle();
-    DestroyerShuffle();
+    static const uint16_t hatch[4] = { 4, 0x64, 0xC4, 0x124 };
+    for (int k = 0; k < 4; k++) {
+        if (rd16((uint16_t)(HATCHES + hatch[k]))) {
+            cpu_charge_insn(k * (12 + 8) + 12 + 10 + 16);
+            return;
+        }
+    }
+    cpu_charge_insn(4 * (12 + 8));
+    for (int k = 0; k < 4; k++) {
+        cpu_charge_insn(18);
+        DestroyerShuffle();
+    }
+    cpu_charge_insn(12 + 8 + 18);
     DestroyerTint(rd16(v_random) & 0xE);
-    if (w(obj, 0x48) == 0x40) QueueSoundUnless2(0xE6);
+    cpu_charge_insn(16);
+    if (w(obj, 0x48) == 0x40) {
+        cpu_charge_insn(8 + 4 + 20);
+        QueueSoundUnless2(0xE6);
+    } else {
+        cpu_charge_insn(10);
+    }
     addw((uint16_t)(obj + 0x48), -1);
-    if (w(obj, 0x48)) return;
+    if (w(obj, 0x48)) {
+        cpu_charge_insn(16 + 10 + 16);
+        return;
+    }
+    cpu_charge_insn(16 + 8 + 16 + 16 + 16);
     setw(obj, 0x4A, 0);
     next_state(obj);
 }
@@ -408,6 +427,7 @@ void DestroyerMark(uint16_t x, uint16_t obj)
         wr16((uint16_t)(ROW_SPEED + row), 0);
         d2_w(row);
     }
+    cpu_charge_insn(8 + 8 + 8 + 12 + 4 + 8 + 4 * (14 + 4 + 14 + 18 + 4 + 10) + 4 + 16);
 }
 
 /* $04AE0C. Four rows, from +$4A in the order, set moving (-1, 1, -1, 1). */
@@ -419,18 +439,22 @@ void DestroyerPush(uint16_t obj)
         wr16((uint16_t)(ROW_SPEED + row), (k & 1) ? 0xFFFF : 1);
         d2_w(row);
     }
+    cpu_charge_insn(8 + 8 + 12 + 4 + 8 + 4 * (14 + 4 + 4 + 8 + 4 + 10) + 2 * (8 + 18 + 10) + 2 * (10 + 18) + 4 + 16);
 }
 
 /* $04AE42. 255 rows moved by their speeds, a negative speed grows by 1 each frame. */
 void DestroyerRowsMove(void)
 {
+    uint32_t c = 8 + 8 + 8 + 4 + 16;   /* the last dbf's 4 and rts */
     for (uint16_t i = 0; i < 0x1FE; i += 2) {
         uint16_t s = rd16((uint16_t)(ROW_SPEED + i));
+        c += 8 + 8 + 8 + 10 + (!s ? 10 : 8 + 8 + 12 + 8 + ((int16_t)s < 0 ? 10 : 8 + 12) + 12);
         if (!s) continue;
         addw((uint16_t)(ROW_X + i), (int16_t)s);
         if ((int16_t)rd16((uint16_t)(ROW_SPEED + i)) >= 0) addw((uint16_t)(ROW_SPEED + i), 1);
         addw((uint16_t)(ROW_SPEED + i), -1);
     }
+    cpu_charge_insn(c);
 }
 
 /* $04AE68. State $18, the next of the patterns at $4AE9C (the tint's colours), the mark -$20. */
@@ -444,43 +468,68 @@ void DestroyerState18(uint16_t obj)
     next_state(obj);
 }
 
+/* the end of states $1A and $1C, four rows on, at $100 the next state */
+static void rows_tail(uint16_t obj)
+{
+    addw((uint16_t)(obj + 0x4A), 4);
+    if (w(obj, 0x4A) != 0x100) {
+        cpu_charge_insn(16 + 16 + 10 + 16);
+        return;
+    }
+    cpu_charge_insn(16 + 16 + 8 + 16 + 16 + 16);
+    setw(obj, 0x4A, 0);
+    next_state(obj);
+}
+
 /* $04AEAC. State $1A, the rows set moving, four a frame. */
 void DestroyerState1A(uint16_t obj)
 {
+    cpu_charge_insn(18);
     DestroyerParts(obj);
+    cpu_charge_insn(18);
     DestroyerRowsMove();
+    cpu_charge_insn(12 + 8 + 12 + 18);
     DestroyerTintWith(rd16(v_gameFrames) & 0xE, w(obj, 0x48));
+    cpu_charge_insn(18);
     DestroyerPush(obj);
-    addw((uint16_t)(obj + 0x4A), 4);
-    if (w(obj, 0x4A) != 0x100) return;
-    setw(obj, 0x4A, 0);
-    next_state(obj);
+    rows_tail(obj);
 }
 
 /* $04AEDE. State $1C, the rows moved to the mark, four a frame. */
 void DestroyerState1C(uint16_t obj)
 {
+    cpu_charge_insn(18);
     DestroyerParts(obj);
+    cpu_charge_insn(18);
     DestroyerRowsMove();
+    cpu_charge_insn(12 + 8 + 12 + 18);
     DestroyerTintWith(rd16(v_gameFrames) & 0xE, w(obj, 0x48));
+    cpu_charge_insn(12 + 18);
     DestroyerMark(rd16(ROW_MARK), obj);
-    addw((uint16_t)(obj + 0x4A), 4);
-    if (w(obj, 0x4A) != 0x100) return;
-    setw(obj, 0x4A, 0);
-    next_state(obj);
+    rows_tail(obj);
 }
 
 /* $04AF14. State $1E, the ring blinking, opening by 4 to $D0, then shown, hurting, state $12. */
 void DestroyerState1E(uint16_t obj)
 {
+    cpu_charge_insn(18);
     DestroyerParts(obj);
+    cpu_charge_insn(12 + 8 + 18);
     DestroyerTint(rd16(v_gameFrames) & 0xE);
+    cpu_charge_insn(18);
     DestroyerRingBlink();
     addw(RADIUS, 4);
-    if (rd16(RADIUS) != 0xD0) return;
+    if (rd16(RADIUS) != 0xD0) {
+        cpu_charge_insn(16 + 16 + 10 + 16);
+        return;
+    }
+    cpu_charge_insn(16 + 16 + 8 + 18);
     DestroyerRingShow();
+    cpu_charge_insn(4 + 18);
     DestroyerTint(0);
+    cpu_charge_insn(18);
     DestroyerHarm(obj);
+    cpu_charge_insn(16 + 16);
     setw(obj, 4, 0x12);
 }
 
@@ -819,8 +868,12 @@ void DestroyerOpen(uint16_t a0)
 /* $04B470. Every row up by d0 while the first is above $110, 0, else 1. */
 uint16_t DestroyerRaise(uint16_t up)
 {
-    if ((int16_t)rd16(ROW_X) >= 0x110) return 1;
+    if ((int16_t)rd16(ROW_X) >= 0x110) {
+        cpu_charge_insn(16 + 10 + 8 + 16);
+        return 1;
+    }
     for (uint16_t i = 0; i < 0x1FE; i += 2) addw((uint16_t)(ROW_X + i), (int16_t)up);
+    cpu_charge_insn(16 + 8 + 8 + 8 + 255 * (12 + 10) + 4 + 4 + 16);
     return 0;
 }
 

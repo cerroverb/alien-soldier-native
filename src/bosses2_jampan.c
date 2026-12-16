@@ -692,13 +692,31 @@ void JampanState44(uint16_t obj)
  * counter runs out. */
 void JampanState46(uint16_t obj)
 {
-    if (w(obj, 0x48) >= 0xC0) JampanFollowY(obj);
+    cpu_charge_insn(16);
+    if (w(obj, 0x48) >= 0xC0) {
+        cpu_charge_insn(8 + 18);
+        JampanFollowY(obj);
+    } else {
+        cpu_charge_insn(10);
+    }
+    cpu_charge_insn(18);
     JampanFollowX(obj);
-    JampanTail(JampanTurn(obj), obj);
+    cpu_charge_insn(18);
+    uint32_t turn = JampanTurn(obj);
+    cpu_charge_insn(18);
+    JampanTail(turn, obj);
+    cpu_charge_insn(12);
     if ((int16_t)rd16(v_bossCounter) > 0) {
         addw((uint16_t)(obj + 0x48), -1);
-        if (w(obj, 0x48)) return;
+        if (w(obj, 0x48)) {
+            cpu_charge_insn(8 + 16 + 10 + 16);
+            return;
+        }
+        cpu_charge_insn(8 + 16 + 8);
+    } else {
+        cpu_charge_insn(10);
     }
+    cpu_charge_insn(20 + 16 + 16);
     set8((uint16_t)(obj + 0x4C), 1);
     next_state(obj);
 }
@@ -956,7 +974,11 @@ void StepTowardPlayerX(uint16_t obj)
 void JampanFollowY(uint16_t obj)
 {
     int16_t d = (int16_t)(rd16(PLAYER_Y) - w(obj, 0x14));
-    if (!d) return;
+    if (!d) {
+        cpu_charge_insn(12 + 12 + 10 + 16);
+        return;
+    }
+    cpu_charge_insn(12 + 12 + 8 + 4 + (d < 0 ? 10 + 8 : 8 + 8 + 10) + 16 + 16);
     setw(obj, 0x14, (uint16_t)(w(obj, 0x14) + (d < 0 ? -1 : 1)));
 }
 

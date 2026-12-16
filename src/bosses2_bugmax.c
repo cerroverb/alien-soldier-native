@@ -1223,13 +1223,21 @@ void BugmaxState28(uint16_t obj)
  * next state. */
 void BugmaxState2A(uint16_t obj)
 {
+    cpu_charge_insn(18);
     uint32_t a0 = BugmaxFlyStep(obj);
+    cpu_charge_insn(18);
     BugmaxChaseX(a0, obj);
     addw((uint16_t)(obj + 0x48), -1);
     if (w(obj, 0x48)) {
         int near = bit8(NEAR, 0);
         clr8(NEAR, 0);
-        if (!near) return;
+        if (!near) {
+            cpu_charge_insn(16 + 8 + 20 + 10 + 16);
+            return;
+        }
+        cpu_charge_insn(16 + 8 + 20 + 8 + 16 + 16);
+    } else {
+        cpu_charge_insn(16 + 10 + 16 + 16);
     }
     next_state(obj);
 }
