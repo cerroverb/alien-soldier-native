@@ -460,6 +460,19 @@ static void plane_b_x(uint16_t obj)
     wr16(v_camBX, (uint16_t)(0x168 - w(obj, 0x5C) + rd16(v_camX)));
 }
 
+/* the 68000's time of loc_4C392's tests (btst, bne.s, btst, bne.w, tst.w, bne.s, the death's
+ * move.b, bset, move.w, move.w, bset, bra.w) and the state's jump (move.w, lea (d8,PC,Xn),
+ * adda.w, jmp) */
+static uint32_t states_cost(void)
+{
+    uint32_t c;
+    if (bit8(v_flashFlags, 2)) c = 16 + 10;
+    else if (bit8(v_flashFlags, 1)) c = 16 + 8 + 16 + 10;
+    else if (rd16(v_bossHealth)) c = 16 + 8 + 16 + 12 + 12 + 10;
+    else c = 16 + 8 + 16 + 12 + 12 + 8 + 16 + 20 + 16 + 16 + 20 + 10;
+    return c + 12 + 12 + 12 + 8;
+}
+
 /* (loc_4C392, the phases' end) The death when the boss's health is gone, then the state. */
 static void states(uint16_t obj)
 {
@@ -477,12 +490,18 @@ static void states(uint16_t obj)
  * phase's routine (the table at $4BEE8 by +$5E), which ends in the state's. */
 void Bugmax(uint16_t obj)
 {
+    /* charged by instruction (the 68000's times), paid before each call, tst.w, beq.w, then the
+     * state's jump (move.w, lea (d8,PC,Xn), adda.w, jmp) or lea, jsr, after the flash move.w,
+     * add.w, move.w and the phase's jump, the fit was 58 and 80 after the phase */
     if (!w(obj, 4)) {
+        cpu_charge_insn(12 + 10 + 12 + 12 + 12 + 8);
         jump(STATES, w(obj, 4), obj);
         return;
     }
+    cpu_charge_insn(12 + 12 + 12 + 20);
     FlashColours(FLASH_LIST);
     setw(obj, 0x58, (uint16_t)(w(obj, 0x10) + rd16(v_camX)));
+    cpu_charge_insn(12 + 12 + 12 + 12 + 12 + 12 + 8);
     jump(PHASES, w(obj, 0x5E), obj);
 }
 
@@ -544,21 +563,37 @@ void BugmaxCurl(uint16_t obj)
  * before it, the head's picture flaps. */
 static void fly_tail(uint16_t obj)
 {
+    /* charged by instruction (the 68000's times), paid before each call, the push (move.w, add.w,
+     * swap, move.w, lea, move.w, 8 longs of 38 with the dbf's), the two pasts and moveq's */
+    cpu_charge_insn(12 + 12 + 4 + 12 + 8 + 8 + 8 * 38 + 4 + 16 + 16 + 4 + 4);
     push_long(TRAIL, 8, (uint32_t)(uint16_t)(w(obj, 0x10) + rd16(v_camX)) << 16 | w(obj, 0x14));
     uint32_t p3 = rd32(TRAIL + 8), p8 = rd32(TRAIL + 0x1C);
     uint16_t fins[2] = { HEAD, LEGS };
     uint32_t pasts[2] = { p3, p8 };
     uint16_t offs[2] = { 0x80, (uint16_t)-0x80 };
     for (int i = 0; i < 2; i++) {
+        /* (move.w d2,abs.w, moveq, moveq) move.w, swap, move.w, sub.w, swap, swap, movea.w,
+         * move.w, addi.w/subi.w, move.w, bsr.w */
+        cpu_charge_insn((i ? 12 + 4 + 4 : 0) + 4 + 4 + 4 + 12 + 4 + 4 + 8 + 12 + 8 + 12 + 18);
         uint32_t x = (uint32_t)(uint16_t)((uint16_t)(pasts[i] >> 16) - rd16(v_camX)) << 16;
         uint32_t y = (uint32_t)(uint16_t)pasts[i] << 16;
         uint16_t a0 = fins[i];
         d2_w(rd16((uint16_t)(a0 + 0x50)));
         uint32_t py, px = BugmaxPolarAt((uint16_t)(rd16(FIN_ANGLE) + offs[i]), rd16((uint16_t)(a0 + 0x50)), x, y, &py);
+        cpu_charge_insn(4 + 4 + 12 + 12 + 20);             /* swap, swap, sub.w, sub.w, jsr */
         uint32_t d1 = py << 16 | (uint16_t)((uint16_t)(py >> 16) - w(obj, 0x14)), a0r = 0;   /* swap d1, sub.w */
         uint16_t angle = AngleIndex((uint16_t)((uint16_t)(px >> 16) - w(obj, 0x10)), &d1, &a0r);
         wr16((uint16_t)(a0 + 0x4C), angle);
     }
+    /* move.w d2,abs.w, the angles' push (move.w, lea, move.w, 8 rows of move.w # and 4 words of
+     * 30 with the dbf's), the legs from the trail (4 movea/lea/move.w #, 4 of 50), the tail's
+     * push (move.w, add.w, lea, move.w, 8 rows of 8 words), the tail's angles (4 of them, 8 of
+     * 50), the tail's setup (move.w #, movea.w, move.w, movea.w) */
+    cpu_charge_insn(12 + 4 + 8 + 8 + 8 * (8 + 4 * 30) + 4 * 8 + 7 * 10 + 14
+                    + 8 + 8 + 8 + 8 + 4 * 50 + 4
+                    + 12 + 4 + 8 + 8 + 8 * (8 + 8 * 30) + 8 * 4 + 7 * 10 + 14
+                    + 8 + 8 + 8 + 8 + 8 * 50 + 4
+                    + 8 + 8 + 12 + 8);
     push_word(ANGLE_TRAIL, 32, rd16(LEGS + 0x4C));
     legs_from_trail();
     push_word(TAIL_TRAIL, 64, (uint16_t)(rd16(HEAD + 0x4C) * 2));
@@ -572,15 +607,20 @@ static void fly_tail(uint16_t obj)
     d2_w(radius);
     a0 = TAIL;
     for (int i = 0; i < 8; i++) {
+        /* tst.b, bne.s, move.w abs.w (or move.w d16, bra.s), add.w, move.l, move.l, bsr.w */
+        cpu_charge_insn((rd8(TAIL_AIMED) ? 12 + 10 + 12 : 12 + 8 + 12 + 10) + 12 + 16 + 16 + 18);
         uint16_t angle = rd8(TAIL_AIMED) ? rd16(TAIL_AIM) : rd16((uint16_t)(a0 + 0x4C));
         angle = (uint16_t)(angle + rd16((uint16_t)(a0 + 0x4E)));
         uint32_t py, px = BugmaxPolarAt(angle, radius, rd32((uint16_t)(from + 0x10)), rd32((uint16_t)(from + 0x14)), &py);
         wr32((uint16_t)(a0 + 0x10), px);
         wr32((uint16_t)(a0 + 0x14), py);
+        cpu_charge_insn(16 + 16 + 4 + 8 + (i == 7 ? 14 : 10));   /* move.l, move.l, movea.w, lea, dbf */
         from = a0;
         a0 += 0x60;
     }
+    cpu_charge_insn(18);                                    /* bsr.w */
     BugmaxHeadFlap();
+    cpu_charge_insn(states_cost());
     states(obj);
 }
 
@@ -588,12 +628,19 @@ static void fly_tail(uint16_t obj)
  * piece before it at its own angle (not turned), then the flight's tail. */
 void BugmaxLaunch(uint16_t obj)
 {
+    /* charged by instruction (the 68000's times), paid before each call, move.w, sub.w, add.w,
+     * move.w, move.w #, movea.w, move.l, move.l, bsr.w, the fit was 118 and 6,926 after */
+    cpu_charge_insn(8 + 12 + 12 + 12 + 16 + 8 + 16 + 16 + 18);
     plane_b_x(obj);
     wr16(v_camBY, 0x1F0);
     place_polar(HEAD, rd32((uint16_t)(obj + 0x10)), rd32((uint16_t)(obj + 0x14)));
+    cpu_charge_insn(16 + 16 + 8 + 8 + 4);                   /* move.l, move.l, move.w #, movea.w, movea.w */
     uint16_t from = obj;
     for (uint16_t a0 = LEGS; a0 <= LEGS + 4 * 0x60; a0 += 0x60) {
+        cpu_charge_insn(16 + 16 + 12 + 12 + 18);            /* move.l, move.l, move.w, move.w, bsr.w */
         place_polar_at(a0, rd16((uint16_t)(a0 + 0x4C)), rd16((uint16_t)(a0 + 0x50)), rd32((uint16_t)(from + 0x10)), rd32((uint16_t)(from + 0x14)));
+        /* move.l, move.l, movea.w, lea, dbf (and bra.w) */
+        cpu_charge_insn(16 + 16 + 4 + 8 + (a0 == LEGS + 4 * 0x60 ? 14 + 10 : 10));
         from = a0;
     }
     fly_tail(obj);
@@ -606,6 +653,8 @@ void BugmaxLaunch(uint16_t obj)
  * tail. */
 void BugmaxFly(uint16_t obj)
 {
+    /* charged by instruction (the 68000's times), paid before each call, the fit was 446 and
+     * 11,412 after, most of it the lines and the tail */
     wr16(v_camBX, (uint16_t)(0x190 - w(obj, 0x10)));
     uint16_t v = 0x60, a0 = LINES;
     for (int i = 0; i < 0x60; i++) {
@@ -613,47 +662,67 @@ void BugmaxFly(uint16_t obj)
         a0 += 2;
         v -= 2;
     }
+    /* move.w, sub.w, move.w, move.w, move.w, movea.w, 96 lines of 22 with the dbf's, tst.w */
+    uint32_t c = 8 + 12 + 12 + 8 + 8 + 8 + 96 * 22 + 4 + 12;
     int16_t bob = (int16_t)rd16(BOB);
-    if (bob) {
-        if (bob >= 0) {
-            wr16(v_camBY, (uint16_t)(0x204 - w(obj, 0x14)));
-            uint32_t step = ((0x400u / (uint16_t)bob) << 12) - 0x10000;
-            reg_d2 = step;
-            a0 = LINES;
-            uint16_t a1 = a0;
-            a0 += (uint16_t)((uint16_t)(w(obj, 0x14) - 8 - 0xA0) & 0x1FE);
-            uint32_t d1 = rd32(v_camBY);
-            uint16_t n = (uint16_t)bob;
-            do {
-                if (a0 == a1) break;
-                d1 -= step;
-                a0 -= 2;
-                wr16(a0, (uint16_t)(d1 >> 16));
-            } while (n-- != 0);
-        } else {
-            wr16(v_camBY, (uint16_t)(0x22C - w(obj, 0x14)));
-            uint16_t up = (uint16_t)-bob;
-            uint32_t step = ((0x400u / up) << 12) - 0x10000;
-            reg_d2 = step;
-            a0 = LINES;
-            uint16_t a1 = (uint16_t)(a0 + 0xC0);
-            a0 += (uint16_t)((uint16_t)(w(obj, 0x14) - 8 - 0xA0) & 0x1FE);
-            uint32_t d1 = rd32(v_camBY);
-            uint16_t n = up;
-            do {
-                if (a0 == a1) break;
-                d1 += step;
-                wr16(a0, (uint16_t)(d1 >> 16));
-                a0 += 2;
-            } while (n-- != 0);
-        }
+    if (!bob) c += 10;                                    /* beq.w */
+    else if (bob >= 0) {
+        wr16(v_camBY, (uint16_t)(0x204 - w(obj, 0x14)));
+        /* beq.w, tst.w, bmi.w, move.w, sub.w, move.w, moveq, move.w, move.w, divu.w, swap, clr.w,
+         * lsr.l, subi.l, movea.w, movea.w, move.w, subi.w, subi.w, andi.w, adda.w, move.l,
+         * move.w */
+        c += 12 + 12 + 12 + 8 + 12 + 12 + 4 + 8 + 12 + divu_cycles(0x400, (uint16_t)bob) + 4 + 4 + 16
+             + 16 + 8 + 4 + 12 + 8 + 8 + 8 + 8 + 16 + 12;
+        uint32_t step = ((0x400u / (uint16_t)bob) << 12) - 0x10000;
+        reg_d2 = step;
+        a0 = LINES;
+        uint16_t a1 = a0;
+        a0 += (uint16_t)((uint16_t)(w(obj, 0x14) - 8 - 0xA0) & 0x1FE);
+        uint32_t d1 = rd32(v_camBY);
+        uint16_t n = (uint16_t)bob;
+        do {
+            c += 6;                                       /* cmpa.w */
+            if (a0 == a1) { c += 10; break; }             /* beq.w */
+            c += 12 + 8 + 4 + 4 + 8;                      /* beq.w, sub.l, move.l, swap, move.w -(a0) */
+            d1 -= step;
+            a0 -= 2;
+            wr16(a0, (uint16_t)(d1 >> 16));
+            c += n ? 10 : 14 + 10;                        /* dbf (and bra.s) */
+        } while (n-- != 0);
+    } else {
+        wr16(v_camBY, (uint16_t)(0x22C - w(obj, 0x14)));
+        uint16_t up = (uint16_t)-bob;
+        /* beq.w, tst.w, bmi.w, move.w, sub.w, move.w, moveq, move.w, move.w, neg.w, divu.w, swap,
+         * clr.w, lsr.l, subi.l, movea.w, movea.w, adda.w, move.w, subi.w, subi.w, andi.w, adda.w,
+         * move.l, move.w, neg.w */
+        c += 12 + 12 + 10 + 8 + 12 + 12 + 4 + 8 + 12 + 4 + divu_cycles(0x400, up) + 4 + 4 + 16
+             + 16 + 8 + 4 + 12 + 12 + 8 + 8 + 8 + 8 + 16 + 12 + 4;
+        uint32_t step = ((0x400u / up) << 12) - 0x10000;
+        reg_d2 = step;
+        a0 = LINES;
+        uint16_t a1 = (uint16_t)(a0 + 0xC0);
+        a0 += (uint16_t)((uint16_t)(w(obj, 0x14) - 8 - 0xA0) & 0x1FE);
+        uint32_t d1 = rd32(v_camBY);
+        uint16_t n = up;
+        do {
+            c += 6;                                       /* cmpa.w */
+            if (a0 == a1) { c += 10; break; }             /* beq.s */
+            c += 8 + 8 + 4 + 4 + 8;                       /* beq.s, add.l, move.l, swap, move.w (a0)+ */
+            d1 += step;
+            wr16(a0, (uint16_t)(d1 >> 16));
+            a0 += 2;
+            c += n ? 10 : 14;                             /* dbf */
+        } while (n-- != 0);
     }
+    cpu_charge_insn(c + 18);                              /* bsr.w */
     BugmaxTint();
     if (rd16(HEAD) != 0x10) {
+        cpu_charge_insn(8 + 12 + 10 + states_cost());     /* movea.w, cmpi.w, bne.w */
         states(obj);
         return;
     }
-    hang_legs(obj, 0);
+    cpu_charge_insn(12 + 12);                             /* cmpi.w, bne.w (hang_legs pays the movea.w) */
+    hang_legs(obj, 1);
     fly_tail(obj);
 }
 
