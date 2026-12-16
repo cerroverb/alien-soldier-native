@@ -719,6 +719,7 @@ void MetaUpdateD3(uint16_t root, uint16_t n, uint16_t flip);         /* $0345B2 
 void PartFrame(uint16_t part, uint32_t table, uint16_t root);        /* $034874 a0, a1, a5 */
 void PartFrameD3(uint16_t obj, uint16_t flip);                       /* $034900 a5, d3.w */
 void AnglesTween(uint32_t targets, uint32_t offsets, uint16_t angles, uint16_t steps, uint16_t n);   /* $0348AA a0, a1, a2, d3.w, d7.w */
+uint32_t AnglesTweenTime(uint32_t targets, uint32_t offsets, uint16_t angles, uint16_t steps, uint16_t n);
 void AnglesSet(uint32_t values, uint16_t angles, uint16_t n);        /* $0348CC a0, a1, d7.w */
 void AnglesStep(uint16_t angles, uint16_t n);                        /* $0348DC a0, d7.w */
 

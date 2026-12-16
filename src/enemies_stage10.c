@@ -180,19 +180,28 @@ void HopperStart(uint16_t obj)
 /* $02E16E. State 2, in the air ($4000 a frame), landed, still (pose $10, $A frames). */
 void HopperAir(uint16_t obj)
 {
+    /* charged by instruction, paid before each call (the fit was 20 on entry, 136 on leaving) */
+    cpu_charge_insn(20);
     TerrainSides(obj);
+    uint32_t c = 16;
     if (!bit8(O(obj, 0x1C), 7)) {
+        cpu_charge_insn(c + 8 + 20);
         TerrainDown(obj);
+        c = 16;
         if (bit8(O(obj, 6), 0)) {
             wr32(O(obj, 0x18), 0);
             wr16(O(obj, 0x5C), 0x10);
             wr16(O(obj, 0x48), 0xA);
             wr16(O(obj, 4), (uint16_t)(rd16(O(obj, 4)) + 2));
+            cpu_charge_insn(c + 10 + 24 + 16 + 16 + 16 + 16);
             return;
         }
-    }
+        c += 8;
+    } else c += 10;
+    cpu_charge_insn(c + 20);
     TerrainUpRising(obj);
     wr32(O(obj, 0x1C), rd32(O(obj, 0x1C)) + 0x4000);
+    cpu_charge_insn(32 + 16);
 }
 
 /* $02E1B0. State 4, landed, the next hop, or after a round's last (rounds left) a rest of $21

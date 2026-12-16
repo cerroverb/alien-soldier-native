@@ -955,35 +955,60 @@ static void state18_start(uint16_t obj)
  * (never run), else the walk. */
 void Force1State08(uint16_t obj)
 {
+    /* charged by instruction, paid before each call (the fit was 48 and 24 after Force1Draw),
+     * the moves' starts (loc_559B8 and the others, shared with other states) charged here */
     if (!take_flag(obj, 0)) {
+        cpu_charge_insn(20 + 10 + 18);
         Force1FacePlayer(obj);
+        cpu_charge_insn(8 + 4 + 10);
         Force1Draw(0x056262, obj);
         return;
     }
     uint16_t d1, d2;
     uint32_t d3;
+    cpu_charge_insn(20 + 8 + 20);
     uint16_t d0 = PlayerDistance(obj, &d1, &d2, &d3);
+    uint32_t c = 8;
     if ((int16_t)(d0 - 0x80) < 0) {
+        cpu_charge_insn(c + 8 + 10 + 130);   /* bmi.s, bra.w, loc_55D74 to its bsr.w */
         throw_start(obj, d1);
         return;
     }
-    if ((int16_t)(w(obj, 0xBC) - 0x700) >= 0 && (int16_t)(w(obj, 0xBC) - 0x840) < 0) {
-        d0 = (uint16_t)(rd16(v_random) & 3);
-        if (!d0) {
-            roar_start(obj);
-            return;
-        }
-        d0 = (uint16_t)(rd8(v_random) & 3);
-        if (!d0) {
-            state18_start(obj);
-            return;
-        }
-    }
-    if ((int16_t)(w(obj, 0xBC) - 0x720) >= 0 && (int16_t)(w(obj, 0xBC) - 0x820) < 0
-        && (int16_t)(d0 - 0xF8) >= 0) {
-        Force1State22Start(obj);   /* never ran */
-        return;
-    }
+    c += 10 + 16;
+    if ((int16_t)(w(obj, 0xBC) - 0x700) >= 0) {
+        c += 8 + 16;
+        if ((int16_t)(w(obj, 0xBC) - 0x840) < 0) {
+            c += 8 + 12 + 8;
+            d0 = (uint16_t)(rd16(v_random) & 3);
+            if (!d0) {
+                cpu_charge_insn(c + 10 + 98);
+                roar_start(obj);
+                return;
+            }
+            c += 12 + 12 + 8;
+            d0 = (uint16_t)(rd8(v_random) & 3);
+            if (!d0) {
+                cpu_charge_insn(c + 10);
+                state18_start(obj);
+                return;
+            }
+            c += 12;
+        } else c += 10;
+    } else c += 10;
+    c += 16;
+    if ((int16_t)(w(obj, 0xBC) - 0x720) >= 0) {
+        c += 8 + 16;
+        if ((int16_t)(w(obj, 0xBC) - 0x820) < 0) {
+            c += 8 + 8;
+            if ((int16_t)(d0 - 0xF8) >= 0) {
+                cpu_charge_insn(c + 10);
+                Force1State22Start(obj);   /* never ran */
+                return;
+            }
+            c += 12;
+        } else c += 10;
+    } else c += 10;
+    cpu_charge_insn(c + 10 + 98);   /* bra.w, loc_559B8 to its bsr.w */
     walk_start(obj);
 }
 
@@ -1193,32 +1218,53 @@ void Force1State24(uint16_t obj)
  * the throw goes on. Else an afterimage and the script at $56390. */
 void Force1State12(uint16_t obj)
 {
+    /* charged by instruction, paid before each call (the fit was 80 and 22 after Force1Draw),
+     * loc_55930 (standing) charged here */
+    uint32_t c = 20;
     if (take_flag(obj, 0)) {
+        cpu_charge_insn(c + 8 + 8 + 4 + 18);
         Force1PiecesFly(0x055E40, obj);
+        cpu_charge_insn(8 + 20);
         QueueSoundUnless2(0xC6);
-    }
+        c = 0;
+    } else c += 10;
+    c += 20;
     if (take_flag(obj, 1)) {
         int stop = 0;
         addw(O(obj, 0x11C), -1);
+        c += 8 + 16;
         if ((int16_t)w(obj, 0x11C) < 0) {
             stop = 1;
+            c += 10;
         } else {
             uint16_t d0, dx;
+            cpu_charge_insn(c + 12 + 18);
             int16_t side = Force1PlayerSide(obj, &d0, &dx);
-            if (side < 0) stop = 1;
-            else if ((int16_t)(d0 - 0x80) >= 0) {
-                if (!bit8(v_random + 1, 0)) stop = 1;
-                else Force1PiecesStop(0x055E5E, 0);
-            }
+            c = 4;
+            if (side < 0) { stop = 1; c += 10; }
+            else if (c += 12 + 8, (int16_t)(d0 - 0x80) >= 0) {
+                c += 8 + 16;
+                if (!bit8(v_random + 1, 0)) { stop = 1; c += 10; }
+                else {
+                    cpu_charge_insn(c + 12 + 8 + 4 + 18);
+                    Force1PiecesStop(0x055E5E, 0);
+                    c = 0;
+                }
+            } else c += 10;
         }
         if (stop) {
+            cpu_charge_insn(c + 8 + 4 + 18);
             Force1PiecesStop(0x055E5E, 0);
+            cpu_charge_insn(18);
             Force1BoxesDefault();
+            cpu_charge_insn(10 + 94);
             stand(obj);
             return;
         }
-    }
+    } else c += 10;
+    cpu_charge_insn(c + 18);
     Force1Ghost(obj);
+    cpu_charge_insn(8 + 4 + 10);
     Force1Draw(0x056390, obj);
 }
 
@@ -1412,8 +1458,13 @@ uint16_t Force1FacePlayer(uint16_t obj)
  * screen (d3 left as the facing). */
 void Force1Draw(uint32_t script, uint16_t obj)
 {
+    /* charged by instruction before each call, bsr.w, bsr.w, moveq and jmp (the fit was 18 and
+     * 34 after MetaUpdate) */
+    cpu_charge_insn(18);
     Force1Script(script, obj);
+    cpu_charge_insn(18);
     Force1Angles(ANIM, 0x1FE, obj);
+    cpu_charge_insn(4 + 12);
     MetaUpdate(obj, 24);
     seven_d3 = (seven_d3 & 0xFFFF0000u) | w(obj, 0x54);
 }
@@ -1423,6 +1474,7 @@ void Force1Draw(uint32_t script, uint16_t obj)
  * radii of parts 1, 2 and 3. */
 void Force1Angles(uint16_t values, uint16_t mask, uint16_t obj)
 {
+    cpu_charge_insn(896);   /* by instruction, straight code (the fit was 910) */
     uint16_t d0, d1;
     d0 = (uint16_t)((rd8(values) << 1) & mask);
     setw(obj, 0xB6, d0);
@@ -1538,6 +1590,8 @@ void Force1Script(uint32_t script, uint16_t obj)
  * in `steps` frames, +$C the steps. */
 void Force1Tween(uint32_t frame, uint16_t steps, uint16_t obj)
 {
+    /* by instruction, movea.l, moveq, movea.w, move.w, jmp and AnglesTween (the fit was 5,028) */
+    cpu_charge_insn(52 + AnglesTweenTime(frame, rd32(O(obj, 0x2FC)), ANIM, steps, 18));
     setw(obj, 0xC, steps);
     AnglesTween(frame, rd32(O(obj, 0x2FC)), ANIM, steps, 18);
 }
