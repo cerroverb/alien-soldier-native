@@ -45,18 +45,30 @@ static void JointsSet(uint32_t layout, uint16_t joints)
  * under -$30), off them its x goes to -$150. Shared with stage 6's boss (enemies_stomper.c). */
 void CameraBClamp(void)
 {
+    /* charged by instruction (the fit was 132), off the box, the move.w and rts 32 */
     uint16_t x = rd16(v_camBX), y = rd16(v_camBY);
+    uint32_t c = 12 + 16;                                 /* tst.w, cmpi.w */
     if ((int16_t)x < 0) {
-        if ((int16_t)(x - 0xFEB0) < 0) { wr16(v_camBX, 0xFEB0); return; }
-    } else if ((int16_t)(x - 0x80) >= 0) {
+        c += 10;
+        if ((int16_t)(x - 0xFEB0) < 0) { wr16(v_camBX, 0xFEB0); cpu_charge_insn(c + 10 + 32); return; }
+        c += 8;
+    } else if (c += 8, (int16_t)(x - 0x80) >= 0) {
         wr16(v_camBX, 0xFEB0);
+        cpu_charge_insn(c + 10 + 32);
         return;
-    }
+    } else c += 8 + 10;
+    c += 12 + 16;
     if ((int16_t)y < 0) {
-        if ((int16_t)(y - 0xFFD0) < 0) wr16(v_camBX, 0xFEB0);
+        c += 10;
+        if ((int16_t)(y - 0xFFD0) < 0) { wr16(v_camBX, 0xFEB0); cpu_charge_insn(c + 10 + 32); }
+        else cpu_charge_insn(c + 8 + 16);
         return;
     }
-    if ((int16_t)(y - 0xE0) < 0 || (int16_t)(y - 0x1D0) >= 0) wr16(v_camBX, 0xFEB0);
+    c += 8;
+    if ((int16_t)(y - 0xE0) < 0) { wr16(v_camBX, 0xFEB0); cpu_charge_insn(c + 10 + 32); return; }
+    c += 8 + 16;
+    if ((int16_t)(y - 0x1D0) >= 0) { wr16(v_camBX, 0xFEB0); cpu_charge_insn(c + 10 + 32); return; }
+    cpu_charge_insn(c + 8 + 16);
 }
 
 /* ---- the boss's helpers ---- */
@@ -100,9 +112,12 @@ void TigerMapByFrame(uint16_t obj)
  * attribute's bits $1800 flipped, and $800 when the boss faces right. */
 void TigerFlank(uint16_t which, uint16_t slot, uint16_t obj)
 {
+    /* charged by instruction (the fit was 172), 132 and the two tests */
+    uint32_t c = 12 + 12 + 8 + 8 + 8 + 12 + 14 + 8 + 4 + 30 + 16;
     uint16_t a = (uint16_t)((rd16(slot + 0x56) + rd16(obj + 0x56) + 0x20) & 0x1FE);
-    if ((int16_t)(a - 0x100) >= 0) wr16(slot + 0xE, rd16(slot + 0xE) ^ 0x1800);
-    if (rd16(obj + 0x54)) wr16(slot + 0xE, rd16(slot + 0xE) ^ 0x800);
+    if ((int16_t)(a - 0x100) >= 0) { wr16(slot + 0xE, rd16(slot + 0xE) ^ 0x1800); c += 8 + 20; } else c += 10;
+    if (rd16(obj + 0x54)) { wr16(slot + 0xE, rd16(slot + 0xE) ^ 0x800); c += 8 + 20; } else c += 10;
+    cpu_charge_insn(c);
     a = (uint16_t)(((int16_t)a >> 4) & 0xC);
     a += which;
     wr32(slot + 8, rom32(FLANK_MAPS + a));
@@ -112,42 +127,59 @@ void TigerFlank(uint16_t which, uint16_t slot, uint16_t obj)
  * sets by +$1DE and +$1DC. */
 void TigerFlanks(uint16_t obj)
 {
+    /* charged by instruction, paid before each TigerFlank (the fit was 72 on entry, 76 on
+     * leaving, the second is run into, its rts this routine's) */
     uint16_t which = 0;
+    uint32_t c = 8 + 16 + 8 + 12;
     wr16(0xC860 + 0xE, 0xCA80);
     if (rd16(obj + 0x1DE)) {
         wr16(0xC860 + 0xE, 0xC280);
         which = 0x10;
-    }
+        c += 8 + 16 + 8;
+    } else c += 10;
+    cpu_charge_insn(c + 18);
     TigerFlank(which, 0xC860, obj);
     which = 0x10;
+    c = 8 + 16 + 8 + 12;
     wr16(0xCA40 + 0xE, 0xC280);
     if (rd16(obj + 0x1DC)) {
         wr16(0xCA40 + 0xE, 0xCA80);
         which = 0;
-    }
+        c += 8 + 16 + 8;
+    } else c += 10;
+    cpu_charge_insn(c);
     TigerFlank(which, 0xCA40, obj);
 }
 
 /* $03E198. Plane B's camera y, the boss's y and $50, then clamped. */
 void TigerCameraBY(uint16_t obj)
 {
+    /* charged by instruction, before its jmp (the fit was 176, CameraBClamp's time with it) */
     wr16(v_camBY, rd16(obj + 0x14) + 0x50);
+    cpu_charge_insn(12 + 8 + 12 + 12);
     CameraBClamp();
 }
 
 /* $03E18C. Plane B's camera x, $C0 less the boss's x, then its y. */
 void TigerCameraB(uint16_t obj)
 {
+    /* charged by instruction (the fit was 34), then TigerCameraBY's */
     wr16(v_camBX, (uint16_t)(0xC0 - rd16(obj + 0x10)));
+    cpu_charge_insn(8 + 12 + 12);
     TigerCameraBY(obj);
 }
 
 /* $03E050. The parts placed (sub_343CE, 24), the camera and the flanks. */
 void TigerPlace(uint16_t obj)
 {
+    /* charged by instruction, paid before each call (the fit was 24 on entry, 52 on leaving) */
+    cpu_charge_insn(4 + 20);
     MetaUpdate(obj, 23);
+    cpu_charge_insn(18);
     TigerCameraB(obj);
+    cpu_charge_insn(18);
     TigerFlanks(obj);
+    cpu_charge_insn(16);
 }
 
 /* $03E1AA. The palette's 64 colours tinted to half of +6, with $E000. */

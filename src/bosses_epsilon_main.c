@@ -97,17 +97,22 @@ void EpsilonChunksRest(void)
  * at $2000, its rows by its angle (its own at $944E, else the arm's at $9400). */
 void EpsilonColumn(uint16_t n)
 {
+    /* charged by instruction (the fit was 212), 96, the arm's angle 8 + 8 and 10 or 8 + 8,
+     * then 22, 64 to the jmp */
+    uint32_t c = 96 + 64;
     n *= 2;
     wr16(COLUMN_DESC, (uint16_t)(0x4000 + rom16(COLUMN_CELLS + n)));
     wr16(COLUMN_DESC + 2, 0x2000);
     wr16(COLUMN_DESC + 4, 1);
     uint16_t a = rd16(COLUMN_ANGLES + n);
     if (!a) {
-        if (n >= 0xC) n -= 0xC;
+        c += 8 + 8 + 22;
+        if (n >= 0xC) { n -= 0xC; c += 8 + 8; } else c += 10;
         a = rd16(ARM_ANGLES + n);
-    }
+    } else c += 10;
     a = (uint16_t)(((a + 0x10) & 0x1E0) >> 4);
     wr16(COLUMN_DESC + 6, rom16(COLUMN_ROWS + a));
+    cpu_charge_insn(c);
     DrawChunksByColumn(0xFFFF0000u | COLUMN_DESC);
 }
 
@@ -116,34 +121,62 @@ void EpsilonColumn(uint16_t n)
  * (0 and 6, 1 and 7, 2 and 8... by the frame) below state $70. */
 void EpsilonDraw(uint16_t obj)
 {
-    if ((int8_t)rd8(v_jobKind) < 0) return;
+    /* charged by instruction, paid before each call (the fit was 182 on entry, 216 on leaving) */
+    if ((int8_t)rd8(v_jobKind) < 0) { cpu_charge_insn(12 + 10 + 16); return; }
+    uint32_t c = 12 + 12 + 12 + 8 + 4;
     uint16_t phase = rd16(v_gameFrames) & 3;
     if (phase) {
-        if (rd16(obj + 4) >= 0x70) return;
-        if (phase == 1) wr16(COLUMN_NEXT, 0);
-        else if (phase == 2) wr16(COLUMN_NEXT, 2);
-        else wr16(COLUMN_NEXT, 4);
+        c += 8 + 16;
+        if (rd16(obj + 4) >= 0x70) { cpu_charge_insn(c + 10 + 16); return; }
+        c += 12 + 8;
+        if (phase == 1) { wr16(COLUMN_NEXT, 0); c += 10 + 16 + 10; }
+        else if (phase == 2) { wr16(COLUMN_NEXT, 2); c += 12 + 8 + 10 + 16 + 10; }
+        else { wr16(COLUMN_NEXT, 4); c += 12 + 8 + 12 + 8 + 10 + 16; }
         wr16(COLUMN_COUNT, 2);
+        c += 16;
         do {
+            cpu_charge_insn(c + 12 + 18);
             EpsilonColumn(rd16(COLUMN_NEXT));
+            cpu_charge_insn(12 + 4 + 18);
             EpsilonColumn(rd16(COLUMN_NEXT) + 6);
             wr16(COLUMN_NEXT, rd16(COLUMN_NEXT) + 1);
             wr16(COLUMN_COUNT, rd16(COLUMN_COUNT) - 1);
+            c = 16 + 16 + 10;
         } while (rd16(COLUMN_COUNT));
+        cpu_charge_insn(c - 10 + 8 + 16);
         return;
     }
+    c += 10 + 16;
     int16_t bx = (int16_t)rd16(v_camBX), by = (int16_t)rd16(v_camBY);
-    if (bx > 0x180 || bx < -0x80) {
+    int far = bx > 0x180;
+    if (far) c += 10;
+    else { c += 8 + 16; far = bx < -0x80; c += far ? 10 : 12; }
+    if (far) {
+        cpu_charge_insn(c + 18);
         EpsilonChunks94();
+        cpu_charge_insn(18);
         EpsilonChunksC0();
+        cpu_charge_insn(18);
         EpsilonChunksEC();
+        cpu_charge_insn(18);
         EpsilonChunks118();
+        cpu_charge_insn(16);
         return;
     }
-    if (by >= 0x20 && by <= 0x120) EpsilonChunks7E(); else EpsilonChunks94();
-    if (by >= 0x40 && by <= 0x140) EpsilonChunksAA(); else EpsilonChunksC0();
-    if (by >= 0x60 && by <= 0x160) EpsilonChunksD6(); else EpsilonChunksEC();
-    if (by >= 0x80 && by <= 0x180) EpsilonChunks102(); else EpsilonChunks118();
+    /* each set, cmpi, blt.s (10 out), cmpi, bgt.s (10 out), in, bsr.w and bra.s, out, bsr.w */
+    static const int16_t lo[4] = { 0x20, 0x40, 0x60, 0x80 };
+    static void (*const in[4])(void) = { EpsilonChunks7E, EpsilonChunksAA, EpsilonChunksD6, EpsilonChunks102 };
+    static void (*const out[4])(void) = { EpsilonChunks94, EpsilonChunksC0, EpsilonChunksEC, EpsilonChunks118 };
+    for (int k = 0; k < 4; k++) {
+        c += 16;
+        int inside = 0;
+        if (by < lo[k]) c += 10;
+        else { c += 8 + 16; inside = by <= lo[k] + 0x100; c += inside ? 8 : 10; }
+        cpu_charge_insn(c + 18);
+        if (inside) in[k](); else out[k]();
+        c = k < 3 && inside ? 10 : 0;
+    }
+    cpu_charge_insn(c + 16);
 }
 
 /* $047906. The scroll columns ($8A00) $30, then plane B's camera y under the body (8 columns
