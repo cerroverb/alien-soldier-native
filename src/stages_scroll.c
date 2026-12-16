@@ -551,12 +551,12 @@ static uint16_t chunk_tiles(uint32_t desc, uint32_t list, uint16_t k)
 /* $010F4E. The block by rows, each row of tiles staged and queued (auto-increment 2). */
 void DrawChunks(uint32_t desc)
 {
-    /* charged by instruction (the 68000's times), 182, a row 942 and 480 a chunk across, 54 to
-     * the end, with the plane's RAM copy 102 and a line 34 and 128 a chunk across, the median,
-     * 3,148, was a row of four */
+    /* charged by instruction (the 68000's times), 178 (move.w abs.w,abs.w 20), a row 942 and
+     * 480 a chunk across, 54 to the end, with the plane's RAM copy 102 and a line 34 and 128 a
+     * chunk across, the median, 3,148, was a row of four */
     uint8_t w = bus_rd8(desc + 4), h = bus_rd8(desc + 5);
     {
-        uint32_t c = 182 + ((uint32_t)h + 1) * (942 + 480 * ((uint32_t)w + 1)) + 4 + 12 + 16;
+        uint32_t c = 178 + ((uint32_t)h + 1) * (942 + 480 * ((uint32_t)w + 1)) + 4 + 12 + 16;
         if (bus_rd8(desc + 1) & 1) c += 8 + 94 + 4 * ((uint32_t)h + 1) * (8 + 4 * ((uint32_t)w + 1) * 32 + 4 + 22) + 4 + 16;
         else c += 10 + 16;
         cpu_charge_insn(c);
@@ -603,13 +603,13 @@ void DrawChunks(uint32_t desc)
 /* $011058. The block by columns, each column of tiles staged and queued (auto-increment $80). */
 void DrawChunksByColumn(uint32_t desc)
 {
-    /* charged by instruction (the 68000's times), 182, a column 8 + 4 cells of 44, 140 a chunk
+    /* charged by instruction (the 68000's times), 178, a column 8 + 4 cells of 44, 140 a chunk
      * down and 198 (the last row's dbf with them), 22 more, 28 to the btst's end, with the
      * plane's RAM copy 98 and a line of words 30 and 36 a word, the fit was 2,390 (BlastEm,
      * stage 16's columns of 1 by 2, 2,332 to the btst) */
     uint8_t w = bus_rd8(desc + 4), h = bus_rd8(desc + 5);
     {
-        uint32_t c = 182 + ((uint32_t)w + 1) * (8 + 4 * (44 + 140 * ((uint32_t)h + 1) + 4 + 194) + 4 + 8 + 10) + 4 + 12 + 16;
+        uint32_t c = 178 + ((uint32_t)w + 1) * (8 + 4 * (44 + 140 * ((uint32_t)h + 1) + 4 + 194) + 4 + 8 + 10) + 4 + 12 + 16;
         if (bus_rd8(desc + 1) & 1) c += 8 + 90 + 4 * ((uint32_t)w + 1) * (8 + 36 * 4 * ((uint32_t)h + 1) + 4 + 18) + 4 + 16;
         else c += 10 + 16;
         cpu_charge_insn(c);

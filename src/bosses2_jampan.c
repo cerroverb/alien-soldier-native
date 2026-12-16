@@ -1049,9 +1049,10 @@ void JampanCamera(uint16_t obj)
  * sine table (a2). */
 uint32_t JampanTurn(uint16_t obj)
 {
-    /* charged by instruction, a spin 64 added, 26 when none, the masks 60 and the setup 32, a
-     * segment 174 before PlaceTurned, 18 after it (22 the last), the rts 16 */
-    uint32_t c = 60 + 32;
+    /* charged by instruction, a spin 64 added, 26 when none, the masks 60 and the setup 20, a
+     * segment 186 before PlaceTurned (the lea of the sine table in the loop), 18 after it (22
+     * the last), the rts 16 */
+    uint32_t c = 60 + 20;
     if (rd32(SPIN_X)) { wr32(ANGLE_X, rd32(ANGLE_X) + rd32(SPIN_X)); c += 64; } else c += 26;
     if (rd32(SPIN_Y)) { wr32(ANGLE_Y, rd32(ANGLE_Y) + rd32(SPIN_Y)); c += 64; } else c += 26;
     if (rd32(SPIN_Z)) { wr32(ANGLE_Z, rd32(ANGLE_Z) + rd32(SPIN_Z)); c += 64; } else c += 26;
@@ -1064,7 +1065,7 @@ uint32_t JampanTurn(uint16_t obj)
         uint16_t ax = (uint16_t)(rd16((uint16_t)(a0 + 0x4A)) + rd16(ANGLE_X) + rd16(TILT_X));
         uint16_t ay = (uint16_t)(rd16((uint16_t)(a0 + 0x4C)) + rd16(ANGLE_Y) + rd16(TILT_Y) + rd16(TILT_Z));
         uint16_t az = (uint16_t)(rd16((uint16_t)(a0 + 0x4E)) + rd16(ANGLE_Z));
-        cpu_charge_insn(c + 174);
+        cpu_charge_insn(c + 186);
         PlaceTurned(r, ax & 0x1FE, ay & 0x1FE, az & 0x1FE, a0, obj, SINE);
         c = 18;
     }
@@ -1083,9 +1084,15 @@ void PlaceTurned(uint16_t r, uint16_t ax, uint16_t ay, uint16_t az, uint16_t a0,
     uint16_t depth = (uint16_t)((uint32_t)(cx * (int16_t)r) >> 16);
     depth = (uint16_t)(depth << 2);
     depth = (uint16_t)((uint32_t)((int16_t)depth * sy) >> 16);
+    /* by instruction (the fit was 1,032), 52, the bound 26-34, 44 and the front bit 30 or 38,
+     * the two places 180 each, the rts, and the ten muls.w by their sources */
+    uint32_t c = 52 + ((int16_t)depth >= 0x3F ? 26 : (int16_t)depth <= -0x3F ? 34 : 28) + 44 + 360 + 16
+        + 3 * muls_cycles(r) + muls_cycles((uint16_t)sy) + 2 * muls_cycles((uint16_t)sx)
+        + 2 * muls_cycles((uint16_t)cx) + muls_cycles((uint16_t)cz) + muls_cycles((uint16_t)sz);
     if ((int16_t)depth >= 0x3F) depth = 0x3F;
     else if ((int16_t)depth <= -0x3F) depth = 0xFFC1;
     depth = (uint16_t)(depth + rd8((uint16_t)(a1 + 0x20)));
+    cpu_charge_insn(c + ((uint8_t)depth <= rd8((uint16_t)(a1 + 0x20)) ? 38 : 30));
     wr8((uint16_t)(a0 + 0x20), (uint8_t)depth);
     if ((uint8_t)depth <= rd8((uint16_t)(a1 + 0x20))) wr16((uint16_t)(a0 + 0xE), rd16((uint16_t)(a0 + 0xE)) | 0x8000);
     else wr16((uint16_t)(a0 + 0xE), rd16((uint16_t)(a0 + 0xE)) & 0x7FFF);

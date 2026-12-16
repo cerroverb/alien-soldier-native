@@ -114,7 +114,7 @@ void StageEnter(void)
         LoadStageArt();
         cpu_charge_insn(20);
         StageStart();
-        cpu_charge_insn(16 + 16 + 24 + 24 + 16);
+        cpu_charge_insn(16 + 16 + 20 + 20 + 16);
         wr16(v_modeState, (uint16_t)(rd16(v_modeState) + 2));
         wr16(STRIP_COUNT, 0x1F);
         wr16(STRIP_X, rd16(0xA900));
@@ -150,7 +150,7 @@ void StageEnter(void)
         if (!done) { cpu_charge_insn(10 + 16); return; }
         c = 12;
     }
-    cpu_charge_insn(c + 16 + 16 + 24 + 24 + 16);
+    cpu_charge_insn(c + 16 + 16 + 20 + 20 + 16);
     PlaneBNext();
 }
 

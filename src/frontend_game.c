@@ -168,7 +168,7 @@ void MoveObjects(void)
 void PlaneShake(void)
 {
     if ((int8_t)rd8(v_paletteOff) < 0) { cpu_charge_insn(12 + 10 + 16); return; }
-    uint32_t c = 12 + 8 + 24 + 24 + 12 + 12;
+    uint32_t c = 12 + 8 + 20 + 20 + 12 + 12;   /* move.w abs.w,abs.w 20 */
     wr16(v_cameraY, rd16(0xA012));
     wr16(0x8088, rd16(0xA016));
     uint16_t frames = rd16(v_gameFrames);
@@ -183,7 +183,7 @@ void PlaneShake(void)
         if (!(frames & 7)) { wr16(0xA010, (uint16_t)(rd16(0xA010) - 1)); c += 8 + 16; }
         else c += 10;
         wr16(0xA012, rd16(0xA010));
-        c += 24;
+        c += 20;
     }
     c += 12;
     if (!rd16(0xA014)) {
@@ -200,7 +200,7 @@ void PlaneShake(void)
     if (!(frames & 7)) { wr16(0xA014, (uint16_t)(rd16(0xA014) - 1)); c += 8 + 16; }
     else c += 10;
     wr16(0xA016, rd16(0xA014));
-    cpu_charge_insn(c + 24 + 16);
+    cpu_charge_insn(c + 20 + 16);
 }
 
 /* $01CE26. The stages' times cleared, $C0 words from SPLIT_TIMES set to $FFFF. */

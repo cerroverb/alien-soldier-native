@@ -72,7 +72,7 @@ void CollideFrame(void)
     if ((int16_t)rd16(v_health) < 0) { c += 8 + 16; wr16(v_health, 0); } else c += 10;
     c += 12;                                              /* tst.w */
     if (rd16(v_cheatHealth)) {
-        c += 8 + 24 + 16;
+        c += 8 + 20 + 16;                                 /* move.w abs.w,abs.w 20 */
         wr16(v_health, rd16(v_healthMax));
         wr16(v_timer, 0x5000);
     } else c += 10;
