@@ -7,7 +7,7 @@ vertical blank's handler ($000B76), and the handler's entry ($000A7A), in master
     tools/oracle/logictime.py compare GPGX.txt BLASTEM.txt [--from PASS]
 
 GPGX, the oracle (build/oracle.so, make oracle) and its breakpoint times. BlastEm, its libretro
-core patched by tools/patches/blastem-hooks.sh (BLASTEM, default /home/user/refs/blastem/libblastem.so),
+core patched by tools/patches/blastem-hooks.sh (BLASTEM, default ../refs/blastem/libblastem.so),
 its hooks' log. The output, a line a pass, the pass, the frame it ran in, GameFrame's master
 clocks, the handler's entry to GameFrame's return, and (BlastEm) the Z80's accesses to the 68k's
 bus inside GameFrame. native, the native game (BIN) with --slowdown on, timed by its marks
@@ -21,7 +21,7 @@ from retro import Core
 from script import Player
 
 VBLANK, GAMEFRAME, BACK = 0xA7A, 0xC16, 0xB76
-BLASTEM = os.environ.get('BLASTEM', '/home/user/refs/blastem/libblastem.so')
+BLASTEM = os.environ.get('BLASTEM', '../refs/blastem/libblastem.so')
 
 
 def holds_of(a):

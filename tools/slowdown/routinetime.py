@@ -20,7 +20,7 @@ the mean of its size, BlastEm's mean time, the error's sum, the largest median t
 first. An interrupt that falls in a segment on one run and in the next on the other adds its
 handler's time (3,700-5,100 master clocks for stage 1's) to a few calls each side, the median
 leaves those out, the mean does not. BlastEm is BLASTEM (default
-/home/user/refs/blastem/libblastem.so, built by tools/patches/blastem-hooks.sh), the native
+../refs/blastem/libblastem.so, built by tools/patches/blastem-hooks.sh), the native
 build/aliensoldier (BIN) with --slowdown on."""
 import argparse, os, struct, subprocess, sys, tempfile
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -28,7 +28,7 @@ ROOT = os.path.dirname(os.path.dirname(HERE))
 sys.path.insert(0, os.path.join(ROOT, 'tools', 'oracle'))
 sys.path.insert(0, os.path.join(ROOT, 'tools', 'hybrid'))
 VBLANK = 0xA7A
-BLASTEM = os.environ.get('BLASTEM', '/home/user/refs/blastem/libblastem.so')
+BLASTEM = os.environ.get('BLASTEM', '../refs/blastem/libblastem.so')
 
 
 def costs():

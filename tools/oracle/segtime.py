@@ -23,7 +23,7 @@ POINTS = [(0xA7A, 'head'), (0xB32, 'ReadPads'), (0xB36, 'VBlankDma'), (0xB3A, 'V
           (0xB3E, 'ScrollLayout'), (0xB44, 'between'), (0xB64, 'UpdateSound'), (0xB68, 'CheckPause'),
           (0xB6C, 'Random'), (0xB72, 'GameFrame'), (0xB76, None)]
 NAMES = [n for _, n in POINTS if n]
-BLASTEM = os.environ.get('BLASTEM', '/home/user/refs/blastem/libblastem.so')
+BLASTEM = os.environ.get('BLASTEM', '../refs/blastem/libblastem.so')
 
 
 def drive(c, a, each):
