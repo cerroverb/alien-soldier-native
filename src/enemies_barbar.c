@@ -656,8 +656,10 @@ void BarbarStepSound(uint16_t obj)
 /* $03AB64. Plane B's camera, x $BC less the boss's x, y its y plus $50, clamped. */
 void BarbarCamera(uint16_t obj)
 {
+    /* charged by instruction (the fit was 210, CameraBClamp's time with it) */
     wr16(v_camBX, (uint16_t)(0xBC - rd16(O(obj, 0x10))));
     wr16(v_camBY, (uint16_t)(rd16(O(obj, 0x14)) + 0x50));
+    cpu_charge_insn(8 + 12 + 12 + 12 + 8 + 12 + 12);
     CameraBClamp();
 }
 

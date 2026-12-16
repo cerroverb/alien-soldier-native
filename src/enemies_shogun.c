@@ -95,18 +95,27 @@ static uint16_t angle_of(uint16_t at) { return (uint16_t)(rd8(at) << 1) & 0x1FE;
  * 10-11 (+), 12 (+), 13, 14-15, 16-17 (+), 18, 19-20, 21-22 (+), 23 (+). */
 void ShogunScript(uint16_t obj, uint32_t script)
 {
+    /* charged by instruction, paid before each call (the fit was 88 on entry, 698 on leaving)
+     * the angles from $3A1E4 688 with the rts */
     wr16(O(obj, 0x17C), 0);
-    if ((int16_t)rd16(O(obj, 0xC)) >= 0) goto step;
+    uint32_t c = 16 + 12;
+    if ((int16_t)rd16(O(obj, 0xC)) >= 0) { c += 10; goto step; }
+    c += 8;
     for (;;) {
         uint16_t d0 = rd16(O(obj, 0x58));
-        if ((int16_t)d0 < 0) goto angles;
+        c += 12;
+        if ((int16_t)d0 < 0) { c += 10; goto angles; }
         uint16_t d3 = rom16(script + d0);
+        c += 8 + 14 + 8;
         if (d3 == 0xFFFE) {
             wr16(O(obj, 0x58), d3);
+            cpu_charge_insn(c + 8 + 12 + 16);
             return;
         }
+        c += 10 + 8;
         if (d3 == 0xFFFF) {
             wr16(O(obj, 0x58), 0);
+            c += 8 + 16 + 10;
             continue;
         }
         wr16(O(obj, 0x58), (uint16_t)(rd16(O(obj, 0x58)) + 4));
@@ -115,15 +124,22 @@ void ShogunScript(uint16_t obj, uint32_t script)
         wr16(v_scratch, d3);
         d3 &= 0xFF;
         uint32_t pose = POSES + (uint32_t)(int32_t)(int16_t)rom16(script + d0 + 2);
+        cpu_charge_insn(c + 10 + 16 + 16 + 16 + 12 + 8 + 14 + 4 + 16 + 4 + 18);
         ShogunTween(obj, pose, d3);
         wr16(O(obj, 0xC), (uint16_t)(rd16(O(obj, 0xC)) + (int8_t)rd8(v_scratch)));
-        if ((int16_t)rd16(O(obj, 0xC)) < 0) goto angles;
+        c = 12 + 4 + 16 + 12;
+        if ((int16_t)rd16(O(obj, 0xC)) < 0) { c += 10; goto angles; }
+        c += 8;
         break;
     }
 step:
     wr16(O(obj, 0xC), (uint16_t)(rd16(O(obj, 0xC)) - 1));
+    cpu_charge_insn(c + 16 + 8 + 4 + 20);
     AnglesStep(ANGLES, 14);
-angles: {
+    c = 0;
+angles:
+    cpu_charge_insn(c + 688);
+    {
         uint16_t d0, d1;
         d0 = angle_of(ANGLES);
         wr16(O(obj, 0xB6), d0);

@@ -48,51 +48,63 @@ void CameraFollowRight(uint16_t obj)
 }
 
 /* the camera moved by -d (a word) << 16 >> shift, 6 pixels at most, kept to the right of
- * v_camMinX or the left of v_camMaxX */
-static void camera_right(uint16_t d, int shift)
+ * v_camMinX or the left of v_camMaxX, each returns its 68000 time from the neg.w to the rts */
+static uint32_t camera_right(uint16_t d, int shift)
 {
+    uint32_t c = 4 + 4 + 8 + 2 * (uint32_t)shift + 14 + 8 + 4 + 12 + 4 + 6;
     uint32_t cam = rd32(v_camX);
     uint32_t step = (uint32_t)((int32_t)((uint32_t)(uint16_t)-d << 16) >> shift);
-    if ((int32_t)(step - 0x60000) >= 0) step = 0x60000;
+    if ((int32_t)(step - 0x60000) >= 0) { step = 0x60000; c += 8 + 12; } else c += 10;
     cam += step;
     uint32_t limit = (uint32_t)rd16(v_camMaxX) << 16;
-    if ((int32_t)(limit - cam) <= 0) cam = limit;
+    int32_t e = (int32_t)(limit - cam);
+    if (e <= 0) { cam = limit; c += (e ? 8 + 10 : 10) + 4 + 16 + 16; } else c += 8 + 8 + 16 + 16;
     wr32(v_camX, cam);
+    return c;
 }
 
-static void camera_left(uint16_t d, int shift)
+static uint32_t camera_left(uint16_t d, int shift)
 {
+    uint32_t c = 4 + 4 + 8 + 2 * (uint32_t)shift + 14 + 8 + 4 + 12 + 4 + 6;
     uint32_t cam = rd32(v_camX);
     uint32_t step = (uint32_t)((int32_t)((uint32_t)(uint16_t)-d << 16) >> shift);
-    if ((int32_t)(step - 0xFFFA0000u) < 0) step = 0xFFFA0000u;
+    if ((int32_t)(step - 0xFFFA0000u) < 0) { step = 0xFFFA0000u; c += 8 + 12; } else c += 10;
     cam += step;
     uint32_t limit = (uint32_t)rd16(v_camMinX) << 16;
-    if ((int32_t)(limit - cam) >= 0) cam = limit;
+    int32_t e = (int32_t)(limit - cam);
+    if (e >= 0) { cam = limit; c += (e ? 8 + 10 : 10) + 4 + 16 + 16; } else c += 8 + 8 + 16 + 16;
     wr32(v_camX, cam);
+    return c;
 }
 
 /* the camera towards the player, its x against `left` facing left (+$E bit 3), `right` facing
- * right, by an eighth of the distance on the side it faces, a sixteenth behind it */
-static void camera_follow(uint16_t obj, uint16_t left, uint16_t right)
+ * right, by an eighth of the distance on the side it faces, a sixteenth behind it. Charged by
+ * instruction (the 68000's times), `jump` the bra.w CameraFollowX takes to the shared code */
+static void camera_follow(uint16_t obj, uint16_t left, uint16_t right, uint32_t jump)
 {
-    if (bit8(v_playerAction, 5) || !rd16(obj)) return;
+    if (bit8(v_playerAction, 5)) { cpu_charge_insn(16 + 10 + 16); return; }
+    if (!rd16(obj)) { cpu_charge_insn(16 + 12 + 8 + 10 + 16); return; }
+    uint32_t c = 16 + 12 + 8 + 12 + 4 + 16 + jump + 4 + 16 + 8 + 12;
     uint16_t x = rd16((uint16_t)(obj + 0x10));
     if (bit8((uint16_t)(obj + 0xE), 3)) {
         uint16_t d = (uint16_t)(left - x);
-        if ((int16_t)d >= 0) camera_left(d, 3);
-        else camera_right(d, 4);
+        c += 8;
+        if ((int16_t)d >= 0) c += 10 + camera_left(d, 3);
+        else c += 8 + 4 + camera_right(d, 4);
     } else {
         uint16_t d = (uint16_t)(right - x);
-        if ((int16_t)d < 0) camera_right(d, 3);
-        else camera_left(d, 4);
+        c += 10;
+        if ((int16_t)d < 0) c += 10 + camera_right(d, 3);
+        else c += 8 + 4 + camera_left(d, 4);
     }
+    cpu_charge_insn(c);
 }
 
 /* $010086. The camera kept $C8 ahead of the player facing left, $178 facing right. */
-void CameraFollowX(uint16_t obj) { camera_follow(obj, 0xC8, 0x178); }
+void CameraFollowX(uint16_t obj) { camera_follow(obj, 0xC8, 0x178, 10); }
 
 /* $01019A. The camera centred on the player ($120 either way). */
-void CameraFollowXCentre(uint16_t obj) { camera_follow(obj, 0x120, 0x120); }
+void CameraFollowXCentre(uint16_t obj) { camera_follow(obj, 0x120, 0x120, 0); }
 
 /* $010366. The player above y $108 pushes the camera up (v_camY grows), by an eighth of the
  * distance, 6 pixels a frame at most. */
@@ -591,7 +603,17 @@ void DrawChunks(uint32_t desc)
 /* $011058. The block by columns, each column of tiles staged and queued (auto-increment $80). */
 void DrawChunksByColumn(uint32_t desc)
 {
+    /* charged by instruction (the 68000's times), 182, a column 8 + 4 cells of 44, 140 a chunk
+     * down and 198 (the last row's dbf with them), 22 more, 28 to the btst's end, with the
+     * plane's RAM copy 98 and a line of words 30 and 36 a word, the fit was 2,390 (BlastEm,
+     * stage 16's columns of 1 by 2, 2,332 to the btst) */
     uint8_t w = bus_rd8(desc + 4), h = bus_rd8(desc + 5);
+    {
+        uint32_t c = 182 + ((uint32_t)w + 1) * (8 + 4 * (44 + 140 * ((uint32_t)h + 1) + 4 + 194) + 4 + 8 + 10) + 4 + 12 + 16;
+        if (bus_rd8(desc + 1) & 1) c += 8 + 90 + 4 * ((uint32_t)w + 1) * (8 + 36 * 4 * ((uint32_t)h + 1) + 4 + 18) + 4 + 16;
+        else c += 10 + 16;
+        cpu_charge_insn(c);
+    }
     wr16(BLOCK_START, rd16(v_tileStage));
     wr32(BLOCK_LENGTH, 0x94009300u);
     wr8(BLOCK_WORDS, (uint8_t)((h + 1) << 2));
