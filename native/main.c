@@ -34,7 +34,7 @@
 #include "mdrt/mix.h"
 
 #ifndef ALIENSOLDIER_VERSION
-#define ALIENSOLDIER_VERSION "0.2.0"
+#define ALIENSOLDIER_VERSION "0.3.0"
 #endif
 /* netplay's options (mdrt_net_parse) as aliensoldier takes them, two players, one at each machine (not
  * pulseman's --here and --players) */
