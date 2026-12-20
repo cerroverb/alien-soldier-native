@@ -6,7 +6,7 @@ Alien Soldier (Mega Drive, 1995) ported to C. You need your own dump of the Japa
 The whole game plays. Exact slowdown is still in progress (see Slowdown below). Maintainers are
 wanted.
 
-## Install
+Install
 
 The game runs on [pulseman](https://github.com/1nputs/pulseman), a Mega Drive runtime. This repo
 uses my fork, [cerroverb/pulseman](https://github.com/cerroverb/pulseman), which adds a low-pass
@@ -60,7 +60,7 @@ make CC=gcc CXX=g++ SDL=2 aliensoldier
 If a newer compiler stops on a warning, `make WERROR= aliensoldier` builds anyway. Settings go in
 `settings.ini` and save states in `states/`, in whatever folder you run the game from.
 
-## Slowdown (work in progress)
+Slowdown (work in progress)
 
 The cartridge slows down when its logic takes longer than a frame. The port doesn't by default.
 `--slowdown on` adds it back by timing the game the way the console would, checked against
@@ -72,7 +72,7 @@ call ran, so the timing is right on average but off by about 1,200 master clocks
 frame. Matching exactly would mean timing all 2,668 averaged routines instruction by instruction.
 The tools are in `tools/slowdown/`.
 
-## Credits
+Credits
 
 - **Treasure**, who made Alien Soldier, and **Sega**, who published it.
 - **[BlastEm](https://www.retrodev.com/blastem/)** by Michael Pavone, the timing reference for
@@ -96,7 +96,7 @@ The tools are in `tools/slowdown/`.
   **[ninety-four](https://github.com/1nputs/ninety-four)**, which this port's method, tools and
   runtime come from.
 
-## License
+License
 
 The code written for this project is GPL v3 (`LICENSE`). It started from the gunstars authors' code,
 which is MIT, and their notice is kept in `LICENSE-MIT`. Neither license gives any rights to Alien
