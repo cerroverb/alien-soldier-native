@@ -77,7 +77,11 @@ build/cycles_gen.inc: tools/hybrid/costs.txt tools/hybrid/costs_fixed.txt tools/
 # (RECOMP=0, none), never committed, compiled on its own (no -finstrument-functions)
 RECOMP  ?= 1
 RECOMPCC := $(CC) -std=c11 -O1 -w -Isrc -Inative
-build/recomp/librecomp.a: tools/recomp/gen.py $(wildcard tools/recomp/entries.txt) tools/disasm/build.py tools/disasm/m68k.py tools/disasm/names.txt native/recomp.h $(HDR)
+# (RECOMP and whether the ROM is there, written again only when they change, so RECOMP=0 drops the code)
+build/recomp/mode: FORCE
+	@mkdir -p build/recomp
+	@m="$(RECOMP) $$([ -f "$(ROM)" ] && echo rom)"; [ "$$(cat $@ 2>/dev/null)" = "$$m" ] || echo "$$m" > $@
+build/recomp/librecomp.a: build/recomp/mode tools/recomp/gen.py $(wildcard tools/recomp/entries.txt) tools/disasm/build.py tools/disasm/m68k.py tools/disasm/names.txt native/recomp.h $(HDR)
 	@mkdir -p build/recomp
 	if [ "$(RECOMP)" = 1 ] && [ -f "$(ROM)" ]; then $(PY) tools/recomp/gen.py "$(ROM)" build/recomp; else $(PY) tools/recomp/gen.py none build/recomp; fi
 	for f in build/recomp/*.c; do $(RECOMPCC) -c $$f -o $${f%.c}.o & done; wait

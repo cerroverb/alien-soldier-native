@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.4.0 (23 December 2026)
+
+Bring your own ROM of Alien Soldier (J), the 2 MB retail cartridge.
+
+- `--slowdown exact` runs the cartridge's own code, turned into C from the ROM and timed
+  instruction by instruction. Its timing follows BlastEm's more closely than `--slowdown on`.
+- Exact has no save states, rewind, run-ahead or netplay yet.
+- `make RECOMP=0` builds without the code made from the ROM.
+
 ## 0.3.0 (17 December 2026)
 
 Bring your own ROM of Alien Soldier (J), the 2 MB retail cartridge.
