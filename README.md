@@ -72,6 +72,14 @@ call ran, so the timing is right on average but off by about 1,200 master clocks
 frame. Matching exactly would mean timing all 2,668 averaged routines instruction by instruction.
 The tools are in `tools/slowdown/`.
 
+`--slowdown exact` runs the cartridge's own code instead, turned into C from your ROM as the game
+builds (`tools/recomp/gen.py`, into `build/`, never committed) and timed instruction by
+instruction. Its work RAM matches BlastEm's frame for frame through the logos and the title. Its
+lag frames match BlastEm's within 1 on 7 of the 8 boss rush stages checked and 8 off on the
+other, and the attract demo has BlastEm's 15, with 3 of them at other passes. It has no save
+states, rewind, run-ahead or netplay yet. A build without the ROM in the folder, or
+`make RECOMP=0`, leaves it out.
+
 **Credits**
 
 - **Treasure**, who made Alien Soldier, and **Sega**, who published it.

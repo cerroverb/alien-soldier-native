@@ -72,3 +72,10 @@ void native_net_close(void);
 const char *native_net_identity(const char *version, const char *setup);   /* (the window's Online page's) */
 mdrt_net *native_net(void);                     /* (the command line's session, and its UDP link, for the window) */
 mdrt_udp *native_net_udp(void);
+/* --slowdown exact, the cartridge's code run as C (recomp.c, hal_native.c), the vertical
+ * interrupt's entry (0 while level 6 is masked, it is held), the 68k's cycles so far, the
+ * dispatcher from the reset */
+extern int native_recomp;
+int native_rc_vblank_enter(void);
+uint32_t native_rc_cycle(void);
+void rc_run(void);

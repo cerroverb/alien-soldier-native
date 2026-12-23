@@ -73,10 +73,19 @@ CYCLEFLAGS := -finstrument-functions -finstrument-functions-exclude-file-list=na
 build/cycles_gen.inc: tools/hybrid/costs.txt tools/hybrid/costs_fixed.txt tools/gen_cycles.py tools/protos.py $(HDR)
 	@mkdir -p build
 	$(PY) tools/gen_cycles.py --out $@
-$(GAMEDIR)/aliensoldier$(EXE): $(SRC) $(HDR) $(NATIVE) native/native.h build/ports_gen.inc build/cycles_gen.inc build/build_id.h mdrt
+# --slowdown exact, the cartridge's code as C (tools/recomp/gen.py) from the ROM when there is one
+# (RECOMP=0, none), never committed, compiled on its own (no -finstrument-functions)
+RECOMP  ?= 1
+RECOMPCC := $(CC) -std=c11 -O1 -w -Isrc -Inative
+build/recomp/librecomp.a: tools/recomp/gen.py $(wildcard tools/recomp/entries.txt) tools/disasm/build.py tools/disasm/m68k.py tools/disasm/names.txt native/recomp.h $(HDR)
+	@mkdir -p build/recomp
+	if [ "$(RECOMP)" = 1 ] && [ -f "$(ROM)" ]; then $(PY) tools/recomp/gen.py "$(ROM)" build/recomp; else $(PY) tools/recomp/gen.py none build/recomp; fi
+	for f in build/recomp/*.c; do $(RECOMPCC) -c $$f -o $${f%.c}.o & done; wait
+	$(AR) rcs $@ build/recomp/*.o
+$(GAMEDIR)/aliensoldier$(EXE): $(SRC) $(HDR) $(NATIVE) native/native.h native/recomp.h build/ports_gen.inc build/cycles_gen.inc build/build_id.h build/recomp/librecomp.a mdrt
 	@mkdir -p $(GAMEDIR)
 	$(CC) $(CFLAGS) -O2 $(CYCLEFLAGS) -Isrc -Ibuild -Inative -I$(MDRT)/include $(shell pkg-config --cflags $(SDLPKG) 2>/dev/null) \
-	    -o $@ $(SRC) $(NATIVE) $(MDRTLIBS) $(SDLLIBS) -lm $(CXXLIB) $(NETLIB)
+	    -o $@ $(SRC) $(NATIVE) build/recomp/librecomp.a $(MDRTLIBS) $(SDLLIBS) -lm $(CXXLIB) $(NETLIB)
 # the build's identity, which netplay's peers compare (the same code on both), the commit (its hash,
 # whatever tags it has, so a build from the tag agrees with the download), "-dirty" with changes
 # not committed, written again only when it changes

@@ -13,6 +13,7 @@
 #include "game.h"
 #include "hal.h"
 #include "native.h"
+#include "recomp.h"
 #include "z80.h"
 
 mdrt *native_m;
@@ -130,7 +131,9 @@ static void hint(void *user)
      * line-200 H-interrupts, their VDP writes and acknowledgements) */
     hint_clock = 44 * 7 + 10 + (charging || hint_late ? 102 : 145);
     mdrt_hint_clock(native_m, hint_clock);
+    if (native_recomp) reg_a6 = A(6);                     /* (the handler's table, the cartridge's code keeps it in a6) */
     HintHandler();
+    if (native_recomp) A(6) = reg_a6;
     hint_running = 0;
 }
 
@@ -320,7 +323,10 @@ uint16_t vdp_status(void)
     vdp_sync();
     uint16_t st = mdrt_vdp_status(vdp());
     if (in_blank(mdrt_now(native_m)) || !(mdrt_vdp_reg(vdp(), 1) & 0x40)) st |= 8;
-    else { st &= (uint16_t)~8; cpu_charge(30); }          /* move.w (xxx).l,d0 16, btst 10, bne.s taken 10 */
+    else {
+        st &= (uint16_t)~8;
+        if (!native_recomp) cpu_charge(30);               /* move.w (xxx).l,d0 16, btst 10, bne.s taken 10 */
+    }
     return st;
 }
 uint16_t vdp_read(void) { vdp_sync(); return mdrt_vdp_read16(vdp()); }
@@ -451,6 +457,7 @@ uint8_t ym_read8(uint16_t off)
     bus_log(0x80A04000u | off);
     uint64_t t = frame_base + mdrt_now(native_m);
     if (zp.ym_free > ym_busy_until) ym_busy_until = zp.ym_free;
+    if (native_recomp) return t < ym_busy_until ? 0x80 : 0;     /* (the cartridge's own loop polls) */
     /* the poll loop's passes while busy, tst.b (a0) 8 with the Z80 bus's 1, bmi.s taken 10 (19
      * cycles, the oracle's SoundYm1/2 calls take 211 cycles, 231 with one pass, 265 with three) */
     if (t < ym_busy_until) cpu_charge((uint32_t)((ym_busy_until - t + 19 * 7 - 1) / (19 * 7)) * 19);
@@ -477,8 +484,21 @@ void z80_ram_write32(uint16_t off, uint32_t v)
 }
 void z80_busreq(uint16_t v) { refresh_access(0); z80_now(); bus_log(0x40A11100u); z80_player_busreq(v); z80_bill(); }
 uint8_t z80_busack(void) { z80_sync(); bus_log(0x80A11100u); return zp.bus_taken ? 0 : 1; }    /* granted at once */
-uint8_t z80_busreq_bset(void) { refresh_access(0); z80_now(); bus_log(0x80A11100u); bus_log(0x40A11100u); z80_player_busreq(0x100); z80_bill(); return 0; }   /* granted at once */
-uint8_t z80_busreq_bclr(void) { refresh_access(0); z80_now(); bus_log(0x80A11100u); bus_log(0x40A11100u); z80_player_busreq(0); z80_bill(); return 1; }
+/* granted at once, for the cartridge's code (--slowdown exact) the bit as read before the write,
+ * as BlastEm acknowledges a request at the Z80's next M-cycle (z80_assert_busreq), so a loop on it
+ * goes round once more as the bus changes hands */
+uint8_t z80_busreq_bset(void)
+{
+    uint8_t was = native_recomp && !zp.bus_taken;
+    refresh_access(0); z80_now(); bus_log(0x80A11100u); bus_log(0x40A11100u); z80_player_busreq(0x100); z80_bill();
+    return was;
+}
+uint8_t z80_busreq_bclr(void)
+{
+    uint8_t was = native_recomp ? !zp.bus_taken : 1;
+    refresh_access(0); z80_now(); bus_log(0x80A11100u); bus_log(0x40A11100u); z80_player_busreq(0); z80_bill();
+    return was;
+}
 void z80_reset(uint16_t v)
 {
     refresh_access(0);
@@ -547,7 +567,11 @@ void cpu_set_sr(uint16_t v)
 {
     full_sync();                                          /* (BlastEm syncs at a write to the SR, and at an rte) */
     sr = v;
-    if (vblank_pending && (sr & 0x700) < 0x600) { vblank_pending = 0; vblank_depth++; vblank_serve(); vblank_depth--; }
+    if (vblank_pending && (sr & 0x700) < 0x600) {
+        vblank_pending = 0;
+        if (native_recomp) rc_irq = 2;                    /* (BlastEm, taken as the next instruction starts) */
+        else { vblank_depth++; vblank_serve(); vblank_depth--; }
+    }
     if ((sr & 0x700) >= 0x400) { mdrt_set_hint_masked(native_m, 1); return; }
     hint_late = 1;
     mdrt_set_hint_masked(native_m, 0);
@@ -702,6 +726,7 @@ static void vblank_interrupt(void)
     vblank_depth++;
     if (!(mdrt_vdp_reg(vdp(), 1) & 0x20)) {}
     else if ((sr & 0x700) >= 0x600) vblank_pending = 1;  /* (level 6 masked, served when the mask drops, cpu_set_sr) */
+    else if (native_recomp) rc_irq = 1;                   /* (taken between instructions, recomp.c) */
     else vblank_serve();
     z80_player_bank_accesses += carry;
     overrun = 0;
@@ -757,6 +782,20 @@ static void vblank_serve(void)
         if (!rd16(v_jobKind)) main_idx = main_next; else main_idx = -1;
     }
 }
+
+int native_recomp;
+int native_rc_vblank_enter(void)
+{
+    static int trace = -1;
+    if ((sr & 0x700) >= 0x600) { vblank_pending = 1; return 0; }
+    if (trace < 0) trace = getenv("ALIENSOLDIER_TRACE") != NULL;
+    if (trace && !rd8(v_frameReady)) fprintf(stderr, "frame %ld: lag\n", native_frames());
+    native_ram_dump(native_frames());
+    sr = (uint16_t)((sr & ~0x700) | 0x600);
+    mdrt_set_hint_masked(native_m, 1);
+    return 1;
+}
+uint32_t native_rc_cycle(void) { return (uint32_t)((frame_base + mdrt_now(native_m)) / 7); }
 
 /* MainLoop's wait for the frame's end */
 void hal_wait_vblank(void)

@@ -1,6 +1,6 @@
 /* The native game's entry, a window (pulseman's SDL3 platform, or SDL2's, make SDL=2), or headless with pictures.
  *
- *   aliensoldier [--rom FILE] [--headless] [--slowdown on|off] [--frames N] [--shot FILE.ppm] [--shots DIR --every N]
+ *   aliensoldier [--rom FILE] [--headless] [--slowdown on|off|exact] [--frames N] [--shot FILE.ppm] [--shots DIR --every N]
  *           [--input FILE [--input-by-pass]] (both pads from a script, as tools/oracle/script.py's, pad 1's RESET the
  *           host's reset)
  *           [--sound FILE.sndtrace] (headless, the runtime's sound trace, as the oracle's)
@@ -466,6 +466,7 @@ void native_game(mdrt *m, void *user)
         power_on(m);
         native_states_forget();
     }
+    if (native_recomp) rc_run();                         /* (the cartridge's code, recomp.c) */
     if (setjmp(again)) MainLoop();                        /* (a state loaded, on from MainLoop's wait) */
     Start();
     MainLoop();
@@ -546,7 +547,8 @@ int main(int argc, char **argv)
             slowdown_given = 1;
             if (!strcmp(v, "on")) native_slowdown = 1;
             else if (!strcmp(v, "off")) native_slowdown = 0;
-            else { fprintf(stderr, "--slowdown on or off\n"); return 1; }
+            else if (!strcmp(v, "exact")) native_slowdown = native_recomp = 1;
+            else { fprintf(stderr, "--slowdown on, off or exact\n"); return 1; }
         }
         else if (!strcmp(argv[i], "--run-ahead") && i + 1 < argc) {
             run_ahead = atoi(argv[++i]);
@@ -591,12 +593,16 @@ int main(int argc, char **argv)
         else if (!strcmp(argv[i], "--poke") && i + 1 < argc) { add_setup(setup, sizeof setup, argv[i], argv[i + 1]); if (!read_pokes(argv[++i])) { fprintf(stderr, "bad --poke\n"); return 2; } }
         else if ((net = mdrt_net_parse(&netopt, argc, argv, &i, err, sizeof err)) < 0) { fprintf(stderr, "%s\n", err); return 2; }
         else if (!net) {
-            fprintf(stderr, "usage: %s [--version] [--rom FILE] [--headless] [--slowdown on|off] [--frames N] [--shot FILE.ppm] [--shots DIR --every N] [--picture-log FILE] [--scale N] [--input FILE] [--sound FILE.sndtrace] [--golden FILE] [--fm-core nuked|ymfm] [--wav FILE] [--lowpass on|off] [--run-ahead N] [--save-state FRAME:FILE] [--load-state FILE] [--load-at FRAME:FILE] [--net-load FRAME:FILE] [--net-save FRAME:FILE] [--requests FILE --state FILE] [--hold ADDR=VAL,...] [--hold-if WADDR=WVAL:ADDR=VAL,...] [--poke FRAME:ADDR=VAL,...;...] %s\n", argv[0], ALIENSOLDIER_NET_USAGE);
+            fprintf(stderr, "usage: %s [--version] [--rom FILE] [--headless] [--slowdown on|off|exact] [--frames N] [--shot FILE.ppm] [--shots DIR --every N] [--picture-log FILE] [--scale N] [--input FILE] [--sound FILE.sndtrace] [--golden FILE] [--fm-core nuked|ymfm] [--wav FILE] [--lowpass on|off] [--run-ahead N] [--save-state FRAME:FILE] [--load-state FILE] [--load-at FRAME:FILE] [--net-load FRAME:FILE] [--net-save FRAME:FILE] [--requests FILE --state FILE] [--hold ADDR=VAL,...] [--hold-if WADDR=WVAL:ADDR=VAL,...] [--poke FRAME:ADDR=VAL,...;...] %s\n", argv[0], ALIENSOLDIER_NET_USAGE);
             return 2;
         }
     }
     if (netopt.on && (load_path || load_at_path || reqs_n)) { fprintf(stderr, "netplay starts at power on: no --load-state, --load-at or --requests (the host's --net-load loads one for everyone)\n"); return 2; }
     if ((net_load_path || net_save_path) && !netopt.on) { fprintf(stderr, "--net-load and --net-save are a session's (alone: --load-at, --save-state)\n"); return 2; }
+    if (native_recomp && (netopt.on || load_path || load_at_path || save_path || reqs_n || run_ahead)) {
+        fprintf(stderr, "--slowdown exact has no states, run-ahead or netplay (they go on from the C port's MainLoop)\n");
+        return 2;
+    }
     if (netopt.on && (netopt.here != 1 || netopt.players != 2)) { fprintf(stderr, "netplay: two players, one at each machine (no --here or --players)\n"); return 2; }
     mdrt_config c = { 0 };
     c.audio_rate = 48000;

@@ -21,7 +21,7 @@ first. An interrupt that falls in a segment on one run and in the next on the ot
 handler's time (3,700-5,100 master clocks for stage 1's) to a few calls each side, the median
 leaves those out, the mean does not. BlastEm is BLASTEM (default
 ../refs/blastem/libblastem.so, built by tools/patches/blastem-hooks.sh), the native
-build/aliensoldier (BIN) with --slowdown on."""
+build/aliensoldier (BIN) with --slowdown on (SLOWDOWN, exact for the cartridge's code as C)."""
 import argparse, os, struct, subprocess, sys, tempfile
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
@@ -86,7 +86,7 @@ def run_blastem(a, pts):
 
 def run_native(a, pts):
     log = tempfile.NamedTemporaryFile(suffix='.marks', delete=False).name
-    cmd = [os.environ.get('BIN', os.path.join(ROOT, 'build', 'aliensoldier')), '--headless', '--slowdown', 'on',
+    cmd = [os.environ.get('BIN', os.path.join(ROOT, 'build', 'aliensoldier')), '--headless', '--slowdown', os.environ.get('SLOWDOWN', 'on'),
            '--frames', str(a.frames), '--rom', a.rom, '--input', a.script, '--input-by-pass']
     if a.hold: cmd += ['--hold', a.hold]
     if a.hold_if: cmd += ['--hold-if', a.hold_if]
